@@ -100,6 +100,120 @@ class QMNQuizManager {
 
 		// Run failed ALTER TABLE query via ajax on notification button click
 		add_action( 'wp_ajax_qsm_check_fix_db', array( $this, 'has_alter_table_issue_solved' ) );
+		// SECURITY: drop question_ids_<quiz_id> cookies the server did not sign, before any render or grading reads them.
+		add_action( 'init', array( $this, 'qsm_discard_unsigned_question_cookies' ), 1 );
+	}
+
+	/**
+	 * HMAC over the set of questions served to a taker, in served order.
+	 *
+	 * The served set is posted back as qmn_question_list and, for randomized quizzes, kept in
+	 * the question_ids_<quiz_id> cookie. Both are client-editable, so a taker could drop the
+	 * questions they answered wrong and store 100%. The signature binds the set to the server.
+	 * It holds no time or user data, so a cached page keeps a valid signature.
+	 *
+	 * @since 11.3.4
+	 * @param int   $quiz_id      Quiz ID.
+	 * @param array $question_ids Question IDs in served order.
+	 * @return string
+	 */
+	public static function qsm_served_questions_signature( $quiz_id, $question_ids ) {
+		$ids = implode( ',', array_map( 'intval', (array) $question_ids ) );
+		return hash_hmac( 'sha256', 'qsm_served_questions|' . intval( $quiz_id ) . '|' . $ids, wp_salt( 'nonce' ) );
+	}
+
+	/**
+	 * Checks a served-questions signature.
+	 *
+	 * @since 11.3.4
+	 * @param int    $quiz_id      Quiz ID.
+	 * @param array  $question_ids Question IDs in served order.
+	 * @param string $signature    Signature to check.
+	 * @return bool
+	 */
+	public static function qsm_verify_served_questions( $quiz_id, $question_ids, $signature ) {
+		if ( empty( $question_ids ) || ! is_string( $signature ) || '' === $signature ) {
+			return false;
+		}
+		return hash_equals( self::qsm_served_questions_signature( $quiz_id, $question_ids ), $signature );
+	}
+
+	/**
+	 * Parses a served question list ("12Q13Q14" or "12,13,14") into integer IDs, keeping order.
+	 *
+	 * @since 11.3.4
+	 * @param string $raw       Raw list.
+	 * @param string $separator 'Q' or ','.
+	 * @return int[]
+	 */
+	public static function qsm_parse_question_id_list( $raw, $separator ) {
+		if ( ! is_string( $raw ) || '' === $raw ) {
+			return array();
+		}
+		return array_values( array_filter( array_map( 'intval', explode( $separator, $raw ) ) ) );
+	}
+
+	/**
+	 * Name of the cookie that carries the signature of question_ids_<quiz_id>.
+	 *
+	 * @since 11.3.4
+	 * @param int $quiz_id Quiz ID.
+	 * @return string
+	 */
+	public static function qsm_served_questions_sig_cookie( $quiz_id ) {
+		return 'qsm_qids_sig_' . intval( $quiz_id );
+	}
+
+	/**
+	 * Hidden input carrying the signature of the qmn_question_list served on this render.
+	 *
+	 * @since 11.3.4
+	 * @param int          $quiz_id       Quiz ID.
+	 * @param string|array $question_list "12Q13Q" string or array of IDs.
+	 * @return string
+	 */
+	public static function qsm_served_questions_sig_input( $quiz_id, $question_list ) {
+		$ids = is_array( $question_list ) ? $question_list : self::qsm_parse_question_id_list( $question_list, 'Q' );
+		return '<input type="hidden" name="qsm_question_list_sig" value="' . esc_attr( self::qsm_served_questions_signature( $quiz_id, $ids ) ) . '" />';
+	}
+
+	/**
+	 * JS statement that stores the signature for a question_ids_<quiz_id> cookie value.
+	 *
+	 * @since 11.3.4
+	 * @param int          $quiz_id     Quiz ID.
+	 * @param string|array $cookie_ids  "12,13" string or array of IDs, as written to the cookie.
+	 * @param string       $expires_var Name of the JS variable holding "expires=...".
+	 * @return string
+	 */
+	public static function qsm_served_questions_sig_cookie_js( $quiz_id, $cookie_ids, $expires_var ) {
+		$ids = is_array( $cookie_ids ) ? $cookie_ids : self::qsm_parse_question_id_list( $cookie_ids, ',' );
+		$sig = self::qsm_served_questions_signature( $quiz_id, $ids );
+		return 'document.cookie = "' . esc_js( self::qsm_served_questions_sig_cookie( $quiz_id ) ) . '=' . esc_js( $sig ) . '; " + ' . preg_replace( '/[^A-Za-z0-9_]/', '', $expires_var ) . ' + "; path=/' . ( is_ssl() ? '; SameSite=None; Secure' : '' ) . '";';
+	}
+
+	/**
+	 * Removes question_ids_<quiz_id> cookies that do not carry a valid server signature.
+	 *
+	 * The cookie decides which questions a randomized quiz serves and grades. Without this,
+	 * an edited cookie lets a taker choose their own questions. Unsigned cookies (edited, or
+	 * written by an older add-on) are treated as absent, so the quiz is re-drawn and re-signed.
+	 *
+	 * @since 11.3.4
+	 * @return void
+	 */
+	public function qsm_discard_unsigned_question_cookies() {
+		foreach ( array_keys( $_COOKIE ) as $cookie_name ) {
+			if ( ! preg_match( '/^question_ids_(\d+)$/', (string) $cookie_name, $match ) ) {
+				continue;
+			}
+			$ids        = self::qsm_parse_question_id_list( preg_replace( '/[^0-9,]/', '', sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) ), ',' );
+			$sig_cookie = self::qsm_served_questions_sig_cookie( $match[1] );
+			$signature  = isset( $_COOKIE[ $sig_cookie ] ) ? sanitize_text_field( wp_unslash( $_COOKIE[ $sig_cookie ] ) ) : '';
+			if ( ! self::qsm_verify_served_questions( $match[1], $ids, $signature ) ) {
+				unset( $_COOKIE[ $cookie_name ] );
+			}
+		}
 	}
 
 	/**
@@ -1273,6 +1387,7 @@ class QMNQuizManager {
 				qsmCookieExpiryQQMOne.setTime(qsmCookieExpiryQQMOne.getTime() + (365 * 24 * 60 * 60 * 1000)); // Set cookie for 1 year
 				var qmsExpiresQQMOne = "expires=" + qsmCookieExpiryQQMOne.toUTCString();
 				document.cookie = "question_ids_<?php echo esc_js( $quiz_id ); ?>=" + "<?php echo esc_js( $question_sql ); ?>" + "; " + qmsExpiresQQMOne + "; path=/<?php echo is_ssl() ? '; SameSite=None; Secure' : ''; ?>";
+				<?php echo self::qsm_served_questions_sig_cookie_js( $quiz_id, $question_sql, 'qmsExpiresQQMOne' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 			</script>
 			<?php
 		}
@@ -1540,6 +1655,7 @@ class QMNQuizManager {
 				qsmCookieExpiryQQMTwo.setTime(qsmCookieExpiryQQMTwo.getTime() + (365*24*60*60*1000));
 				var qmsExpiresQQMTwo = "expires="+ qsmCookieExpiryQQMTwo.toUTCString();
 				document.cookie = "question_ids_<?php echo esc_attr( $options->quiz_id ); ?> = <?php echo esc_attr( $question_list_str ); ?>; "+qmsExpiresQQMTwo+"; path=/<?php echo is_ssl() ? '; SameSite=None; Secure' : ''; ?>";
+				<?php echo self::qsm_served_questions_sig_cookie_js( $options->quiz_id, $question_list_str, 'qmsExpiresQQMTwo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 			</script>
 			<?php
 		}
@@ -1802,6 +1918,7 @@ class QMNQuizManager {
 		qsm_add_inline_tmpl( 'qsm_quiz', 'tmpl-qsm-pagination-' . esc_attr( $options->quiz_id ), $tmpl_pagination );
 		?>
 		<input type="hidden" name="qmn_question_list" value="<?php echo esc_attr( $question_list ); ?>" />
+		<?php echo self::qsm_served_questions_sig_input( $options->quiz_id, $question_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 		<?php
 	}
 
@@ -1957,6 +2074,7 @@ class QMNQuizManager {
 		}
 		?>
 		<input type="hidden" name="qmn_question_list" value="<?php echo esc_attr( $question_id_list ); ?>" />
+		<?php echo self::qsm_served_questions_sig_input( $qmn_quiz_options->quiz_id, $question_id_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 		<?php
 	}
 
@@ -3177,34 +3295,43 @@ class QMNQuizManager {
 	 */
 	public static function check_answers( $options, $quiz_data ) {
 		global $mlwQuizMasterNext;
-		$new_questions = array();
 		// Load the pages and questions
 		$pages            = $mlwQuizMasterNext->pluginHelper->get_quiz_setting( 'pages', array() );
 		$questions        = QSM_Questions::load_questions_by_pages( $options->quiz_id );
 		$randomness_order = $mlwQuizMasterNext->pluginHelper->qsm_get_randomization_modes( $options->randomness_order );
-		if ( in_array( 'questions', $randomness_order, true ) || in_array( 'pages', $randomness_order, true ) && empty( $options->question_per_category ) && isset( $_COOKIE[ 'question_ids_' . $options->quiz_id ] ) ) {
-			$question_sql   = sanitize_text_field( wp_unslash( $_COOKIE[ 'question_ids_' . $options->quiz_id ] ) );
-			$question_array = explode( ',', $question_sql );
-			foreach ( $question_array as $key ) {
-				if ( isset( $questions[ $key ] ) ) {
-					$new_questions[ $key ] = $questions[ $key ];
-				}
-			}
-			$questions = $new_questions;
-			$pages     = array( $question_array );
-		}
-		// Retrieve data from submission.
-		// SECURITY: total_questions is the denominator of the percentage score, so it is
-		// counted here from the graded questions actually scored below. The posted
-		// total_questions field is not trusted: an unauthenticated submitter could post
-		// total_questions=1 and store 100% (or more) with a single correct answer.
+		// SECURITY: the graded set is the set of questions the server served, never a list the
+		// client chose. qmn_question_list and the question_ids_<quiz_id> cookie are both
+		// client-editable; trusting them let an unauthenticated taker omit the questions they
+		// answered wrong and store 100%. Order of trust:
+		// 1. qmn_question_list, only with a valid qsm_question_list_sig from the render;
+		// 2. the randomization cookie (unsigned cookies are dropped on init);
+		// 3. otherwise, fail closed: every configured question is graded, so an omitted
+		//    question scores as unanswered. This can lower a score, never raise it.
+		// total_questions is counted below from the graded questions, not taken from the POST.
 		$total_questions = 0;
 		$question_list   = array();
-		if ( isset( $_POST['qmn_question_list'] ) ) {
-			$qmn_question_list = sanitize_text_field( wp_unslash( $_POST['qmn_question_list'] ) );
-			// A repeated id would otherwise be scored, and counted, more than once.
-			$question_list     = array_values( array_unique( explode( 'Q', $qmn_question_list ) ) );
+		$posted_list     = isset( $_POST['qmn_question_list'] ) ? self::qsm_parse_question_id_list( sanitize_text_field( wp_unslash( $_POST['qmn_question_list'] ) ), 'Q' ) : array();
+		$posted_list_sig = isset( $_POST['qsm_question_list_sig'] ) ? sanitize_text_field( wp_unslash( $_POST['qsm_question_list_sig'] ) ) : '';
+		$is_randomized   = in_array( 'questions', $randomness_order, true ) || ( in_array( 'pages', $randomness_order, true ) && empty( $options->question_per_category ) );
+		$cookie_name     = 'question_ids_' . intval( $options->quiz_id );
+		if ( self::qsm_verify_served_questions( $options->quiz_id, $posted_list, $posted_list_sig ) ) {
+			$question_list = $posted_list;
+			$pages         = array( $question_list );
+		} elseif ( $is_randomized && isset( $_COOKIE[ $cookie_name ] ) ) {
+			$question_list = self::qsm_parse_question_id_list( preg_replace( '/[^0-9,]/', '', sanitize_text_field( wp_unslash( $_COOKIE[ $cookie_name ] ) ) ), ',' );
+			$pages         = array( $question_list );
+		} else {
+			foreach ( (array) $pages as $page ) {
+				foreach ( (array) $page as $page_question_id ) {
+					$question_list[] = intval( $page_question_id );
+				}
+			}
+			if ( empty( $question_list ) ) {
+				$question_list = array_map( 'intval', array_keys( $questions ) );
+			}
 		}
+		// A repeated id would otherwise be scored, and counted, more than once.
+		$question_list = array_values( array_unique( $question_list ) );
 
 		// Prepare variables
 		$points_earned           = 0;

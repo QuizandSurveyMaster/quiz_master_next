@@ -505,6 +505,12 @@ class QSMQuizApi {
 				'quiz_system'     => $options->system,
 				'quiz_payment_id' => isset( $_POST['main_payment_id'] ) ? sanitize_text_field( wp_unslash( $_POST['main_payment_id'] ) ) : '',
 			);
+			// This caller is authenticated by the site API key, so its qmn_question_list stays
+			// trusted as before. Sign it here; check_answers() only grades signed lists.
+			if ( isset( $_POST['qmn_question_list'] ) ) {
+				$api_question_list               = QMNQuizManager::qsm_parse_question_id_list( sanitize_text_field( wp_unslash( $_POST['qmn_question_list'] ) ), 'Q' );
+				$_POST['qsm_question_list_sig'] = QMNQuizManager::qsm_served_questions_signature( $options->quiz_id, $api_question_list );
+			}
 			return rest_ensure_response($qmnQuizManager->submit_results( $options, $data ));
 		} else {
 

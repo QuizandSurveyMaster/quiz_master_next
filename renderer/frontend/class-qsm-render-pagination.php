@@ -710,6 +710,7 @@ class QSM_New_Pagination_Renderer {
 				qsmCookieExpiryQRPOne.setTime(qsmCookieExpiryQRPOne.getTime() + (365 * 24 * 60 * 60 * 1000)); // Set cookie for 1 year
 				var qmsExpiresQRPOne = "expires=" + qsmCookieExpiryQRPOne.toUTCString();
 				document.cookie = "question_ids_<?php echo esc_js( $quiz_id ); ?>=" + "<?php echo esc_js( $question_sql ); ?>" + "; " + qmsExpiresQRPOne + "; path=/<?php echo is_ssl() ? '; SameSite=None; Secure' : ''; ?>";
+				<?php echo QMNQuizManager::qsm_served_questions_sig_cookie_js( $quiz_id, $question_sql, 'qmsExpiresQRPOne' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 			</script>
 			<?php
 		}
@@ -1688,11 +1689,14 @@ class QSM_New_Pagination_Renderer {
 				qsmCookieExpiryQRPTwo.setTime(qsmCookieExpiryQRPTwo.getTime() + (365*24*60*60*1000));
 				var qmsExpiresQRPTwo = "expires="+ qsmCookieExpiryQRPTwo.toUTCString();
 				document.cookie = "question_ids_<?php echo esc_js( $this->options->quiz_id ); ?> = <?php echo esc_attr( implode( ',', $question_list ) ); ?>; "+qmsExpiresQRPTwo+"; path=/<?php echo is_ssl() ? '; SameSite=None; Secure' : ''; ?>";
+				<?php echo QMNQuizManager::qsm_served_questions_sig_cookie_js( $this->options->quiz_id, array_map( 'intval', $question_list ), 'qmsExpiresQRPTwo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper. ?>
 			</script>
 			<?php
 		}
 
 		$output .= '<input type="hidden" name="qmn_question_list" value="' . esc_attr( implode( 'Q', $question_list ) ) . '" />';
+		// SECURITY: signs the served set so check_answers() grades exactly these questions.
+		$output .= QMNQuizManager::qsm_served_questions_sig_input( $this->options->quiz_id, array_map( 'intval', $question_list ) );
 		
 		// Security and unique identifiers
 		$output .= '<input type="hidden" name="qsm_nonce" id="qsm_nonce_' . esc_attr($this->options->quiz_id) . '" value="' . esc_attr( wp_create_nonce( 'qsm_submit_quiz_' . intval( $this->options->quiz_id ) ) ) . '">';
