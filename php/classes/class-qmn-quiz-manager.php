@@ -3185,6 +3185,7 @@ class QMNQuizManager {
 			$qmn_array_for_variables['result_id']        = $results_id;
 			$qmn_array_for_variables['result_unique_id'] = $unique_id;
 			setcookie( 'question_ids_' . $qmn_array_for_variables['quiz_id'], '', time() - 36000, '/', '', is_ssl(), false );
+			setcookie( self::qsm_served_questions_sig_cookie( $qmn_array_for_variables['quiz_id'] ), '', time() - 36000, '/', '', is_ssl(), false );
 			$qmn_array_for_variables = apply_filters( 'qsm_array_for_variables_after_db_query', $qmn_array_for_variables, $qmn_quiz_options );
 			// Converts date to the preferred format
 			$qmn_array_for_variables = $mlwQuizMasterNext->pluginHelper->convert_to_preferred_date_format( $qmn_array_for_variables );
@@ -3329,6 +3330,13 @@ class QMNQuizManager {
 			if ( empty( $question_list ) ) {
 				$question_list = array_map( 'intval', array_keys( $questions ) );
 			}
+			// Unpublished questions are never rendered, so they are not graded either.
+			$question_list = array_filter(
+				$question_list,
+				function ( $question_id ) use ( $questions ) {
+					return ! isset( $questions[ $question_id ]['settings']['isPublished'] ) || 0 !== intval( $questions[ $question_id ]['settings']['isPublished'] );
+				}
+			);
 		}
 		// A repeated id would otherwise be scored, and counted, more than once.
 		$question_list = array_values( array_unique( $question_list ) );
