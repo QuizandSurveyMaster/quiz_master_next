@@ -37,6 +37,47 @@ if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'qsm_escape_submitted_answer' ) ) {
+	/**
+	 * Escape a submitter-typed answer for output into results HTML.
+	 *
+	 * Free-text answers (Short Answer, Paragraph, Number, Date, Fill in the Blank)
+	 * come from unauthenticated input. sanitize_text_field() keeps a whitespace-led
+	 * tag such as "< span title=...>", which wp_kses_post() then rebuilds into a real
+	 * tag. On WordPress 7.x kses decodes entities inside attribute values, turning
+	 * the &#91;/&#93; from qsm_neutralize_shortcode_brackets() back into [ ], so the
+	 * results page do_shortcode() would run an attacker-built shortcode. Escaping
+	 * the answer means it can never form a tag or attribute in the first place.
+	 *
+	 * The value is decoded first so legacy rows stored with htmlspecialchars() are
+	 * not double-encoded; esc_html() keeps existing entities such as &#91;.
+	 *
+	 * @param mixed $value Stored submitter answer.
+	 * @return string HTML-safe text.
+	 */
+	function qsm_escape_submitted_answer( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		return qsm_neutralize_shortcode_brackets( esc_html( htmlspecialchars_decode( (string) $value, ENT_QUOTES ) ) );
+	}
+}
+
+if ( ! function_exists( 'qsm_is_submitter_text_question_type' ) ) {
+	/**
+	 * Whether a question type stores text the submitter typed (rather than an
+	 * admin-authored option they picked).
+	 *
+	 * 3 Short Answer, 5 Paragraph, 7 Number, 12 Date, 14 Fill in the Blank.
+	 *
+	 * @param int|string $question_type Question type id.
+	 * @return bool
+	 */
+	function qsm_is_submitter_text_question_type( $question_type ) {
+		return in_array( intval( $question_type ), array( 3, 5, 7, 12, 14 ), true );
+	}
+}
+
 if ( ! function_exists( 'qsm_strip_and_neutralize_shortcodes' ) ) {
 	/**
 	 * Strip shortcodes from a submitter value and neutralise any surviving brackets.
@@ -306,8 +347,11 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 				}elseif ( 12 === intval( $answers['question_type'] ) ) {
 					$preferred_date_format = isset($quiz_options->preferred_date_format) ? $quiz_options->preferred_date_format : get_option('date_format');
 					foreach ( $answers['user_answer'] as $answer ) {
-						$answerstr = ! empty( $answer ) && strtotime( $answer ) ? date_i18n( $preferred_date_format, strtotime( $answer ) ) : $answer;
+						$answerstr = ! empty( $answer ) && strtotime( $answer ) ? date_i18n( $preferred_date_format, strtotime( $answer ) ) : qsm_escape_submitted_answer( $answer );
 					}
+				}elseif ( qsm_is_submitter_text_question_type( $answers['question_type'] ) ) {
+					// Typed text: escape regardless of answerEditor so it can never become markup.
+					$answerstr .= implode( ', ', array_map( 'qsm_escape_submitted_answer', $answers['user_answer'] ) );
 				}elseif ( 'rich' === $question_settings['answerEditor'] ) {
 					foreach ( $answers['user_answer'] as $answer ) {
 						$answerstr .= wp_kses_post( htmlspecialchars_decode($answer) );
@@ -330,6 +374,9 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 
 		if ( false !== $key && isset( $question_answers_array[ $key ] ) ) {
 			$answer = $question_answers_array[ $key ]['user_answer'] ?? '';
+			if ( qsm_is_submitter_text_question_type( $question_answers_array[ $key ]['question_type'] ?? 0 ) ) {
+				$answer = is_array( $answer ) ? array_map( 'qsm_escape_submitted_answer', $answer ) : qsm_escape_submitted_answer( $answer );
+			}
 			$user_answer = is_array( $answer ) ? implode( ', ', $answer ) : $answer;
 			$content = str_replace( '%USER_ANSWER_' . $question_id . '%', $user_answer, $content );
 		} else {
@@ -889,7 +936,9 @@ function qsm_all_contact_fields_variable( $content, $results ) {
 				$hasOptions = ! empty($options) ? trim($options) : "";
 
 				if ( ($isRadioOrSelect && $hasOptions) || ! $isRadioOrSelect ) {
-					$return .= $results_contact['label'] . ': ' . $results_contact['value'] . '<br>';
+					// Legacy name/business/phone values are stored as sanitize_text_field() output,
+					// which can still hold a whitespace-led tag; escape so kses cannot rebuild it.
+					$return .= $results_contact['label'] . ': ' . esc_html( $results_contact['value'] ) . '<br>';
 				}
 			}
 		}
@@ -1583,11 +1632,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 							$is_answer_correct  = qsm_fill_blank_is_correct_response( $show_user_answer, $localized_answer, $case_sensitive_flag );
 							$index              = $key + 1;
 							if ( $is_answer_correct ) {
-								$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>(' . $index . ') ' . $show_user_answer . '</span>';
+								$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>(' . $index . ') ' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 							} else {
-								if ( '' === $show_user_answer ) {
-									$show_user_answer = $quiz_options->no_answer_text;
-								}
+								// Escape the submitter's text; the no-answer fallback is admin-authored.
+								$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 
 								$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>(' . $index . ') ' . $show_user_answer . '</span>';
 								$question_with_answer_text .= '<span class="qsm-text-correct-option"' . qsm_answer_status_describedby( 'correct' ) . '>(' . $index . ') ' . strval( $localized_answer ) . '</span>';
@@ -1606,12 +1654,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 							foreach ( $new_array_user_answer as $show_user_answer ) {
 								$key = array_search( $qsm_norm( $show_user_answer ), $options, true );
 								if ( false !== $key ) {
-									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . htmlspecialchars_decode( $show_user_answer, ENT_QUOTES ) . '</span>';
+									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 								} else {
 									$is_any_incorrect = true;
-									if ( '' === $show_user_answer ) {
-										$show_user_answer = $quiz_options->no_answer_text;
-									}
+									$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 									$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>' . $show_user_answer . '</span>';
 								}
 							}
@@ -1620,12 +1666,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 								$key = array_search( $qsm_norm( $show_user_answer ), $options, true );
 
 								if ( false !== $key ) {
-									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . $show_user_answer . '</span>';
+									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 								} else {
 									$is_any_incorrect = true;
-									if ( '' === $show_user_answer ) {
-										$show_user_answer = $quiz_options->no_answer_text;
-									}
+									$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 									$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>' . $show_user_answer . '</span>';
 								}
 							}
@@ -1686,7 +1730,8 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 					$user_given_answer = date_i18n($preferred_date_format, strtotime($answer[1]));
 					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . $user_given_answer . '</span>';
 				} else {
-					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . preg_replace( "/[\n\r]+/", '', nl2br( htmlspecialchars_decode( $answer[1], ENT_QUOTES ) ) ) . '</span>';
+					$qsm_answer_text = qsm_is_submitter_text_question_type( $answer['question_type'] ?? 0 ) ? qsm_escape_submitted_answer( $answer[1] ) : htmlspecialchars_decode( $answer[1], ENT_QUOTES );
+					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . preg_replace( "/[\n\r]+/", '', nl2br( $qsm_answer_text ) ) . '</span>';
 					$question_with_answer_text = apply_filters( 'qsm_result_page_answer_text_with_no_answer', $question_with_answer_text, $total_answers, $questions, $answer );
 			}
 		}
@@ -1717,8 +1762,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 		}
 		$user_answer_new         = $answer[1];
 		$no_answer_question_type = array( 0, 1, 2, 3, 4, 5, 7, 10, 12, 14 );
+		$user_answer_is_typed    = qsm_is_submitter_text_question_type( $answer['question_type'] );
 		if ( in_array( intval( $answer['question_type'] ), $no_answer_question_type, true) && "" == str_replace( ', ','',$user_answer_new ) ) {
-			$user_answer_new = $quiz_options->no_answer_text;
+			$user_answer_new      = $quiz_options->no_answer_text;
+			$user_answer_is_typed = false;
 		}
 		if ( isset( $question_settings['answerEditor'] ) && 'image' === $question_settings['answerEditor'] && '' !== $user_answer_new ) {
 			$size_style = '';
@@ -1758,6 +1805,9 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 			} else {
 				$mlw_question_answer_display = str_replace( '%USER_ANSWER%', $open_span_tag . '<img src="' . esc_url( $image_url ) . '"  style="' . esc_attr( $size_style ) . '"/>' . $close_span_with_br . $caption, $mlw_question_answer_display );
 			}
+		} elseif ( $user_answer_is_typed ) {
+			// Submitter-typed text is escaped and never passed to do_shortcode().
+			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( qsm_escape_submitted_answer( $user_answer_new ) ) . $close_span_with_br, $mlw_question_answer_display );
 		} elseif ( 5 == $answer['question_type'] || 3 == $answer['question_type'] ) {
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( htmlspecialchars_decode( $user_answer_new, ENT_QUOTES ) ) . $close_span_with_br, $mlw_question_answer_display );
 		} else {
