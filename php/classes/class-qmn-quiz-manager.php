@@ -303,7 +303,13 @@ class QMNQuizManager {
 					);
 				}
 
-				$data = maybe_unserialize( $data );
+				// Never instantiate objects from the stored log. New rows are plain
+				// arrays; legacy rows may be a (possibly length-shifted) serialized
+				// string, so decode with object instantiation disabled.
+				if ( is_string( $data ) && is_serialized( $data ) ) {
+					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
+					$data = unserialize( $data, array( 'allowed_classes' => false ) );
+				}
 
 				// Retrieve action.
 				if ( 'retrieve' === $action ) {
@@ -3180,7 +3186,11 @@ class QMNQuizManager {
 							0,
 							'error',
 							array(
-								'result_insert_data' => maybe_serialize( $insert_data ),
+								// Store the raw array so WordPress serializes it exactly once.
+								// Pre-serializing here caused a double-serialize in update_metadata()
+								// whose wp_unslash() shifted the embedded length prefixes, enabling
+								// PHP object injection when the log was unserialized on read.
+								'result_insert_data' => $insert_data,
 							)
 						);
 						$mlwQuizMasterNext->audit_manager->new_audit( 'Submit Quiz by ' . $qmn_array_for_variables['user_name'] . ' - ' . $qmn_array_for_variables['user_ip'], $qmn_array_for_variables['quiz_id'], wp_json_encode( $qmn_array_for_variables, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) );

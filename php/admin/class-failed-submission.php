@@ -118,7 +118,13 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 						continue;
 					}
 
-					$data = maybe_unserialize( $data );
+					// Never instantiate objects from the stored log. New rows are plain
+					// arrays; legacy rows may be a (possibly length-shifted) serialized
+					// string, so decode with object instantiation disabled.
+					if ( is_string( $data ) && is_serialized( $data ) ) {
+						// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
+						$data = unserialize( $data, array( 'allowed_classes' => false ) );
+					}
 					if ( ! is_array( $data ) || ( 'processed' === $this->current_tab && empty( $data['processed'] ) ) || ( 'retrieve' === $this->current_tab && ! empty( $data['processed'] ) ) || empty( $data['qmn_array_for_variables'] ) ) {
 						continue;
 					}
