@@ -309,6 +309,8 @@ class QMNQuizManager {
 				if ( is_string( $data ) && is_serialized( $data ) ) {
 					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
 					$data = unserialize( $data, array( 'allowed_classes' => false ) );
+				} else {
+					$data = maybe_unserialize( $data );
 				}
 
 				// Retrieve action.

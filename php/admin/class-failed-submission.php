@@ -124,6 +124,8 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 					if ( is_string( $data ) && is_serialized( $data ) ) {
 						// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
 						$data = unserialize( $data, array( 'allowed_classes' => false ) );
+					} else {
+						$data = maybe_unserialize( $data );
 					}
 					if ( ! is_array( $data ) || ( 'processed' === $this->current_tab && empty( $data['processed'] ) ) || ( 'retrieve' === $this->current_tab && ! empty( $data['processed'] ) ) || empty( $data['qmn_array_for_variables'] ) ) {
 						continue;
