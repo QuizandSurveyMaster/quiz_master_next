@@ -1767,7 +1767,7 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 			$user_answer_new      = $quiz_options->no_answer_text;
 			$user_answer_is_typed = false;
 		}
-		if ( isset( $question_settings['answerEditor'] ) && 'image' === $question_settings['answerEditor'] && '' !== $user_answer_new ) {
+		if ( ! $user_answer_is_typed && isset( $question_settings['answerEditor'] ) && 'image' === $question_settings['answerEditor'] && '' !== $user_answer_new ) {
 			$size_style = '';
 
 			if ( ! empty($question_settings['image_size-width']) ) {
@@ -1806,7 +1806,7 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 				$mlw_question_answer_display = str_replace( '%USER_ANSWER%', $open_span_tag . '<img src="' . esc_url( $image_url ) . '"  style="' . esc_attr( $size_style ) . '"/>' . $close_span_with_br . $caption, $mlw_question_answer_display );
 			}
 		} elseif ( $user_answer_is_typed ) {
-			// Submitter-typed text is escaped and never passed to do_shortcode().
+			// Submitter-typed text: esc_html() plus bracket encoding, so it cannot form a tag, an attribute or a shortcode when this output later runs through do_shortcode() (further down this function and on the results page).
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( qsm_escape_submitted_answer( $user_answer_new ) ) . $close_span_with_br, $mlw_question_answer_display );
 		} elseif ( 5 == $answer['question_type'] || 3 == $answer['question_type'] ) {
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( htmlspecialchars_decode( $user_answer_new, ENT_QUOTES ) ) . $close_span_with_br, $mlw_question_answer_display );
