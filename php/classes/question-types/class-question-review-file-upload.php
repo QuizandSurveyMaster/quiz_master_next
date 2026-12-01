@@ -58,19 +58,33 @@ class QSM_Question_Review_File_Upload extends QSM_Question_Review {
 					$do_error_message = __( 'File is too large. File must be less than ', 'quiz-master-next' ) . $file_upload_limit . ' MB';
 				}
 	
-				$uploaded_file['name'] = 'qsmfileupload_' . uniqid() . '_' . str_replace( '-', '_', $file_name );
+				// Keep the submitter's original name only for display; the stored
+				// file gets an unguessable name so it cannot be reached by URL.
+				$original_name         = $file_name;
+				$extension             = pathinfo( $file_name, PATHINFO_EXTENSION );
+				$uploaded_file['name'] = 'qsmfileupload_' . wp_generate_password( 32, false ) . ( $extension ? '.' . strtolower( $extension ) : '' );
 				$upload_overrides      = array(
 					'test_form' => false,
 				);
-				$movefile              = wp_handle_upload( $uploaded_file, $upload_overrides );
+				// Write quiz uploads into the protected qsm-quiz-uploads folder
+				// (deny direct access) instead of the public uploads tree.
+				if ( function_exists( 'qsm_quiz_uploads_dir' ) ) {
+					qsm_quiz_uploads_dir();
+					add_filter( 'upload_dir', 'qsm_quiz_upload_dir_filter' );
+				}
+				$movefile = wp_handle_upload( $uploaded_file, $upload_overrides );
+				if ( function_exists( 'qsm_quiz_upload_dir_filter' ) ) {
+					remove_filter( 'upload_dir', 'qsm_quiz_upload_dir_filter' );
+				}
 				if ( $movefile && ! isset( $movefile['error'] ) ) {
-					// Prepare an array of post data for the attachment.
+					// Prepare an array of post data for the attachment. "private"
+					// (not "inherit") keeps it off the public media REST route.
 					$attachment = array(
 						'guid'           => $movefile['url'],
 						'post_mime_type' => $movefile['type'],
 						'post_title'     => preg_replace( '/\\.[^.]+$/', '', basename( $uploaded_file['name'] ) ),
 						'post_content'   => '',
-						'post_status'    => 'inherit',
+						'post_status'    => 'private',
 					);
 					// Insert the attachment.
 					$attach_id = wp_insert_attachment( $attachment, $movefile['file'], 0 );
@@ -78,6 +92,7 @@ class QSM_Question_Review_File_Upload extends QSM_Question_Review {
 						include_once ABSPATH . 'wp-admin/includes/image.php';
 						$attach_data = wp_generate_attachment_metadata( $attach_id, $movefile['file'] );
 						wp_update_attachment_metadata( $attach_id, $attach_data );
+						update_post_meta( $attach_id, '_qsm_original_filename', $original_name );
 						$user_answer_key                       = 'file_id';
 						$user_answer_value                     = $attach_id;
 					} else {

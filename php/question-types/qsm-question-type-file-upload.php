@@ -64,7 +64,16 @@ function qmn_file_upload_review( $id, $question, $answers ) {
 	$user_text_array     = $current_question->get_user_answer();
 	$file_url            = (isset( $user_text_array['url'] ) && ! empty( $user_text_array['url'] )) ? $user_text_array['url'] : false;
 	if ( isset( $user_text_array['file_id'] ) && ! empty( $user_text_array['file_id'] ) ) {
-		$file_url = wp_get_attachment_url( $user_text_array['file_id'] );
+		$file_id = absint( $user_text_array['file_id'] );
+		if ( function_exists( 'qsm_quiz_file_download_url' ) ) {
+			// Serve through the gated handler. A user who can view results is
+			// authorized by capability; the submitter viewing their own result
+			// gets a short-lived signed token so only they can open their file.
+			$needs_token = function_exists( 'qsm_can_view_quiz_uploads' ) ? ! qsm_can_view_quiz_uploads() : true;
+			$file_url    = qsm_quiz_file_download_url( $file_id, $needs_token );
+		} else {
+			$file_url = wp_get_attachment_url( $file_id );
+		}
 	}
 	$correct_text_array              = $current_question->get_correct_answer();
 	$return_array['user_text']       = ($file_url) ? '<a target="_blank" href="' . $file_url . '">' . __( 'Click here to view', 'quiz-master-next' ) . '</a>' : __( 'No file uploaded', 'quiz-master-next' );
