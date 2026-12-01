@@ -70,25 +70,6 @@ class QSM_File_Upload_Security {
 	}
 
 	/**
-	 * Global setting qmn-settings['hide_file_uploads']; on unless explicitly saved off.
-	 *
-	 * @return bool
-	 */
-	public static function protection_enabled() {
-		$settings = (array) get_option( 'qmn-settings' );
-		return '1' === (string) ( isset( $settings['hide_file_uploads'] ) ? $settings['hide_file_uploads'] : '1' );
-	}
-
-	/**
-	 * Whether QSM uploads must be hidden from the current request.
-	 *
-	 * @return bool
-	 */
-	private static function should_hide() {
-		return self::protection_enabled() && ! self::can_view();
-	}
-
-	/**
 	 * Whether an attachment is a QSM File Upload submission.
 	 *
 	 * @param WP_Post|int $post Attachment post or id.
@@ -113,7 +94,7 @@ class QSM_File_Upload_Security {
 	 * @return array
 	 */
 	public static function flag_attachment_query( $args ) {
-		if ( self::should_hide() ) {
+		if ( ! self::can_view() ) {
 			$args[ self::QUERY_FLAG ] = true;
 		}
 		return $args;
@@ -144,7 +125,7 @@ class QSM_File_Upload_Security {
 	 * @return WP_REST_Response
 	 */
 	public static function strip_rest_attachment( $response, $post ) {
-		if ( self::is_quiz_upload( $post ) && self::should_hide() ) {
+		if ( self::is_quiz_upload( $post ) && ! self::can_view() ) {
 			$data = $response->get_data();
 			unset( $data['guid'], $data['source_url'], $data['media_details'] );
 			if ( isset( $data['description']['rendered'] ) ) {
