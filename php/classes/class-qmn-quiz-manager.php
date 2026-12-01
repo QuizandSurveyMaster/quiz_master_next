@@ -306,20 +306,16 @@ class QMNQuizManager {
 				// Never instantiate objects from the stored log. New rows are plain
 				// arrays; legacy rows may be a (possibly length-shifted) serialized
 				// string, so decode with object instantiation disabled.
-				if ( is_string( $data ) && is_serialized( $data ) ) {
-					// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
-					$data = unserialize( $data, array( 'allowed_classes' => false ) );
-				} else {
-					$data = maybe_unserialize( $data );
-				}
+				$data = qsm_unserialize_no_objects( $data );
 
 				// Retrieve action.
 				if ( 'retrieve' === $action ) {
 					$res = $this->add_quiz_results( $data, 'resubmit' );
 					if ( false !== $res ) {
 						$data['processed'] = 1;
-						// Mark submission processed.
-						update_post_meta( $postID, $this->meta_key, maybe_serialize( $data ) );
+						// Mark submission processed. Store the raw array so WordPress
+						// serializes it exactly once (no double-serialize length-shift).
+						update_post_meta( $postID, $this->meta_key, $data );
 
 						// return success message.
 						wp_send_json_success(
