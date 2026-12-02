@@ -320,14 +320,33 @@ class QMNQuizManager {
 				// string, so decode with object instantiation disabled.
 				$data = qsm_unserialize_no_objects( $data );
 
+				// A legitimate log never contains objects. An inert __PHP_Incomplete_Class
+				// re-serializes to the original class name, so resubmitting it would plant
+				// the payload in mlw_results.quiz_results. Reject such rows outright.
+				if ( ! is_array( $data ) || qsm_value_has_object( $data ) ) {
+					wp_send_json_error(
+						array(
+							'status'  => 'error',
+							'message' => __( 'Invalid submission data.', 'quiz-master-next' ),
+						)
+					);
+				}
+
 				// Retrieve action.
 				if ( 'retrieve' === $action ) {
+					// The stored unique_id is the public ?result_id= token; never trust a
+					// legacy value that is not a uniqid() token.
+					if ( empty( $data['unique_id'] ) || ! is_string( $data['unique_id'] ) || ! preg_match( '/^[a-f0-9]{13,32}$/D', $data['unique_id'] ) ) {
+						$data['unique_id'] = uniqid();
+					}
 					$res = $this->add_quiz_results( $data, 'resubmit' );
 					if ( false !== $res ) {
 						$data['processed'] = 1;
 						// Mark submission processed. Store the raw array so WordPress
-						// serializes it exactly once (no double-serialize length-shift).
-						update_post_meta( $postID, $this->meta_key, $data );
+						// serializes it exactly once (no double-serialize length-shift);
+						// wp_slash() offsets update_metadata()'s wp_unslash() so backslashes
+						// in answers survive.
+						update_post_meta( $postID, $this->meta_key, wp_slash( $data ) );
 
 						// return success message.
 						wp_send_json_success(
@@ -3204,7 +3223,8 @@ class QMNQuizManager {
 								// Pre-serializing here caused a double-serialize in update_metadata()
 								// whose wp_unslash() shifted the embedded length prefixes, enabling
 								// PHP object injection when the log was unserialized on read.
-								'result_insert_data' => $insert_data,
+								// wp_slash() offsets that wp_unslash() so backslashes survive.
+								'result_insert_data' => wp_slash( $insert_data ),
 							)
 						);
 						$mlwQuizMasterNext->audit_manager->new_audit( 'Submit Quiz by ' . $qmn_array_for_variables['user_name'] . ' - ' . $qmn_array_for_variables['user_ip'], $qmn_array_for_variables['quiz_id'], wp_json_encode( $qmn_array_for_variables, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) );
