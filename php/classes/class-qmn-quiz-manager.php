@@ -279,6 +279,18 @@ class QMNQuizManager {
 			);
 		}
 
+		// Match the capability that gates the Failed Submission admin page; the nonce alone
+		// is not an authorization check.
+		if ( ! current_user_can( 'delete_others_qsm_quizzes' ) ) {
+			wp_send_json_error(
+				array(
+					'status'  => 'error',
+					'message' => __( 'You do not have permission to perform this action.', 'quiz-master-next' ),
+				),
+				403
+			);
+		}
+
 		$post_ids = is_array( $_POST['post_id'] ) ? array_map( 'sanitize_key', wp_unslash( $_POST['post_id'] ) ) : array( sanitize_key( wp_unslash( $_POST['post_id'] ) ) );
 		$action   = wp_unslash( sanitize_key( $_POST['quiz_action'] ) );
 		if ( ! empty( $post_ids ) ) {
@@ -3046,9 +3058,13 @@ class QMNQuizManager {
 			$qmn_array_for_variables['comments'] = $this->check_comment_section( $qmn_quiz_options, $qmn_array_for_variables );
 			$result_display                      = apply_filters( 'qmn_after_check_comments', $result_display, $qmn_quiz_options, $qmn_array_for_variables );
 			$unique_id                           = ! empty( $_REQUEST['qsm_unique_key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['qsm_unique_key'] ) ) : uniqid();
-			// Security: never persist shortcode delimiters in a unique_id — it is rendered via
-			// do_shortcode() on the public result page (CVE-2026-103917). uniqid() has none.
-			$unique_id                           = str_replace( array( '[', ']' ), '', $unique_id );
+			// Security: every legitimate key is a uniqid() hex token. Anything else (shortcode
+			// delimiters rendered via do_shortcode() on the public result page, CVE-2026-103917;
+			// serialized payloads; keys longer than the varchar(100) column that force a failed
+			// insert into the failed-submission log) is discarded for a fresh server-side token.
+			if ( ! preg_match( '/^[a-f0-9]{13,32}$/D', $unique_id ) ) {
+				$unique_id = uniqid();
+			}
 			$results_id                          = 0;
 			// Creates our results array.
 			$results_array = array(
