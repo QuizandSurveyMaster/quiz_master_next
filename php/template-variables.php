@@ -2110,19 +2110,38 @@ function qsm_unserialize_no_objects( $value ) {
  * class name. Callers that write decoded untrusted data back to storage must
  * reject (or strip) such values first.
  *
+ * Also descends into string values that are themselves serialized: a decoded
+ * payload can carry a nested serialized-object STRING that survives untouched
+ * and is instantiated later by a downstream maybe_unserialize() (second-order
+ * injection). The $depth cap fails closed on abnormally deep or self-referential
+ * ("R:") structures, which would otherwise recurse into a fatal.
+ *
  * @since 11.3.4
  * @param mixed $value Value to inspect.
+ * @param int   $depth Internal recursion guard; do not pass from callers.
  * @return bool
  */
-function qsm_value_has_object( $value ) {
+function qsm_value_has_object( $value, $depth = 0 ) {
+	if ( $depth > 64 ) {
+		// Abnormally deep or self-referential payload — treat as unsafe rather than recurse into a fatal.
+		return true;
+	}
 	if ( is_object( $value ) ) {
 		return true;
 	}
 	if ( is_array( $value ) ) {
 		foreach ( $value as $item ) {
-			if ( qsm_value_has_object( $item ) ) {
+			if ( qsm_value_has_object( $item, $depth + 1 ) ) {
 				return true;
 			}
+		}
+		return false;
+	}
+	if ( is_string( $value ) && is_serialized( $value ) ) {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize,WordPress.PHP.NoSilencedErrors.Discouraged -- allowed_classes:false inspects without instantiating
+		$decoded = @unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+		if ( is_array( $decoded ) || is_object( $decoded ) ) {
+			return qsm_value_has_object( $decoded, $depth + 1 );
 		}
 	}
 	return false;
