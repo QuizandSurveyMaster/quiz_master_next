@@ -233,6 +233,70 @@ class QSM_File_Upload_Security {
 	}
 
 	/* ------------------------------------------------------------------ *
+	 * Cleanup when results are deleted
+	 * ------------------------------------------------------------------ */
+
+	/**
+	 * Permanently delete the File Upload files attached to quiz results.
+	 *
+	 * Call this from every code path that deletes (or trashes) a result, with
+	 * the rows read BEFORE they are removed from the database. Only QSM uploads
+	 * are deleted, so a tampered file_id cannot remove other media.
+	 *
+	 * @param array $rows mlw_results rows (objects or arrays).
+	 * @return int Number of files deleted.
+	 */
+	public static function delete_result_files( $rows ) {
+		global $mlwQuizMasterNext;
+		$deleted = 0;
+		foreach ( (array) $rows as $row ) {
+			$row = (object) $row;
+			if ( empty( $row->result_id ) ) {
+				continue;
+			}
+			if ( $mlwQuizMasterNext->pluginHelper->is_new_format_result( $row ) ) {
+				$results = $mlwQuizMasterNext->pluginHelper->get_formated_result_data( $row->result_id );
+			} else {
+				$results = maybe_unserialize( $row->quiz_results );
+			}
+			if ( empty( $results[1] ) || ! is_array( $results[1] ) ) {
+				continue;
+			}
+			foreach ( $results[1] as $answer ) {
+				if ( ! is_array( $answer ) || ! isset( $answer['question_type'] ) || 11 !== intval( $answer['question_type'] ) ) {
+					continue;
+				}
+				$file_id = isset( $answer['user_answer']['file_id'] ) ? absint( $answer['user_answer']['file_id'] ) : 0;
+				if ( $file_id && self::is_quiz_upload( $file_id ) && wp_delete_attachment( $file_id, true ) ) {
+					$deleted++;
+				}
+			}
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Delete the File Upload files of the given result ids.
+	 *
+	 * @param int[] $result_ids Result ids.
+	 * @return int Number of files deleted.
+	 */
+	public static function delete_files_for_result_ids( $result_ids ) {
+		global $wpdb;
+		$result_ids = array_filter( array_map( 'absint', (array) $result_ids ) );
+		if ( empty( $result_ids ) ) {
+			return 0;
+		}
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$wpdb->prefix}mlw_results WHERE result_id IN (" . implode( ',', array_fill( 0, count( $result_ids ), '%d' ) ) . ')', // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+				$result_ids
+			)
+		);
+		return self::delete_result_files( $rows );
+	}
+
+	/* ------------------------------------------------------------------ *
 	 * Gated delivery
 	 * ------------------------------------------------------------------ */
 
