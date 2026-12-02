@@ -287,7 +287,7 @@ jQuery(function ($) {
     });
 
     window.addEventListener('popstate', function () {
-        let view = new URL(window.location.href).searchParams.get('view') || 'custom';
+        let view = new URL(window.location.href).searchParams.get('view') || (qsm_admin_new_quiz && qsm_admin_new_quiz.default_view) || 'custom';
         QSMAdminDashboard.showView(view, false);
     });
 
