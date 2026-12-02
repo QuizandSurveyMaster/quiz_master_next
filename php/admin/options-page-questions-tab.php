@@ -1412,6 +1412,17 @@ function qsm_dashboard_delete_result() {
 	$result_id = isset( $_POST['result_id'] ) ? intval( $_POST['result_id'] ) : 0;
 	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wp_rest' ) && $result_id && current_user_can( 'administrator' ) ) {
 		global $wpdb;
+		// Remove any File Upload submissions attached to this result first, so the
+		// stored files are not orphaned (matches the Results-page delete handler).
+		if ( ! function_exists( 'qsm_delete_results_attachments' ) ) {
+			include_once dirname( __FILE__ ) . '/admin-results-page.php';
+		}
+		if ( function_exists( 'qsm_delete_results_attachments' ) ) {
+			$rows_before_update = $wpdb->get_results(
+				$wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mlw_results WHERE result_id = %d", $result_id )
+			);
+			qsm_delete_results_attachments( $rows_before_update );
+		}
 		$wpdb->update(
 			$wpdb->prefix . 'mlw_results',
 			array(
