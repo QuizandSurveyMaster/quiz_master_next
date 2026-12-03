@@ -329,19 +329,29 @@
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus { box-shadow: none; }
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; }
-/* Save as Template popover: sits under its button and keeps normal text inside the button. */
-.qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-pop { left: auto; right: 0; top: calc(100% + 8px); width: 340px; max-width: min(340px, calc(100vw - 48px)); padding: 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font-size: 13px; font-weight: 400; text-align: left; white-space: normal; cursor: default; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-title { margin: 0 0 10px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-opts { gap: 20px; margin-bottom: 10px; }
-/* Field on its own line (the Replace dropdown is 300px wide), Save under it on the right. */
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row > div:last-child { display: flex; justify-content: flex-end; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field { flex: 1 1 auto; min-width: 0; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-input.qsm-insert-page-template-title { width: 100%; min-width: 0; min-height: var(--qsm-control-h-sm); }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select { max-width: 100%; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg { margin: 8px 0 0; padding: 7px 10px; border-radius: var(--qsm-radius); background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12.5px; font-weight: 600; }
+/* Save as Template popover (kit card): heading, New / Replace as a segmented control, the labelled field,
+ * Cancel / Save in a footer bar. It sits under its button and keeps normal text inside the button. */
+.qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-pop { left: auto; right: 0; top: calc(100% + 8px); z-index: 1000; width: 380px; max-width: min(380px, calc(100vw - 48px)); padding: 0; overflow: visible; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font-size: 13px; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; cursor: default; }
+/* Caret under the Save as Template button (replaces qsm-admin.css's, which sits on the old field). */
+.qsm-ui .qsm-ui-tmpl-pop::before { content: ""; position: absolute; top: -7px; right: 80px; width: 12px; height: 12px; border-top: 1px solid var(--qsm-line); border-left: 1px solid var(--qsm-line); background: #fff; transform: rotate(45deg); }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::before, .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::after { content: none; }
+.qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-head, .qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-body { margin: 0; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-title { margin: 0; color: var(--qsm-ink); font-size: 15px; font-weight: 700; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-sub { margin: 2px 0 0; color: var(--qsm-muted); font-size: 12.5px; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-body { display: grid; gap: 14px; padding: 14px 16px 16px; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-segmented.qsm-ui-tmpl-pop-opts { display: flex; margin: 0; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-segmented.qsm-ui-tmpl-pop-opts label { flex: 1 1 0; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-segmented.qsm-ui-tmpl-pop-opts span { justify-content: center; width: 100%; box-sizing: border-box; padding: 7px 10px; white-space: nowrap; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row { display: block; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field { min-width: 0; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-label { display: block; margin: 0 0 6px; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-input.qsm-insert-page-template-title { width: 100%; min-width: 0; max-width: none; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select { width: 100%; max-width: 100%; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg { margin: 10px 0 0; padding: 7px 10px; border-radius: var(--qsm-radius); background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12.5px; font-weight: 600; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg.is-error { background: var(--qsm-red-bg); color: var(--qsm-red); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg:empty { display: none; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--qsm-line-soft); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); background: var(--qsm-surface-2); }
 .qsm-ui .qsm-ui-tmpl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; position: static; margin-top: 12px; }
 .qsm-ui .qsm-ui-tmpl-foot .qsm-ui-tmpl-hint { color: var(--qsm-muted); font-size: 13px; }
 

@@ -2683,6 +2683,30 @@ var QSMContact;
                     $(this).find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
                 }
             });
+            // Kit popover: the Replace dropdown in the kit Select2 look, the field label follows New / Replace, Cancel closes.
+            $('.qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select').each(function () {
+                let $select = $(this);
+                if (!window.QSMAdminUI || !QSMAdminUI.select2 || !$select.data('select2')) {
+                    return;
+                }
+                $select.select2('destroy');
+                QSMAdminUI.select2($select, { placeholder: qsm_admin_messages.select_template, allowClear: true });
+            });
+            $(document).on('change', '.qsm-ui-tmpl-pop .qsm-insert-template-action', function () {
+                let isReplace = 'replace' === $(this).val();
+                $('.qsm-ui-tmpl-pop-label').each(function () {
+                    $(this).text($(this).attr(isReplace ? 'data-replace' : 'data-new'));
+                    $(this).attr('for', isReplace ? '' : $(this).siblings('.qsm-insert-page-template-title').attr('id'));
+                });
+                $('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            });
+            $(document).on('click', '.qsm-ui-tmpl-pop-cancel', function () {
+                let $pop = $(this).closest('.qsm-ui-tmpl-pop');
+                // After the click reaches the button's anchor, which opens the popover.
+                setTimeout(function () {
+                    $pop.hide().find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+                }, 0);
+            });
             $(document).on('input change', '.qsm-ui-tmpl-pop .qsm-insert-page-template-title, .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select', function () {
                 $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
             });
