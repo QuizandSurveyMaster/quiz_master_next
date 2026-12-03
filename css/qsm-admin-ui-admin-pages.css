@@ -330,14 +330,17 @@
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus { box-shadow: none; }
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; }
 /* Save as Template popover: sits under its button and keeps normal text inside the button. */
-.qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-pop { left: auto; right: 0; top: calc(100% + 8px); width: 320px; max-width: min(320px, calc(100vw - 48px)); padding: 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font-size: 13px; font-weight: 400; text-align: left; white-space: normal; cursor: default; }
+.qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-pop { left: auto; right: 0; top: calc(100% + 8px); width: 340px; max-width: min(340px, calc(100vw - 48px)); padding: 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font-size: 13px; font-weight: 400; text-align: left; white-space: normal; cursor: default; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-title { margin: 0 0 10px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-opts { gap: 20px; margin-bottom: 10px; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row { display: flex; align-items: flex-start; gap: 8px; }
+/* Field on its own line (the Replace dropdown is 300px wide), Save under it on the right. */
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-row > div:last-child { display: flex; justify-content: flex-end; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field { flex: 1 1 auto; min-width: 0; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-input.qsm-insert-page-template-title { width: 100%; min-width: 0; min-height: var(--qsm-control-h-sm); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select { max-width: 100%; }
-.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg { margin: 6px 0 0; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg { margin: 8px 0 0; padding: 7px 10px; border-radius: var(--qsm-radius); background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12.5px; font-weight: 600; }
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg.is-error { background: var(--qsm-red-bg); color: var(--qsm-red); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg:empty { display: none; }
 .qsm-ui .qsm-ui-tmpl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; position: static; margin-top: 12px; }
 .qsm-ui .qsm-ui-tmpl-foot .qsm-ui-tmpl-hint { color: var(--qsm-muted); font-size: 13px; }

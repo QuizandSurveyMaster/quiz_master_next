@@ -2671,6 +2671,22 @@ var QSMContact;
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('email');
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('result');
 
+            // Save as Template: the result also shows inside the open popover, next to the field it is about
+            // (the toast alone appears in the page corner, away from the popover).
+            const qsmTmplPageAlert = QSMAdmin.displayAlert;
+            QSMAdmin.displayAlert = function (message, type = 'success') {
+                qsmTmplPageAlert.apply(this, arguments);
+                $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', 'error' === type);
+            };
+            $(document).on('click', '.qsm-ui-tmpl-save', function (e) {
+                if (!$(e.target).closest('.qsm-ui-tmpl-pop').length) {
+                    $(this).find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+                }
+            });
+            $(document).on('input change', '.qsm-ui-tmpl-pop .qsm-insert-page-template-title, .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select', function () {
+                $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            });
+
             // Kit template popups: the preview is its own view (tabs hidden, "Use this template" in the footer);
             // the tabs, Back and reopening the popup always return to the list.
             function qsmTmplPopupList($popup) {
