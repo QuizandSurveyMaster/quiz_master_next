@@ -346,13 +346,14 @@
  * Global Settings only; the quiz editor keeps the legacy popups. qsm-admin.css styles these popups by id
  * (75vw panels, 250px cards), so :not(#qsm-ui-none) gives the kit rules id weight.
  */
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__container { display: flex; flex-direction: column; width: min(1180px, calc(100vw - 32px)); max-width: none; height: min(860px, calc(100vh - 48px)); max-height: none; overflow: hidden; }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px 14px 22px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__container { display: flex; flex-direction: column; width: min(1280px, calc(100vw - 32px)); max-width: none; height: calc(100vh - 48px); max-height: none; margin: 0; overflow: hidden; border-radius: var(--qsm-radius-lg); }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__overlay { z-index: 100000; display: flex; align-items: center; justify-content: center; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 0; padding: 18px 22px 16px; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header > div:last-child { flex: 1 1 auto; justify-content: flex-end; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header > div:last-child > div:first-child { margin-right: auto; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header > div:last-child > div:last-child { display: flex; align-items: center; gap: 8px; }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__title { padding: 0; color: var(--qsm-ink); font-size: 18px; font-weight: 700; white-space: nowrap; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__title { margin: 0; padding: 0; color: var(--qsm-ink); font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.3px; white-space: nowrap; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-tabs { display: inline-flex; gap: 2px; margin-left: 12px; padding: 3px; border-radius: var(--qsm-radius); background: #eef1f6; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-tabs a { display: inline-flex; align-items: center; margin: 0; padding: 7px 14px; border: 0; border-radius: 6px; color: var(--qsm-muted); font-size: 13px; font-weight: 600; text-decoration: none; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-tabs a:hover { color: var(--qsm-ink); }
@@ -360,7 +361,7 @@
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-tabs a:focus { outline: none; box-shadow: none; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-tabs a:focus-visible { box-shadow: 0 0 0 2px var(--qsm-blue-ring); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-back-icon { transform: rotate(90deg); }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__content { flex: 1 1 auto; min-height: 0; margin: 0; padding: 20px 22px; overflow-y: auto; background: var(--qsm-bg, #f6f8fb); }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__content { flex: 1 1 auto; min-height: 0; margin: 0; padding: 18px; overflow-y: auto; background: var(--qsm-bg); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-grid, .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-mine, .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview { width: auto; max-width: none; min-height: 0; }
 /* Template grid: framed screenshot (hover shows Preview), then Preview / Insert under a divider. */
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 20px; margin: 0; padding: 0; }
@@ -389,18 +390,19 @@
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview-meta[hidden] { display: none; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req-label { color: var(--qsm-muted); font-size: 12.5px; }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--qsm-line); border-radius: 999px; background: #fff; color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; text-decoration: none; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border: 1px solid var(--qsm-line); border-radius: 999px; background: var(--qsm-surface-2); color: var(--qsm-ink-2); font-size: 12px; font-weight: 600; line-height: 1.6; text-decoration: none; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req.is-active { border-color: var(--qsm-green-line); background: var(--qsm-green-bg); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req:hover { border-color: var(--qsm-blue-border); color: var(--qsm-blue-dark); }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req .qsm-ui-icon { color: var(--qsm-purple, #6d28d9); }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req.is-active .qsm-ui-icon:last-child { color: var(--qsm-green, #16a34a); }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req .qsm-ui-icon { color: var(--qsm-purple); }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-req.is-active .qsm-ui-icon:last-child { color: var(--qsm-green); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none).is-previewing .qsm-popup__title { overflow: hidden; max-width: 760px; text-overflow: ellipsis; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none).is-previewing .qsm-ui-tmpl-tabs { display: none; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-addons { display: none !important; }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none).is-previewing .qsm-popup__content { overflow: hidden; padding: 18px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none).is-previewing .qsm-popup__content { overflow: hidden; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview { height: 100%; margin: 0; padding: 0; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-stage { display: flex; align-items: flex-start; justify-content: center; box-sizing: border-box; height: 100%; margin: 0; padding: 28px; overflow-y: auto; border: 1px solid #d5dce7; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-stage-img { display: block; flex: none; width: auto; max-width: min(820px, 100%); height: auto; border-radius: var(--qsm-radius-md); box-shadow: 0 8px 24px rgba(28, 43, 75, .16); }
-.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview-foot { display: none; flex: none; align-items: center; }
+.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-preview-foot { display: none; flex: none; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; padding: 14px 22px; border-top: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none).is-previewing .qsm-ui-tmpl-preview-foot { display: flex; }
 @media screen and (max-width: 782px) {
 	.qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-popup__header { flex-wrap: wrap; }
