@@ -2671,6 +2671,33 @@ var QSMContact;
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('email');
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('result');
 
+            // Kit template popups: the preview is its own view (tabs hidden, "Use this template" in the footer);
+            // the tabs, Back and reopening the popup always return to the list.
+            function qsmTmplPopupList($popup) {
+                $popup.removeClass('is-previewing');
+                $popup.find('.qsm-ui-tmpl-preview, .qsm-preview-template-image-close').hide();
+            }
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-email-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-email-page-template-card-content, .qsm-ui-tmpl-popup .qsm-result-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-result-page-template-card-content', function () {
+                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+                let indexId = $(this).data('indexid');
+                $popup.addClass('is-previewing');
+                $popup.find('.qsm-ui-tmpl-mine').hide();
+                $popup.find('[data-qsm-tmpl-preview-use]').attr('data-indexid', indexId).data('indexid', indexId);
+                $popup.find('.qsm-popup__content').scrollTop(0);
+            });
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close, .qsm-ui-tmpl-popup .qsm-ui-tmpl-tabs a', function () {
+                qsmTmplPopupList($(this).closest('.qsm-ui-tmpl-popup'));
+            });
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close', function () {
+                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+                $popup.find('.qsm-ui-tmpl-tabs a').removeClass('active').filter('[data-tab="page"]').addClass('active');
+                $popup.find('.qsm-ui-tmpl-mine').hide();
+                $popup.find('.qsm-ui-tmpl-grid').show();
+            });
+            $(document).on('click', '.qsm-view-templates-list', function () {
+                qsmTmplPopupList($('.qsm-ui-tmpl-popup'));
+            });
+
             // Click handler for .qsm-view-templates-list
             $(document).on('click', '.qsm-view-templates-list', function() {
                 let type = $(this).data('type');
