@@ -2174,6 +2174,12 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 							}
 							?>
 						</h2>
+						<?php if ( $kit ) { ?>
+							<?php // Preview view: the template's add-ons, filled by qsm-admin.js. ?>
+							<div class="qsm-ui-tmpl-preview-meta" data-label="<?php esc_attr_e( 'Requires:', 'quiz-master-next' ); ?>" data-none="<?php esc_attr_e( 'No add-ons needed', 'quiz-master-next' ); ?>" hidden></div>
+							<span class="qsm-ui-tmpl-req-icon" hidden><?php echo QSM_Admin_UI::icon( 'bolt', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+							<span class="qsm-ui-tmpl-req-check" hidden><?php echo QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+						<?php } ?>
 					</div>
 					<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-right">
 						<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header">
@@ -2184,7 +2190,6 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 						</div>
 						<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-close">
 							<?php if ( $kit ) { ?>
-								<a style="display: none;" class="qsm-preview-template-image-close qsm-ui-btn qsm-ui-btn-sm" data-type="<?php echo esc_attr( $type ); ?>" href="javascript:void(0)"><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-tmpl-back-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Back to templates', 'quiz-master-next' ); ?></a>
 								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 							<?php } else { ?>
 								<a style="display: none;" class="qsm-preview-template-image-close button button-secondary" data-type="<?php echo esc_attr( $type ); ?>" href="javascript:void(0)"><img class="qsm-dashboard-help-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/left-arrow.png'); ?>" alt="left-arrow.png"/><?php esc_html_e( 'Back', 'quiz-master-next' ); ?></a>
@@ -2254,7 +2259,7 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 				</main>
 				<?php if ( $kit ) { ?>
 					<footer class="qsm-popup__footer qsm-ui-tmpl-preview-foot">
-						<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Close', 'quiz-master-next' ); ?></button>
+						<button type="button" class="qsm-preview-template-image-close qsm-ui-btn qsm-ui-foot-left" data-type="<?php echo esc_attr( $type ); ?>"><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-tmpl-back-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Back to templates', 'quiz-master-next' ); ?></button>
 						<button type="button" class="qsm-<?php echo esc_attr( $type ); ?>-page-template-use-button qsm-ui-btn qsm-ui-btn-primary" data-structure="default" data-indexid="" data-qsm-tmpl-preview-use><?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Use this template', 'quiz-master-next' ); ?></button>
 					</footer>
 				<?php } ?>

@@ -2676,12 +2676,49 @@ var QSMContact;
             function qsmTmplPopupList($popup) {
                 $popup.removeClass('is-previewing');
                 $popup.find('.qsm-ui-tmpl-preview, .qsm-preview-template-image-close').hide();
+                $popup.find('.qsm-ui-tmpl-preview-meta').prop('hidden', true).empty();
+                $popup.find('.qsm-popup__title').each(function () {
+                    if ($(this).attr('data-list-title')) {
+                        $(this).text($(this).attr('data-list-title'));
+                    }
+                });
+            }
+            // Preview header: the template name, then "Requires:" and the add-ons it uses (active ones ticked).
+            function qsmTmplPreviewHeader($popup, indexId) {
+                let data = $popup.is('#qsm-email-page-templates') ? window.qsmDefaultEmailsObject : window.qsmDefaultResultsObject;
+                let tmpl = data && data.script_tmpl ? data.script_tmpl[indexId] : null;
+                let $title = $popup.find('.qsm-popup__title');
+                let $meta = $popup.find('.qsm-ui-tmpl-preview-meta').empty();
+                if (!$title.attr('data-list-title')) {
+                    $title.attr('data-list-title', $title.text().trim());
+                }
+                if (tmpl && tmpl.template_name) {
+                    $title.text(tmpl.template_name);
+                }
+                let ids = tmpl && tmpl.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
+                let deps = (data && data.dependency ? data.dependency : []).filter(dep => ids.includes(Number(dep.id)));
+                if (deps.length) {
+                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-label')));
+                    deps.forEach(function (dep) {
+                        let active = 'activated' === dep.status;
+                        let $chip = $('<a>').addClass('qsm-ui-tmpl-req').toggleClass('is-active', active).attr({ href: dep.link, target: '_blank', rel: 'noopener noreferrer' });
+                        $chip.append($popup.find('.qsm-ui-tmpl-req-icon').html()).append($('<span>').text(dep.name));
+                        if (active) {
+                            $chip.append($popup.find('.qsm-ui-tmpl-req-check').html());
+                        }
+                        $meta.append($chip);
+                    });
+                } else {
+                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-none')));
+                }
+                $meta.prop('hidden', false);
             }
             $(document).on('click', '.qsm-ui-tmpl-popup .qsm-email-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-email-page-template-card-content, .qsm-ui-tmpl-popup .qsm-result-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-result-page-template-card-content', function () {
                 let $popup = $(this).closest('.qsm-ui-tmpl-popup');
                 let indexId = $(this).data('indexid');
                 $popup.addClass('is-previewing');
                 $popup.find('.qsm-ui-tmpl-mine').hide();
+                qsmTmplPreviewHeader($popup, indexId);
                 $popup.find('[data-qsm-tmpl-preview-use]').attr('data-indexid', indexId).data('indexid', indexId);
                 $popup.find('.qsm-popup__content').scrollTop(0);
             });
