@@ -206,6 +206,9 @@ class QSM_Emails {
 		$count = count( $to_array );
 		// Prepares our subject.
 		$subject = apply_filters( 'mlw_qmn_template_variable_results_page', $subject, $response_data );
+		// The subject is plain text: decode the HTML escaping that template variables apply
+		// (submitter values, quotes, ampersands) so it reads as typed instead of showing entities.
+		$subject = html_entity_decode( $subject, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		// Prepares our content.
 		$content                               = htmlspecialchars_decode( $content, ENT_QUOTES );
 		$response_data['email_template_array'] = true;

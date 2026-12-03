@@ -39,27 +39,43 @@ if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 
 if ( ! function_exists( 'qsm_escape_submitted_answer' ) ) {
 	/**
-	 * Escape a submitter-typed answer for output into results HTML.
+	 * Render a submitter-supplied value (a typed answer, a comment or a contact
+	 * field) as inert HTML text for the results page, the admin result view and
+	 * the results emails.
 	 *
-	 * Free-text answers (Short Answer, Paragraph, Number, Date, Fill in the Blank)
-	 * come from unauthenticated input. sanitize_text_field() keeps a whitespace-led
-	 * tag such as "< span title=...>", which wp_kses_post() then rebuilds into a real
-	 * tag. On WordPress 7.x kses decodes entities inside attribute values, turning
-	 * the &#91;/&#93; from qsm_neutralize_shortcode_brackets() back into [ ], so the
-	 * results page do_shortcode() would run an attacker-built shortcode. Escaping
-	 * the answer means it can never form a tag or attribute in the first place.
+	 * The value is shown exactly as the submitter typed it, square brackets
+	 * included, but it can never become markup, a shortcode or a template variable:
 	 *
-	 * The value is decoded first so legacy rows stored with htmlspecialchars() are
-	 * not double-encoded; esc_html() keeps existing entities such as &#91;.
+	 * - Every storage encoding (htmlspecialchars(), htmlentities(), the &#91;/&#93;
+	 *   bracket encoding applied on save) is decoded first, so the text displays
+	 *   once-escaped and never as a visible "&#91;" or "&amp;#91;".
+	 * - The text is then HTML-escaped, so it cannot form a tag or attribute that
+	 *   kses could rebuild.
+	 * - "<", "[" and "%" are written as entities followed by an invisible word
+	 *   joiner (U+2060). The entity stops kses, do_shortcode() and the %VARIABLE%
+	 *   filters from matching; the word joiner keeps them from matching even after a
+	 *   later layer decodes entities (kses decodes them inside attribute values on
+	 *   WordPress 7.x, and the results email runs html_entity_decode()), because
+	 *   "<" + U+2060 cannot open a tag and "[" + U+2060 cannot open a shortcode.
 	 *
-	 * @param mixed $value Stored submitter answer.
+	 * @param mixed $value Stored submitter value.
 	 * @return string HTML-safe text.
 	 */
 	function qsm_escape_submitted_answer( $value ) {
 		if ( ! is_scalar( $value ) ) {
 			return '';
 		}
-		return qsm_neutralize_shortcode_brackets( esc_html( htmlspecialchars_decode( (string) $value, ENT_QUOTES ) ) );
+		$value = (string) $value;
+		// Older rows can be encoded more than once (e.g. htmlentities() over &#91;).
+		for ( $i = 0; $i < 3; $i++ ) {
+			$decoded = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( $decoded === $value ) {
+				break;
+			}
+			$value = $decoded;
+		}
+		$value = htmlspecialchars( $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+		return str_replace( array( '&lt;', '[', ']', '%' ), array( '&lt;&#8288;', '&#91;&#8288;', '&#93;', '&#37;&#8288;' ), $value );
 	}
 }
 
@@ -68,30 +84,32 @@ if ( ! function_exists( 'qsm_is_submitter_text_question_type' ) ) {
 	 * Whether a question type stores text the submitter typed (rather than an
 	 * admin-authored option they picked).
 	 *
-	 * 3 Short Answer, 5 Paragraph, 7 Number, 12 Date, 14 Fill in the Blank.
+	 * 3 Short Answer, 5 Paragraph, 7 Number, 12 Date, 13 Polar (the stored text is
+	 * whatever was posted), 14 Fill in the Blank.
 	 *
 	 * @param int|string $question_type Question type id.
 	 * @return bool
 	 */
 	function qsm_is_submitter_text_question_type( $question_type ) {
-		return in_array( intval( $question_type ), array( 3, 5, 7, 12, 14 ), true );
+		$types = apply_filters( 'qsm_submitter_text_question_types', array( 3, 5, 7, 12, 13, 14 ) );
+		return in_array( intval( $question_type ), array_map( 'intval', (array) $types ), true );
 	}
 }
 
 if ( ! function_exists( 'qsm_strip_and_neutralize_shortcodes' ) ) {
 	/**
-	 * Strip shortcodes from a submitter value and neutralise any surviving brackets.
+	 * Prepare a submitter value (contact field, quiz comment) for storage.
 	 *
-	 * The two steps always go together on an unauthenticated-input storage sink, so
-	 * they are kept in one place: strip_shortcodes() removes known shortcodes and
-	 * qsm_neutralize_shortcode_brackets() then encodes the brackets that the [[tag]]
-	 * escape form leaves behind. See qsm_neutralize_shortcode_brackets() for why.
+	 * Kept for backward compatibility. It used to strip_shortcodes() as well, which
+	 * deleted any bracketed text that matched a registered shortcode (e.g. a name
+	 * like "[gallery]"). Submitter text is now kept as typed and made inert where it
+	 * is rendered (qsm_escape_submitted_answer()), so this only encodes the brackets.
 	 *
 	 * @param string $value Already-sanitised submitter value.
-	 * @return string Value safe to store and later pass through do_shortcode().
+	 * @return string Value with [ and ] encoded.
 	 */
 	function qsm_strip_and_neutralize_shortcodes( $value ) {
-		return qsm_neutralize_shortcode_brackets( strip_shortcodes( $value ) );
+		return qsm_neutralize_shortcode_brackets( $value );
 	}
 }
 
@@ -101,13 +119,14 @@ if ( ! function_exists( 'qsm_sanitize_submitted_comment' ) ) {
 	 *
 	 * Mirrors the historical comment handling (textarea sanitise + htmlspecialchars)
 	 * and adds bracket neutralisation on the outside so the encoded entities are not
-	 * themselves re-encoded by htmlspecialchars().
+	 * themselves re-encoded by htmlspecialchars(). Bracketed text is kept, not
+	 * stripped; it is made inert on output by qsm_escape_submitted_answer().
 	 *
 	 * @param string $value Raw (unslashed) comment value.
 	 * @return string Value safe to store.
 	 */
 	function qsm_sanitize_submitted_comment( $value ) {
-		return qsm_neutralize_shortcode_brackets( htmlspecialchars( strip_shortcodes( sanitize_textarea_field( $value ) ), ENT_QUOTES ) );
+		return qsm_neutralize_shortcode_brackets( htmlspecialchars( sanitize_textarea_field( $value ), ENT_QUOTES ) );
 	}
 }
 
@@ -820,10 +839,7 @@ function qsm_variable_last_result( $content, $mlw_quiz_array ) {
 function mlw_qmn_variable_user_name( $content, $mlw_quiz_array ) {
 	$user_name = '';
 	if ( isset( $mlw_quiz_array['user_name'] ) ) {
-		// Decode HTML entities then escape to prevent XSS via entity injection. The decode also
-		// turns stored &#91;/&#93; back into brackets, so re-neutralise them before the results
-		// page runs do_shortcode().
-		$user_name = qsm_neutralize_shortcode_brackets( esc_html( html_entity_decode( $mlw_quiz_array['user_name'], ENT_QUOTES, 'UTF-8' ) ) );
+		$user_name = qsm_escape_submitted_answer( $mlw_quiz_array['user_name'] );
 	}
 	$content = str_replace( '%USER_NAME%', $user_name, $content );
 	return $content;
@@ -874,13 +890,13 @@ function mlw_qmn_variable_user_full_name( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_user_business( $content, $mlw_quiz_array ) {
-	$user_business = isset( $mlw_quiz_array['user_business'] ) ? esc_html( $mlw_quiz_array['user_business'] ) : '';
+	$user_business = isset( $mlw_quiz_array['user_business'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_business'] ) : '';
 	$content = str_replace( '%USER_BUSINESS%', $user_business, $content );
 	return $content;
 }
 
 function mlw_qmn_variable_user_phone( $content, $mlw_quiz_array ) {
-	$user_phone = isset( $mlw_quiz_array['user_phone'] ) ? esc_html( $mlw_quiz_array['user_phone'] ) : '';
+	$user_phone = isset( $mlw_quiz_array['user_phone'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_phone'] ) : '';
 	$content = str_replace( '%USER_PHONE%', $user_phone, $content );
 	return $content;
 }
@@ -905,7 +921,7 @@ function qsm_contact_field_variable( $content, $results_array ) {
 			$contact_index = intval( $contact_key ) - 1;
 
 			if ( isset( $results_array['contact'][ $contact_index ]['value'] ) ) {
-				$contact_value = esc_html( $results_array['contact'][ $contact_index ]['value'] );
+				$contact_value = qsm_escape_submitted_answer( $results_array['contact'][ $contact_index ]['value'] );
 				$content = str_replace( '%CONTACT_' . $contact_key . '%', $contact_value, $content );
 			} else {
 				$content = str_replace( '%CONTACT_' . $contact_key . '%', '', $content );
@@ -936,9 +952,7 @@ function qsm_all_contact_fields_variable( $content, $results ) {
 				$hasOptions = ! empty($options) ? trim($options) : "";
 
 				if ( ($isRadioOrSelect && $hasOptions) || ! $isRadioOrSelect ) {
-					// Legacy name/business/phone values are stored as sanitize_text_field() output,
-					// which can still hold a whitespace-led tag; escape so kses cannot rebuild it.
-					$return .= $results_contact['label'] . ': ' . esc_html( $results_contact['value'] ) . '<br>';
+					$return .= $results_contact['label'] . ': ' . qsm_escape_submitted_answer( $results_contact['value'] ) . '<br>';
 				}
 			}
 		}
@@ -1019,7 +1033,7 @@ function mlw_qmn_variable_question_answers( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_comments( $content, $mlw_quiz_array ) {
-	$content = str_replace( '%COMMENT_SECTION%', ( isset( $mlw_quiz_array['comments'] ) ? $mlw_quiz_array['comments'] : '' ), $content );
+	$content = str_replace( '%COMMENT_SECTION%', ( isset( $mlw_quiz_array['comments'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['comments'] ) : '' ), $content );
 	return $content;
 }
 
@@ -1558,11 +1572,13 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 			if ( $total_answers ) {
 				if ( isset( $answer['question_type'] ) && in_array( intval( $answer['question_type'] ), $question_with_text_input, true ) ) {
 					$do_show_wrong       = true;
-					$user_given_answer   = '' === $answer[1] ? $quiz_options->no_answer_text : htmlentities( $answer[1] );
-    				$user_given_answer   = str_replace( "\n" , "<br>", $user_given_answer );
-					if ( 12 == $answer['question_type'] && ! empty( $answer[1] ) && strtotime( $user_given_answer ) ) {
+					if ( '' === $answer[1] ) {
+						$user_given_answer = $quiz_options->no_answer_text;
+					} elseif ( 12 == $answer['question_type'] && strtotime( $answer[1] ) ) {
 						$preferred_date_format = isset($quiz_options->preferred_date_format) ? $quiz_options->preferred_date_format : get_option('date_format');
-						$user_given_answer = date_i18n($preferred_date_format, strtotime($user_given_answer));
+						$user_given_answer     = date_i18n( $preferred_date_format, strtotime( $answer[1] ) );
+					} else {
+						$user_given_answer = str_replace( "\n", '<br>', qsm_escape_submitted_answer( $answer[1] ) );
 					}
 					foreach ( $total_answers as $single_answer_key => $single_answer ) {
 						$current_answer_zero = trim( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $single_answer[0], 'answer-' . $single_answer[0], 'QSM Answers' ) );
@@ -1806,9 +1822,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 				$mlw_question_answer_display = str_replace( '%USER_ANSWER%', $open_span_tag . '<img src="' . esc_url( $image_url ) . '"  style="' . esc_attr( $size_style ) . '"/>' . $close_span_with_br . $caption, $mlw_question_answer_display );
 			}
 		} elseif ( $user_answer_is_typed ) {
-			// Submitter-typed text: esc_html() plus bracket encoding, so it cannot form a tag, an attribute or a shortcode when this output later runs through do_shortcode() (further down this function and on the results page).
+			// Submitter-typed text is rendered inert and never passed to do_shortcode().
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( qsm_escape_submitted_answer( $user_answer_new ) ) . $close_span_with_br, $mlw_question_answer_display );
-		} elseif ( 5 == $answer['question_type'] || 3 == $answer['question_type'] ) {
+		} elseif ( qsm_is_submitter_text_question_type( $answer['question_type'] ) ) {
+			// Typed question left unanswered: admin-authored "no answer" text.
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( htmlspecialchars_decode( $user_answer_new, ENT_QUOTES ) ) . $close_span_with_br, $mlw_question_answer_display );
 		} else {
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . do_shortcode( $user_answer_new ) . $close_span_with_br, $mlw_question_answer_display );
@@ -1838,7 +1855,7 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 	} else {
 		$mlw_question_answer_display = str_replace( '%CORRECT_ANSWER%', '' . do_shortcode( $answer_2 ) . '<br/>', $mlw_question_answer_display );
 	}
-	$answer_3                    = ! empty( $answer[3] ) ? $answer[3] : 'NA';
+	$answer_3                    = ! empty( $answer[3] ) ? qsm_escape_submitted_answer( $answer[3] ) : 'NA';
 	$mlw_question_answer_display = str_replace( '%USER_COMMENTS%', $answer_3, $mlw_question_answer_display );
 	$answer_4                    = ! empty( $qmn_questions[ $answer['id'] ] ) ? $qmn_questions[ $answer['id'] ] : '';
 	$answer_4                    = 6 == $answer['question_type'] ? "" : $answer_4 ;

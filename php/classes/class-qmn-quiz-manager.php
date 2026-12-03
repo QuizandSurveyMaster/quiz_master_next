@@ -3591,7 +3591,7 @@ class QMNQuizManager {
 							}
 							// If a comment was submitted.
 							if ( isset( $_POST[ 'mlwComment' . $question['question_id'] ] ) ) {
-								$comment = qsm_neutralize_shortcode_brackets( htmlspecialchars( strip_shortcodes( sanitize_textarea_field( wp_unslash( $_POST[ "mlwComment" . $question["question_id"] ] ) ) ), ENT_QUOTES ) );
+								$comment = qsm_sanitize_submitted_comment( wp_unslash( $_POST[ "mlwComment" . $question["question_id"] ] ) );
 							} else {
 								$comment = '';
 							}
