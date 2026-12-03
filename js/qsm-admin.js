@@ -656,9 +656,33 @@ function qsmShouldSuppressCreationAlerts() {
         $('.global_setting_system input[name="qsm-quiz-settings[system]"]:checked').trigger('change');
         jQuery(document).on('click', '.qsm-select-all-deleted-result', function () {
             $('.qsm-deleted-result-checkbox').prop('checked', $(this).prop('checked'));
+            qsmToolsSyncSelected($(this).closest('form'));
         });
         jQuery(document).on('click', '.qsm-select-all-deleted-question', function () {
             $('.qsm-deleted-question-checkbox').prop('checked', $(this).prop('checked'));
+            qsmToolsSyncSelected($(this).closest('form'));
+        });
+        jQuery(document).on('change', '.qsm-deleted-result-checkbox, .qsm-deleted-question-checkbox', function () {
+            qsmToolsSyncSelected($(this).closest('form'));
+        });
+        // Tools > Deleted Questions / Deleted Results: "N selected" next to Delete Selected, which needs a selection.
+        function qsmToolsSyncSelected($form) {
+            let $boxes = $form.find('.qsm-deleted-result-checkbox, .qsm-deleted-question-checkbox');
+            let count = $boxes.filter(':checked').length;
+            let $label = $form.find('[data-qsm-tools-selected]');
+            let all = $form.find('.qsm-select-all-deleted-result, .qsm-select-all-deleted-question').get(0);
+            if (all) {
+                all.checked = count > 0 && count === $boxes.length;
+                all.indeterminate = count > 0 && count < $boxes.length;
+            }
+            $boxes.each(function () {
+                $(this).closest('tr').toggleClass('is-selected', this.checked);
+            });
+            $label.text(String(1 === count ? $label.attr('data-one') : $label.attr('data-many')).replace('%s', count)).prop('hidden', 0 === count);
+            $form.find('.qsm-tools-delete-selected-questions, .qsm-tools-delete-selected-results').prop('disabled', 0 === count);
+        }
+        $('#qsm-tools-delete-questions-form, #qsm-tools-delete-results-form').each(function () {
+            qsmToolsSyncSelected($(this));
         });
 
         jQuery(document).on('click', '.qsm-tools-delete-all-questions, .qsm-tools-delete-selected-questions', function (e) {

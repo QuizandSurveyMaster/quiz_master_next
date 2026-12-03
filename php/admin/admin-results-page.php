@@ -434,11 +434,11 @@ function qsm_results_overview_tab_content() {
 				if ( 1 === intval( $form_type ) || 2 === intval( $form_type ) ) {
 					$values['score']['content'][] = esc_html__( 'Not Graded', 'quiz-master-next' );
 				} elseif ( 0 === intval( $mlw_quiz_info->quiz_system ) ) {
-						$values['score']['content'][] = sprintf( '%1$s %2$s %3$s %4$s %5$s', esc_html( $mlw_quiz_info->correct ), esc_html__( 'out of', 'quiz-master-next' ), esc_html( $out_of_q ), esc_html__( 'or', 'quiz-master-next' ), esc_html( $mlw_quiz_info->correct_score ) );
+						$values['score']['content'][] = sprintf( '%1$s %2$s %3$s <span class="qsm-ui-cell-sub">%4$s%%</span>', esc_html( $mlw_quiz_info->correct ), esc_html__( 'out of', 'quiz-master-next' ), esc_html( $out_of_q ), esc_html( $mlw_quiz_info->correct_score ) );
 					} elseif ( 1 === intval( $mlw_quiz_info->quiz_system ) ) {
 						$values['score']['content'][] = sprintf( '%1$s %2$s', esc_html( $mlw_quiz_info->point_score ), esc_html__( 'Points', 'quiz-master-next' ) );
 					} elseif ( 3 === intval( $mlw_quiz_info->quiz_system ) ) {
-						$values['score']['content'][] = sprintf( '%1$s %2$s %3$s %4$s %5$s <br /> %6$s %7$s', esc_html( $mlw_quiz_info->correct ), esc_html__( 'out of', 'quiz-master-next' ), esc_html( $out_of_q ), esc_html__( 'or', 'quiz-master-next' ), esc_html( $mlw_quiz_info->correct_score ), esc_html( $mlw_quiz_info->point_score ), esc_html__( 'Points', 'quiz-master-next' ) );
+						$values['score']['content'][] = sprintf( '%1$s %2$s %3$s <span class="qsm-ui-cell-sub">%4$s%% &middot; %5$s %6$s</span>', esc_html( $mlw_quiz_info->correct ), esc_html__( 'out of', 'quiz-master-next' ), esc_html( $out_of_q ), esc_html( $mlw_quiz_info->correct_score ), esc_html( $mlw_quiz_info->point_score ), esc_html__( 'Points', 'quiz-master-next' ) );
 					} else {
 						$values['score']['content'][] = esc_html__( 'Not Graded', 'quiz-master-next' );
 				}
@@ -687,7 +687,7 @@ function qsm_results_overview_tab_content() {
 											$date_time_format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 											$cell_data = '<abbr title="' . gmdate( $date_time_format, strtotime( $cell_data ) ) . '">' . gmdate( get_option( 'date_format' ), strtotime( $cell_data ) ) . '<br>' . gmdate( get_option( 'time_format' ), strtotime( $cell_data ) ) . '</abbr>';
 										}
-										echo '<td' . ( $v['hidden'] ? $hidden_attr : '' ) . '><span>' . wp_kses_post( $cell_data ) . '</span></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute, cell passed through wp_kses_post.
+										echo '<td class="qsm-ui-results-col-' . esc_attr( $k ) . '"' . ( $v['hidden'] ? $hidden_attr : '' ) . '><span>' . wp_kses_post( $cell_data ) . '</span></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute, cell passed through wp_kses_post.
 									}
 								}
 								?>

@@ -994,7 +994,7 @@ class QMNGlobalSettingsPage {
 										'qsm_default_global_option_default_template',
 										array(
 											array(
-												'title'       => __( 'Default Template', 'quiz-master-next' ),
+												'title'       => __( 'Default Templates', 'quiz-master-next' ),
 												'description' => __( 'The email and result page templates new quizzes start with.', 'quiz-master-next' ),
 												'fields'      => '*',
 												'stacked'     => true,
@@ -2098,42 +2098,56 @@ class QMNGlobalSettingsPage {
 		$object_name = ( 'email' === $type ) ? 'qsmDefaultEmailsObject' : 'qsmDefaultResultsObject';
 		wp_localize_script( 'qsm_admin_js', $object_name, $js_data );
 		?>
-		<header class="qsm-default-template-header">
-			<div class="qsm-template-btn-group">
-				<div class="qsm-actions-link-box">
-					<a href="javascript:void(0)" data-template-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-anchor" title="<?php esc_attr_e( 'Add Template', 'quiz-master-next' ); ?>" >
-						<div class="qsm-insert-template-wrap">
-							<div class="qsm-insert-template-options">
-								<label>
-									<input type="radio" name="qsm-template-action" value="new" class="qsm-insert-template-action" checked="checked">
-									<?php esc_html_e( 'New', 'quiz-master-next' ); ?>
-								</label>
-								<label>
-									<input type="radio" name="qsm-template-action" value="replace" class="qsm-insert-template-action">
-									<?php esc_html_e( 'Replace', 'quiz-master-next' ); ?>
-								</label>
-							</div>
-							<div class="qsm-insert-template-container">
-								<div class="qsm-insert-template-left">
-									<input placeholder="<?php esc_attr_e( 'Type Template name here ', 'quiz-master-next' ); ?>" type="text"  id="qsm-insert-page-template-title-<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-title">
-									<div style="display: none;" class="qsm-to-replace-page-template-wrap">
-										<select class="qsm-to-replace-page-template"></select>
+		<div class="qsm-ui-tmpl-bar">
+			<p class="qsm-ui-tmpl-desc">
+				<?php
+				if ( 'email' === $type ) {
+					esc_html_e( 'The email new quizzes send after a submission.', 'quiz-master-next' );
+				} else {
+					esc_html_e( 'The results page new quizzes show after a submission.', 'quiz-master-next' );
+				}
+				?>
+			</p>
+			<header class="qsm-default-template-header qsm-ui-tmpl-head">
+				<div class="qsm-template-btn-group qsm-ui-tmpl-btns">
+					<div class="qsm-actions-link-box qsm-ui-tmpl-actions">
+						<a href="javascript:void(0)" data-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-view-templates-list qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-change" role="button">
+							<?php echo QSM_Admin_UI::icon( 'palette', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+							<?php esc_html_e( 'Change Template', 'quiz-master-next' ); ?>
+						</a>
+						<a href="javascript:void(0)" data-template-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-anchor qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-save" role="button">
+							<?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+							<?php esc_html_e( 'Save as Template', 'quiz-master-next' ); ?>
+							<div class="qsm-insert-template-wrap qsm-ui-tmpl-pop">
+								<p class="qsm-ui-tmpl-pop-title"><?php esc_html_e( 'Save this content as a template', 'quiz-master-next' ); ?></p>
+								<div class="qsm-insert-template-options qsm-ui-tmpl-pop-opts">
+									<label>
+										<input type="radio" name="qsm-template-action" value="new" class="qsm-insert-template-action" checked="checked">
+										<?php esc_html_e( 'New', 'quiz-master-next' ); ?>
+									</label>
+									<label>
+										<input type="radio" name="qsm-template-action" value="replace" class="qsm-insert-template-action">
+										<?php esc_html_e( 'Replace', 'quiz-master-next' ); ?>
+									</label>
+								</div>
+								<div class="qsm-insert-template-container qsm-ui-tmpl-pop-row">
+									<div class="qsm-insert-template-left qsm-ui-tmpl-pop-field">
+										<input placeholder="<?php esc_attr_e( 'Type Template name here ', 'quiz-master-next' ); ?>" type="text"  id="qsm-insert-page-template-title-<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-title qsm-ui-input">
+										<div style="display: none;" class="qsm-to-replace-page-template-wrap">
+											<select class="qsm-to-replace-page-template qsm-ui-tmpl-pop-select"></select>
+										</div>
+										<p class="qsm-insert-template-response qsm-ui-tmpl-pop-msg"></p>
 									</div>
-									<p class="qsm-insert-template-response"></p>
-								</div>
-								<div class="qsm-insert-template-right">
-									<button data-id="global_<?php echo esc_attr( $type ); ?>" data-context="default" class="qsm-save-page-template-button button"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
+									<div class="qsm-insert-template-right">
+										<button data-id="global_<?php echo esc_attr( $type ); ?>" data-context="default" class="qsm-save-page-template-button qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-primary"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
+									</div>
 								</div>
 							</div>
-						</div>
-						<img class="qsm-common-svg-image-class " src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/save-3-line.svg'); ?>" alt="save-3-line.svg"/>
-					</a>
-					<a href="javascript:void(0)" data-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-view-templates-list" title="<?php esc_attr_e( 'Change Template', 'quiz-master-next' ); ?>" >
-						<img class="qsm-common-svg-image-class" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/refresh-line.svg'); ?>" alt="refresh-line.svg"/>
-					</a>
+						</a>
+					</div>
 				</div>
-			<div>
-		</header>
+			</header>
+		</div>
 		<?php
 
 		wp_editor(
@@ -2153,12 +2167,12 @@ class QMNGlobalSettingsPage {
 		);
 
 		?>
-		<div class="qsm-default-template-footer-buttons">
-			<a class="button-secondary qsm-show-all-variable-text qsm-common-button-styles" href="javascript:void(0)"><?php esc_html_e( 'Insert Template Variables', 'quiz-master-next' ); ?></a>
-			<span class="qsm-insert-template-variable-text">Or, Type /  to insert template variables</span>
+		<div class="qsm-default-template-footer-buttons qsm-ui-tmpl-foot">
+			<a class="qsm-ui-btn qsm-ui-btn-sm qsm-show-all-variable-text" href="javascript:void(0)"><?php echo QSM_Admin_UI::icon( 'var', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Insert Template Variables', 'quiz-master-next' ); ?></a>
+			<span class="qsm-insert-template-variable-text qsm-ui-tmpl-hint"><?php esc_html_e( 'Or, type / to insert template variables', 'quiz-master-next' ); ?></span>
 		</div>
 		<?php
-		qsm_result_and_email_popups_for_templates( $template_from_script, $my_templates, $type );
+		qsm_result_and_email_popups_for_templates( $template_from_script, $my_templates, $type, true );
 		qsm_result_and_email_row_templates();
 	}
 

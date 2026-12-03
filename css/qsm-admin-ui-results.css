@@ -29,3 +29,9 @@
 .qsm-ui .qsm-ui-results-table th:nth-child(2), .qsm-ui .qsm-ui-results-table td:nth-child(2) { min-width: 220px; }
 .qsm-ui .qsm-ui-results-table .qsm-ui-row-actions { flex-wrap: wrap; row-gap: 2px; }
 .qsm-ui .qsm-ui-results-table .qsm-ui-row-actions a { white-space: nowrap; }
+/* Short values stay on one line; the table scrolls sideways when the columns don't fit. */
+.qsm-ui .qsm-ui-results-table :is(td.qsm-ui-results-col-score, td.qsm-ui-results-col-time_complete, td.qsm-ui-results-col-phone, td.qsm-ui-results-col-user, td.qsm-ui-results-col-start_date, td.qsm-ui-results-col-time_taken, td.qsm-ui-results-col-ip, td.qsm-ui-results-col-email, td.qsm-ui-results-col-view_result_page) > span { white-space: nowrap; }
+.qsm-ui .qsm-ui-results-table td.qsm-ui-results-col-page_url > span { overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-results-table td.qsm-ui-results-col-page_url { min-width: 200px; }
+.qsm-ui .qsm-ui-results-table td[class*="qsm-ui-results-col-"] .qsm-ui-cell-sub { margin-top: 2px; }
+.qsm-ui .qsm-ui-results-table td abbr { text-decoration: none; }
