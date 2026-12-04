@@ -25,37 +25,36 @@ function qmn_addons_page() {
 	}
 	?>
 <div class="wrap qsm-addon-setting-wrap qsm-ui qsm-ui-addons-page">
-	<div class="qsm-ui-page-header qsm-ui-text">
-		<div>
-			<?php if ( '' !== $addon_title ) { ?>
-				<a class="qsm-ui-addons-back" href="<?php echo esc_url( admin_url( 'admin.php?page=qmn_addons' ) ); ?>"><?php esc_html_e( 'All extensions', 'quiz-master-next' ); ?></a>
-				<h1 class="qsm-ui-h1">
-					<?php
+	<?php
+		if ( '' !== $addon_title ) {
+			qsm_admin_render_page_topbar(
+				array(
 					/* translators: %s: add-on name */
-					echo esc_html( sprintf( __( 'Manage %s Addon', 'quiz-master-next' ), $addon_title ) );
-					?>
-				</h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'Settings and license for this add-on.', 'quiz-master-next' ); ?></p>
-			<?php } else { ?>
-				<h1 class="qsm-ui-h1"><?php esc_html_e( 'Extensions', 'quiz-master-next' ); ?></h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'Add features to QSM, and open the settings of the add-ons you have installed.', 'quiz-master-next' ); ?></p>
-			<?php } ?>
-		</div>
-		<?php if ( '' === $addon_title ) { ?>
-			<div class="qsm-ui-page-actions">
-				<?php
-				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-					__( 'Get a free add-on', 'quiz-master-next' ),
-					array(
-						'size' => 'sm',
-						'icon' => 'star',
-						'href' => admin_url( 'admin.php?page=qsm-free-addon' ),
-					)
-				);
-				?>
-			</div>
-		<?php } ?>
-	</div>
+					'title'      => sprintf( __( 'Manage %s Addon', 'quiz-master-next' ), $addon_title ),
+					'subtitle'   => __( 'Settings and license for this add-on.', 'quiz-master-next' ),
+					'back_url'   => admin_url( 'admin.php?page=qmn_addons' ),
+					'back_label' => __( 'All extensions', 'quiz-master-next' ),
+					'campaign'   => 'addons',
+				)
+			);
+		} else {
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'Extensions', 'quiz-master-next' ),
+					'subtitle' => __( 'Add features to QSM, and open the settings of the add-ons you have installed.', 'quiz-master-next' ),
+					'actions'  => QSM_Admin_UI::button(
+						__( 'Get a free add-on', 'quiz-master-next' ),
+						array(
+							'size' => 'sm',
+							'icon' => 'star',
+							'href' => admin_url( 'admin.php?page=qsm-free-addon' ),
+						)
+					),
+					'campaign' => 'addons',
+				)
+			);
+		}
+	?>
 	<hr class="wp-header-end">
 	<h2 class="nav-tab-wrapper" style="display: none;">
 		<?php
@@ -287,12 +286,15 @@ function qsm_display_optin_page() {
 	global $mlwQuizMasterNext;
 	?>
 <div class="wrap qsm-free-addon-wrap qsm-ui qsm-ui-free-addon-page">
-	<div class="qsm-ui-page-header qsm-ui-text">
-		<div>
-			<h1 class="qsm-ui-h1"><?php esc_html_e( 'Get Your Free Extension!', 'quiz-master-next' ); ?></h1>
-			<p class="qsm-ui-subtitle"><?php esc_html_e( 'Subscribe to the QSM newsletter and get one add-on free.', 'quiz-master-next' ); ?></p>
-		</div>
-	</div>
+	<?php
+		qsm_admin_render_page_topbar(
+			array(
+				'title'    => __( 'Get Your Free Extension!', 'quiz-master-next' ),
+				'subtitle' => __( 'Subscribe to the QSM newsletter and get one add-on free.', 'quiz-master-next' ),
+				'campaign' => 'free_addon',
+			)
+		);
+	?>
 	<hr class="wp-header-end">
 
 	<div class="qsm-free-addon-text qsm-ui-card qsm-ui-free-addon-intro"><div class="qsm-ui-card-body qsm-ui-text">

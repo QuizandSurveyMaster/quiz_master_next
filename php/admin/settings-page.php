@@ -862,12 +862,15 @@ class QMNGlobalSettingsPage {
 		);
 		?>
 		<div class="wrap qsm-ui qsm-ui-gs-page">
-			<div class="qsm-ui-page-header qsm-ui-text">
-				<div>
-					<h1 class="qsm-ui-h1"><?php esc_html_e( 'Global Settings', 'quiz-master-next' ); ?></h1>
-					<p class="qsm-ui-subtitle"><?php esc_html_e( 'Site-wide settings, and the defaults every new quiz starts with.', 'quiz-master-next' ); ?></p>
-				</div>
-			</div>
+			<?php
+				qsm_admin_render_page_topbar(
+					array(
+						'title'    => __( 'Global Settings', 'quiz-master-next' ),
+						'subtitle' => __( 'Site-wide settings, and the defaults every new quiz starts with.', 'quiz-master-next' ),
+						'campaign' => 'global_settings',
+					)
+				);
+			?>
 			<hr class="wp-header-end">
 			<nav class="qsm-ui-page-tabs-nav qsm-ui-gs-nav" aria-label="<?php esc_attr_e( 'Settings sections', 'quiz-master-next' ); ?>">
 				<div class="qsm-ui-tabs qsm-ui-page-tabs qsm-ui-gs-tabs">

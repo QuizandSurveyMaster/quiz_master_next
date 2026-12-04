@@ -24,12 +24,15 @@ function qmn_generate_stats_page() {
 	$tab_array = $mlwQuizMasterNext->pluginHelper->get_stats_tabs();
 	?>
 	<div class="wrap qsm-ui qsm-ui-stats-page">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div>
-				<h1 class="qsm-ui-h1"><?php esc_html_e( 'Quiz/Survey Statistics', 'quiz-master-next' ); ?></h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'How many quizzes and surveys were submitted over time.', 'quiz-master-next' ); ?></p>
-			</div>
-		</div>
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'Quiz/Survey Statistics', 'quiz-master-next' ),
+					'subtitle' => __( 'How many quizzes and surveys were submitted over time.', 'quiz-master-next' ),
+					'campaign' => 'stats',
+				)
+			);
+		?>
 		<hr class="wp-header-end">
 		<?php qsm_show_adverts(); ?>
 		<?php if ( count( $tab_array ) > 1 ) { ?>

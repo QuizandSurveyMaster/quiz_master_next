@@ -141,22 +141,34 @@ function qsm_render_question_bank_page() {
 	// New UI (kit): ids, field names and classes the scripts and add-ons use are unchanged.
 	?>
 	<div class="wrap qsm-question-bank-admin qsm-ui qsm-ui-qbp">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div>
-				<h1 class="qsm-ui-h1"><?php esc_html_e( 'Question Bank', 'quiz-master-next' ); ?></h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'Add, browse, search, and filter questions across all of your quizzes without leaving the dashboard.', 'quiz-master-next' ); ?></p>
-			</div>
-			<div class="qsm-ui-page-actions qsm-question-bank-actions">
-				<button type="button" class="qsm-ui-btn qsm-bulk-question-import" id="qsm-bulk-question-import">
-					<?php echo QSM_Admin_UI::icon( 'upload', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-					<?php esc_html_e( 'Bulk Upload', 'quiz-master-next' ); ?>
-				</button>
-				<button type="button" class="qsm-ui-btn qsm-ui-btn-primary qsm-question-bank-create" id="qsm-question-bank-create">
-					<?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-					<?php esc_html_e( 'Add Single Question', 'quiz-master-next' ); ?>
-				</button>
-			</div>
-		</div>
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'Question Bank', 'quiz-master-next' ),
+					'subtitle' => __( 'Add, browse, search, and filter questions across all of your quizzes without leaving the dashboard.', 'quiz-master-next' ),
+					// Same ids and classes as before: qsm-question-bank.js binds to them.
+					'actions'  => QSM_Admin_UI::button(
+						__( 'Bulk Upload', 'quiz-master-next' ),
+						array(
+							'size'  => 'sm',
+							'icon'  => 'upload',
+							'class' => 'qsm-bulk-question-import',
+							'attrs' => array( 'id' => 'qsm-bulk-question-import' ),
+						)
+					) . QSM_Admin_UI::button(
+						__( 'Add Single Question', 'quiz-master-next' ),
+						array(
+							'size'    => 'sm',
+							'variant' => 'primary',
+							'icon'    => 'plus',
+							'class'   => 'qsm-question-bank-create',
+							'attrs'   => array( 'id' => 'qsm-question-bank-create' ),
+						)
+					),
+					'campaign' => 'question_bank',
+				)
+			);
+		?>
 		<hr class="wp-header-end">
 
 		<div class="qsm-ui-card qsm-ui-qbp-card">

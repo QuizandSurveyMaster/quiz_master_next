@@ -366,12 +366,15 @@ function qsm_generate_quiz_tools() {
 	$tab_content = ob_get_clean();
 	?>
 	<div class="wrap qsm-tools-page-wrapper qsm-ui">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div>
-				<h1 class="qsm-ui-h1"><?php esc_html_e( 'QSM Tools', 'quiz-master-next' ); ?></h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'Review the audit trail, restore or permanently remove deleted items, and migrate the database.', 'quiz-master-next' ); ?></p>
-			</div>
-		</div>
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'QSM Tools', 'quiz-master-next' ),
+					'subtitle' => __( 'Review the audit trail, restore or permanently remove deleted items, and migrate the database.', 'quiz-master-next' ),
+					'campaign' => 'tools',
+				)
+			);
+		?>
 		<hr class="wp-header-end">
 		<nav class="qsm-ui-page-tabs-nav" aria-label="<?php esc_attr_e( 'Tools', 'quiz-master-next' ); ?>">
 			<div class="qsm-ui-tabs qsm-ui-page-tabs">

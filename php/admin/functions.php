@@ -2726,3 +2726,72 @@ function qsm_show_legacy_fallback_notice() {
     <?php
 }
 add_action( 'admin_notices', 'qsm_show_legacy_fallback_notice' );
+
+/**
+ * Top bar of a QSM admin page (New UI), the same as the Dashboard's: QSM logo, page title, version,
+ * the page's own buttons and the Help menu. A full-width white bar at the top of the page.
+ *
+ * Its styles are in qsm-admin-ui.css, so any page that loads the kit can use it.
+ *
+ * @since 11.4.0
+ *
+ * @param array $args {
+ *     @type string $title      Page title (the page's h1).
+ *     @type string $title_id   Optional id for the h1, for pages whose heading has one.
+ *     @type string $subtitle   Optional line under the bar describing the page.
+ *     @type string $back_url   Optional link above the title back to a parent page.
+ *     @type string $back_label Its text.
+ *     @type string $actions    Buttons for the right side (escaped HTML, e.g. from QSM_Admin_UI::button()).
+ *     @type string $campaign   UTM source for the Help links.
+ *     @type string $class      Extra classes for the bar.
+ *     @type bool   $links      Print the qsm_welcome_panel_links add-on links (Dashboard).
+ * }
+ * @return void
+ */
+function qsm_admin_render_page_topbar( $args = array() ) {
+	global $mlwQuizMasterNext;
+	$args = wp_parse_args(
+		$args,
+		array(
+			'title'      => '',
+			'title_id'   => '',
+			'subtitle'   => '',
+			'back_url'   => '',
+			'back_label' => '',
+			'actions'    => '',
+			'campaign'   => 'admin_page',
+			'class'      => '',
+			'links'      => false,
+		)
+	);
+	?>
+	<div class="qsm-ui qsm-ui-quiz-frame-header qsm-ui-topbar <?php echo esc_attr( $args['class'] ); ?>">
+		<div class="qsm-ui-page-header qsm-ui-text">
+			<div class="qsm-ui-quiz-frame-heading qsm-ui-topbar-heading">
+				<img class="qsm-ui-topbar-logo" src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/logo-blue.svg' ); ?>" alt="<?php esc_attr_e( 'Quiz and Survey Master', 'quiz-master-next' ); ?>">
+				<span class="qsm-ui-topbar-sep" aria-hidden="true"></span>
+				<?php if ( $args['back_url'] ) { ?>
+					<a class="qsm-ui-topbar-back" href="<?php echo esc_url( $args['back_url'] ); ?>"><?php echo esc_html( $args['back_label'] ); ?></a>
+					<span class="qsm-ui-topbar-crumb" aria-hidden="true">/</span>
+				<?php } ?>
+				<h1 class="qsm-ui-h2 qsm-ui-topbar-title"<?php echo $args['title_id'] ? ' id="' . esc_attr( $args['title_id'] ) . '"' : ''; ?>><?php echo esc_html( $args['title'] ); ?></h1>
+				<?php echo QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+			</div>
+			<div class="qsm-ui-page-actions">
+				<?php if ( $args['links'] ) { ?>
+					<ul class="qsm-db-header-links"><?php do_action( 'qsm_welcome_panel_links' ); ?></ul>
+				<?php } ?>
+				<?php echo $args['actions']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller (QSM_Admin_UI). ?>
+				<?php if ( function_exists( 'qsm_admin_render_help_menu' ) ) { ?>
+					<div class="qsm-ui-quiz-frame-tools">
+						<?php qsm_admin_render_help_menu( $args['campaign'] ); ?>
+					</div>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+	<?php if ( $args['subtitle'] ) { ?>
+		<p class="qsm-ui qsm-ui-topbar-intro"><?php echo esc_html( $args['subtitle'] ); ?></p>
+	<?php } ?>
+	<?php
+}

@@ -1420,12 +1420,15 @@ class MLWQuizMasterNext {
 		$count          = count( $failed_queries );
 		?>
 		<div class="wrap qsm-ui qsm-ui-fdq-page">
-			<div class="qsm-ui-page-header qsm-ui-text">
-				<div>
-					<h1 class="qsm-ui-h1"><?php esc_html_e( 'Failed Database Queries', 'quiz-master-next' ); ?></h1>
-					<p class="qsm-ui-subtitle"><?php esc_html_e( 'Database changes that did not run during an update. Once the cause is fixed, check each one to run it again.', 'quiz-master-next' ); ?></p>
-				</div>
-			</div>
+			<?php
+				qsm_admin_render_page_topbar(
+					array(
+						'title'    => __( 'Failed Database Queries', 'quiz-master-next' ),
+						'subtitle' => __( 'Database changes that did not run during an update. Once the cause is fixed, check each one to run it again.', 'quiz-master-next' ),
+						'campaign' => 'failed_queries',
+					)
+				);
+			?>
 			<hr class="wp-header-end">
 			<?php // QSMAdmin.displayAlert() writes the result of a check here. ?>
 			<div class="qsm-alerts">

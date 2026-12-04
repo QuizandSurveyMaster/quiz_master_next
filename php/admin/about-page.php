@@ -41,20 +41,14 @@ function qsm_generate_about_page() {
 	}
 	?>
 	<div class="wrap qsm-ui qsm-ui-about-page">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div class="qsm-ui-about-brand">
-				<img src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/logo-blue.svg' ); ?>" alt="" width="44" height="44">
-				<div>
-					<h1 class="qsm-ui-h1"><?php esc_html_e( 'Quiz And Survey Master', 'quiz-master-next' ); ?></h1>
-					<p class="qsm-ui-subtitle">
-						<?php
-						/* translators: %s: plugin version */
-						echo esc_html( sprintf( __( 'Version %s', 'quiz-master-next' ), $version ) );
-						?>
-					</p>
-				</div>
-			</div>
-		</div>
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'About', 'quiz-master-next' ),
+					'campaign' => 'about',
+				)
+			);
+		?>
 		<hr class="wp-header-end">
 		<nav class="qsm-ui-page-tabs-nav" aria-label="<?php esc_attr_e( 'About', 'quiz-master-next' ); ?>">
 			<div class="qsm-ui-tabs qsm-ui-page-tabs">
