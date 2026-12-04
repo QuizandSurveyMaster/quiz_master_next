@@ -517,9 +517,9 @@ function qsm_options_questions_tab_content() {
 	<?php // Kit look on the same micromodal popup. #page-options keeps every field name: qsm-admin.js reads and writes the page by field.name. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-page-1" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
+			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-page-1-title">
 				<header class="qsm-popup__header qsm-ui-text">
-					<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Edit Page', 'quiz-master-next' ); ?> <span
+					<h2 class="qsm-popup__title" id="modal-page-1-title"><?php esc_html_e( 'Edit Page', 'quiz-master-next' ); ?> <span
 							style="display: none;">[ ID: <span id="edit-page-id"></span> ]</span></h2>
 					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 				</header>
@@ -1482,6 +1482,7 @@ function qsm_options_questions_tab_template() {
 function qsm_render_question_editor_popup( $args = array() ) {
 	global $mlwQuizMasterNext;
 	$is_bank                    = ! empty( $args['bank'] );
+	$doc_questions              = 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/';
 	$quiz_id                    = isset( $_GET['quiz_id'] ) ? intval( $_GET['quiz_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
 	$form_type                  = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'form_type' );
 	$quiz_system                = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'system' );
@@ -1491,7 +1492,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 	<?php // Kit popup (as the template preview): only #modal-1-content's children are copied into the inline editor. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-ui-popup qsm-ui-qe-popup" id="modal-1" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-1-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<h2 class="qsm-popup__title" id="modal-1-title">
 						<?php esc_html_e( 'Edit Question', 'quiz-master-next' ); ?>
@@ -1530,7 +1531,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 							'default'            => 'text',
 							'show'               => '0,1,4,10,13' . $show_change_answer_editor,
 							// 'tooltip' => __('You can use text and rich answer for question answers.', 'quiz-master-next'),.
-							'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
+							'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
 						),
 						'match-answer'           => array(
 							'label'      => __( 'Match Answer', 'quiz-master-next' ),
@@ -1696,7 +1697,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'default'  => '',
 											'priority' => '2',
 											'show'     => '0,1,2,3,4,5,7,10,12,14' . $polar_question_use . $show_correct_answer_info,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
 										),
 										'image_size'       => array(
 											'heading'  => __( 'Set custom image size', 'quiz-master-next' ),
@@ -1721,7 +1722,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 												'1' => __( 'None', 'quiz-master-next' ),
 											),
 											'default'  => '1',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
 										),
 										'hint'             => array(
 											'heading'  => __( 'Hint', 'quiz-master-next' ),
@@ -1729,7 +1730,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'type'     => 'text',
 											'default'  => '',
 											'priority' => '4',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
 										),
 										'answer_limit'     => array(
 											'heading'  => __( 'Answer Limit', 'quiz-master-next' ),
@@ -1738,7 +1739,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'default'  => '',
 											'priority' => '1',
 											'show'     => '0,1,2,4,10',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
 										),
 										'autofill'         => array(
 											'heading'  => __( 'Autofill', 'quiz-master-next' ),
@@ -1750,7 +1751,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											),
 											'default'  => '0',
 											'show'     => '3, 14' . $show_autofill,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
 										),
 										'case_sensitive'   => array(
 											'heading'  => __( 'Case Sensitivity', 'quiz-master-next' ),
@@ -1770,7 +1771,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '7',
 											'default'  => '',
 											'show'     => '3, 5, 7, 14' . $show_limit_text,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
 										),
 										'min_text_length'  => array(
 											'heading'  => __( 'Minimum Characters', 'quiz-master-next' ),
@@ -1779,7 +1780,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '11',
 											'default'  => '',
 											'show'     => '3, 5, 7, 14',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
 										),
 										'limit_multiple_response' => array(
 											'heading'  => __( 'Limit Multiple choice', 'quiz-master-next' ),
@@ -1788,7 +1789,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '8',
 											'default'  => '',
 											'show'     => '4,10' . $show_limit_multiple_response,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
 										),
 										'file_upload_limit' => array(
 											'heading'  => __( 'File upload limit ( in MB )', 'quiz-master-next' ),
@@ -1796,7 +1797,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '9',
 											'default'  => '4',
 											'show'     => '11' . $show_file_upload_limit,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
 										),
 										'file_upload_type' => array(
 											'heading'  => __( 'Allow File type', 'quiz-master-next' ),
@@ -1812,7 +1813,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											),
 											'default'  => 'image,application/pdf',
 											'show'     => '11' . $show_file_upload_type,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
+											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
 										),
 										'placeholder_text' => array(
 											'heading'  => __( 'Placeholder Text', 'quiz-master-next' ),
@@ -1935,7 +1936,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 													<div id="categorydiv" class="qsm-ui-qe-group">
 														<div class="qsm-ui-label-line">
 															<span class="qsm-ui-field-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span>
-											<a class="qsm-question-doc qsm-ui-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+											<a class="qsm-question-doc qsm-ui-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
 										</div>
 										<div class="inside">
 											<?php
@@ -1956,7 +1957,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 														'type'               => 'category',
 														'priority'           => '5',
 														'default'            => '',
-														'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ),
+														'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'category', 'quizsurvey-category_doc' ),
 													),
 												);
 											}
@@ -1993,7 +1994,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 										</div>
 									</div>
 									</main>
-			</div>
+			</dialog>
 		</div>
 	</div>
 	<?php
@@ -2009,7 +2010,7 @@ function qsm_render_new_category_popup() {
 	<?php // Kit look on the same micromodal popup: ids and the handlers in qsm-admin.js are unchanged. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-9" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-9-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-9-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<h2 class="qsm-popup__title" id="modal-9-title"><?php esc_html_e( 'Add New Category', 'quiz-master-next' ); ?></h2>
 					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close=""></a>
@@ -2039,13 +2040,13 @@ function qsm_render_new_category_popup() {
 								);
 								?>
 						</div>
-					<div class="info" role="status"></div>
+					<output class="info qsm-ui-popup-info"></output>
 				</main>
 				<footer class="qsm-popup__footer">
 					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close=""><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 					<button type="button" id="save-multi-category-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
 				</footer>
-			</div>
+			</dialog>
 		</div>
 	</div>
 	<?php

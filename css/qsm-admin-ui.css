@@ -571,6 +571,10 @@
 .qsm-popup.qsm-ui-popup .qsm-popup__overlay { background: rgba(15, 23, 42, .45); }
 .qsm-popup.qsm-ui-popup .qsm-popup__container { min-width: 0; width: min(540px, calc(100vw - 32px)); max-width: none; padding: 0; border-radius: var(--qsm-radius-lg); box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font: 14px/1.5 var(--qsm-font); }
 .qsm-popup.qsm-ui-popup.is-lg .qsm-popup__container { width: min(820px, calc(100vw - 32px)); }
+/* Kit popups may use a <dialog open> element as the container (micromodal still shows and hides the popup).
+ * Drop the browser's dialog box styles so it looks like the <div> container it replaced. */
+.qsm-popup.qsm-ui-popup dialog.qsm-popup__container { position: relative; inset: auto; height: auto; max-height: none; margin: 0; border: 0; color: var(--qsm-ink); }
+.qsm-popup.qsm-ui-popup .qsm-ui-popup-info { display: block; }
 .qsm-popup.qsm-ui-popup .qsm-popup__header { gap: 12px; padding: 18px 22px 16px; border-bottom: 1px solid var(--qsm-line-soft); }
 .qsm-popup.qsm-ui-popup .qsm-popup__title { color: var(--qsm-ink); font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
 .qsm-popup.qsm-ui-popup .qsm-popup__close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--qsm-radius); color: var(--qsm-muted); cursor: pointer; }

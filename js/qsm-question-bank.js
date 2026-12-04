@@ -431,16 +431,17 @@
 
 		// Template data for a row: the kit row also takes the type name and the category paths.
 		rowData(data) {
-			return Object.assign({}, data, {
+			return {
+				...data,
 				typeName: this.questionTypeMap[data.type] || '',
 				categories: this.categoryPaths(data.category, data.multicategories),
-			});
+			};
 		},
 
 		categoryPaths(category, multicategories) {
 			let ids = Array.isArray(multicategories) ? multicategories : [];
 			const names = category ? String(category).split(',').map((name) => name.trim()).filter(Boolean) : [];
-			const terms = (window.qsmQuestionSettings && qsmQuestionSettings.categories) || [];
+			const terms = window.qsmQuestionSettings?.categories || [];
 			if (!ids.length && names.length) {
 				// Questions whose categories are only in the terms table come with names: find their ids for the path.
 				ids = names.map((name) => (terms.find((term) => term.cat_id && term.category === name) || {}).cat_id).filter(Boolean);
@@ -549,11 +550,11 @@
 					}
 				}
 				MicroModal.close('modal-7');
-				if (data && data.success) {
+				if (data?.success) {
 					this.showNotice(i18n.removedFromBank || data.message, 'success');
 					this.fetchQuestions();
 				} else {
-					this.showNotice((data && data.message) || i18n.removeFromBankError, 'error');
+					this.showNotice(data?.message || i18n.removeFromBankError, 'error');
 				}
 			}).fail(() => {
 				this.showNotice(i18n.removeFromBankError, 'error');

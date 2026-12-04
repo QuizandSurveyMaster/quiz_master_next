@@ -283,9 +283,6 @@
 .qsm-ui .qsm-ui-sib .qsm-ui-sib-link { color: #2b55e6; font: 13px var(--qsm-font); }
 .qsm-ui .qsm-ui-sib .qsm-ui-sib-msg { margin: 0 auto 12px; border-radius: var(--qsm-radius-md) !important; font: 14px var(--qsm-font) !important; }
 
-/* Popups on these pages use a <dialog open> element as the container (micromodal still shows and hides the popup).
- * Drop the browser's dialog box styles so it looks like the <div> container it replaced. */
-.qsm-popup.qsm-ui-popup dialog.qsm-popup__container { position: relative; inset: auto; height: auto; max-height: none; margin: 0; border: 0; color: var(--qsm-ink); }
 
 /* ---------- RTL (body.rtl) for these admin pages ----------
  * Rules above use logical properties. These flip the kit base rules and the legacy QSM rules these pages rely on

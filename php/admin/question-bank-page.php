@@ -458,7 +458,7 @@ function qsm_questions_bank_question_editor() {
 	<?php // Kit look on the same popup: ids and the handlers in qsm-question-bank.js are unchanged. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-qbp-upload" id="qsm-bulk-upload-modal" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="qsm-bulk-upload-modal-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-bulk-upload-modal-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<h2 class="qsm-popup__title" id="qsm-bulk-upload-modal-title"><?php esc_html_e( 'Bulk upload questions', 'quiz-master-next' ); ?></h2>
 					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
@@ -497,7 +497,7 @@ function qsm_questions_bank_question_editor() {
 						<div class="qsm-bulk-upload-summary" id="qsm-bulk-upload-summary"></div>
 					</form>
 				</main>
-			</div>
+			</dialog>
 		</div>
 	</div>
 	<?php qsm_render_question_editor_popup( array( 'bank' => true ) ); ?>
@@ -508,7 +508,7 @@ function qsm_questions_bank_question_editor() {
 	?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-7" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-7-title" aria-describedby="modal-7-content">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-7-title" aria-describedby="modal-7-content">
 				<header class="qsm-popup__header qsm-ui-text">
 					<div class="qsm-ui-confirm-head">
 						<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
@@ -529,14 +529,14 @@ function qsm_questions_bank_question_editor() {
 					<button type="button" class="qsm-ui-btn qsm-ui-qbp-remove-bank"><?php esc_html_e( 'Remove from bank', 'quiz-master-next' ); ?></button>
 					<button type="button" id="delete-question-button" class="qsm-ui-btn qsm-ui-btn-danger qsm-delete-question-button-btn"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button>
 				</footer>
-			</div>
+			</dialog>
 		</div>
 	</div>
 
 	<?php // Validation alert (Fill In The Blank). qsm-admin.js writes the message into .modal-8-table. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-ui-popup" id="modal-8" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-8-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-8-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<div class="qsm-ui-confirm-head">
 						<div class="qsm-ui-modal-icon is-warning"><?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
@@ -551,7 +551,7 @@ function qsm_questions_bank_question_editor() {
 				<footer class="qsm-popup__footer">
 					<button type="button" id="cancel-button" class="qsm-ui-btn" data-micromodal-close=""><?php esc_html_e( 'OK', 'quiz-master-next' ); ?></button>
 				</footer>
-			</div>
+			</dialog>
 		</div>
 	</div>
 
