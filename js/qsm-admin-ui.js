@@ -578,10 +578,33 @@
 		refreshRules: refreshRules,
 		select2: select2,
 		sortable: sortable,
+		placeTopNotices: placeTopNotices,
 		init: init
 	};
 
+	/**
+	 * Notices WordPress prints above the page (.update-nag "WordPress x is available", other .inline notices)
+	 * are not moved below .wp-header-end by WordPress, so they would sit above the full-width top bar.
+	 * Put them under the bar, where WordPress puts the other notices.
+	 */
+	function placeTopNotices() {
+		var $header = $( '#wpbody-content .qsm-ui-quiz-frame-header' ).first();
+		var $wrap = $header.closest( '#wpbody-content > *' );
+		if ( ! $header.length || ! $wrap.length ) {
+			return;
+		}
+		var $notices = $wrap.prevAll( '.update-nag, .notice, .error, .updated' ).not( '.hidden' );
+		if ( ! $notices.length ) {
+			return;
+		}
+		var $end = $header.nextAll( '.wp-header-end' ).first();
+		var $anchor = $end.length ? $end : $header;
+		$anchor.after( $notices.get().reverse() );
+		$notices.addClass( 'qsm-ui-moved-notice' );
+	}
+
 	$( function () {
 		init( document );
+		placeTopNotices();
 	} );
 }( jQuery, window, document ) );

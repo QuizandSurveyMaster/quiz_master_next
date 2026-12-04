@@ -657,6 +657,8 @@
 .qsm-ui.qsm-ui-topbar .qsm-ui-page-actions { display: flex; align-items: center; gap: 8px; }
 .qsm-ui.qsm-ui-topbar .qsm-ui-help-item .qsm-ui-help-icon, .qsm-ui.qsm-ui-topbar .qsm-ui-help-item .dashicons { flex: none; width: 20px; height: 20px; font-size: 20px; }
 .qsm-ui.qsm-ui-topbar .qsm-ui-help-item + .qsm-ui-help-item { border-top: 1px solid var(--qsm-line-soft); }
+/* WordPress notices printed above the page ("WordPress x is available"), moved under the bar by qsm-admin-ui.js. */
+.update-nag.qsm-ui-moved-notice { display: block; width: fit-content; margin: 16px 0 0; }
 /* The page's one-line description, under the bar. */
 .qsm-ui.qsm-ui-topbar-intro { margin: 16px 0 18px; color: #5c6880; font-size: 13px; }
 /* Results and Failed Submissions keep the heading's old id, which qsm-admin.css sizes as a flex row. */
