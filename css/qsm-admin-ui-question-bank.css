@@ -71,6 +71,7 @@
 .qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-dropzone-icon { width: 32px; height: 32px; margin-bottom: 8px; color: var(--qsm-blue); }
 .qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-browse { color: var(--qsm-blue); }
 .qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-upload-actions { justify-content: flex-end; margin-top: 16px; }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-upload-actions .qsm-ui-foot-left { margin-inline-end: auto; }
 
 @media (max-width: 782px) {
 	.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-select { flex: 1 1 100%; max-width: none; }

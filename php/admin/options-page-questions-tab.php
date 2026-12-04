@@ -511,506 +511,7 @@ function qsm_options_questions_tab_content() {
 		</div>
 	</div>
 
-	<!-- Popup for editing question -->
-	<div class="qsm-popup qsm-popup-slide" id="modal-1" aria-hidden="true">
-		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
-				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Edit Question', 'quiz-master-next' ); ?> [
-						ID:
-						<span id="edit-question-id"></span> ]
-					</h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
-				</header>
-				<main class="qsm-popup__content" id="modal-1-content">
-					<input type="hidden" name="edit_question_id" id="edit_question_id" value="">
-					<?php
-					$show_change_answer_editor = '';
-					foreach ( $question_types as $type ) {
-						if ( isset( $type['options']['show_change_answer_editor'] ) && $type['options']['show_change_answer_editor'] ) {
-							$show_change_answer_editor .= ',' . $type['slug'];
-						}
-					}
-					$show_match_answer = '';
-					foreach ( $question_types as $type ) {
-						if ( isset( $type['options']['show_match_answer'] ) && $type['options']['show_match_answer'] ) {
-							$show_match_answer .= ',' . $type['slug'];
-						}
-					}
-					$simple_question_option = array(
-						'change-answer-editor'   => array(
-							'label'              => __( 'Answer Format', 'quiz-master-next' ),
-							'type'               => 'select',
-							'priority'           => '1',
-							'options'            => array(
-								'text'   => __( 'Text Answers', 'quiz-master-next' ),
-								'rich'   => __( 'Rich Answers', 'quiz-master-next' ),
-								'image'  => __( 'Image Answers', 'quiz-master-next' ),
-							),
-							'default'            => 'text',
-							'show'               => '0,1,4,10,13' . $show_change_answer_editor,
-							// 'tooltip' => __('You can use text and rich answer for question answers.', 'quiz-master-next'),.
-							'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
-						),
-						'match-answer'           => array(
-							'label'      => __( 'Match Answer', 'quiz-master-next' ),
-							'type'       => 'select',
-							'priority'   => '3',
-							'options'    => array(
-								'random'     => __( 'Randomly', 'quiz-master-next' ),
-								'sequence'   => __( 'Sequentially', 'quiz-master-next' ),
-							),
-							'default'    => 'random',
-							'show'       => '14' . $show_match_answer,
-						),
-						'required'               => array(
-							'label'      => __( 'Required question', 'quiz-master-next' ),
-							'description' => __( 'Requires a response to proceed.', 'quiz-master-next' ),
-							'type'       => 'single_checkbox',
-							'priority'   => '3',
-							'options'    => array(
-								'0' => __( 'Yes', 'quiz-master-next' ),
-							),
-							'default'    => '0',
-						),
-					);
-					// Core's own options, before add-ons change them: only those get the kit look (P-06).
-					$core_simple_question_option = $simple_question_option;
-					$simple_question_option      = apply_filters( 'qsm_question_format_option', $simple_question_option );
-					$keys                        = array_column( $simple_question_option, 'priority' );
-					array_multisort( $keys, SORT_ASC, $simple_question_option );
-					?>
-					<div id="poststuff" class="qsm-ui-qe-wrap">
-						<div class="qsm-ui-qe">
-							<div class="qsm-ui-qe-main">
-								<?php // Same classes as before (qsm-admin.js shows it, fills .qsm-linked-list-inside and toggles it with the View button). ?>
-								<div class="qsm-linked-list-div-block qsm-ui-linked">
-									<div class="qsm-ui-linked-row">
-										<?php echo QSM_Admin_UI::icon( 'link', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-										<p class="qsm-ui-linked-text"><?php esc_html_e( 'This question is linked with other quizzes ', 'quiz-master-next' ); ?></p>
-										<button type="button" class="qsm-linked-list-view-button qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet" aria-expanded="false"><?php esc_html_e( 'View', 'quiz-master-next' ); ?></button>
-									</div>
-									<div class="qsm-linked-list-container qsm-ui-linked-panel">
-										<div class="qsm-linked-list-inside qsm-ui-linked-list"></div>
-									</div>
-								</div>
-								<div class="qsm-ui-qe-field qsm-ui-qe-title">
-									<label class="qsm-ui-field-label" for="question_title"><?php esc_html_e( 'Question title', 'quiz-master-next' ); ?></label>
-									<?php // The textarea stays alone in its .qsm-row, as before: add-ons (QSM AI) position buttons inside that row. ?>
-									<div class="qsm-row qsm-ui-qe-title-row">
-										<textarea id="question_title" rows="1" class="question-title qsm-ui-textarea" name="question-title" placeholder="<?php esc_attr_e( 'Type your question here', 'quiz-master-next' ); ?>"></textarea>
-									</div>
-								</div>
-								<?php // The description row must stay right after this link: qsm-admin.js opens it with next( '.qsm-row' ). ?>
-								<a href="javascript:void(0)" class="qsm-show-question-desc-box qsm-ui-btn qsm-ui-btn-link"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Edit description', 'quiz-master-next' ); ?></a>
-								<div class="qsm-row qsm-editor-wrap qsm-ui-qe-field" style="display: none;">
-									<div class="qsm-ui-label-line">
-										<label class="qsm-ui-field-label" for="question-text"><?php esc_html_e( 'Description', 'quiz-master-next' ); ?></label>
-										<a href="javascript:void(0)" class="qsm-hide-question-desc-box qsm-ui-btn qsm-ui-btn-link qsm-ui-small"><?php esc_html_e( 'Hide description', 'quiz-master-next' ); ?></a>
-									</div>
-									<?php // Same wp.editor as today (QSMQuestion.prepareEditor); the kit only draws the frame (F-24). ?>
-									<div class="qsm-ui-editor">
-										<textarea placeholder="<?php esc_attr_e( 'Add your description here', 'quiz-master-next' ); ?>" id="question-text"></textarea>
-									</div>
-								</div>
-								<div class="qsm-row qsm-ui-qe-typedesc" style="margin-bottom: 0;">
-									<?php
-									$description_arr = $mlwQuizMasterNext->pluginHelper->description_array();
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['description'] ) && null !== $type['options']['description'] ) {
-											$description = array(
-												'question_type_id'   => $type['slug'],
-												'description'        => $type['options']['description'],
-											);
-											array_push( $description_arr, $description );
-										}
-									}
-									// disabling polar for form type quiz and system correct/incorrect
-									if ( 0 === intval( $form_type ) && 0 === intval( $quiz_system ) ) {
-										$polar_class       = $polar_question_use   = '';
-										$description_arr[] = array(
-											'question_type_id' => '13',
-											'description' => __( 'Use points based grading system for Polar questions.', 'quiz-master-next' ),
-										);
-									} else {
-										$polar_class        = 'qsm_show_question_type_13';
-										$polar_question_use = ',13';
-									}
-
-									$show_answer_option = '';
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['show_answer_option'] ) && $type['options']['show_answer_option'] ) {
-											$show_answer_option .= ' qsm_show_question_type_' . $type['slug'];
-										}
-									}
-
-									$description_arr = apply_filters( 'qsm_question_type_description', $description_arr );
-									if ( $description_arr ) {
-										foreach ( $description_arr as $value ) {
-											$question_type_id = $value['question_type_id'];
-											?>
-											<p id="question_type_<?php echo esc_attr( $question_type_id ); ?>_description" class="question-type-description"><?php echo esc_attr( $value['description'] ); ?></p>
-											<?php
-										}
-									}
-									?>
-								</div>
-								<div id="qsm_optoins_wrapper" class="qsm-row qsm_hide_for_other qsm_show_question_type_0 qsm_show_question_type_1 qsm_show_question_type_2 qsm_show_question_type_3 qsm_show_question_type_4 qsm_show_question_type_5 qsm_show_question_type_7 qsm_show_question_type_10 qsm_show_question_type_12 qsm_show_question_type_14 <?php echo esc_attr( apply_filters( 'qsm_polar_class', $polar_class . $show_answer_option ) ); ?>">
-									<div class="qsm-ui-qe-head">
-										<span class="qsm-ui-field-label"><?php esc_html_e( 'Answers', 'quiz-master-next' ); ?></span>
-									</div>
-									<div class="correct-header"><?php esc_html_e( 'Correct', 'quiz-master-next' ); ?></div>
-									<div class="answers" id="answers">
-
-									</div>
-									<div class="qsm-wrap-add-new-answer">
-										<div class="new-answer-button qsm-ui-new-answer-wrap">
-											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add Answer!', 'quiz-master-next' ); ?></a>
-										</div>
-										<?php do_action( 'qsm_question_editor_button_section_after' ); ?>
-									</div>
-									<?php do_action( 'qsm_after_options' ); ?>
-								</div>
-								<div class="qsm-question-misc-options advanced-content qsm-ui-qe-adv">
-									<?php // Group titles are not .qsm-row: the save code and add-ons (Advance Question, Flashcards) read `.advanced-content > .qsm-row`, so the rows stay flat. qsm-admin.js marks each group's rows so CSS draws the boxes, and hides a group when none of its rows apply to the question type. ?>
-									<h3 class="qsm-ui-qe-adv-title qsm-ui-qe-adv-group"><?php esc_html_e( 'Advanced options', 'quiz-master-next' ); ?></h3>
-									<?php
-									$show_correct_answer_info     = '';
-									$show_autofill                = '';
-									$show_case_sensitive          = '';
-									$show_limit_text              = '';
-									$show_limit_multiple_response = '';
-									$show_file_upload_type        = '';
-									$show_file_upload_limit       = '';
-									$placeholder_text             = '';
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['show_correct_answer_info'] ) && $type['options']['show_correct_answer_info'] ) {
-											$show_correct_answer_info .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_autofill'] ) && $type['options']['show_autofill'] ) {
-											$show_autofill .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_case_sensitive'] ) && $type['options']['show_case_sensitive'] ) {
-											$show_case_sensitive .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_limit_text'] ) && $type['options']['show_limit_text'] ) {
-											$show_limit_text .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_limit_multiple_response'] ) && $type['options']['show_limit_multiple_response'] ) {
-											$show_limit_multiple_response .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_file_upload_type'] ) && $type['options']['show_file_upload_type'] ) {
-											$show_file_upload_type .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_file_upload_limit'] ) && $type['options']['show_file_upload_limit'] ) {
-											$show_file_upload_limit .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['placeholder_text'] ) && $type['options']['placeholder_text'] ) {
-											$placeholder_text .= ',' . $type['slug'];
-										}
-									}
-									$advanced_question_option = array(
-										'correct_answer_info' => array(
-											'heading'  => __( 'Correct Answer Info', 'quiz-master-next' ),
-											'type'     => 'textarea',
-											'default'  => '',
-											'priority' => '2',
-											'show'     => '0,1,2,3,4,5,7,10,12,14' . $polar_question_use . $show_correct_answer_info,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
-										),
-										'image_size'       => array(
-											'heading'  => __( 'Set custom image size', 'quiz-master-next' ),
-											'type'     => 'multi_text',
-											'priority' => '2',
-											'options'  => array(
-												'width'  => __( 'Width ', 'quiz-master-next' ),
-												'height' => __( 'Height', 'quiz-master-next' ),
-											),
-											'default'  => '',
-											'show'     => '',
-											'documentation_link' => 'https://quizandsurveymaster.com/docs/creating-quizzes-and-surveys/adding-and-editing-questions/#7-set-custom-image-size',
-										),
-										'comments'         => array(
-											'heading'  => __( 'Comment Box', 'quiz-master-next' ),
-											'label'    => __( 'Field Type', 'quiz-master-next' ),
-											'type'     => 'select',
-											'priority' => '3',
-											'options'  => array(
-												'0' => __( 'Small Text Field', 'quiz-master-next' ),
-												'2' => __( 'Large Text Field', 'quiz-master-next' ),
-												'1' => __( 'None', 'quiz-master-next' ),
-											),
-											'default'  => '1',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
-										),
-										'hint'             => array(
-											'heading'  => __( 'Hint', 'quiz-master-next' ),
-											'label'    => __( 'Hint Text', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '4',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
-										),
-										'answer_limit'     => array(
-											'heading'  => __( 'Answer Limit', 'quiz-master-next' ),
-											'label'    => __( 'Answer Limit', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '1',
-											'show'     => '0,1,2,4,10',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
-										),
-										'autofill'         => array(
-											'heading'  => __( 'Autofill', 'quiz-master-next' ),
-											'label'    => __( 'Hide Autofill?', 'quiz-master-next' ),
-											'type'     => 'single_checkbox',
-											'priority' => '6',
-											'options'  => array(
-												'1' => __( 'Yes', 'quiz-master-next' ),
-											),
-											'default'  => '0',
-											'show'     => '3, 14' . $show_autofill,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
-										),
-										'case_sensitive'   => array(
-											'heading'  => __( 'Case Sensitivity', 'quiz-master-next' ),
-											'label'    => __( 'Require correct input of uppercase and lowercase letters', 'quiz-master-next' ),
-											'type'     => 'single_checkbox',
-											'priority' => '1',
-											'options'  => array(
-												'1' => __( 'Yes', 'quiz-master-next' ),
-											),
-											'default'  => '0',
-											'show'     => '3, 5, 14' . $show_case_sensitive,
-										),
-										'limit_text'       => array(
-											'heading'  => __( 'Limit Text', 'quiz-master-next' ),
-											'label'    => __( 'Maximum number of characters allowed', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '7',
-											'default'  => '',
-											'show'     => '3, 5, 7, 14' . $show_limit_text,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
-										),
-										'min_text_length'  => array(
-											'heading'  => __( 'Minimum Characters', 'quiz-master-next' ),
-											'label'    => __( 'Minimum number of characters required', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '11',
-											'default'  => '',
-											'show'     => '3, 5, 7, 14',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
-										),
-										'limit_multiple_response' => array(
-											'heading'  => __( 'Limit Multiple choice', 'quiz-master-next' ),
-											'label'    => __( 'Maximum number of choice selection allowed', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '8',
-											'default'  => '',
-											'show'     => '4,10' . $show_limit_multiple_response,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
-										),
-										'file_upload_limit' => array(
-											'heading'  => __( 'File upload limit ( in MB )', 'quiz-master-next' ),
-											'type'     => 'number',
-											'priority' => '9',
-											'default'  => '4',
-											'show'     => '11' . $show_file_upload_limit,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
-										),
-										'file_upload_type' => array(
-											'heading'  => __( 'Allow File type', 'quiz-master-next' ),
-											'type'     => 'multi_checkbox',
-											'priority' => '10',
-											'options'  => array(
-												'text/plain' => __( 'Text File', 'quiz-master-next' ),
-												'image' => __( 'Image', 'quiz-master-next' ),
-												'application/pdf' => __( 'PDF File', 'quiz-master-next' ),
-												'doc'   => __( 'Doc File', 'quiz-master-next' ),
-												'excel' => __( 'Excel File', 'quiz-master-next' ),
-												'video/mp4' => __( 'Video', 'quiz-master-next' ),
-											),
-											'default'  => 'image,application/pdf',
-											'show'     => '11' . $show_file_upload_type,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
-										),
-										'placeholder_text' => array(
-											'heading'  => __( 'Placeholder Text', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '1',
-											'show'     => '3, 5, 7' . $placeholder_text,
-										),
-									);
-									$core_advanced_question_option = $advanced_question_option;
-									$advanced_question_option      = apply_filters( 'qsm_question_advanced_option', $advanced_question_option );
-									$keys                          = array_column( $advanced_question_option, 'priority' );
-									array_multisort( $keys, SORT_ASC, $advanced_question_option );
-									// Core's options first (Correct Answer Info on top, as before), then one group per add-on that added options.
-									$advanced_option_groups = qsm_group_question_options( 'qsm_question_advanced_option', $advanced_question_option, $core_advanced_question_option );
-									foreach ( $advanced_option_groups as $group_name => $group_options ) {
-										if ( '' !== $group_name ) {
-											echo '<h4 class="qsm-ui-qe-adv-group">' . esc_html( $group_name ) . '</h4>';
-										}
-										foreach ( $group_options as $qo_key => $single_option ) {
-											// Rows stay direct .qsm-row children of .advanced-content: saving and add-ons read them that way.
-											if ( qsm_is_core_question_option( $qo_key, $single_option, $core_advanced_question_option ) ) {
-												qsm_generate_question_option_ui( $qo_key, $single_option );
-											} else {
-												qsm_generate_question_option( $qo_key, $single_option );
-											}
-										}
-									}
-
-									ob_start();
-									do_action( 'qsm_question_form_fields', $quiz_id );
-									$extra_question_fields = ob_get_clean();
-									if ( '' !== trim( $extra_question_fields ) ) {
-										echo '<h4 class="qsm-ui-qe-adv-group">' . esc_html__( 'More options', 'quiz-master-next' ) . '</h4>';
-										echo '<div class="qsm-ui-qe-adv-more">' . $extra_question_fields . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by add-ons, unchanged.
-									}
-									?>
-								</div>
-							</div>
-							<?php // Side groups keep their ids: the guided tour (qsm-admin-tour.js) points at #submitdiv, #categorydiv and #featureImagediv. ?>
-							<div class="qsm-ui-qe-side postbox-container">
-								<div class="qsm-ui-qe-groups">
-									<div class="qsm-ui-qe-group qsm-ui-qe-config">
-										<div class="submitbox" id="submitpost">
-											<div id="minor-publishing">
-												<div class="qsm-row qsm-ui-qe-field">
-													<div class="qsm-ui-label-line">
-														<label class="qsm-ui-field-label" for="question_type"><?php esc_html_e( 'Question Type', 'quiz-master-next' ); ?></label>
-														<?php
-														echo '<a class="qsm-question-doc qsm-ui-doc" href="' . esc_url( qsm_get_plugin_link( 'docs/about-quiz-survey-master/question-types/', 'quiz_editor', 'question_type', 'quizsurvey-question-type_doc' ) ) . '" target="_blank" title="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'info' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-														?>
-													</div>
-													<select name="question_type" id="question_type" class="qsm-ui-select">
-															<?php
-															foreach ( $question_types_categorized as $category_name => $category_items ) {
-																?>
-																	<optgroup label="<?php echo esc_attr( $category_name ); ?>">
-																	<?php
-																	foreach ( $category_items as $type ) {
-																		if ( isset( $type['disabled'] ) && true === $type['disabled'] ) {
-																			echo '<option disabled value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
-																		} else {
-																			echo '<option value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
-																		}
-																	}
-																	?>
-																	</optgroup>
-																<?php
-															}
-															?>
-														</select>
-														<p class="hidden" id="question_type_info"></p>
-													</div>
-													<?php
-													$required_option = null;
-													foreach ( $simple_question_option as $qo_key => $single_option ) {
-														if ( qsm_is_core_question_option( $qo_key, $single_option, $core_simple_question_option ) ) {
-															// Core's Required switch goes under Question settings, next to Publish.
-															if ( 'required' === $qo_key ) {
-																$required_option = $single_option;
-																continue;
-															}
-															qsm_display_question_option_ui( $qo_key, $single_option );
-														} else {
-															qsm_display_question_option( $qo_key, $single_option );
-														}
-													}
-													?>
-															</div>
-														</div>
-													</div>
-									<div id="submitdiv" class="qsm-ui-qe-group qsm-ui-qe-settings">
-										<?php // The title stays the same; qsm-admin.js used to swap it between Published and Draft. ?>
-										<label class="qsm-ui-switch-line ui-sortable-handle">
-											<input class="qsm-ui-switch" type="checkbox" name="question_status" id="qsm-question-status" value="1">
-											<span class="qsm-ui-switch-copy"><strong><?php esc_html_e( 'Publish question', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Unpublished questions are skipped.', 'quiz-master-next' ); ?></span></span>
-										</label>
-										<span id="qsm-question-id"></span>
-										<?php
-										if ( $required_option ) {
-											qsm_display_question_option_ui( 'required', $required_option );
-										}
-										?>
-									</div>
-									<?php // Save and Cancel sit in the side column, above Category. Same ids as before (qsm-admin.js and the guided tour use #save-popup-button and #delete-action .deletion). ?>
-									<div id="qsm-question-publishing-action" class="qsm-ui-qe-group qsm-ui-qe-actions">
-										<div id="publishing-action" class="qsm-ui-row">
-											<span class="spinner" id="save-edit-question-spinner" style="float: none;"></span>
-											<button id="save-popup-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Question', 'quiz-master-next' ); ?></button>
-										</div>
-										<div id="delete-action">
-											<a class="submitdelete deletion qsm-ui-btn" href="javascript:void(0)" data-micromodal-close aria-label="<?php esc_attr_e( 'Close the question editor', 'quiz-master-next' ); ?>"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></a>
-										</div>
-									</div>
-													<div id="categorydiv" class="qsm-ui-qe-group">
-														<div class="qsm-ui-label-line">
-															<span class="qsm-ui-field-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span>
-											<a class="qsm-question-doc qsm-ui-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
-										</div>
-										<div class="inside">
-											<?php
-											$enabled_multiple_category = get_option( 'qsm_multiple_category_enabled' );
-											if ( $enabled_multiple_category && 'cancelled' !== $enabled_multiple_category ) {
-												$category_question_option = array(
-													'categories' => array(
-														'label'      => '',
-														'type'       => 'multi_category',
-														'priority'   => '5',
-														'default'    => '',
-													),
-												);
-											} else {
-												$category_question_option = array(
-													'categories' => array(
-														'label'              => '',
-														'type'               => 'category',
-														'priority'           => '5',
-														'default'            => '',
-														'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ),
-													),
-												);
-											}
-											$core_category_question_option = $category_question_option;
-											$category_question_option      = apply_filters( 'qsm_question_category_option', $category_question_option );
-											$keys                          = array_column( $category_question_option, 'priority' );
-											array_multisort( $keys, SORT_ASC, $category_question_option );
-											foreach ( $category_question_option as $qo_key => $single_cat_option ) {
-												// Core's multiple-category picker, unchanged by add-ons: the kit category tree (F-25).
-												if ( 'categories' === $qo_key && 'multi_category' === $single_cat_option['type'] && qsm_is_core_question_option( $qo_key, $single_cat_option, $core_category_question_option ) ) {
-													qsm_display_question_category_tree_ui();
-												} else {
-													qsm_display_question_option( $qo_key, $single_cat_option );
-												}
-											}
-											?>
-										</div>
-									</div>
-									<div id="featureImagediv" class="qsm-ui-qe-group">
-										<span class="qsm-ui-field-label"><?php esc_html_e( 'Featured image', 'quiz-master-next' ); ?></span>
-										<div class="inside">
-											<?php
-											// Keep the sibling order: qsm-admin.js finds the remove link and hidden fields with next().
-											echo '<a href="javascript:void(0)" class="qsm-feature-image-upl qsm-ui-btn qsm-ui-btn-sm">' . QSM_Admin_UI::icon( 'image', 'qsm-ui-icon-sm' ) . esc_html__( 'Upload Image', 'quiz-master-next' ) . '</a>
-                                            <a href="javascript:void(0)" class="qsm-feature-image-rmv qsm-ui-btn qsm-ui-btn-link is-danger" style="display:none">' . esc_html__( 'Remove Image', 'quiz-master-next' ) . '</a>'
-											. '<input type="hidden" name="qsm-feature-image-id" class="qsm-feature-image-id" value="">'
-											. '<input type="hidden" name="qsm-feature-image-src" class="qsm-feature-image-src" value="">';
-											?>
-										</div>
-									</div>
-									<?php do_action( 'qsm_question_form_fields_side', $quiz_id ); ?>
-												</div>
-											</div>
-										</div>
-									</div>
-									</main>
-			</div>
-		</div>
-	</div>
+	<?php qsm_render_question_editor_popup(); ?>
 
 	<!-- Popup for page settings -->
 	<?php // Kit look on the same micromodal popup. #page-options keeps every field name: qsm-admin.js reads and writes the page by field.name. ?>
@@ -1137,48 +638,7 @@ function qsm_options_questions_tab_content() {
 		</div>
 	</div>
 
-	<?php // Kit look on the same micromodal popup: ids and the handlers in qsm-admin.js are unchanged. ?>
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-9" aria-hidden="true">
-		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-9-title">
-				<header class="qsm-popup__header qsm-ui-text">
-					<h2 class="qsm-popup__title" id="modal-9-title"><?php esc_html_e( 'Add New Category', 'quiz-master-next' ); ?></h2>
-					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close=""></a>
-				</header>
-				<main class="qsm-popup__content qsm-ui-text qsm-ui-popup-fields" id="modal-9-content">
-						<div>
-							<label class="qsm-ui-field-label" for="new-category-name"><?php esc_html_e( 'Category Name', 'quiz-master-next' ); ?></label>
-							<input type="text" class="qsm-ui-input" id="new-category-name" />
-						</div>
-						<div>
-							<label class="qsm-ui-field-label" for="qsm-parent-category"><?php esc_html_e( 'Parent Category', 'quiz-master-next' ); ?></label>
-								<?php
-								wp_dropdown_categories(
-									array(
-										'taxonomy'         => 'qsm_category',
-										'descendants_and_self' => 0,
-										'selected_cats'    => true,
-										'echo'             => true,
-										'id'               => 'qsm-parent-category',
-										'hide_empty'       => false,
-										'hirerichal'       => 1,
-										'show_option_none' => 'None',
-										'option_none_value' => -1,
-										'orderby'          => 'name',
-										'class'            => 'qsm-ui-select',
-									)
-								);
-								?>
-						</div>
-					<div class="info" role="status"></div>
-				</main>
-				<footer class="qsm-popup__footer">
-					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close=""><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
-					<button type="button" id="save-multi-category-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
-				</footer>
-			</div>
-		</div>
-	</div>
+	<?php qsm_render_new_category_popup(); ?>
 
 	<?php // Kit look on the same micromodal popup: ids and the click handlers in qsm-admin.js are unchanged. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-10" aria-hidden="true">
@@ -2008,4 +1468,584 @@ function qsm_options_questions_tab_template() {
 	</script>
 	<?php
 	do_action( 'qsm_admin_after_single_answer_template' );
+}
+
+/**
+ * Prints the question editor popup (#modal-1). The Questions tab and the Question Bank page share it:
+ * qsm-admin-questions.js copies #modal-1-content into the inline editor card under the opened row.
+ *
+ * @since 11.2.9
+ * @param array $args {
+ *     @type bool $bank True on the Question Bank page: adds #edit_quiz_id and shows the status read-only.
+ * }
+ */
+function qsm_render_question_editor_popup( $args = array() ) {
+	global $mlwQuizMasterNext;
+	$is_bank                    = ! empty( $args['bank'] );
+	$quiz_id                    = isset( $_GET['quiz_id'] ) ? intval( $_GET['quiz_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only.
+	$form_type                  = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'form_type' );
+	$quiz_system                = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'system' );
+	$question_types             = $mlwQuizMasterNext->pluginHelper->get_question_type_options();
+	$question_types_categorized = $mlwQuizMasterNext->pluginHelper->categorize_question_types();
+	?>
+	<div class="qsm-popup qsm-popup-slide" id="modal-1" aria-hidden="true">
+		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
+				<header class="qsm-popup__header">
+					<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Edit Question', 'quiz-master-next' ); ?> [
+						ID:
+						<span id="edit-question-id"></span> ]
+					</h2>
+					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+				</header>
+				<main class="qsm-popup__content<?php echo $is_bank ? ' questionElements' : ''; ?>" id="modal-1-content">
+					<input type="hidden" name="edit_question_id" id="edit_question_id" value="">
+					<?php if ( $is_bank ) : ?>
+						<input type="hidden" name="edit_quiz_id" id="edit_quiz_id" value="">
+					<?php endif; ?>
+					<?php
+					$show_change_answer_editor = '';
+					foreach ( $question_types as $type ) {
+						if ( isset( $type['options']['show_change_answer_editor'] ) && $type['options']['show_change_answer_editor'] ) {
+							$show_change_answer_editor .= ',' . $type['slug'];
+						}
+					}
+					$show_match_answer = '';
+					foreach ( $question_types as $type ) {
+						if ( isset( $type['options']['show_match_answer'] ) && $type['options']['show_match_answer'] ) {
+							$show_match_answer .= ',' . $type['slug'];
+						}
+					}
+					$simple_question_option = array(
+						'change-answer-editor'   => array(
+							'label'              => __( 'Answer Format', 'quiz-master-next' ),
+							'type'               => 'select',
+							'priority'           => '1',
+							'options'            => array(
+								'text'   => __( 'Text Answers', 'quiz-master-next' ),
+								'rich'   => __( 'Rich Answers', 'quiz-master-next' ),
+								'image'  => __( 'Image Answers', 'quiz-master-next' ),
+							),
+							'default'            => 'text',
+							'show'               => '0,1,4,10,13' . $show_change_answer_editor,
+							// 'tooltip' => __('You can use text and rich answer for question answers.', 'quiz-master-next'),.
+							'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
+						),
+						'match-answer'           => array(
+							'label'      => __( 'Match Answer', 'quiz-master-next' ),
+							'type'       => 'select',
+							'priority'   => '3',
+							'options'    => array(
+								'random'     => __( 'Randomly', 'quiz-master-next' ),
+								'sequence'   => __( 'Sequentially', 'quiz-master-next' ),
+							),
+							'default'    => 'random',
+							'show'       => '14' . $show_match_answer,
+						),
+						'required'               => array(
+							'label'      => __( 'Required question', 'quiz-master-next' ),
+							'description' => __( 'Requires a response to proceed.', 'quiz-master-next' ),
+							'type'       => 'single_checkbox',
+							'priority'   => '3',
+							'options'    => array(
+								'0' => __( 'Yes', 'quiz-master-next' ),
+							),
+							'default'    => '0',
+						),
+					);
+					// Core's own options, before add-ons change them: only those get the kit look (P-06).
+					$core_simple_question_option = $simple_question_option;
+					$simple_question_option      = apply_filters( 'qsm_question_format_option', $simple_question_option );
+					$keys                        = array_column( $simple_question_option, 'priority' );
+					array_multisort( $keys, SORT_ASC, $simple_question_option );
+					?>
+					<div id="poststuff" class="qsm-ui-qe-wrap">
+						<div class="qsm-ui-qe">
+							<div class="qsm-ui-qe-main">
+								<?php // Same classes as before (qsm-admin.js shows it, fills .qsm-linked-list-inside and toggles it with the View button). ?>
+								<div class="qsm-linked-list-div-block qsm-ui-linked">
+									<div class="qsm-ui-linked-row">
+										<?php echo QSM_Admin_UI::icon( 'link', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+										<p class="qsm-ui-linked-text"><?php esc_html_e( 'This question is linked with other quizzes ', 'quiz-master-next' ); ?></p>
+										<button type="button" class="qsm-linked-list-view-button qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet" aria-expanded="false"><?php esc_html_e( 'View', 'quiz-master-next' ); ?></button>
+									</div>
+									<div class="qsm-linked-list-container qsm-ui-linked-panel">
+										<div class="qsm-linked-list-inside qsm-ui-linked-list"></div>
+									</div>
+								</div>
+								<div class="qsm-ui-qe-field qsm-ui-qe-title">
+									<label class="qsm-ui-field-label" for="question_title"><?php esc_html_e( 'Question title', 'quiz-master-next' ); ?></label>
+									<?php // The textarea stays alone in its .qsm-row, as before: add-ons (QSM AI) position buttons inside that row. ?>
+									<div class="qsm-row qsm-ui-qe-title-row">
+										<textarea id="question_title" rows="1" class="question-title qsm-ui-textarea" name="question-title" placeholder="<?php esc_attr_e( 'Type your question here', 'quiz-master-next' ); ?>"></textarea>
+									</div>
+								</div>
+								<?php // The description row must stay right after this link: qsm-admin.js opens it with next( '.qsm-row' ). ?>
+								<a href="javascript:void(0)" class="qsm-show-question-desc-box qsm-ui-btn qsm-ui-btn-link"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Edit description', 'quiz-master-next' ); ?></a>
+								<div class="qsm-row qsm-editor-wrap qsm-ui-qe-field" style="display: none;">
+									<div class="qsm-ui-label-line">
+										<label class="qsm-ui-field-label" for="question-text"><?php esc_html_e( 'Description', 'quiz-master-next' ); ?></label>
+										<a href="javascript:void(0)" class="qsm-hide-question-desc-box qsm-ui-btn qsm-ui-btn-link qsm-ui-small"><?php esc_html_e( 'Hide description', 'quiz-master-next' ); ?></a>
+									</div>
+									<?php // Same wp.editor as today (QSMQuestion.prepareEditor); the kit only draws the frame (F-24). ?>
+									<div class="qsm-ui-editor">
+										<textarea placeholder="<?php esc_attr_e( 'Add your description here', 'quiz-master-next' ); ?>" id="question-text"></textarea>
+									</div>
+								</div>
+								<div class="qsm-row qsm-ui-qe-typedesc" style="margin-bottom: 0;">
+									<?php
+									$description_arr = $mlwQuizMasterNext->pluginHelper->description_array();
+									foreach ( $question_types as $type ) {
+										if ( isset( $type['options']['description'] ) && null !== $type['options']['description'] ) {
+											$description = array(
+												'question_type_id'   => $type['slug'],
+												'description'        => $type['options']['description'],
+											);
+											array_push( $description_arr, $description );
+										}
+									}
+									// disabling polar for form type quiz and system correct/incorrect
+									if ( 0 === intval( $form_type ) && 0 === intval( $quiz_system ) ) {
+										$polar_class       = $polar_question_use   = '';
+										$description_arr[] = array(
+											'question_type_id' => '13',
+											'description' => __( 'Use points based grading system for Polar questions.', 'quiz-master-next' ),
+										);
+									} else {
+										$polar_class        = 'qsm_show_question_type_13';
+										$polar_question_use = ',13';
+									}
+
+									$show_answer_option = '';
+									foreach ( $question_types as $type ) {
+										if ( isset( $type['options']['show_answer_option'] ) && $type['options']['show_answer_option'] ) {
+											$show_answer_option .= ' qsm_show_question_type_' . $type['slug'];
+										}
+									}
+
+									$description_arr = apply_filters( 'qsm_question_type_description', $description_arr );
+									if ( $description_arr ) {
+										foreach ( $description_arr as $value ) {
+											$question_type_id = $value['question_type_id'];
+											?>
+											<p id="question_type_<?php echo esc_attr( $question_type_id ); ?>_description" class="question-type-description"><?php echo esc_attr( $value['description'] ); ?></p>
+											<?php
+										}
+									}
+									?>
+								</div>
+								<div id="qsm_optoins_wrapper" class="qsm-row qsm_hide_for_other qsm_show_question_type_0 qsm_show_question_type_1 qsm_show_question_type_2 qsm_show_question_type_3 qsm_show_question_type_4 qsm_show_question_type_5 qsm_show_question_type_7 qsm_show_question_type_10 qsm_show_question_type_12 qsm_show_question_type_14 <?php echo esc_attr( apply_filters( 'qsm_polar_class', $polar_class . $show_answer_option ) ); ?>">
+									<div class="qsm-ui-qe-head">
+										<span class="qsm-ui-field-label"><?php esc_html_e( 'Answers', 'quiz-master-next' ); ?></span>
+									</div>
+									<div class="correct-header"><?php esc_html_e( 'Correct', 'quiz-master-next' ); ?></div>
+									<div class="answers" id="answers">
+
+									</div>
+									<div class="qsm-wrap-add-new-answer">
+										<div class="new-answer-button qsm-ui-new-answer-wrap">
+											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add Answer!', 'quiz-master-next' ); ?></a>
+										</div>
+										<?php do_action( 'qsm_question_editor_button_section_after' ); ?>
+									</div>
+									<?php do_action( 'qsm_after_options' ); ?>
+								</div>
+								<div class="qsm-question-misc-options advanced-content qsm-ui-qe-adv">
+									<?php // Group titles are not .qsm-row: the save code and add-ons (Advance Question, Flashcards) read `.advanced-content > .qsm-row`, so the rows stay flat. qsm-admin.js marks each group's rows so CSS draws the boxes, and hides a group when none of its rows apply to the question type. ?>
+									<h3 class="qsm-ui-qe-adv-title qsm-ui-qe-adv-group"><?php esc_html_e( 'Advanced options', 'quiz-master-next' ); ?></h3>
+									<?php
+									$show_correct_answer_info     = '';
+									$show_autofill                = '';
+									$show_case_sensitive          = '';
+									$show_limit_text              = '';
+									$show_limit_multiple_response = '';
+									$show_file_upload_type        = '';
+									$show_file_upload_limit       = '';
+									$placeholder_text             = '';
+									foreach ( $question_types as $type ) {
+										if ( isset( $type['options']['show_correct_answer_info'] ) && $type['options']['show_correct_answer_info'] ) {
+											$show_correct_answer_info .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_autofill'] ) && $type['options']['show_autofill'] ) {
+											$show_autofill .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_case_sensitive'] ) && $type['options']['show_case_sensitive'] ) {
+											$show_case_sensitive .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_limit_text'] ) && $type['options']['show_limit_text'] ) {
+											$show_limit_text .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_limit_multiple_response'] ) && $type['options']['show_limit_multiple_response'] ) {
+											$show_limit_multiple_response .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_file_upload_type'] ) && $type['options']['show_file_upload_type'] ) {
+											$show_file_upload_type .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['show_file_upload_limit'] ) && $type['options']['show_file_upload_limit'] ) {
+											$show_file_upload_limit .= ',' . $type['slug'];
+										}
+										if ( isset( $type['options']['placeholder_text'] ) && $type['options']['placeholder_text'] ) {
+											$placeholder_text .= ',' . $type['slug'];
+										}
+									}
+									$advanced_question_option = array(
+										'correct_answer_info' => array(
+											'heading'  => __( 'Correct Answer Info', 'quiz-master-next' ),
+											'type'     => 'textarea',
+											'default'  => '',
+											'priority' => '2',
+											'show'     => '0,1,2,3,4,5,7,10,12,14' . $polar_question_use . $show_correct_answer_info,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
+										),
+										'image_size'       => array(
+											'heading'  => __( 'Set custom image size', 'quiz-master-next' ),
+											'type'     => 'multi_text',
+											'priority' => '2',
+											'options'  => array(
+												'width'  => __( 'Width ', 'quiz-master-next' ),
+												'height' => __( 'Height', 'quiz-master-next' ),
+											),
+											'default'  => '',
+											'show'     => '',
+											'documentation_link' => 'https://quizandsurveymaster.com/docs/creating-quizzes-and-surveys/adding-and-editing-questions/#7-set-custom-image-size',
+										),
+										'comments'         => array(
+											'heading'  => __( 'Comment Box', 'quiz-master-next' ),
+											'label'    => __( 'Field Type', 'quiz-master-next' ),
+											'type'     => 'select',
+											'priority' => '3',
+											'options'  => array(
+												'0' => __( 'Small Text Field', 'quiz-master-next' ),
+												'2' => __( 'Large Text Field', 'quiz-master-next' ),
+												'1' => __( 'None', 'quiz-master-next' ),
+											),
+											'default'  => '1',
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
+										),
+										'hint'             => array(
+											'heading'  => __( 'Hint', 'quiz-master-next' ),
+											'label'    => __( 'Hint Text', 'quiz-master-next' ),
+											'type'     => 'text',
+											'default'  => '',
+											'priority' => '4',
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
+										),
+										'answer_limit'     => array(
+											'heading'  => __( 'Answer Limit', 'quiz-master-next' ),
+											'label'    => __( 'Answer Limit', 'quiz-master-next' ),
+											'type'     => 'text',
+											'default'  => '',
+											'priority' => '1',
+											'show'     => '0,1,2,4,10',
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
+										),
+										'autofill'         => array(
+											'heading'  => __( 'Autofill', 'quiz-master-next' ),
+											'label'    => __( 'Hide Autofill?', 'quiz-master-next' ),
+											'type'     => 'single_checkbox',
+											'priority' => '6',
+											'options'  => array(
+												'1' => __( 'Yes', 'quiz-master-next' ),
+											),
+											'default'  => '0',
+											'show'     => '3, 14' . $show_autofill,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
+										),
+										'case_sensitive'   => array(
+											'heading'  => __( 'Case Sensitivity', 'quiz-master-next' ),
+											'label'    => __( 'Require correct input of uppercase and lowercase letters', 'quiz-master-next' ),
+											'type'     => 'single_checkbox',
+											'priority' => '1',
+											'options'  => array(
+												'1' => __( 'Yes', 'quiz-master-next' ),
+											),
+											'default'  => '0',
+											'show'     => '3, 5, 14' . $show_case_sensitive,
+										),
+										'limit_text'       => array(
+											'heading'  => __( 'Limit Text', 'quiz-master-next' ),
+											'label'    => __( 'Maximum number of characters allowed', 'quiz-master-next' ),
+											'type'     => 'text',
+											'priority' => '7',
+											'default'  => '',
+											'show'     => '3, 5, 7, 14' . $show_limit_text,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
+										),
+										'min_text_length'  => array(
+											'heading'  => __( 'Minimum Characters', 'quiz-master-next' ),
+											'label'    => __( 'Minimum number of characters required', 'quiz-master-next' ),
+											'type'     => 'text',
+											'priority' => '11',
+											'default'  => '',
+											'show'     => '3, 5, 7, 14',
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
+										),
+										'limit_multiple_response' => array(
+											'heading'  => __( 'Limit Multiple choice', 'quiz-master-next' ),
+											'label'    => __( 'Maximum number of choice selection allowed', 'quiz-master-next' ),
+											'type'     => 'text',
+											'priority' => '8',
+											'default'  => '',
+											'show'     => '4,10' . $show_limit_multiple_response,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
+										),
+										'file_upload_limit' => array(
+											'heading'  => __( 'File upload limit ( in MB )', 'quiz-master-next' ),
+											'type'     => 'number',
+											'priority' => '9',
+											'default'  => '4',
+											'show'     => '11' . $show_file_upload_limit,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
+										),
+										'file_upload_type' => array(
+											'heading'  => __( 'Allow File type', 'quiz-master-next' ),
+											'type'     => 'multi_checkbox',
+											'priority' => '10',
+											'options'  => array(
+												'text/plain' => __( 'Text File', 'quiz-master-next' ),
+												'image' => __( 'Image', 'quiz-master-next' ),
+												'application/pdf' => __( 'PDF File', 'quiz-master-next' ),
+												'doc'   => __( 'Doc File', 'quiz-master-next' ),
+												'excel' => __( 'Excel File', 'quiz-master-next' ),
+												'video/mp4' => __( 'Video', 'quiz-master-next' ),
+											),
+											'default'  => 'image,application/pdf',
+											'show'     => '11' . $show_file_upload_type,
+											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
+										),
+										'placeholder_text' => array(
+											'heading'  => __( 'Placeholder Text', 'quiz-master-next' ),
+											'type'     => 'text',
+											'default'  => '',
+											'priority' => '1',
+											'show'     => '3, 5, 7' . $placeholder_text,
+										),
+									);
+									$core_advanced_question_option = $advanced_question_option;
+									$advanced_question_option      = apply_filters( 'qsm_question_advanced_option', $advanced_question_option );
+									$keys                          = array_column( $advanced_question_option, 'priority' );
+									array_multisort( $keys, SORT_ASC, $advanced_question_option );
+									// Core's options first (Correct Answer Info on top, as before), then one group per add-on that added options.
+									$advanced_option_groups = qsm_group_question_options( 'qsm_question_advanced_option', $advanced_question_option, $core_advanced_question_option );
+									foreach ( $advanced_option_groups as $group_name => $group_options ) {
+										if ( '' !== $group_name ) {
+											echo '<h4 class="qsm-ui-qe-adv-group">' . esc_html( $group_name ) . '</h4>';
+										}
+										foreach ( $group_options as $qo_key => $single_option ) {
+											// Rows stay direct .qsm-row children of .advanced-content: saving and add-ons read them that way.
+											if ( qsm_is_core_question_option( $qo_key, $single_option, $core_advanced_question_option ) ) {
+												qsm_generate_question_option_ui( $qo_key, $single_option );
+											} else {
+												qsm_generate_question_option( $qo_key, $single_option );
+											}
+										}
+									}
+
+									ob_start();
+									do_action( 'qsm_question_form_fields', $quiz_id );
+									$extra_question_fields = ob_get_clean();
+									if ( '' !== trim( $extra_question_fields ) ) {
+										echo '<h4 class="qsm-ui-qe-adv-group">' . esc_html__( 'More options', 'quiz-master-next' ) . '</h4>';
+										echo '<div class="qsm-ui-qe-adv-more">' . $extra_question_fields . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- printed by add-ons, unchanged.
+									}
+									?>
+								</div>
+							</div>
+							<?php // Side groups keep their ids: the guided tour (qsm-admin-tour.js) points at #submitdiv, #categorydiv and #featureImagediv. ?>
+							<div class="qsm-ui-qe-side postbox-container">
+								<div class="qsm-ui-qe-groups">
+									<div class="qsm-ui-qe-group qsm-ui-qe-config">
+										<div class="submitbox" id="submitpost">
+											<div id="minor-publishing">
+												<div class="qsm-row qsm-ui-qe-field">
+													<div class="qsm-ui-label-line">
+														<label class="qsm-ui-field-label" for="question_type"><?php esc_html_e( 'Question Type', 'quiz-master-next' ); ?></label>
+														<?php
+														echo '<a class="qsm-question-doc qsm-ui-doc" href="' . esc_url( qsm_get_plugin_link( 'docs/about-quiz-survey-master/question-types/', 'quiz_editor', 'question_type', 'quizsurvey-question-type_doc' ) ) . '" target="_blank" title="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'info' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+														?>
+													</div>
+													<select name="question_type" id="question_type" class="qsm-ui-select">
+															<?php
+															foreach ( $question_types_categorized as $category_name => $category_items ) {
+																?>
+																	<optgroup label="<?php echo esc_attr( $category_name ); ?>">
+																	<?php
+																	foreach ( $category_items as $type ) {
+																		if ( isset( $type['disabled'] ) && true === $type['disabled'] ) {
+																			echo '<option disabled value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
+																		} else {
+																			echo '<option value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
+																		}
+																	}
+																	?>
+																	</optgroup>
+																<?php
+															}
+															?>
+														</select>
+														<p class="hidden" id="question_type_info"></p>
+													</div>
+													<?php
+													$required_option = null;
+													foreach ( $simple_question_option as $qo_key => $single_option ) {
+														if ( qsm_is_core_question_option( $qo_key, $single_option, $core_simple_question_option ) ) {
+															// Core's Required switch goes under Question settings, next to Publish.
+															if ( 'required' === $qo_key ) {
+																$required_option = $single_option;
+																continue;
+															}
+															qsm_display_question_option_ui( $qo_key, $single_option );
+														} else {
+															qsm_display_question_option( $qo_key, $single_option );
+														}
+													}
+													?>
+															</div>
+														</div>
+													</div>
+									<div id="submitdiv" class="qsm-ui-qe-group qsm-ui-qe-settings">
+										<?php if ( $is_bank ) : ?>
+											<?php // The Question Bank shows the status read-only; qsm-admin-questions.js writes Published or Draft here. ?>
+											<p class="qsm-ui-qe-status"><span class="qsm-ui-field-label"><?php esc_html_e( 'Status', 'quiz-master-next' ); ?></span> <span id="qsm-question-status-text" class="qsm-ui-badge no-dot"><?php esc_html_e( 'Draft', 'quiz-master-next' ); ?></span></p>
+										<?php else : ?>
+										<?php // The title stays the same; qsm-admin.js used to swap it between Published and Draft. ?>
+											<label class="qsm-ui-switch-line ui-sortable-handle">
+												<input class="qsm-ui-switch" type="checkbox" name="question_status" id="qsm-question-status" value="1">
+												<span class="qsm-ui-switch-copy"><strong><?php esc_html_e( 'Publish question', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Unpublished questions are skipped.', 'quiz-master-next' ); ?></span></span>
+											</label>
+										<?php endif; ?>
+										<span id="qsm-question-id"></span>
+										<?php
+										if ( $required_option ) {
+											qsm_display_question_option_ui( 'required', $required_option );
+										}
+										?>
+									</div>
+									<?php // Save and Cancel sit in the side column, above Category. Same ids as before (qsm-admin.js and the guided tour use #save-popup-button and #delete-action .deletion). ?>
+									<div id="qsm-question-publishing-action" class="qsm-ui-qe-group qsm-ui-qe-actions">
+										<div id="publishing-action" class="qsm-ui-row">
+											<span class="spinner" id="save-edit-question-spinner" style="float: none;"></span>
+											<button id="save-popup-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Question', 'quiz-master-next' ); ?></button>
+										</div>
+										<div id="delete-action">
+											<a class="submitdelete deletion qsm-ui-btn" href="javascript:void(0)" data-micromodal-close aria-label="<?php esc_attr_e( 'Close the question editor', 'quiz-master-next' ); ?>"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></a>
+										</div>
+									</div>
+													<div id="categorydiv" class="qsm-ui-qe-group">
+														<div class="qsm-ui-label-line">
+															<span class="qsm-ui-field-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span>
+											<a class="qsm-question-doc qsm-ui-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+										</div>
+										<div class="inside">
+											<?php
+											$enabled_multiple_category = get_option( 'qsm_multiple_category_enabled' );
+											if ( $enabled_multiple_category && 'cancelled' !== $enabled_multiple_category ) {
+												$category_question_option = array(
+													'categories' => array(
+														'label'      => '',
+														'type'       => 'multi_category',
+														'priority'   => '5',
+														'default'    => '',
+													),
+												);
+											} else {
+												$category_question_option = array(
+													'categories' => array(
+														'label'              => '',
+														'type'               => 'category',
+														'priority'           => '5',
+														'default'            => '',
+														'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ),
+													),
+												);
+											}
+											$core_category_question_option = $category_question_option;
+											$category_question_option      = apply_filters( 'qsm_question_category_option', $category_question_option );
+											$keys                          = array_column( $category_question_option, 'priority' );
+											array_multisort( $keys, SORT_ASC, $category_question_option );
+											foreach ( $category_question_option as $qo_key => $single_cat_option ) {
+												// Core's multiple-category picker, unchanged by add-ons: the kit category tree (F-25).
+												if ( 'categories' === $qo_key && 'multi_category' === $single_cat_option['type'] && qsm_is_core_question_option( $qo_key, $single_cat_option, $core_category_question_option ) ) {
+													qsm_display_question_category_tree_ui();
+												} else {
+													qsm_display_question_option( $qo_key, $single_cat_option );
+												}
+											}
+											?>
+										</div>
+									</div>
+									<div id="featureImagediv" class="qsm-ui-qe-group">
+										<span class="qsm-ui-field-label"><?php esc_html_e( 'Featured image', 'quiz-master-next' ); ?></span>
+										<div class="inside">
+											<?php
+											// Keep the sibling order: qsm-admin.js finds the remove link and hidden fields with next().
+											echo '<a href="javascript:void(0)" class="qsm-feature-image-upl qsm-ui-btn qsm-ui-btn-sm">' . QSM_Admin_UI::icon( 'image', 'qsm-ui-icon-sm' ) . esc_html__( 'Upload Image', 'quiz-master-next' ) . '</a>
+                                            <a href="javascript:void(0)" class="qsm-feature-image-rmv qsm-ui-btn qsm-ui-btn-link is-danger" style="display:none">' . esc_html__( 'Remove Image', 'quiz-master-next' ) . '</a>'
+											. '<input type="hidden" name="qsm-feature-image-id" class="qsm-feature-image-id" value="">'
+											. '<input type="hidden" name="qsm-feature-image-src" class="qsm-feature-image-src" value="">';
+											?>
+										</div>
+									</div>
+									<?php do_action( 'qsm_question_form_fields_side', $quiz_id ); ?>
+												</div>
+											</div>
+										</div>
+									</div>
+									</main>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Prints the Add New Category popup (#modal-9), shared by the Questions tab and the Question Bank page.
+ *
+ * @since 11.2.9
+ */
+function qsm_render_new_category_popup() {
+	?>
+	<?php // Kit look on the same micromodal popup: ids and the handlers in qsm-admin.js are unchanged. ?>
+	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-9" aria-hidden="true">
+		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
+			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-9-title">
+				<header class="qsm-popup__header qsm-ui-text">
+					<h2 class="qsm-popup__title" id="modal-9-title"><?php esc_html_e( 'Add New Category', 'quiz-master-next' ); ?></h2>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close=""></a>
+				</header>
+				<main class="qsm-popup__content qsm-ui-text qsm-ui-popup-fields" id="modal-9-content">
+						<div>
+							<label class="qsm-ui-field-label" for="new-category-name"><?php esc_html_e( 'Category Name', 'quiz-master-next' ); ?></label>
+							<input type="text" class="qsm-ui-input" id="new-category-name" />
+						</div>
+						<div>
+							<label class="qsm-ui-field-label" for="qsm-parent-category"><?php esc_html_e( 'Parent Category', 'quiz-master-next' ); ?></label>
+								<?php
+								wp_dropdown_categories(
+									array(
+										'taxonomy'         => 'qsm_category',
+										'descendants_and_self' => 0,
+										'selected_cats'    => true,
+										'echo'             => true,
+										'id'               => 'qsm-parent-category',
+										'hide_empty'       => false,
+										'hirerichal'       => 1,
+										'show_option_none' => 'None',
+										'option_none_value' => -1,
+										'orderby'          => 'name',
+										'class'            => 'qsm-ui-select',
+									)
+								);
+								?>
+						</div>
+					<div class="info" role="status"></div>
+				</main>
+				<footer class="qsm-popup__footer">
+					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close=""><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+					<button type="button" id="save-multi-category-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
+				</footer>
+			</div>
+		</div>
+	</div>
+	<?php
 }
