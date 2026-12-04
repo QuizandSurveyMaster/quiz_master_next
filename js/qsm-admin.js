@@ -2232,7 +2232,7 @@ var QSMContact;
                     if ( 'select' == type ) {
                         field.find('.qsm-contact-form-field-settings .qsm-use-default-option').show();
                     }
-                    QSMContact.updateSettingsCount(field);
+                    QSMContact.updateSettingsLayout(field);
                     jQuery(document).trigger('qsm_contact_field_hide_show_settings', [field, type]);
                 },
                 // Settings groups the field type applies to (hideShowSettings() hides the others inline).
@@ -2241,17 +2241,9 @@ var QSMContact;
                         return 'none' !== this.style.display;
                     });
                 },
-                // Badge on the gear: how many of the field's settings are switched on or filled in, like the Question Bank filters count.
-                updateSettingsCount: function (field) {
-                    let count = 0;
-                    let $shown = QSMContact.shownSettings(field);
-                    $shown.find(':input[name]').each(function () {
-                        if ('checkbox' === this.type ? this.checked : '' !== $.trim($(this).val() || '')) {
-                            count++;
-                        }
-                    });
-                    field.find('.qsm-ui-cf-settings-count').text(count).prop('hidden', 0 === count);
-                    field.find('.qsm-ui-cf-settings-fields').toggleClass('is-empty', 0 === $shown.filter('.qsm-ui-field').length);
+                // Types with no input settings (checkbox, date, ...) show only the switches.
+                updateSettingsLayout: function (field) {
+                    field.find('.qsm-ui-cf-settings-fields').toggleClass('is-empty', 0 === QSMContact.shownSettings(field).filter('.qsm-ui-field').length);
                 },
                 // Opens or closes a field's settings panel with the same slide as the Question Bank filters panel.
                 toggleSettings: function (field, open) {
@@ -2311,9 +2303,6 @@ var QSMContact;
                     let field = $(this).parents('.qsm-contact-form-field');
                     QSMContact.toggleSettings(field, false);
                     field.find('.settings-field').trigger('focus');
-                });
-                $('.contact-form').on('input change', '.qsm-contact-form-field-settings :input', function () {
-                    QSMContact.updateSettingsCount($(this).parents('.qsm-contact-form-field'));
                 });
                 $('.contact-form').on('change', '.type-control', function (event) {
                     event.preventDefault();

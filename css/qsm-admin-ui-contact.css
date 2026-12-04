@@ -75,11 +75,8 @@
 	.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields.is-empty { display: none; }
 	.qsm-ui .qsm-ui-cf-settings:has(.qsm-ui-cf-settings-fields.is-empty) .qsm-ui-cf-settings-checks { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 14px 32px; }
 }
-/* Gear: the Question Bank filters toggle look while open, with the count on its corner. */
-.qsm-ui .qsm-ui-cf-actions .qsm-ui-cf-settings-btn { position: relative; }
+/* Gear: the Question Bank filters toggle look while open. */
 .qsm-ui .qsm-ui-cf-actions .qsm-ui-cf-settings-btn[aria-expanded="true"] { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
-.qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count { display: inline-grid; place-items: center; position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--qsm-blue); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
-.qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count[hidden] { display: none; }
 .qsm-ui .qsm-ui-cf-row.is-settings-open { background: #fbfcff; }
 
 .qsm-ui .qsm-ui-cf-add { margin: 0; }
@@ -103,7 +100,6 @@
 
 /* RTL: mirror the settings indent; core puts the admin menu on the right, so the fixed bar starts from the left edge. */
 .rtl .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { margin-left: 0; margin-right: 48px; }
-.rtl .qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count { right: auto; left: -4px; }
 @media screen and (min-width: 961px) { .rtl .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { border-left: 0; border-right: 1px solid var(--qsm-line-soft); } }
 .rtl .qsm-ui .qsm-ui-cf-actions { justify-content: flex-start; }
 .rtl .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { left: 0 !important; right: 160px; }
