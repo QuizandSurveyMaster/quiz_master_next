@@ -597,6 +597,13 @@ class MLWQuizMasterNext {
 						)
 					);
 					break;
+				case 'contact':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_contact_css' );
+					}
+					wp_enqueue_editor();
+					wp_enqueue_media();
+					break;
 				case 'style':
 					wp_enqueue_style( 'wp-color-picker' );
 					wp_enqueue_script( 'wp-color-picker');

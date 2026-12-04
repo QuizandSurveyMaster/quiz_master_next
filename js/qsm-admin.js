@@ -878,7 +878,7 @@ jQuery('.quiz_style_tab').click(function (e) {
     e.preventDefault();
     let current_id = jQuery(this).attr('data-id');
     // Global Settings sub-tabs are role="tab": keep aria-selected in step with .current.
-    jQuery('.qsm-ui-gs-subtabs .quiz_style_tab').attr({ 'aria-selected': 'false', tabindex: '-1' });
+    jQuery('.qsm-ui-gs-subtabs .quiz_style_tab, .qsm-ui-cf-subtabs .quiz_style_tab').attr({ 'aria-selected': 'false', tabindex: '-1' });
     jQuery(this).filter('[role="tab"]').attr({ 'aria-selected': 'true', tabindex: '0' });
     jQuery('.quiz_style_tab').removeClass('current');
     jQuery('.qsm-custom-label-left-menu').removeClass('currentli');
@@ -891,7 +891,7 @@ function qsmTemplateDetailRow($input) {
     return $input.closest('tr, .qsm-ui-setting-row').next('tr, .qsm-ui-setting-row');
 }
 // Global Settings sub-tabs and the Extensions switch: arrow keys (mirrored in RTL), Home and End move between tabs and open them.
-jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
+jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-cf-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
     const $tabs = jQuery(this).closest('[role="tablist"]').find('[role="tab"]');
     const index = $tabs.index(this);
     const rtl = 'rtl' === jQuery('html').attr('dir');
@@ -2264,6 +2264,8 @@ var QSMContact;
                     let target = $(this).parents('.qsm-contact-form-field').find('.qsm-contact-form-field-settings');
                     $('.qsm-contact-form-field-settings').not(target).hide();
                     target.toggle();
+                    $('.contact-form .settings-field').attr('aria-expanded', 'false');
+                    $(this).attr('aria-expanded', target.is(':visible') ? 'true' : 'false');
                 });
                 $('.contact-form').on('change', '.type-control', function (event) {
                     event.preventDefault();
@@ -2294,10 +2296,31 @@ var QSMContact;
                         $('.qsm-contact-form-field.disabled-field').addClass('hidden-field');
                     }
                 });
-                $('.contact-form').sortable({
+                var contactSortOptions = {
                     opacity: 70,
                     cursor: 'grabbing',
-                    handle: 'span.dashicons-move'
+                    axis: 'y',
+                    handle: '.move-field'
+                };
+                // Kit placeholder and a <button> handle (QSMAdminUI.sortable drops button from jQuery UI's cancel list).
+                if (window.QSMAdminUI && QSMAdminUI.sortable) {
+                    QSMAdminUI.sortable($('.contact-form'), contactSortOptions);
+                } else {
+                    $('.contact-form').sortable($.extend(contactSortOptions, { cancel: 'input, textarea, select, option' }));
+                }
+                // Keyboard alternative to dragging: Alt + Up / Down on a field's handle moves it one place.
+                $('.contact-form').on('keydown', '.move-field', function (event) {
+                    if (!event.altKey || ('ArrowUp' !== event.key && 'ArrowDown' !== event.key)) {
+                        return;
+                    }
+                    event.preventDefault();
+                    let field = $(this).closest('.qsm-contact-form-field');
+                    if ('ArrowUp' === event.key) {
+                        field.prev('.qsm-contact-form-field').before(field);
+                    } else {
+                        field.next('.qsm-contact-form-field').after(field);
+                    }
+                    $(this).trigger('focus');
                 });
             });
         }

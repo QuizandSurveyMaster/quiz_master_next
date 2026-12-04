@@ -1,0 +1,95 @@
+/**
+ * QSM Admin UI kit: the quiz Contact tab (field builder D-04, setting rows L-06, sub-tabs L-03).
+ *
+ * Loads on the Contact tab only, after qsm-admin-ui.css (handle qsm_admin_ui_contact_css). Same rules as
+ * the kit: every selector targets a qsm-ui-* class. qsm-admin.css still loads and keeps its legacy
+ * Contact rules, so the rules below override them where the builder used to look different.
+ */
+
+/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
+.qsm-ui.qsm-ui-contact-tab { max-width: 1100px; margin-top: -10px; padding-bottom: 72px; }
+.qsm-ui .qsm-ui-cf-subtabs { display: flex; margin: 0 0 16px; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab { color: #5c6880; text-decoration: none; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:hover { background: #eef1f6; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab.current { background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+/* qsm-admin.css: #contact_form_setup kept 300px of space under the old popover. */
+.qsm-ui #contact_form_setup.qsm-ui-cf-panel { margin-bottom: 0; }
+.qsm-ui .qsm-ui-cf-card + .qsm-ui-cf-card { margin-top: 20px; }
+
+/* "Show Disabled Fields" switch in the card header (was floated over the list). */
+.qsm-ui .qsm-ui-card-head .qsm-ui-cf-show-disabled { display: block; float: none; flex: none; margin: 0; font-size: 13px; }
+.qsm-ui .qsm-ui-cf-show-disabled .qsm-ui-switch-line { white-space: nowrap; }
+
+/* Builder: the old flex wrap, fixed 750px column and bottom space go. */
+.qsm-ui .qsm-ui-cf-builder { display: block; margin: 0; }
+.qsm-ui .qsm-ui-cf-content { width: auto; max-width: none; margin: 0; }
+
+/* D-04: header + rows share one grid. */
+.qsm-ui .qsm-ui-cf-head, .qsm-ui .qsm-ui-cf-row { display: grid; grid-template-columns: 36px minmax(140px, 200px) minmax(0, 1fr) 72px 118px; gap: 12px; align-items: center; }
+.qsm-ui .qsm-ui-cf-head { padding: 10px 14px; border: 1px solid #e4e9f1; border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: var(--qsm-surface-2); color: #5c6880; font-size: 11px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; white-space: nowrap; }
+.qsm-ui .qsm-ui-cf-head > :nth-child(4) { text-align: center; }
+.qsm-ui .qsm-ui-cf-list { margin: 0 0 16px; border: 1px solid #e4e9f1; border-radius: 0 0 var(--qsm-radius-md) var(--qsm-radius-md); background: #fff; }
+.qsm-ui .qsm-ui-cf-list:empty { min-height: 0; border-top: 0; }
+.qsm-ui .qsm-ui-cf-row { position: relative; min-height: 0; margin: 0; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; transition: background-color .25s, opacity .25s; }
+.qsm-ui .qsm-ui-cf-row:last-child { border-bottom: 0; border-radius: 0 0 var(--qsm-radius-md) var(--qsm-radius-md); }
+.qsm-ui .qsm-ui-cf-row:hover { background: #fbfcff; }
+.qsm-ui .qsm-ui-cf-row.new { background: var(--qsm-blue-soft); }
+.qsm-ui .qsm-ui-cf-row.deleting { background: var(--qsm-red-bg); opacity: .5; }
+.qsm-ui .qsm-ui-cf-row.disabled-field { background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-cf-row.disabled-field .qsm-ui-cf-cell:not(.qsm-ui-cf-switch-cell):not(.qsm-ui-cf-actions) { opacity: .55; }
+.qsm-ui .qsm-ui-cf-row.hidden-field { display: none; }
+.qsm-ui .qsm-ui-cf-row.ui-sortable-helper { border: 1px solid var(--qsm-blue); border-radius: var(--qsm-radius); }
+.qsm-ui .qsm-ui-cf-list .qsm-ui-sort-placeholder { min-height: 52px; margin: 4px; }
+.qsm-ui .qsm-ui-cf-cell { min-width: 0; margin: 0; padding: 0; }
+.qsm-ui .qsm-ui-cf-cell .qsm-ui-select, .qsm-ui .qsm-ui-cf-cell .qsm-ui-input { width: 100%; min-width: 0; max-width: none; margin: 0; }
+.qsm-ui .qsm-ui-cf-label-cell { display: flex; align-items: center; gap: 6px; }
+.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-req { position: static; flex: none; color: var(--qsm-red); font-size: 18px; font-weight: 700; line-height: 1; }
+.qsm-ui .qsm-ui-cf-switch-cell { display: flex; justify-content: center; }
+.qsm-ui .qsm-ui-cf-actions { display: flex; justify-content: flex-end; gap: 2px; }
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon { width: 34px; min-height: 34px; }
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon[aria-expanded="true"] { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon.disabled { opacity: .4; cursor: not-allowed; }
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon.disabled:hover { background: transparent; color: var(--qsm-muted); }
+
+/* Field settings: an inline panel under the row instead of the old floating popover. */
+.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { grid-column: 1 / -1; position: static; z-index: auto; width: auto; margin: 2px 0 4px 48px; padding: 16px 18px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); box-shadow: none; }
+.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings::before, .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings::after { content: none; display: none; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-title { margin: 0 0 12px; padding: 0; border: 0; color: var(--qsm-ink); font-size: 13px; font-weight: 700; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 18px; margin-top: 14px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields:empty { display: none; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt { display: block; width: auto; margin: 0; padding: 0; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-input, .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { width: 100%; max-width: none; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { min-height: 72px; }
+
+.qsm-ui .qsm-ui-cf-add { margin: 0; }
+
+/* Options sub-tab: contact form position radios, then whatever add-ons print after them. */
+.qsm-ui .qsm-ui-cf-location { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* Save bar: qsm-admin.css keeps it fixed to the bottom of the screen; the kit restyles it. */
+.qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { justify-content: flex-end; padding: 10px 24px; border-top-color: var(--qsm-line); background: rgba(255, 255, 255, .96); box-shadow: 0 -6px 18px rgba(28, 43, 75, .06); }
+
+@media screen and (max-width: 782px) {
+	.qsm-ui .qsm-ui-cf-head { display: none; }
+	.qsm-ui .qsm-ui-cf-list { border-top: 1px solid #e4e9f1; border-radius: var(--qsm-radius-md); }
+	.qsm-ui .qsm-ui-cf-row { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px 10px; flex-direction: unset; font-size: inherit; }
+	.qsm-ui .qsm-ui-cf-handle-cell { grid-row: span 2; }
+	.qsm-ui .qsm-ui-cf-switch-cell { grid-column: 3; grid-row: 1; }
+	.qsm-ui .qsm-ui-cf-actions { grid-column: 3; grid-row: 2; }
+	.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { margin-left: 0; }
+	.qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { padding: 10px 16px; }
+}
+
+/* RTL: mirror the settings indent; core puts the admin menu on the right, so the fixed bar starts from the left edge. */
+.rtl .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { margin-left: 0; margin-right: 48px; }
+.rtl .qsm-ui .qsm-ui-cf-actions { justify-content: flex-start; }
+.rtl .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { left: 0 !important; right: 160px; }
+.rtl.folded .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { right: 36px; }
+@media screen and (max-width: 960px) { .rtl.auto-fold .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { right: 36px; } }
+@media screen and (max-width: 782px) {
+	.rtl .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { right: 0; }
+	.rtl .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { margin-right: 0; }
+}
