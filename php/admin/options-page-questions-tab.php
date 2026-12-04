@@ -1412,6 +1412,7 @@ function qsm_dashboard_delete_result() {
 	$result_id = isset( $_POST['result_id'] ) ? intval( $_POST['result_id'] ) : 0;
 	if ( isset( $_POST['nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wp_rest' ) && $result_id && current_user_can( 'administrator' ) ) {
 		global $wpdb;
+		QSM_File_Upload_Security::delete_files_for_result_ids( array( $result_id ) );
 		$wpdb->update(
 			$wpdb->prefix . 'mlw_results',
 			array(

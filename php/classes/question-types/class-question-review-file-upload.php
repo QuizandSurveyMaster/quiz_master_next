@@ -13,6 +13,7 @@ class QSM_Question_Review_File_Upload extends QSM_Question_Review {
 			global $qsm_global_result_warning_message;
 			$do_error = 0;
 			$do_error_message = '';
+			$user_answer_key   = 'file_id';
 			$user_answer_value = '';
 			global $mlwQuizMasterNext;
 			$question_id       = $this->question_id;
@@ -33,7 +34,10 @@ class QSM_Question_Review_File_Upload extends QSM_Question_Review {
 						$mimes[] = 'application/msword';
 						$mimes[] = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 					} elseif ( 'excel' === $value ) {
-						$mimes[] = 'application/excel, application/vnd.ms-excel, application/x-excel, application/x-msexcel';
+						$mimes[] = 'application/excel';
+						$mimes[] = 'application/vnd.ms-excel';
+						$mimes[] = 'application/x-excel';
+						$mimes[] = 'application/x-msexcel';
 						$mimes[] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 						$mimes[] = 'text/csv';
 					} elseif ( empty( $value ) ) {
@@ -58,35 +62,16 @@ class QSM_Question_Review_File_Upload extends QSM_Question_Review {
 					$do_error_message = __( 'File is too large. File must be less than ', 'quiz-master-next' ) . $file_upload_limit . ' MB';
 				}
 	
-				$uploaded_file['name'] = 'qsmfileupload_' . uniqid() . '_' . str_replace( '-', '_', $file_name );
-				$upload_overrides      = array(
-					'test_form' => false,
-				);
-				$movefile              = wp_handle_upload( $uploaded_file, $upload_overrides );
-				if ( $movefile && ! isset( $movefile['error'] ) ) {
-					// Prepare an array of post data for the attachment.
-					$attachment = array(
-						'guid'           => $movefile['url'],
-						'post_mime_type' => $movefile['type'],
-						'post_title'     => preg_replace( '/\\.[^.]+$/', '', basename( $uploaded_file['name'] ) ),
-						'post_content'   => '',
-						'post_status'    => 'inherit',
-					);
-					// Insert the attachment.
-					$attach_id = wp_insert_attachment( $attachment, $movefile['file'], 0 );
-					if ( $attach_id ) {
-						include_once ABSPATH . 'wp-admin/includes/image.php';
-						$attach_data = wp_generate_attachment_metadata( $attach_id, $movefile['file'] );
-						wp_update_attachment_metadata( $attach_id, $attach_data );
-						$user_answer_key                       = 'file_id';
-						$user_answer_value                     = $attach_id;
+				// Store in the protected folder under a random name (see
+				// QSM_File_Upload_Security). Skip when the size check failed.
+				if ( ! $do_error ) {
+					$attach_id = QSM_File_Upload_Security::store( $uploaded_file, $file_name );
+					if ( is_wp_error( $attach_id ) ) {
+						$do_error         = 1;
+						$do_error_message = $attach_id->get_error_message();
 					} else {
-						$do_error = 1;
-						$do_error_message = __( 'Upload failed!', 'quiz-master-next' );
+						$user_answer_value = $attach_id;
 					}
-				} else {
-					$do_error = 1;
-					$do_error_message = $movefile['error'];
 				}
 			} elseif ( ! empty ($file_upload_type) ) {
 					$filestype = explode(',', $file_upload_type);
