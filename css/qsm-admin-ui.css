@@ -631,6 +631,9 @@
 .qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-help-toggle { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-btn:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
 .qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-header { margin: 0; }
+/* The bar's heading keeps no margin even when a page file loaded later has a .qsm-ui.wrap .qsm-ui-page-header rule
+ * (older qsm-admin-ui-admin-pages.css copies did: 8px/20px, a taller bar on Stats, Tools, Settings and About). */
+.qsm-ui.qsm-ui-quiz-frame-header.qsm-ui-topbar > .qsm-ui-page-header { margin: 0; }
 .qsm-ui .qsm-ui-quiz-frame-heading { min-width: 0; flex: 1 1 320px; }
 .qsm-ui.qsm-ui-quiz-frame-header a.qsm-ui-btn:focus { box-shadow: none; }
 /* Help menu: Core's toggle script still adds .opened; the kit only restyles it. */

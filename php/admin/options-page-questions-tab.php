@@ -1488,17 +1488,18 @@ function qsm_render_question_editor_popup( $args = array() ) {
 	$question_types             = $mlwQuizMasterNext->pluginHelper->get_question_type_options();
 	$question_types_categorized = $mlwQuizMasterNext->pluginHelper->categorize_question_types();
 	?>
-	<div class="qsm-popup qsm-popup-slide" id="modal-1" aria-hidden="true">
+	<?php // Kit popup (as the template preview): only #modal-1-content's children are copied into the inline editor. ?>
+	<div class="qsm-popup qsm-popup-slide qsm-ui-popup qsm-ui-qe-popup" id="modal-1" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
-				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Edit Question', 'quiz-master-next' ); ?> [
-						ID:
-						<span id="edit-question-id"></span> ]
+			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
+				<header class="qsm-popup__header qsm-ui-text">
+					<h2 class="qsm-popup__title" id="modal-1-title">
+						<?php esc_html_e( 'Edit Question', 'quiz-master-next' ); ?>
+						<span class="qsm-ui-q-id"><?php esc_html_e( 'ID:', 'quiz-master-next' ); ?> <span id="edit-question-id"></span></span>
 					</h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 				</header>
-				<main class="qsm-popup__content<?php echo $is_bank ? ' questionElements' : ''; ?>" id="modal-1-content">
+				<main class="qsm-popup__content qsm-ui-qe-card<?php echo $is_bank ? ' questionElements' : ''; ?>" id="modal-1-content">
 					<input type="hidden" name="edit_question_id" id="edit_question_id" value="">
 					<?php if ( $is_bank ) : ?>
 						<input type="hidden" name="edit_quiz_id" id="edit_quiz_id" value="">
