@@ -56,6 +56,33 @@ function qsmSelectConditionCategory($condition, modeClass, extraClass, category,
     }
 }
 
+/**
+ * Shows or hides the parts of each results-page / email condition row that depend
+ * on its mode (quiz or category), and labels the category select.
+ *
+ * @param {jQuery} $rows       The condition rows (.email-condition or .results-page-condition).
+ * @param {string} prefix      "email" or "results-page".
+ * @param {string} quizModeShow Selector of the elements to show in quiz mode.
+ */
+function qsmRefreshConditionRows($rows, prefix, quizModeShow) {
+    $rows.each(function () {
+        const $row = jQuery(this);
+        const mode = $row.find('.' + prefix + '-condition-category').val();
+        const extraCategory = $row.find('.' + prefix + '-extra-condition-category');
+        if ('quiz' === mode || '' === mode) {
+            extraCategory.closest('.' + prefix + '-extra-condition-category-container').hide();
+            $row.find(quizModeShow).show();
+        } else if ('category' === mode) {
+            $row.find('.option.qsm-questions-criteria').hide();
+            extraCategory.find('option').hide();
+            extraCategory.find('.qsm-condition-category').show();
+            $row.find('option.qsm-score-criteria-container').show();
+            $row.find('.' + prefix + '-condition-operator-container').show();
+        }
+        $row.find('.' + prefix + '-extra-condition-category-container .qsm-extra-condition-label').html($row.find('.' + prefix + '-condition-category option:selected').text());
+    });
+}
+
 function qsmShouldSuppressCreationAlerts() {
     let isActive = typeof window.qsmIsSetupWizardActive === 'function' && window.qsmIsSetupWizardActive();
     let isPending = typeof window.qsmIsSetupWizardPending === 'function' && window.qsmIsSetupWizardPending();
@@ -2424,22 +2451,7 @@ var QSMContact;
                         'value': value
                     }));
                     qsmSelectConditionCategory($email.find('.email-condition').last(), 'email-condition-category', 'email-extra-condition-category', category, extra_condition);
-                    $email.find('.email-condition').each(function () {
-                        let extraCategory = jQuery(this).find('.email-extra-condition-category');
-                        if ('quiz' == jQuery(this).find('.email-condition-category').val() || '' == jQuery(this).find('.email-condition-category').val()) {
-                            extraCategory.closest('.email-extra-condition-category-container').hide();
-                            jQuery(this).find('.email-condition-operator-container').show();
-                            jQuery(this).find('option.qsm-questions-criteria-container').show();
-                            jQuery(this).find('option.qsm-score-criteria-container').show()
-                        } else if ('category' == jQuery(this).find('.email-condition-category').val()) {
-                            jQuery(this).find('.option.qsm-questions-criteria').hide();
-                            extraCategory.find('option').hide();
-                            extraCategory.find('.qsm-condition-category').show();
-                            jQuery(this).find('option.qsm-score-criteria-container').show()
-                            jQuery(this).find('.email-condition-operator-container').show();
-                        }
-                        jQuery(this).find('.email-extra-condition-category-container .qsm-extra-condition-label').html( jQuery(this).find('.email-condition-category option:selected' ).text());
-                    });
+                    qsmRefreshConditionRows($email.find('.email-condition'), 'email', '.email-condition-operator-container, option.qsm-questions-criteria-container, option.qsm-score-criteria-container');
                     jQuery(document).trigger('qsm_after_add_email_condition', [$email, category, extra_condition, criteria, operator, value]);
                 },
                 newCondition: function ($email) {
@@ -5435,22 +5447,7 @@ var QSM_Quiz_Broadcast_Channel;
                         'value': value
                     }));
                     qsmSelectConditionCategory($page.find('.results-page-condition').last(), 'results-page-condition-category', 'results-page-extra-condition-category', category, extra_condition);
-                    $page.find('.results-page-condition').each(function () {
-                        let extraCategory = jQuery(this).find('.results-page-extra-condition-category');
-                        if ('quiz' == jQuery(this).find('.results-page-condition-category').val() || '' == jQuery(this).find('.results-page-condition-category').val()) {
-                            extraCategory.closest('.results-page-extra-condition-category-container').hide();
-                            jQuery(this).find('.results-page-condition-operator').show();
-                            jQuery(this).find('option.qsm-questions-criteria').show();
-                            jQuery(this).find('option.qsm-score-criteria').show()
-                        } else if ('category' == jQuery(this).find('.results-page-condition-category').val()) {
-                            jQuery(this).find('.option.qsm-questions-criteria').hide();
-                            extraCategory.find('option').hide();
-                            extraCategory.find('.qsm-condition-category').show();
-                            jQuery(this).find('option.qsm-score-criteria-container').show()
-                            jQuery(this).find('.results-page-condition-operator-container').show();
-                        }
-                        jQuery(this).find('.results-page-extra-condition-category-container .qsm-extra-condition-label').html( jQuery(this).find('.results-page-condition-category option:selected' ).text());
-                    });
+                    qsmRefreshConditionRows($page.find('.results-page-condition'), 'results-page', '.results-page-condition-operator, option.qsm-questions-criteria, option.qsm-score-criteria');
                     jQuery(document).trigger('qsm_after_add_result_condition', [$page, category, extra_condition, criteria, operator, value]);
                 },
                 newCondition: function ($page) {

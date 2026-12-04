@@ -134,88 +134,53 @@ class QSM_Results_Pages {
 	 * @return bool True when the condition passes.
 	 */
 	public static function condition_passes( $condition, $response_data, $unknown_operator_is_equal = false ) {
-		$passes         = true;
-		$value          = $condition['value'];
-		$main_condition = '';
-		if ( isset( $condition['category'] ) ) {
-			$main_condition = $condition['category'];
+		$test  = self::get_condition_test_value( $condition, $response_data );
+		$value = $condition['value'];
+
+		// Each check is written as "not failing", exactly as the original per-operator tests.
+		switch ( $condition['operator'] ) {
+			case 'greater-equal':
+				return ! ( $test < $value );
+			case 'greater':
+				return ! ( $test <= $value );
+			case 'less-equal':
+				return ! ( $test > $value );
+			case 'less':
+				return ! ( $test >= $value );
+			case 'not-equal':
+				return ! ( $test == $value );
+			case 'equal':
+				return ! ( $test != $value );
+			default:
+				// Emails treat an unknown operator as "equal"; results pages leave it to the check filter.
+				return ! ( $unknown_operator_is_equal && $test != $value );
 		}
+	}
+
+	/**
+	 * Gets the value a condition compares: the quiz score/points, or a category's.
+	 *
+	 * @since 11.3.4
+	 * @param array $condition     The condition.
+	 * @param array $response_data The data for the user's submission.
+	 * @return mixed The score or points to compare, or 0 for an unknown criteria.
+	 */
+	private static function get_condition_test_value( $condition, $response_data ) {
+		$main_condition = isset( $condition['category'] ) ? $condition['category'] : '';
+		$is_quiz_mode   = '' == $main_condition || 'quiz' == $main_condition;
 		if ( ! empty( $condition['extra_condition'] ) && 'category' == $main_condition ) {
 			$category = qsm_get_condition_category_name( $condition['extra_condition'] );
 		} else {
 			$category = $main_condition;
 		}
-
-		// First, determine which value we need to test.
 		switch ( $condition['criteria'] ) {
 			case 'score':
-				if ( '' == $main_condition || 'quiz' == $main_condition ) {
-					$test = $response_data['total_score'];
-				} else {
-					$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_SCORE_$category%", $response_data );
-				}
-				break;
-
+				return $is_quiz_mode ? $response_data['total_score'] : apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_SCORE_$category%", $response_data );
 			case 'points':
-				if ( '' == $main_condition || 'quiz' == $main_condition ) {
-					$test = $response_data['total_points'];
-				} else {
-					$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_POINTS_$category%", $response_data );
-				}
-				break;
-
+				return $is_quiz_mode ? $response_data['total_points'] : apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_POINTS_$category%", $response_data );
 			default:
-				$test = 0;
-				break;
+				return 0;
 		}
-
-		// Then, determine how to test the value.
-		switch ( $condition['operator'] ) {
-			case 'greater-equal':
-				if ( $test < $value ) {
-					$passes = false;
-				}
-				break;
-
-			case 'greater':
-				if ( $test <= $value ) {
-					$passes = false;
-				}
-				break;
-
-			case 'less-equal':
-				if ( $test > $value ) {
-					$passes = false;
-				}
-				break;
-
-			case 'less':
-				if ( $test >= $value ) {
-					$passes = false;
-				}
-				break;
-
-			case 'not-equal':
-				if ( $test == $value ) {
-					$passes = false;
-				}
-				break;
-
-			case 'equal':
-				if ( $test != $value ) {
-					$passes = false;
-				}
-				break;
-
-			default:
-				// Emails treat an unknown operator as "equal"; results pages leave it to the check filter.
-				if ( $unknown_operator_is_equal && $test != $value ) {
-					$passes = false;
-				}
-				break;
-		}
-
-		return $passes;
 	}
 
 	/**
