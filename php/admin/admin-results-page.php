@@ -520,7 +520,9 @@ function qsm_results_overview_tab_content() {
 	}
 
 	// Filters, sorting and pagination.
-	$quiz_list       = $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE deleted = 0 ORDER BY quiz_name ASC" );
+	// Users who cannot edit others' quizzes only get quizzes that have results (the ones the list already shows).
+	$quiz_list_where = current_user_can( 'edit_others_qsm_quizzes' ) ? '' : " AND quiz_id IN ( SELECT DISTINCT quiz_id FROM {$wpdb->prefix}mlw_results WHERE deleted = 0 )";
+	$quiz_list       = $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE deleted = 0{$quiz_list_where} ORDER BY quiz_name ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- no user input.
 	$active_filters  = ( '' !== $qsm_search_phrase ? 1 : 0 ) + ( $quiz_id > 0 ? 1 : 0 );
 	$qmn_order_by    = 'time_taken_real' === $order_by ? 'default' : $order_by;
 	$is_admin        = current_user_can( 'administrator' );

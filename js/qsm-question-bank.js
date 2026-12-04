@@ -393,6 +393,12 @@
 				this.showError();
 			}).always(() => {
 				this.toggleLoading(false);
+				// renderResponse() asks for the page before when this one came back empty: fetch it only now,
+				// once this request has finished, so the loader and isLoading cover the second request too.
+				if (this.refetchPrevious) {
+					this.refetchPrevious = false;
+					this.fetchQuestions();
+				}
 			});
 		},
 
@@ -406,8 +412,7 @@
 			if (!questions.length && this.state.page > 1) {
 				// The last questions on this page were removed: show the page before it.
 				this.state.page = Math.min(this.state.page - 1, this.state.totalPages);
-				this.isLoading = false;
-				this.fetchQuestions();
+				this.refetchPrevious = true;
 				return;
 			}
 			if (!questions.length) {

@@ -1660,7 +1660,8 @@ var QSM_Quiz_Broadcast_Channel;
                             .text(qsm_admin_messages.unlink_question);
                             $('.qsm-linked-list-inside').append(unlink);
                     }
-                    QSMQuestion.initAdvancedToggle($inlineContainer);
+                    // The popup (Question Bank > Add Single Question) gets the Advanced options grouping too.
+                    QSMQuestion.initAdvancedToggle($inlineContainer || $('#modal-1-content'));
                     jQuery(document).trigger('qsm_open_edit_popup', [questionID, CurrentElement]);
                 },
                 openEditPagePopup: function (pageID) {
@@ -2124,10 +2125,8 @@ var QSM_Quiz_Broadcast_Channel;
                 // Add-ons that build the inline editor themselves (Advance Question types 15-20, Flashcards type 18
                 // wrap openEditPopup and insert their own .questionElements) fire this event too: give every
                 // inline editor the kit card and the Advanced options fold. Safe to run twice on Core's own path.
+                // The Question Bank page prints the same kit editor (qsm_render_question_editor_popup), so it runs there too.
                 $(document).on('qsm_open_edit_popup', function (event, questionID, CurrentElement) {
-                    if (is_question_bank_page) {
-                        return;
-                    }
                     let $question = $(CurrentElement || []).closest('.question');
                     if (!$question.length) {
                         $question = $('.questions .question[data-question-id="' + questionID + '"]').first();
