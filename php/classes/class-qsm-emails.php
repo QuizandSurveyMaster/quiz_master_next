@@ -76,7 +76,7 @@ class QSM_Emails {
 					 * DO NOT RETURN TRUE IF IT PASSES THE CONDITION!!!
 					 * The value may have been set to false when failing a previous condition.
 					 */
-					$show = apply_filters( 'qsm_email_condition_check', $show, $condition, $response_data );
+					$show = apply_filters( 'qsm_email_condition_check', $show, self::condition_for_check_filter( $condition ), $response_data );
 					if ( ! $show ) {
 						break;
 					}
@@ -96,6 +96,25 @@ class QSM_Emails {
 		}
 		delete_transient( 'qsm_already_sent_emails_' . $response_data['quiz_id'] );
 		remove_filter( 'wp_mail_content_type', 'mlw_qmn_set_html_content_type' );
+	}
+
+	/**
+	 * Prepares an email condition for the qsm_email_condition_check filter.
+	 *
+	 * Up to 11.3.3 the Emails tab saved a category condition with the category name,
+	 * and add-ons on this filter (e.g. Advanced Assessment) read extra_condition as that
+	 * name. Conditions are now saved as "qsm-cat-<term_id>", so the filter is still
+	 * handed the name, decoded as the browser used to submit it.
+	 *
+	 * @since 11.3.4
+	 * @param array $condition The saved condition.
+	 * @return array The condition with a "qsm-cat-<term_id>" category replaced by its name.
+	 */
+	private static function condition_for_check_filter( $condition ) {
+		if ( isset( $condition['category'], $condition['extra_condition'] ) && 'category' === $condition['category'] && 0 === strpos( (string) $condition['extra_condition'], 'qsm-cat-' ) ) {
+			$condition['extra_condition'] = html_entity_decode( qsm_get_condition_category_name( $condition['extra_condition'] ), ENT_QUOTES, 'UTF-8' );
+		}
+		return $condition;
 	}
 
 	/**
