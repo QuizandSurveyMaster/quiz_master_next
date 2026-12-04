@@ -2111,14 +2111,16 @@ class QMNGlobalSettingsPage {
 			<header class="qsm-default-template-header qsm-ui-tmpl-head">
 				<div class="qsm-template-btn-group qsm-ui-tmpl-btns">
 					<div class="qsm-actions-link-box qsm-ui-tmpl-actions">
-						<a href="javascript:void(0)" data-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-view-templates-list qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-change" role="button">
+						<button type="button" data-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-view-templates-list qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-change">
 							<?php echo QSM_Admin_UI::icon( 'palette', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 							<?php esc_html_e( 'Change Template', 'quiz-master-next' ); ?>
-						</a>
-						<a href="javascript:void(0)" data-template-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-anchor qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-save" role="button">
-							<?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-							<?php esc_html_e( 'Save as Template', 'quiz-master-next' ); ?>
-							<div class="qsm-insert-template-wrap qsm-ui-tmpl-pop" role="group" aria-labelledby="qsm-ui-tmpl-pop-title-<?php echo esc_attr( $type ); ?>">
+						</button>
+						<div data-template-type="global_<?php echo esc_attr( $type ); ?>" class="qsm-insert-page-template-anchor qsm-ui-tmpl-save-wrap">
+							<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-tmpl-save">
+								<?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+								<?php esc_html_e( 'Save as Template', 'quiz-master-next' ); ?>
+							</button>
+							<fieldset class="qsm-insert-template-wrap qsm-ui-tmpl-pop" aria-labelledby="qsm-ui-tmpl-pop-title-<?php echo esc_attr( $type ); ?>">
 								<div class="qsm-ui-tmpl-pop-head">
 									<p class="qsm-ui-tmpl-pop-title" id="qsm-ui-tmpl-pop-title-<?php echo esc_attr( $type ); ?>"><?php esc_html_e( 'Save as template', 'quiz-master-next' ); ?></p>
 									<p class="qsm-ui-tmpl-pop-sub"><?php esc_html_e( 'Keep this content in My Templates to reuse it later.', 'quiz-master-next' ); ?></p>
@@ -2149,8 +2151,8 @@ class QMNGlobalSettingsPage {
 									<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet qsm-ui-tmpl-pop-cancel"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 									<button type="button" data-id="global_<?php echo esc_attr( $type ); ?>" data-context="default" class="qsm-save-page-template-button qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-primary"><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
 								</div>
-							</div>
-						</a>
+							</fieldset>
+						</div>
 					</div>
 				</div>
 			</header>

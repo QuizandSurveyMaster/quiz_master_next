@@ -324,15 +324,17 @@
 .qsm-ui .qsm-ui-tmpl-bar .qsm-ui-tmpl-desc { flex: 1 1 200px; margin: 0; color: var(--qsm-muted); font-size: 13px; }
 .qsm-ui .qsm-ui-tmpl-head, .qsm-ui .qsm-ui-tmpl-btns { display: block; }
 .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box { display: flex; gap: 8px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn { display: inline-flex; width: auto; height: auto; margin: 0; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); }
-.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-tmpl-change { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
-.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
-.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus { box-shadow: none; }
-.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box > a.qsm-ui-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; }
+.qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-save-wrap { display: inline-flex; position: relative; }
+.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-change, .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-save { display: inline-flex; width: auto; height: auto; margin: 0; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); }
+.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-change { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
+.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-change:hover, .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-save:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
+.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-change:focus, .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-save:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-change:focus-visible, .qsm-ui .qsm-ui-tmpl-actions.qsm-actions-link-box .qsm-ui-tmpl-save:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; }
 /* Save as Template popover (kit card): heading, New / Replace as a segmented control, the labelled field,
  * Cancel / Save in a footer bar. It sits under its button and keeps normal text inside the button. */
 .qsm-ui .qsm-ui-tmpl-actions .qsm-ui-tmpl-pop { left: auto; right: 0; top: calc(100% + 8px); z-index: 1000; width: 380px; max-width: min(380px, calc(100vw - 48px)); padding: 0; overflow: visible; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font-size: 13px; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; cursor: default; }
 /* Caret under the Save as Template button (replaces qsm-admin.css's, which sits on the old field). */
+.qsm-ui .qsm-ui-tmpl-actions fieldset.qsm-ui-tmpl-pop { min-width: 0; margin: 0; }
 .qsm-ui .qsm-ui-tmpl-pop::before { content: ""; position: absolute; top: -7px; right: 80px; width: 12px; height: 12px; border-top: 1px solid var(--qsm-line); border-left: 1px solid var(--qsm-line); background: #fff; transform: rotate(45deg); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::before, .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::after { content: none; }
 .qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-head, .qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-body { margin: 0; }
@@ -384,6 +386,7 @@
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-thumb-img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top center; border: 1px solid var(--qsm-line-soft); border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: #fff; transition: transform .25s; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card:hover .qsm-ui-tmpl-thumb-img { transform: scale(1.03); }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-hover { position: absolute; inset: 10px 10px 0; display: flex; justify-content: center; align-items: center; gap: 8px; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: rgba(23, 32, 51, .55); color: #fff; font: 600 14px var(--qsm-font); opacity: 0; transition: opacity .15s; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card, .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-thumb-img, .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-hover { transition: none; } .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card:hover, .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card:hover .qsm-ui-tmpl-thumb-img { transform: none; } }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-thumb:hover .qsm-ui-tmpl-hover { opacity: 1; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card-foot { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 14px 16px 16px; border: 0; background: #fff; }
 .qsm-popup.qsm-ui-popup.qsm-ui-tmpl-popup:not(#qsm-ui-none) .qsm-ui-tmpl-card-foot .qsm-ui-btn { flex: 1 1 0; margin: 0; }

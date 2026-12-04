@@ -1269,7 +1269,7 @@ if (jQuery('body').hasClass('admin_page_mlw_quiz_options') || jQuery('body').has
                 }
             });
 
-            jQuery(document).on('click', 'a.qsm-view-templates-list', function (e) {
+            jQuery(document).on('click', '.qsm-view-templates-list', function (e) {
                 e.preventDefault();
                 let templateType = jQuery(this).data('type');
                 if(templateType == 'result') {
@@ -2678,15 +2678,13 @@ var QSMContact;
                 qsmTmplPageAlert.apply(this, arguments);
                 $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', 'error' === type);
             };
-            $(document).on('click', '.qsm-ui-tmpl-save', function (e) {
-                if (!$(e.target).closest('.qsm-ui-tmpl-pop').length) {
-                    $(this).find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
-                }
+            $(document).on('click', '.qsm-ui-tmpl-save', function () {
+                $(this).siblings('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
             });
             // Kit popover: the Replace dropdown in the kit Select2 look, the field label follows New / Replace, Cancel closes.
             $('.qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select').each(function () {
                 let $select = $(this);
-                if (!window.QSMAdminUI || !QSMAdminUI.select2 || !$select.data('select2')) {
+                if (!window.QSMAdminUI?.select2 || !$select.data('select2')) {
                     return;
                 }
                 $select.select2('destroy');
@@ -2702,7 +2700,7 @@ var QSMContact;
             });
             $(document).on('click', '.qsm-ui-tmpl-pop-cancel', function () {
                 let $pop = $(this).closest('.qsm-ui-tmpl-pop');
-                // After the click reaches the button's anchor, which opens the popover.
+                // After the click reaches the popover's wrapper, which opens the popover.
                 setTimeout(function () {
                     $pop.hide().find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
                 }, 0);
@@ -2726,17 +2724,17 @@ var QSMContact;
             // Preview header: the template name, then "Requires:" and the add-ons it uses (active ones ticked).
             function qsmTmplPreviewHeader($popup, indexId) {
                 let data = $popup.is('#qsm-email-page-templates') ? window.qsmDefaultEmailsObject : window.qsmDefaultResultsObject;
-                let tmpl = data && data.script_tmpl ? data.script_tmpl[indexId] : null;
+                let tmpl = data?.script_tmpl?.[indexId] ?? null;
                 let $title = $popup.find('.qsm-popup__title');
                 let $meta = $popup.find('.qsm-ui-tmpl-preview-meta').empty();
                 if (!$title.attr('data-list-title')) {
                     $title.attr('data-list-title', $title.text().trim());
                 }
-                if (tmpl && tmpl.template_name) {
+                if (tmpl?.template_name) {
                     $title.text(tmpl.template_name);
                 }
-                let ids = tmpl && tmpl.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
-                let deps = (data && data.dependency ? data.dependency : []).filter(dep => ids.includes(Number(dep.id)));
+                let ids = tmpl?.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
+                let deps = (data?.dependency ?? []).filter(dep => ids.includes(Number(dep.id)));
                 if (deps.length) {
                     $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-label')));
                     deps.forEach(function (dep) {
