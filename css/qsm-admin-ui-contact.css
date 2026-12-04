@@ -49,20 +49,38 @@
 .qsm-ui .qsm-ui-cf-switch-cell { display: flex; justify-content: center; }
 .qsm-ui .qsm-ui-cf-actions { display: flex; justify-content: flex-end; gap: 2px; }
 .qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon { width: 34px; min-height: 34px; }
-.qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon[aria-expanded="true"] { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon.disabled { opacity: .4; cursor: not-allowed; }
 .qsm-ui .qsm-ui-cf-actions .qsm-ui-btn-icon.disabled:hover { background: transparent; color: var(--qsm-muted); }
 
-/* Field settings: an inline panel under the row instead of the old floating popover. */
-.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { grid-column: 1 / -1; position: static; z-index: auto; width: auto; margin: 2px 0 4px 48px; padding: 16px 18px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); box-shadow: none; }
+/* Field settings: a panel that slides open under the row (like the Question Bank filters panel), instead of the
+   old floating popover. Switches on the left, inputs in a two-column grid on the right, Done at the bottom. */
+.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { grid-column: 1 / -1; position: static; z-index: auto; width: auto; margin: 4px 0 6px 48px; padding: 0; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); box-shadow: none; overflow: hidden; }
 .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings::before, .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings::after { content: none; display: none; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-title { margin: 0 0 12px; padding: 0; border: 0; color: var(--qsm-ink); font-size: 13px; font-weight: 700; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 18px; margin-top: 14px; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields:empty { display: none; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 16px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-title { margin: 0; padding: 0; border: 0; color: var(--qsm-ink); font-size: 13px; font-weight: 700; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-desc { margin: 0; color: var(--qsm-muted); font-size: 12px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-checks { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 14px 16px; padding: 16px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields.is-empty { display: none; }
 .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt { display: block; width: auto; margin: 0; padding: 0; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-input, .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { width: 100%; max-width: none; }
-.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { min-height: 72px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt.is-wide { grid-column: 1 / -1; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-input, .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { width: 100%; max-width: none; margin: 0; background: #fff; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-opt .qsm-ui-textarea { min-height: 64px; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-switch-line { margin: 0; }
+.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--qsm-line-soft); background: #fff; }
+@media screen and (min-width: 961px) {
+	.qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { display: grid; grid-template-columns: 250px minmax(0, 1fr); }
+	.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-head, .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-foot { grid-column: 1 / -1; }
+	.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { border-left: 1px solid var(--qsm-line-soft); }
+	.qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields.is-empty { display: none; }
+	.qsm-ui .qsm-ui-cf-settings:has(.qsm-ui-cf-settings-fields.is-empty) .qsm-ui-cf-settings-checks { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; gap: 14px 32px; }
+}
+/* Gear: the Question Bank filters toggle look while open, with the count on its corner. */
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-cf-settings-btn { position: relative; }
+.qsm-ui .qsm-ui-cf-actions .qsm-ui-cf-settings-btn[aria-expanded="true"] { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count { display: inline-grid; place-items: center; position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--qsm-blue); color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
+.qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count[hidden] { display: none; }
+.qsm-ui .qsm-ui-cf-row.is-settings-open { background: #fbfcff; }
 
 .qsm-ui .qsm-ui-cf-add { margin: 0; }
 
@@ -85,6 +103,8 @@
 
 /* RTL: mirror the settings indent; core puts the admin menu on the right, so the fixed bar starts from the left edge. */
 .rtl .qsm-ui .qsm-ui-cf-row .qsm-ui-cf-settings { margin-left: 0; margin-right: 48px; }
+.rtl .qsm-ui .qsm-ui-cf-settings-btn .qsm-ui-cf-settings-count { right: auto; left: -4px; }
+@media screen and (min-width: 961px) { .rtl .qsm-ui .qsm-ui-cf-settings .qsm-ui-cf-settings-fields { border-left: 0; border-right: 1px solid var(--qsm-line-soft); } }
 .rtl .qsm-ui .qsm-ui-cf-actions { justify-content: flex-start; }
 .rtl .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { left: 0 !important; right: 160px; }
 .rtl.folded .qsm-ui .contact-page-tab-footer.qsm-ui-cf-savebar { right: 36px; }

@@ -320,7 +320,7 @@ function qsm_options_contact_tab_template() {
 	// Class names QSMContact (qsm-admin.js) reads stay on the same elements: .qsm-contact-form-field, .type-control,
 	// .label-control, .use-control, .enable-control, .settings-field, .copy-field, .delete-field, .field-required-flag,
 	// .qsm-contact-form-field-settings and its .qsm-contact-form-group / .qsm-*-option groups and input names.
-	// No <button> inside the settings panel: QSMContact.prepareFieldData() saves every :input in it by name.
+	// QSMContact.prepareFieldData() saves every named :input in .qsm-contact-form-field-settings, so controls there keep their names.
 	?>
 	<!-- View for question in question bank -->
 	<script type="text/template" id="tmpl-qsm-contact-form-field">
@@ -351,56 +351,63 @@ function qsm_options_contact_tab_template() {
 				<input type="checkbox" class="qsm-ui-switch qsm-ui-switch-sm enable-control" title="<?php esc_attr_e( 'Enable / Disable Field', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Enable / Disable Field', 'quiz-master-next' ); ?>" <# if ( "true" == data.enable || true == data.enable ) { #>checked<# } #> >
 			</div>
 			<div class="qsm-ui-cf-cell qsm-ui-cf-actions">
-				<button type="button" class="qsm-ui-btn qsm-ui-btn-icon settings-field" title="<?php esc_attr_e( 'Settings', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Settings', 'quiz-master-next' ); ?>" aria-expanded="false"><?php echo QSM_Admin_UI::icon( 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
+				<button type="button" class="qsm-ui-btn qsm-ui-btn-icon settings-field qsm-ui-cf-settings-btn" title="<?php esc_attr_e( 'Settings', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Settings', 'quiz-master-next' ); ?>" aria-expanded="false"><?php echo QSM_Admin_UI::icon( 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><span class="qsm-ui-filter-count qsm-ui-cf-settings-count" hidden>0</span></button>
 				<button type="button" class="qsm-ui-btn qsm-ui-btn-icon copy-field" title="<?php esc_attr_e( 'Duplicate', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Duplicate', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
 				<button type="button" class="qsm-ui-btn qsm-ui-btn-icon is-danger delete-field <# if ( "true" == data.is_default || true == data.is_default ) { #>disabled<# } #>" title="<?php esc_attr_e( 'Delete', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'quiz-master-next' ); ?>" <# if ( "true" == data.is_default || true == data.is_default ) { #>aria-disabled="true"<# } #>><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
 			</div>
-			<div class="qsm-contact-form-field-settings qsm-ui-cf-settings" style="display:none;">
-				<h3 class="qsm-ui-cf-settings-title"><?php esc_html_e( 'Settings', 'quiz-master-next' ); ?></h3>
+			<div class="qsm-contact-form-field-settings qsm-ui-cf-settings" role="group" aria-label="<?php esc_attr_e( 'Field settings', 'quiz-master-next' ); ?>" style="display:none;">
+				<div class="qsm-ui-cf-settings-head">
+					<h3 class="qsm-ui-cf-settings-title"><?php esc_html_e( 'Field settings', 'quiz-master-next' ); ?></h3>
+					<p class="qsm-ui-cf-settings-desc"><?php esc_html_e( 'Options shown depend on the field type.', 'quiz-master-next' ); ?></p>
+				</div>
 				<div class="qsm-ui-cf-settings-checks">
 					<div class="qsm-contact-form-group qsm-required-option qsm-ui-cf-opt">
-						<label class="qsm-ui-check"><input type="checkbox" name="required" class="qsm-required-control" <# if ( "true" == data.required || true == data.required ) { #>checked<# } #> ><span><?php esc_html_e( 'Required?', 'quiz-master-next' ); ?></span></label>
+						<label class="qsm-ui-switch-line"><input type="checkbox" name="required" class="qsm-ui-switch qsm-ui-switch-sm qsm-required-control" <# if ( "true" == data.required || true == data.required ) { #>checked<# } #> ><span class="qsm-ui-switch-copy"><strong><?php esc_html_e( 'Required', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'The quiz can\'t be submitted without it.', 'quiz-master-next' ); ?></span></span></label>
 					</div>
 					<div class="qsm-contact-form-group qsm-hide-label-option qsm-ui-cf-opt">
-						<label class="qsm-ui-check"><input type="checkbox" name="hide_label" class="qsm-hide-label-control" <# if ( "true" == data.hide_label || true == data.hide_label ) { #>checked<# } #> ><span><?php esc_html_e( 'Hide Label?', 'quiz-master-next' ); ?></span></label>
+						<label class="qsm-ui-switch-line"><input type="checkbox" name="hide_label" class="qsm-ui-switch qsm-ui-switch-sm qsm-hide-label-control" <# if ( "true" == data.hide_label || true == data.hide_label ) { #>checked<# } #> ><span class="qsm-ui-switch-copy"><strong><?php esc_html_e( 'Hide label', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Show only the input on the form.', 'quiz-master-next' ); ?></span></span></label>
 					</div>
 					<div class="qsm-contact-form-group qsm-use-default-option qsm-ui-cf-opt">
-						<label class="qsm-ui-check"><input type="checkbox" name="use_default_option" class="qsm-use-default-control" <# if ( "true" == data.use_default_option || true == data.use_default_option ) { #>checked<# } #> ><span><?php esc_html_e( 'Make the first option default selection?', 'quiz-master-next' ); ?></span></label>
+						<label class="qsm-ui-switch-line"><input type="checkbox" name="use_default_option" class="qsm-ui-switch qsm-ui-switch-sm qsm-use-default-control" <# if ( "true" == data.use_default_option || true == data.use_default_option ) { #>checked<# } #> ><span class="qsm-ui-switch-copy"><strong><?php esc_html_e( 'Select first option', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Make the first option default selection?', 'quiz-master-next' ); ?></span></span></label>
 					</div>
 				</div>
 				<div class="qsm-ui-cf-settings-fields">
-					<div class="qsm-contact-form-group qsm-placeholder-option qsm-ui-cf-opt qsm-ui-field">
+					<div class="qsm-contact-form-group qsm-placeholder-option qsm-ui-cf-opt qsm-ui-field is-wide">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Placeholder', 'quiz-master-next' ); ?></label>
 						<input type="text" class="qsm-ui-input qsm-ui-input-sm" name="placeholder" value="{{data.placeholder}}">
 					</div>
-					<div class="qsm-contact-form-group qsm-field-options qsm-ui-cf-opt qsm-ui-field">
+					<div class="qsm-contact-form-group qsm-field-options qsm-ui-cf-opt qsm-ui-field is-wide">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Options', 'quiz-master-next' ); ?></label>
-						<textarea title="<?php esc_attr_e( 'Use comma seperated values.', 'quiz-master-next' ); ?>" class="qsm-ui-textarea" placeholder="<?php esc_attr_e( 'Option-1, Option-2, Option-3', 'quiz-master-next' ); ?>" name="options" cols="30" rows="5">{{data.options}}</textarea>
+						<textarea title="<?php esc_attr_e( 'Use comma seperated values.', 'quiz-master-next' ); ?>" class="qsm-ui-textarea" placeholder="<?php esc_attr_e( 'Option-1, Option-2, Option-3', 'quiz-master-next' ); ?>" name="options" cols="30" rows="3">{{data.options}}</textarea>
 						<span class="qsm-ui-help"><?php esc_html_e( 'Use comma seperated values.', 'quiz-master-next' ); ?></span>
 					</div>
 					<div class="qsm-contact-form-group qsm-min-max-option qsm-ui-cf-opt qsm-ui-field">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Min Length', 'quiz-master-next' ); ?></label>
-						<input type="number" class="qsm-ui-input qsm-ui-input-sm" name="minlength" value="{{data.minlength}}">
+						<input type="number" min="0" class="qsm-ui-input qsm-ui-input-sm" name="minlength" value="{{data.minlength}}">
 					</div>
 					<div class="qsm-contact-form-group qsm-min-max-option qsm-ui-cf-opt qsm-ui-field">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Max Length', 'quiz-master-next' ); ?></label>
-						<input type="number" class="qsm-ui-input qsm-ui-input-sm" name="maxlength" value="{{data.maxlength}}">
+						<input type="number" min="0" class="qsm-ui-input qsm-ui-input-sm" name="maxlength" value="{{data.maxlength}}">
 					</div>
 					<div class="qsm-contact-form-group qsm-email-option qsm-ui-cf-opt qsm-ui-field">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Allow Domains', 'quiz-master-next' ); ?></label>
-						<textarea class="qsm-ui-textarea" name="allowdomains">{{data.allowdomains}}</textarea>
-						<span class="qsm-ui-help"><?php esc_html_e( 'Leave blank to allow all domains. ', 'quiz-master-next' ); ?><?php esc_html_e( 'Comma separated list of domains. (i.e. example.com,abc.com)', 'quiz-master-next' ); ?></span>
+						<textarea class="qsm-ui-textarea" name="allowdomains" rows="3" placeholder="example.com, abc.com">{{data.allowdomains}}</textarea>
+						<span class="qsm-ui-help"><?php esc_html_e( 'Leave blank to allow all domains. ', 'quiz-master-next' ); ?></span>
 					</div>
 					<div class="qsm-contact-form-group qsm-email-option qsm-ui-cf-opt qsm-ui-field">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Block Domains', 'quiz-master-next' ); ?></label>
-						<textarea class="qsm-ui-textarea" name="blockdomains">{{data.blockdomains}}</textarea>
+						<textarea class="qsm-ui-textarea" name="blockdomains" rows="3" placeholder="example.com, abc.com">{{data.blockdomains}}</textarea>
 						<span class="qsm-ui-help"><?php esc_html_e( 'Comma separated list of domains. (i.e. example.com,abc.com)', 'quiz-master-next' ); ?></span>
 					</div>
-					<div class="qsm-contact-form-group qsm-phone-option qsm-ui-cf-opt qsm-ui-field">
+					<div class="qsm-contact-form-group qsm-phone-option qsm-ui-cf-opt qsm-ui-field is-wide">
 						<label class="qsm-ui-field-label"><?php esc_html_e( 'Phone Pattern', 'quiz-master-next' ); ?></label>
 						<input type="text" class="qsm-ui-input qsm-ui-input-sm" name="phone_pattern" value="{{data.phone_pattern}}" placeholder="E.g. [0-9]{5} [0-9]{5}">
 						<span class="qsm-ui-help"><?php esc_html_e( 'Setup pattern for phone format. Examples: +1 [0-9]{5} [0-9]{5} for with country code, [0-9]{5} [0-9]{5} for without country code', 'quiz-master-next' ); ?></span>
 					</div>
+				</div>
+				<?php // Nameless button: QSMContact.prepareFieldData() skips inputs without a name. ?>
+				<div class="qsm-ui-cf-settings-foot">
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-primary qsm-ui-cf-settings-done"><?php esc_html_e( 'Done', 'quiz-master-next' ); ?></button>
 				</div>
 			</div>
 		</div>

@@ -2125,6 +2125,9 @@ var QSMContact;
                      */
                     field.find('.qsm-contact-form-field-settings :input').each(function () {
                         var inputName = $(this).attr('name');
+                        if (!inputName) {
+                            return; // e.g. the panel's Done button
+                        }
                         var inputVal = $(this).val();
                         if ('checkbox' == $(this).attr('type')) {
                             inputVal = $(this).prop('checked');
@@ -2229,7 +2232,42 @@ var QSMContact;
                     if ( 'select' == type ) {
                         field.find('.qsm-contact-form-field-settings .qsm-use-default-option').show();
                     }
+                    QSMContact.updateSettingsCount(field);
                     jQuery(document).trigger('qsm_contact_field_hide_show_settings', [field, type]);
+                },
+                // Settings groups the field type applies to (hideShowSettings() hides the others inline).
+                shownSettings: function (field) {
+                    return field.find('.qsm-contact-form-field-settings .qsm-contact-form-group').filter(function () {
+                        return 'none' !== this.style.display;
+                    });
+                },
+                // Badge on the gear: how many of the field's settings are switched on or filled in, like the Question Bank filters count.
+                updateSettingsCount: function (field) {
+                    let count = 0;
+                    let $shown = QSMContact.shownSettings(field);
+                    $shown.find(':input[name]').each(function () {
+                        if ('checkbox' === this.type ? this.checked : '' !== $.trim($(this).val() || '')) {
+                            count++;
+                        }
+                    });
+                    field.find('.qsm-ui-cf-settings-count').text(count).prop('hidden', 0 === count);
+                    field.find('.qsm-ui-cf-settings-fields').toggleClass('is-empty', 0 === $shown.filter('.qsm-ui-field').length);
+                },
+                // Opens or closes a field's settings panel with the same slide as the Question Bank filters panel.
+                toggleSettings: function (field, open) {
+                    let $panel = field.find('.qsm-contact-form-field-settings');
+                    let reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    let speed = function (px) {
+                        return reduce ? 0 : Math.round(Math.min(400, Math.max(180, 150 + (px || 0) * 0.5)));
+                    };
+                    field.find('.settings-field').attr('aria-expanded', open ? 'true' : 'false');
+                    field.toggleClass('is-settings-open', open);
+                    $panel.stop(true, true);
+                    if (open) {
+                        $panel.slideDown(speed($panel.outerHeight()));
+                    } else {
+                        $panel.slideUp(speed($panel.outerHeight()));
+                    }
                 }
             };
             $(function () {
@@ -2261,11 +2299,21 @@ var QSMContact;
                 });
                 $('.contact-form').on('click', '.settings-field', function (event) {
                     event.preventDefault();
-                    let target = $(this).parents('.qsm-contact-form-field').find('.qsm-contact-form-field-settings');
-                    $('.qsm-contact-form-field-settings').not(target).hide();
-                    target.toggle();
-                    $('.contact-form .settings-field').attr('aria-expanded', 'false');
-                    $(this).attr('aria-expanded', target.is(':visible') ? 'true' : 'false');
+                    let field = $(this).parents('.qsm-contact-form-field');
+                    let open = 'true' !== $(this).attr('aria-expanded');
+                    $('.contact-form > .qsm-contact-form-field.is-settings-open').not(field).each(function () {
+                        QSMContact.toggleSettings($(this), false);
+                    });
+                    QSMContact.toggleSettings(field, open);
+                });
+                $('.contact-form').on('click', '.qsm-ui-cf-settings-done', function (event) {
+                    event.preventDefault();
+                    let field = $(this).parents('.qsm-contact-form-field');
+                    QSMContact.toggleSettings(field, false);
+                    field.find('.settings-field').trigger('focus');
+                });
+                $('.contact-form').on('input change', '.qsm-contact-form-field-settings :input', function () {
+                    QSMContact.updateSettingsCount($(this).parents('.qsm-contact-form-field'));
                 });
                 $('.contact-form').on('change', '.type-control', function (event) {
                     event.preventDefault();
