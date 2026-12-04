@@ -86,16 +86,16 @@ function qsm_get_question_bank_page_data() {
  * @return array Each with value, label and depth.
  */
 function qsm_question_bank_category_options( $categories ) {
-	$children = array();
-	$ids      = array();
+	$ids = array();
 	foreach ( $categories as $category ) {
-		if ( isset( $category['cat_id'] ) && '' !== $category['cat_id'] ) {
+		if ( qsm_question_bank_category_has_id( $category ) ) {
 			$ids[ (int) $category['cat_id'] ] = true;
 		}
 	}
+	$children = array();
 	foreach ( $categories as $category ) {
-		$has_id = isset( $category['cat_id'] ) && '' !== $category['cat_id'];
-		$parent = $has_id && ! empty( $category['parent'] ) && isset( $ids[ (int) $category['parent'] ] ) ? (int) $category['parent'] : 0;
+		$has_id                = qsm_question_bank_category_has_id( $category );
+		$parent                = $has_id && ! empty( $category['parent'] ) && isset( $ids[ (int) $category['parent'] ] ) ? (int) $category['parent'] : 0;
 		$children[ $parent ][] = array(
 			'value' => $has_id ? $category['cat_id'] : $category['category'],
 			'id'    => $has_id ? (int) $category['cat_id'] : 0,
@@ -103,23 +103,47 @@ function qsm_question_bank_category_options( $categories ) {
 		);
 	}
 	$options = array();
-	$walk    = function ( $parent, $depth ) use ( &$walk, &$options, $children ) {
-		if ( empty( $children[ $parent ] ) || $depth > 10 ) {
-			return;
-		}
-		foreach ( $children[ $parent ] as $child ) {
-			$options[] = array(
-				'value' => $child['value'],
-				'label' => $child['label'],
-				'depth' => $depth,
-			);
-			if ( $child['id'] ) {
-				$walk( $child['id'], $depth + 1 );
-			}
-		}
-	};
-	$walk( 0, 0 );
+	qsm_question_bank_category_walk( $children, 0, 0, $options );
 	return $options;
+}
+
+/**
+ * Whether a Question Bank category row is a term (has a cat_id).
+ *
+ * @since 11.0.0
+ *
+ * @param array $category Category row.
+ * @return bool
+ */
+function qsm_question_bank_category_has_id( $category ) {
+	return isset( $category['cat_id'] ) && '' !== $category['cat_id'];
+}
+
+/**
+ * Appends a parent's categories, then each one's sub-categories, to $options (depth-first, at most 10 levels).
+ *
+ * @since 11.0.0
+ *
+ * @param array $children Category rows grouped by parent id.
+ * @param int   $parent   Parent id (0 for the top level).
+ * @param int   $depth    Depth of the parent's children.
+ * @param array $options  Options, by reference.
+ * @return void
+ */
+function qsm_question_bank_category_walk( $children, $parent, $depth, &$options ) {
+	if ( empty( $children[ $parent ] ) || $depth > 10 ) {
+		return;
+	}
+	foreach ( $children[ $parent ] as $child ) {
+		$options[] = array(
+			'value' => $child['value'],
+			'label' => $child['label'],
+			'depth' => $depth,
+		);
+		if ( $child['id'] ) {
+			qsm_question_bank_category_walk( $children, $child['id'], $depth + 1, $options );
+		}
+	}
 }
 
 /**

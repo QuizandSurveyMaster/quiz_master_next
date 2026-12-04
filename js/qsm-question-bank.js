@@ -444,7 +444,7 @@
 			const terms = window.qsmQuestionSettings?.categories || [];
 			if (!ids.length && names.length) {
 				// Questions whose categories are only in the terms table come with names: find their ids for the path.
-				ids = names.map((name) => (terms.find((term) => term.cat_id && term.category === name) || {}).cat_id).filter(Boolean);
+				ids = names.map((name) => terms.find((term) => term.cat_id && term.category === name)?.cat_id).filter(Boolean);
 				if (ids.length !== names.length) {
 					return names;
 				}

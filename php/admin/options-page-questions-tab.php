@@ -517,7 +517,7 @@ function qsm_options_questions_tab_content() {
 	<?php // Kit look on the same micromodal popup. #page-options keeps every field name: qsm-admin.js reads and writes the page by field.name. ?>
 	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-page-1" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="modal-page-1-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-page-1-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<h2 class="qsm-popup__title" id="modal-page-1-title"><?php esc_html_e( 'Edit Page', 'quiz-master-next' ); ?> <span
 							style="display: none;">[ ID: <span id="edit-page-id"></span> ]</span></h2>
@@ -581,7 +581,7 @@ function qsm_options_questions_tab_content() {
 					<button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 					<button type="button" id="save-page-popup-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Page', 'quiz-master-next' ); ?></button>
 				</footer>
-			</div>
+			</dialog>
 		</div>
 	</div>
 
