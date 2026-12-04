@@ -166,3 +166,16 @@
 @media (max-width: 600px) {
 	.qsm-cq .qsm-quiz-addon-steps-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Template grid lead cards: Create quiz from scratch and Create quiz with AI (template view) ---- */
+/* Same card as a template; the media is a tinted panel with a big icon instead of a screenshot. */
+.qsm-ui .qsm-tpl-lead-media { display: grid; place-items: center; border-style: dashed; border-color: var(--qsm-blue-border); background: linear-gradient(135deg, var(--qsm-blue-soft), #fff 70%); }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-media { border-color: #d9ccfb; background: linear-gradient(135deg, var(--qsm-purple-bg), #fff 70%); cursor: default; }
+.qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--qsm-blue); color: #fff; box-shadow: 0 8px 20px rgba(49, 94, 251, .25); transition: transform .15s; }
+.qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 26px; height: 26px; }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-icon { background: var(--qsm-purple); box-shadow: 0 8px 20px rgba(108, 63, 209, .22); }
+.qsm-ui .qsm-tpl-lead-card.is-scratch:hover .qsm-tpl-lead-icon { transform: scale(1.06); }
+.qsm-ui .qsm-tpl-lead-card.is-scratch .qsm-tpl-card-actions .qsm-ui-btn-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+/* Not available yet: no hover lift. */
+.qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: #d5dce7; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transform: none; }
+.qsm-ui .qsm-tpl-lead-card .qsm-tpl-card-meta { align-items: flex-start; }
