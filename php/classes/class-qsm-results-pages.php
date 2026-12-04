@@ -56,14 +56,7 @@ class QSM_Results_Pages {
 							$main_condition = $condition['category'];
 						}
 						if ( ! empty($condition['extra_condition']) && 'category' == $main_condition ) {
-							$category = $condition['extra_condition'];
-							if ( false !== strpos($category, 'qsm-cat-') ) {
-								$cat_id = intval( str_replace( 'qsm-cat-', '', $category ) );
-								$term = get_term( $cat_id );
-								if ( $term ) {
-									$category = $term->name;
-								}
-							}
+							$category = qsm_get_condition_category_name( $condition['extra_condition'] );
 						}else {
 							$category = $main_condition;
 						}
@@ -221,14 +214,7 @@ class QSM_Results_Pages {
 				$main_condition = $condition['category'];
 			}
 			if ( ! empty( $condition['extra_condition'] ) && 'category' == $main_condition ) {
-				$category = $condition['extra_condition'];
-				if ( false !== strpos( $category, 'qsm-cat-' ) ) {
-					$cat_id = intval( str_replace( 'qsm-cat-', '', $category ) );
-					$term   = get_term( $cat_id );
-					if ( $term ) {
-						$category = $term->name;
-					}
-				}
+				$category = qsm_get_condition_category_name( $condition['extra_condition'] );
 			} else {
 				$category = $main_condition;
 			}

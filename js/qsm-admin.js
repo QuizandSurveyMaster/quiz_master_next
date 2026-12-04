@@ -5,6 +5,57 @@
 var QSMAdmin;
 var QSMAdminResultsAndEmail;
 
+/**
+ * Decodes HTML entities ("A &amp; B" -> "A & B") without parsing markup.
+ */
+function qsmDecodeEntities(value) {
+    var textarea = document.createElement('textarea');
+    textarea.innerHTML = (null === value || undefined === value) ? '' : String(value);
+    return textarea.value;
+}
+
+/**
+ * Selects the saved category of a results-page or email condition once its
+ * template has been rendered.
+ *
+ * Done here rather than in the template because category names cannot be compared
+ * safely there: WordPress stores "A &amp; B" while the browser submits "A & B", and
+ * quotes, backslashes or "{{" in a name break the template. Matches, in order:
+ * the option value ("qsm-cat-<term_id>", or the name for legacy categories), then
+ * the decoded name (conditions saved by name), and also handles the oldest format
+ * where the category name was stored in place of the mode.
+ *
+ * @param {jQuery} $condition     The rendered condition element.
+ * @param {string} modeClass      Class of the mode select.
+ * @param {string} extraClass     Class of the category select.
+ * @param {string} category       Saved mode ("quiz", "category", ... or a legacy name).
+ * @param {string} extraCondition Saved category.
+ */
+function qsmSelectConditionCategory($condition, modeClass, extraClass, category, extraCondition) {
+    var $mode = $condition.find('.' + modeClass);
+    var $options = $condition.find('.' + extraClass + ' option.qsm-condition-category').not(':disabled');
+    if (!$options.length || !category || 'quiz' === category) {
+        return;
+    }
+    var isModeValue = $mode.find('option').filter(function () { return this.value === category; }).length > 0;
+    if (isModeValue && 'category' !== category) {
+        return;
+    }
+    var wanted = isModeValue ? extraCondition : category;
+    if (!wanted) {
+        return;
+    }
+    var wantedName = qsmDecodeEntities(wanted);
+    var $match = $options.filter(function () { return this.value === wanted; });
+    if (!$match.length) {
+        $match = $options.filter(function () { return this.getAttribute('data-name') === wantedName; });
+    }
+    if ($match.length) {
+        $mode.val('category');
+        $match.first().prop('selected', true);
+    }
+}
+
 function qsmShouldSuppressCreationAlerts() {
     let isActive = typeof window.qsmIsSetupWizardActive === 'function' && window.qsmIsSetupWizardActive();
     let isPending = typeof window.qsmIsSetupWizardPending === 'function' && window.qsmIsSetupWizardPending();
@@ -2372,6 +2423,7 @@ var QSMContact;
                         'operator': operator,
                         'value': value
                     }));
+                    qsmSelectConditionCategory($email.find('.email-condition').last(), 'email-condition-category', 'email-extra-condition-category', category, extra_condition);
                     $email.find('.email-condition').each(function () {
                         let extraCategory = jQuery(this).find('.email-extra-condition-category');
                         if ('quiz' == jQuery(this).find('.email-condition-category').val() || '' == jQuery(this).find('.email-condition-category').val()) {
@@ -2382,7 +2434,7 @@ var QSMContact;
                         } else if ('category' == jQuery(this).find('.email-condition-category').val()) {
                             jQuery(this).find('.option.qsm-questions-criteria').hide();
                             extraCategory.find('option').hide();
-                            extraCategory.find('.qsm-condition-category-container').show();
+                            extraCategory.find('.qsm-condition-category').show();
                             jQuery(this).find('option.qsm-score-criteria-container').show()
                             jQuery(this).find('.email-condition-operator-container').show();
                         }
@@ -5382,6 +5434,7 @@ var QSM_Quiz_Broadcast_Channel;
                         'operator': operator,
                         'value': value
                     }));
+                    qsmSelectConditionCategory($page.find('.results-page-condition').last(), 'results-page-condition-category', 'results-page-extra-condition-category', category, extra_condition);
                     $page.find('.results-page-condition').each(function () {
                         let extraCategory = jQuery(this).find('.results-page-extra-condition-category');
                         if ('quiz' == jQuery(this).find('.results-page-condition-category').val() || '' == jQuery(this).find('.results-page-condition-category').val()) {
@@ -5392,7 +5445,7 @@ var QSM_Quiz_Broadcast_Channel;
                         } else if ('category' == jQuery(this).find('.results-page-condition-category').val()) {
                             jQuery(this).find('.option.qsm-questions-criteria').hide();
                             extraCategory.find('option').hide();
-                            extraCategory.find('.qsm-condition-category-container').show();
+                            extraCategory.find('.qsm-condition-category').show();
                             jQuery(this).find('option.qsm-score-criteria-container').show()
                             jQuery(this).find('.results-page-condition-operator-container').show();
                         }
