@@ -7,6 +7,8 @@
 /* ---- Quiz edit frame: header (L-01) + tab bar (L-02) around every quiz tab ---- */
 /* Full width white bar, edge to edge across the admin content area like the header it replaced (.qsm-quiz-nav-bar). */
 .qsm-ui.qsm-ui-quiz-frame-header { margin: -10px -20px 0 -21px; padding: 14px 20px 0; border-bottom: 1px solid var(--qsm-line); background: var(--qsm-surface); }
+/* The status / shortcode bar shows on the Questions tab only (for now); without it the header keeps its bottom spacing. */
+.qsm-ui.qsm-ui-quiz-frame-header.is-no-bar { padding-bottom: 14px; }
 /* Header actions: small kit buttons. View Quiz is the blue one; Settings, Import & Export and Help are one bordered
    group of icon buttons with a line between them. Publish Quiz (drafts) stays a primary button. */
 .qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-actions { gap: 8px; }
