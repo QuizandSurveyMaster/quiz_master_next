@@ -451,15 +451,8 @@ function qsm_options_results_tab_template(){
 					<select class="results-page-condition-category">
 						<option value="quiz" <# if (data.category == 'quiz' || data.category == '') { #>selected<# } #>><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></option>
 						<?php if ( ! empty( $categories ) ) {
-							$category_names = array_map(function( $category ) {
-								return $category[0];
-							}, $categories);
 						?>
-						<#
-						let categories = '<?php echo wp_json_encode($category_names); ?>';
-						let categories_array = JSON.parse(categories);
-						#>
-							<option value="category" <# if (data.category == 'category' || jQuery.inArray(data.category, categories_array) !== -1 ) { #>selected<# } #>><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></option>
+							<option value="category" <# if (data.category == 'category') { #>selected<# } #>><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></option>
 						<?php } else { ?>
 							<option disabled value=""><?php esc_html_e( 'No Categories Available', 'quiz-master-next' ); ?></option>
 						<?php }
@@ -474,9 +467,7 @@ function qsm_options_results_tab_template(){
 					<label class="qsm-result-condition-title"><?php esc_html_e( 'Select', 'quiz-master-next' ); ?> <span class="qsm-extra-condition-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span></label>
 					<select class="results-page-extra-condition-category">
 						<?php if ( ! empty( $categories ) ) { ?>
-							<?php foreach ( $categories as $cat ) { ?>
-							<option class="qsm-condition-category" value="<?php echo esc_attr( ! empty( $cat[1] ) ? 'qsm-cat-' . $cat[1] : $cat[0] ); ?>" <# if (data.category == '<?php echo esc_attr( $cat[0] ); ?>' || data.extra_condition == '<?php echo esc_attr( ! empty( $cat[1] ) ? 'qsm-cat-' . $cat[1] : $cat[0] ); ?>') { #>selected<# } #>><?php echo esc_attr( $cat[0] ); ?></option>
-							<?php } ?>
+							<?php qsm_condition_category_options( $categories ); ?>
 						<?php } else { ?>
 							<option class="qsm-condition-category" value="" disabled><?php esc_html_e( 'No Categories Available', 'quiz-master-next' ); ?></option>
 						<?php } ?>

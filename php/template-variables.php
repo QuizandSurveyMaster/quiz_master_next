@@ -11,6 +11,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'qsm_get_condition_category_name' ) ) {
+	/**
+	 * Resolves the category of a results-page or email condition to the stored term name
+	 * that %CATEGORY_POINTS_x% / %CATEGORY_SCORE_x% compare against.
+	 *
+	 * Conditions store "qsm-cat-<term_id>". Conditions saved before that (and every email
+	 * condition up to 11.3.3) store the category name as the browser submitted it, i.e.
+	 * with entities decoded ("A & B"), while WordPress stores term names with &, < and >
+	 * encoded ("A &amp; B"), so the name is looked up to get the stored form.
+	 *
+	 * @since 11.3.4
+	 * @param string $category The condition's extra_condition value.
+	 * @return string The category name to use in the category template variables.
+	 */
+	function qsm_get_condition_category_name( $category ) {
+		$category = (string) $category;
+		if ( 0 === strpos( $category, 'qsm-cat-' ) ) {
+			$term = get_term( intval( substr( $category, strlen( 'qsm-cat-' ) ) ), 'qsm_category' );
+			return ( $term && ! is_wp_error( $term ) ) ? $term->name : $category;
+		}
+		$enabled = get_option( 'qsm_multiple_category_enabled' );
+		if ( $enabled && 'cancelled' !== $enabled && '' !== $category ) {
+			// Try the stored (entity-encoded) form first: get_term_by() sanitizes the name it is
+			// given, which would strip "<B>" from a decoded "A <B> C" as if it were a tag.
+			foreach ( array( htmlspecialchars( $category, ENT_NOQUOTES, 'UTF-8', false ), $category ) as $name ) {
+				$term = get_term_by( 'name', $name, 'qsm_category' );
+				if ( $term && ! is_wp_error( $term ) ) {
+					return $term->name;
+				}
+			}
+		}
+		return $category;
+	}
+}
+
 if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	/**
 	 * Neutralise square brackets in submitter-supplied values.
