@@ -137,24 +137,32 @@ class QSM_Results_Pages {
 		$test  = self::get_condition_test_value( $condition, $response_data );
 		$value = $condition['value'];
 
-		// Each check is written as "not failing", exactly as the original per-operator tests.
 		switch ( $condition['operator'] ) {
 			case 'greater-equal':
-				return ! ( $test < $value );
+				$passes = $test >= $value;
+				break;
 			case 'greater':
-				return ! ( $test <= $value );
+				$passes = $test > $value;
+				break;
 			case 'less-equal':
-				return ! ( $test > $value );
+				$passes = $test <= $value;
+				break;
 			case 'less':
-				return ! ( $test >= $value );
+				$passes = $test < $value;
+				break;
 			case 'not-equal':
-				return ! ( $test == $value );
+				$passes = $test != $value;
+				break;
 			case 'equal':
-				return ! ( $test != $value );
+				$passes = $test == $value;
+				break;
 			default:
 				// Emails treat an unknown operator as "equal"; results pages leave it to the check filter.
-				return ! ( $unknown_operator_is_equal && $test != $value );
+				$passes = ! $unknown_operator_is_equal || $test == $value;
+				break;
 		}
+
+		return $passes;
 	}
 
 	/**
