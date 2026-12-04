@@ -671,12 +671,12 @@ var QSM_Quiz_Broadcast_Channel;
                 /**
                  * Returns the board row HTML for a question.
                  *
-                 * The Questions tab uses the kit row (tmpl-qsm-ui-question): the question type
-                 * once and every category with its full path. The Question Bank page has no kit
-                 * row template and keeps tmpl-question with the legacy category label.
+                 * The Questions tab and the Question Bank page use the kit row (tmpl-qsm-ui-question):
+                 * the question type once and every category with its full path. Without that template
+                 * (an add-on printing its own board) it falls back to tmpl-question with the legacy label.
                  */
                 renderQuestionRow: function (model, questionName, legacyCategory) {
-                    if (!is_question_bank_page && document.getElementById('tmpl-qsm-ui-question')) {
+                    if (document.getElementById('tmpl-qsm-ui-question')) {
                         const typeNames = qsmQuestionSettings.question_type_names || {};
                         return wp.template('qsm-ui-question')({
                             id: model.id,

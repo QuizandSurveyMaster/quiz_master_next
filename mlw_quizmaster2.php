@@ -573,6 +573,11 @@ class MLWQuizMasterNext {
 				)
 			);
 		}
+		// Question Bank page (New UI): the kit, the Questions tab rows and the page's own toolbar, chips and bar.
+		if ( 'question-bank' === $screen ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_question_bank_css' );
+		}
 		// stats page
 		if ( 'qsm_page_qmn_stats' === $hook ) {
 			wp_enqueue_script( 'ChartJS', QSM_PLUGIN_JS_URL . '/chart.min.js', array(), '3.6.0', true );

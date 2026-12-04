@@ -84,6 +84,14 @@
 .qsm-ui .qsm-ui-page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin: 0 0 22px; }
 .qsm-ui .qsm-ui-page-header .qsm-ui-subtitle { margin: 6px 0 0; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+/* The header of a QSM admin page (Global Settings, Tools, Results, Question Bank…), on WordPress's grey
+ * background: either the .wrap is the kit root, or the header sits in its own .qsm-ui-page-head-bar.
+ * Muted grey one step darker than the kit's, which falls just under 4.5:1 on #f0f0f1. */
+.qsm-ui.wrap .qsm-ui-page-header, .qsm-ui.qsm-ui-page-head-bar .qsm-ui-page-header { margin: 8px 0 20px; }
+.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-h1, .qsm-ui.qsm-ui-page-head-bar .qsm-ui-page-header .qsm-ui-h1 { padding: 0; color: var(--qsm-ink); }
+.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-subtitle, .qsm-ui.qsm-ui-page-head-bar .qsm-ui-page-header .qsm-ui-subtitle { color: #5c6880; }
+/* Results and Failed Submissions keep the heading's old id, which qsm-admin.css sizes as a flex row. */
+.qsm-ui .qsm-ui-page-header #result_details.qsm-ui-h1 { display: block; margin: 0; font-size: 25px; }
 .qsm-ui .qsm-ui-breadcrumb { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 13px; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-breadcrumb a { color: var(--qsm-muted); text-decoration: none; }
 .qsm-ui .qsm-ui-breadcrumb a:hover { color: var(--qsm-blue); }

@@ -70,6 +70,9 @@
 			this.$next = $('#qsm-question-bank-next');
 			this.$pageButtons = $('#qsm-question-bank-page-buttons');
 			this.$pageInfo = $('#qsm-question-bank-page-info');
+			this.$chips = $('#qsm-question-bank-chips');
+			this.$shown = $('#qsm-question-bank-shown');
+			this.$selectAll = $('#qsm-question-bank-select-all');
 			this.$createButton = $('#qsm-question-bank-create');
 			this.$bulkImportButton = $('#qsm-bulk-question-import');
 			this.$bulkModal = $('#qsm-bulk-upload-modal');
@@ -101,6 +104,7 @@
 				this.state.quiz = this.$quiz.val();
 				this.state.category = this.$category.val();
 				this.state.type = this.$type.val();
+				this.renderChips();
 				this.fetchQuestions({ resetPage: true });
 			});
 
@@ -118,7 +122,51 @@
 					category: '',
 					type: '',
 				};
+				this.renderChips();
 				this.fetchQuestions({ resetPage: true });
+			});
+
+			// Filter chips: x clears that one filter, "Clear all" is Reset.
+			this.$chips.on('click', '.qsm-ui-qbp-chip-remove', (event) => {
+				event.preventDefault();
+				const key = $(event.currentTarget).attr('data-filter');
+				const fields = { search: this.$search, quiz: this.$quiz, category: this.$category, type: this.$type };
+				if (fields[key]) {
+					fields[key].val('');
+					this.state[key] = '';
+				}
+				this.renderChips();
+				this.fetchQuestions({ resetPage: true });
+			});
+			this.$chips.on('click', '.qsm-ui-qbp-chips-clear', (event) => {
+				event.preventDefault();
+				this.$reset.trigger('click');
+			});
+
+			// "Select all shown" ticks every row on this page of the list; QSMQuestion keeps the count and the bar.
+			this.$selectAll.on('change', () => {
+				this.$list.find('.qsm-admin-select-question-input').prop('checked', this.$selectAll.prop('checked'));
+				this.syncSelection();
+			});
+			$(document).on('click', '#qsm-question-bank-list .qsm-admin-select-question-input', () => {
+				this.syncSelectAll();
+			});
+			$(document).on('click', '.qsm-ui-board-clear', () => {
+				this.$selectAll.prop({ checked: false, indeterminate: false });
+			});
+
+			// Delete confirm: "Remove from bank" hides the questions from the bank (quizzes keep them).
+			$(document).on('click', '.qsm-ui-qbp-remove-bank', (event) => {
+				event.preventDefault();
+				this.removeFromBank($('#delete-question-button').attr('data-question-iid'));
+			});
+			// After a permanent delete, reload the page of the list so the counts and paging stay right.
+			$(document).on('ajaxSuccess', (event, xhr, settings) => {
+				const data = 'string' === typeof settings?.data ? settings.data : '';
+				if (/(^|&)action=qsm_(bulk_)?delete_question_from_database(&|$)/.test(data)) {
+					MicroModal.close('modal-7');
+					this.fetchQuestions();
+				}
 			});
 
 			this.$prev.on('click', (event) => {
@@ -153,6 +201,11 @@
 				}
 			});
 
+			// Kit rows: the question text opens the editor too.
+			this.$list.on('click', '.qsm-ui-q-row .question-content-text', (event) => {
+				$(event.currentTarget).closest('.question').find('.edit-question-button').first().trigger('click');
+			});
+
 			this.$createButton.on('click', (event) => {
 				event.preventDefault();
 				this.closeActiveEditorPopups();
@@ -169,7 +222,9 @@
 				return null;
 			}
 			try {
-				return wp.template('question');
+				// The kit row (as on the Questions tab) when it is printed; the legacy row otherwise.
+				this.kitRow = !!document.getElementById('tmpl-qsm-ui-question');
+				return wp.template(this.kitRow ? 'qsm-ui-question' : 'question');
 			} catch (error) {
 				console.error('[QSM Question Bank] Unable to load question template', error);
 				return null;
@@ -275,6 +330,9 @@
 			const $card = this.$list.find(`.question[data-question-id="${model.id}"]`);
 			if ($card.length) {
 				$card.addClass('qsm-question-bank-item');
+				if (!$card.find('.qsm-ui-qb-quiz').length) {
+					this.addQuizName($card, this.quizNames?.[model.id] || '');
+				}
 				$card.attr('data-question-type', model.get('type') || '');
 			}
 		},
@@ -343,7 +401,15 @@
 			const pagination = response?.pagination || {};
 			this.state.totalPages = parseInt(pagination.total_pages, 10) || 1;
 			this.$list.empty();
+			this.resetSelection();
 
+			if (!questions.length && this.state.page > 1) {
+				// The last questions on this page were removed: show the page before it.
+				this.state.page = Math.min(this.state.page - 1, this.state.totalPages);
+				this.isLoading = false;
+				this.fetchQuestions();
+				return;
+			}
 			if (!questions.length) {
 				this.showEmpty();
 				return;
@@ -351,13 +417,147 @@
 
 			this.$emptyNotice.hide();
 
+			this.quizNames = {};
 			questions.forEach((question) => {
+				this.quizNames[question.id] = question.quiz_name || '';
 				this.primeQuestionModel(question);
 				const $question = this.buildQuestion(question);
 				this.$list.append($question);
 			});
 
 			this.renderPagination();
+			this.renderShown();
+		},
+
+		// Template data for a row: the kit row also takes the type name and the category paths.
+		rowData(data) {
+			return Object.assign({}, data, {
+				typeName: this.questionTypeMap[data.type] || '',
+				categories: this.categoryPaths(data.category, data.multicategories),
+			});
+		},
+
+		categoryPaths(category, multicategories) {
+			let ids = Array.isArray(multicategories) ? multicategories : [];
+			const names = category ? String(category).split(',').map((name) => name.trim()).filter(Boolean) : [];
+			const terms = (window.qsmQuestionSettings && qsmQuestionSettings.categories) || [];
+			if (!ids.length && names.length) {
+				// Questions whose categories are only in the terms table come with names: find their ids for the path.
+				ids = names.map((name) => (terms.find((term) => term.cat_id && term.category === name) || {}).cat_id).filter(Boolean);
+				if (ids.length !== names.length) {
+					return names;
+				}
+			}
+			if (window.QSMQuestion && 'function' === typeof QSMQuestion.getCategoryPaths) {
+				return QSMQuestion.getCategoryPaths({ get: (key) => ('multicategories' === key ? ids : category) });
+			}
+			return names;
+		},
+
+		// The bank spans every quiz: the kit row shows which one the question belongs to.
+		addQuizName($node, quizName) {
+			if (!this.kitRow || !quizName) {
+				return;
+			}
+			$node.attr('data-quiz-name', quizName);
+			$('<span class="qsm-ui-qb-quiz"></span>').text(quizName).prependTo($node.find('.qsm-ui-q-meta').first());
+		},
+
+		renderShown() {
+			const count = this.$list.find('.question').length;
+			const i18n = pageData.i18n || {};
+			this.$shown.text(1 === count ? (i18n.shownOne || '') : (i18n.shown || '%d').replace('%d', count));
+			this.$selectAll.closest('.qsm-ui-qbp-meta').toggle(count > 0);
+		},
+
+		renderChips() {
+			const i18n = pageData.i18n || {};
+			const $chipList = this.$chips.find('.qsm-ui-qbp-chip-list').empty();
+			const chips = [];
+			if (this.state.search) {
+				chips.push({ key: 'search', label: i18n.search || 'Search', value: this.state.search });
+			}
+			[['quiz', this.$quiz], ['category', this.$category], ['type', this.$type]].forEach(([key, $select]) => {
+				if (!this.state[key]) {
+					return;
+				}
+				const $option = $select.find('option:selected');
+				chips.push({ key, label: $select.attr('data-qbp-chip') || '', value: $option.attr('data-qbp-label') || $option.text() });
+			});
+			chips.forEach((chip) => {
+				const $chip = $('<span class="qsm-ui-qbp-chip"></span>')
+					.append($('<span class="qsm-ui-qbp-chip-key"></span>').text(chip.label + ':'))
+					.append(document.createTextNode(' '))
+					.append($('<span class="qsm-ui-qbp-chip-value"></span>').text(chip.value));
+				$('<button type="button" class="qsm-ui-qbp-chip-remove"></button>')
+					.attr({ 'data-filter': chip.key, 'aria-label': (i18n.removeFilter || '%s').replace('%s', chip.value) })
+					.html('<span aria-hidden="true">&times;</span>')
+					.appendTo($chip);
+				$chipList.append($chip);
+			});
+			this.$chips.prop('hidden', !chips.length);
+		},
+
+		resetSelection() {
+			this.$selectAll.prop({ checked: false, indeterminate: false });
+			$('.qsm-selected-question-count').html(0);
+			$('.qsm-admin-bulk-actions').hide();
+		},
+
+		syncSelection() {
+			const count = this.$list.find('.qsm-admin-select-question-input:checked').length;
+			$('.qsm-selected-question-count').html(count);
+			if (count) {
+				$('.qsm-admin-bulk-actions').fadeIn();
+			} else {
+				$('.qsm-admin-bulk-actions').fadeOut();
+			}
+			this.syncSelectAll();
+		},
+
+		syncSelectAll() {
+			const $boxes = this.$list.find('.qsm-admin-select-question-input');
+			const checked = $boxes.filter(':checked').length;
+			this.$selectAll.prop({ checked: checked > 0 && checked === $boxes.length, indeterminate: checked > 0 && checked < $boxes.length });
+		},
+
+		// Hides questions from the bank (deleted_question_bank = 1) with Core's existing AJAX action.
+		removeFromBank(target) {
+			let ids = [];
+			if ('selected-questions' === target) {
+				ids = this.$list.find('.qsm-admin-select-question-input:checked').map((i, el) => el.value).get();
+			} else if ('all-questions' === target) {
+				ids = this.$list.find('.qsm-admin-select-question-input').map((i, el) => el.value).get();
+			} else if (target) {
+				ids = [target];
+			}
+			if (!ids.length) {
+				return;
+			}
+			const i18n = pageData.i18n || {};
+			$.post(window.ajaxurl, {
+				action: 'qsm_delete_question_question_bank',
+				question_ids: ids.join(','),
+				nonce: pageData.bankNonce,
+			}).done((response) => {
+				let data = response;
+				if ('string' === typeof response) {
+					try {
+						data = JSON.parse(response);
+					} catch (error) {
+						data = {};
+					}
+				}
+				MicroModal.close('modal-7');
+				if (data && data.success) {
+					this.showNotice(i18n.removedFromBank || data.message, 'success');
+					this.fetchQuestions();
+				} else {
+					this.showNotice((data && data.message) || i18n.removeFromBankError, 'error');
+				}
+			}).fail(() => {
+				this.showNotice(i18n.removeFromBankError, 'error');
+			});
 		},
 
 		buildQuestion(question) {
@@ -365,15 +565,17 @@
 			const questionMarkup = question.question_title || question.name || pageData.i18n.questionPlaceholder;
 			const category = question.category || '';
 			const type = question.type || '';
-			const templateData = {
+			const templateData = this.rowData({
 				id,
 				type,
 				question: questionMarkup,
 				category,
-			};
+				multicategories: question.multicategories,
+			});
 
 			const $node = $(this.template(templateData));
 			$node.addClass('qsm-question-bank-item');
+			this.addQuizName($node, question.quiz_name);
 			// $node.find('.form-actions, .qsm-actions-link-box, .qsm-admin-select-question-input').remove();
 			return $node;
 		},
@@ -400,28 +602,29 @@
 
 			this.$pageButtons.empty();
 			for (let page = start; page <= end; page++) {
-				const $button = $('<button type="button" class="button qsm-question-bank-page-btn"></button>')
+				const $button = $('<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-question-bank-page-btn"></button>')
 					.text(page)
 					.data('page', page);
 				if (page === this.state.page) {
-					$button.addClass('current button-primary').attr('disabled', true);
+					$button.addClass('current is-current').attr({ disabled: true, 'aria-current': 'page' });
 				}
 				this.$pageButtons.append($button);
 			}
 		},
 
 		showEmpty() {
-			this.$list.html(
-				`<div class="qsm-question-bank-empty-state">${this.escape(pageData.i18n.noResults || 'No questions found.')}</div>`
-			);
+			// The kit empty state (#qsm-question-bank-empty) carries the message.
+			this.$list.empty();
 			this.$emptyNotice.show();
 			this.$pagination.hide();
+			this.renderShown();
 		},
 
 		showError() {
 			this.$list.html(
-				`<div class="qsm-question-bank-error">${this.escape(pageData.i18n.error)}</div>`
+				`<div class="qsm-question-bank-error qsm-ui-notice is-danger qsm-ui-qbp-error">${this.escape(pageData.i18n.error)}</div>`
 			);
+			this.$emptyNotice.hide();
 			this.$pagination.hide();
 		},
 
@@ -592,12 +795,13 @@
 			if (!this.template || !model) {
 				return null;
 			}
-			const templateData = {
+			const templateData = this.rowData({
 				id: model.id,
 				type: model.get('type') || '',
 				question: this.getModelQuestionText(model),
 				category: model.get('category') || '',
-			};
+				multicategories: model.get('multicategories'),
+			});
 			const $node = $(this.template(templateData)).addClass('qsm-question-bank-item');
 			if (prepend) {
 				this.$list.prepend($node);

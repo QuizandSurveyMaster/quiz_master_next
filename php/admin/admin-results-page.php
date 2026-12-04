@@ -22,11 +22,16 @@ function qsm_generate_admin_results_page() {
 	$tab_array   = $mlwQuizMasterNext->pluginHelper->get_admin_results_tabs();
 	?>
 	<div class="wrap">
-		<div>
-			<h2 id="result_details">
-				<?php esc_html_e( 'Quiz Results', 'quiz-master-next' ); ?>
-			</h2>
+		<?php // Kit page header (as on the other QSM admin pages). The heading keeps its id. ?>
+		<div class="qsm-ui qsm-ui-page-head-bar">
+			<div class="qsm-ui-page-header qsm-ui-text">
+				<div>
+					<h1 class="qsm-ui-h1" id="result_details"><?php esc_html_e( 'Quiz Results', 'quiz-master-next' ); ?></h1>
+					<p class="qsm-ui-subtitle"><?php esc_html_e( 'Review, search and manage the submissions from all of your quizzes and surveys.', 'quiz-master-next' ); ?></p>
+				</div>
+			</div>
 		</div>
+		<hr class="wp-header-end">
 		<?php 
 			qsm_show_results_migration_warning();
 		?>

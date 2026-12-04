@@ -173,6 +173,10 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_results_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_results_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-results.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
 		}
+		// The Question Bank page: the kit question rows and bar from the Questions tab file, plus the page's toolbar and chips.
+		if ( ! wp_style_is( 'qsm_admin_ui_question_bank_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_question_bank_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-question-bank.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_questions_css' ), $version );
+		}
 		// The quiz Questions tab still loads the legacy qsm-admin-question.css after this file (question editor fields,
 		// answers and add-on fields use its markup); see the 'questions' case in qsm_admin_scripts_style().
 		if ( ! wp_style_is( 'qsm_admin_ui_questions_css', 'registered' ) ) {

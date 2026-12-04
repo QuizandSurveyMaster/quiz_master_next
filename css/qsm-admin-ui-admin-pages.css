@@ -6,17 +6,15 @@
  * qsm_admin_ui_css). Same rules as the kit: every selector targets a qsm-ui-* class or a kit opt-in.
  */
 /* ---------- Admin pages: Global Settings, Tools, Stats ----------
- * Page header (L-01 style), link tab bar, cards and tables from the kit. Add-on tabs and
+ * Link tab bar, cards and tables from the kit (the page header is in qsm-admin-ui.css). Add-on tabs and
  * their content on these pages keep their own markup: only the frame around them changes.
  */
-.qsm-ui.wrap .qsm-ui-page-header { margin: 8px 0 20px; }
-.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-h1 { padding: 0; color: var(--qsm-ink); }
 /* Tab bar of links (Tools, Stats): the current page is aria-current, like the quiz edit frame. */
 .qsm-ui .qsm-ui-page-tabs-nav { margin: 0 0 20px; }
 .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab:focus { box-shadow: none; }
 /* These headers and tab bars sit on the grey admin background (#f0f0f1), where the kit's muted grey and blue
  * fall just under 4.5:1. One step darker passes WCAG AA there. */
-.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-subtitle, .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab, .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab:visited { color: #5c6880; }
+.qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab, .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab:visited { color: #5c6880; }
 .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab:hover { color: var(--qsm-ink); }
 .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab[aria-current="page"] { color: #2b55e6; }
 .qsm-ui .qsm-ui-page-tabs a.qsm-ui-tab[aria-current="page"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--qsm-blue); }
