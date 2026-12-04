@@ -9,7 +9,7 @@ var QSMAdminResultsAndEmail;
  * Decodes HTML entities ("A &amp; B" -> "A & B") without parsing markup.
  */
 function qsmDecodeEntities(value) {
-    var textarea = document.createElement('textarea');
+    const textarea = document.createElement('textarea');
     textarea.innerHTML = (null === value || undefined === value) ? '' : String(value);
     return textarea.value;
 }
@@ -32,23 +32,23 @@ function qsmDecodeEntities(value) {
  * @param {string} extraCondition Saved category.
  */
 function qsmSelectConditionCategory($condition, modeClass, extraClass, category, extraCondition) {
-    var $mode = $condition.find('.' + modeClass);
-    var $options = $condition.find('.' + extraClass + ' option.qsm-condition-category').not(':disabled');
+    const $mode = $condition.find('.' + modeClass);
+    const $options = $condition.find('.' + extraClass + ' option.qsm-condition-category').not(':disabled');
     if (!$options.length || !category || 'quiz' === category) {
         return;
     }
-    var isModeValue = $mode.find('option').filter(function () { return this.value === category; }).length > 0;
+    const isModeValue = $mode.find('option').toArray().some(function (option) { return option.value === category; });
     if (isModeValue && 'category' !== category) {
         return;
     }
-    var wanted = isModeValue ? extraCondition : category;
+    const wanted = isModeValue ? extraCondition : category;
     if (!wanted) {
         return;
     }
-    var wantedName = qsmDecodeEntities(wanted);
-    var $match = $options.filter(function () { return this.value === wanted; });
+    const wantedName = qsmDecodeEntities(wanted);
+    let $match = $options.filter(function () { return this.value === wanted; });
     if (!$match.length) {
-        $match = $options.filter(function () { return this.getAttribute('data-name') === wantedName; });
+        $match = $options.filter(function () { return this.dataset.name === wantedName; });
     }
     if ($match.length) {
         $mode.val('category');

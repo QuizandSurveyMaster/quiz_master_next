@@ -373,7 +373,8 @@ function qsm_options_emails_tab_template() {
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Select Mode', 'quiz-master-next' ); ?></label>
 				<select class="email-condition-category">
 					<option value="quiz" <# if (data.category == 'quiz' || data.category == '') { #>selected<# } #>><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></option>
-						<?php if ( ! empty( $categories ) ) { ?>
+						<?php if ( ! empty( $categories ) ) {
+						?>
 							<option value="category" <# if (data.category == 'category') { #>selected<# } #>><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></option>
 						<?php } else { ?>
 							<option disabled value=""><?php esc_html_e( 'No Categories Available', 'quiz-master-next' ); ?></option>
