@@ -2152,33 +2152,54 @@ function qsm_remove_my_templates_handler() {
  *
  * @return void
  */
-function qsm_result_and_email_popups_for_templates( $template_from_script, $my_templates, $type ) {
+function qsm_result_and_email_popups_for_templates( $template_from_script, $my_templates, $type, $kit = false ) {
+	// $kit: the admin UI kit look (Global Settings > Quiz Default Template). Same classes and data for the JS either way.
+	$btn_class     = $kit ? 'qsm-ui-btn qsm-ui-btn-sm' : 'button button-secondary';
+	$use_btn_class = $kit ? 'qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-primary' : 'button button-secondary';
 	?>
-	<div class="qsm-popup qsm-popup-slide" id="qsm-<?php echo esc_attr( $type ); ?>-page-templates" aria-hidden="true" style="display:none;">
+	<div class="qsm-popup qsm-popup-slide<?php echo $kit ? ' qsm-ui-popup qsm-ui-tmpl-popup' : ''; ?>" id="qsm-<?php echo esc_attr( $type ); ?>-page-templates" aria-hidden="true" style="display:none;">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="qsm-<?php echo esc_attr( $type ); ?>-page-templates-title">
+			<div class="qsm-popup__container<?php echo $kit ? ' qsm-ui' : ''; ?>" role="dialog" aria-modal="true" aria-labelledby="qsm-<?php echo esc_attr( $type ); ?>-page-templates-title">
 				<header class="qsm-popup__header">
 					<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-left">
-						<img class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/icon-200x200.png'); ?>" alt="icon-200x200.png"/>
+						<?php if ( ! $kit ) { ?>
+							<img class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/icon-200x200.png'); ?>" alt="icon-200x200.png"/>
+						<?php } ?>
 						<h2 class="qsm-popup__title" id="qsm-<?php echo esc_attr( $type ); ?>-page-templates-title">
-							<?php echo esc_html( ucfirst( $type ) ) . esc_html__( ' Templates', 'quiz-master-next' ); ?>
+							<?php
+							if ( $kit ) {
+								echo 'email' === $type ? esc_html__( 'Email Templates', 'quiz-master-next' ) : esc_html__( 'Result Page Templates', 'quiz-master-next' );
+							} else {
+								echo esc_html( ucfirst( $type ) ) . esc_html__( ' Templates', 'quiz-master-next' );
+							}
+							?>
 						</h2>
+						<?php if ( $kit ) { ?>
+							<?php // Preview view: the template's add-ons, filled by qsm-admin.js. ?>
+							<div class="qsm-ui-tmpl-preview-meta" data-label="<?php esc_attr_e( 'Requires:', 'quiz-master-next' ); ?>" data-none="<?php esc_attr_e( 'No add-ons needed', 'quiz-master-next' ); ?>" hidden></div>
+							<span class="qsm-ui-tmpl-req-icon" hidden><?php echo QSM_Admin_UI::icon( 'bolt', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+							<span class="qsm-ui-tmpl-req-check" hidden><?php echo QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+						<?php } ?>
 					</div>
 					<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-right">
 						<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header">
-							<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-tabs">
+							<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-tabs<?php echo $kit ? ' qsm-ui-tmpl-tabs' : ''; ?>">
 								<a class="qsm-<?php echo esc_attr( $type ); ?>-page-tmpl-header-links active" data-tab="page" href="javascript:void(0)"><?php esc_html_e( 'QSM Templates', 'quiz-master-next' ); ?></a>
 								<a class="qsm-<?php echo esc_attr( $type ); ?>-page-tmpl-header-links" data-tab="my" href="javascript:void(0)"><?php esc_html_e( 'My Templates', 'quiz-master-next' ); ?></a>
 							</div>
 						</div>
 						<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-header-close">
-							<a style="display: none;" class="qsm-preview-template-image-close button button-secondary" data-type="<?php echo esc_attr( $type ); ?>" href="javascript:void(0)"><img class="qsm-dashboard-help-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/left-arrow.png'); ?>" alt="left-arrow.png"/><?php esc_html_e( 'Back', 'quiz-master-next' ); ?></a>
-							<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+							<?php if ( $kit ) { ?>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							<?php } else { ?>
+								<a style="display: none;" class="qsm-preview-template-image-close button button-secondary" data-type="<?php echo esc_attr( $type ); ?>" href="javascript:void(0)"><img class="qsm-dashboard-help-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/left-arrow.png'); ?>" alt="left-arrow.png"/><?php esc_html_e( 'Back', 'quiz-master-next' ); ?></a>
+								<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+							<?php } ?>
 						</div>
 					</div>
 				</header>
 				<main class="qsm-popup__content" id="qsm-<?php echo esc_attr( $type ); ?>-page-templates-content" data-type="<?php echo esc_attr( $type ); ?>" data-<?php echo esc_attr( $type ); ?>-page="">
-				<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-container qsm-<?php echo esc_attr( $type ); ?>-page-template-common">
+				<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-container qsm-<?php echo esc_attr( $type ); ?>-page-template-common<?php echo $kit ? ' qsm-ui-tmpl-grid' : ''; ?>">
 					<?php
 					if ( ! empty($template_from_script) ) {
 						foreach ( $template_from_script as $key => $single_template ) {
@@ -2188,13 +2209,16 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 									$image_url = QSM_PLUGIN_URL . 'assets/'.$single_template['template_preview'];
 								}
 								?>
-								<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card " data-url="<?php echo esc_url( $image_url ); ?>" >
-									<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-content" data-indexid="<?php echo esc_html($key); ?>">
-										<img class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-image" src="<?php echo esc_url( $image_url ); ?>" alt="page-template-card">
+								<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card<?php echo $kit ? ' qsm-ui-tmpl-card' : ''; ?>" data-url="<?php echo esc_url( $image_url ); ?>" >
+									<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-content<?php echo $kit ? ' qsm-ui-tmpl-thumb' : ''; ?>" data-indexid="<?php echo esc_html($key); ?>">
+										<img class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-image<?php echo $kit ? ' qsm-ui-tmpl-thumb-img' : ''; ?>" src="<?php echo esc_url( $image_url ); ?>" alt="page-template-card">
+										<?php if ( $kit ) { ?>
+											<span class="qsm-ui-tmpl-hover"><?php echo QSM_Admin_UI::icon( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Preview', 'quiz-master-next' ); ?></span>
+										<?php } ?>
 									</div>
-									<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-buttons">
-										<button class="qsm-<?php echo esc_attr( $type ); ?>-page-template-preview-button button button-secondary" data-indexid="<?php echo esc_html($key); ?>"><?php esc_html_e( 'Preview', 'quiz-master-next' ); ?></button>
-										<button class="qsm-<?php echo esc_attr( $type ); ?>-page-template-use-button button button-secondary" data-structure="default" data-indexid="<?php echo esc_html($key); ?>"><img class="qsm-common-svg-image-class" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/download-line-blue.svg'); ?>" alt="download-line-blue.svg" /><?php esc_html_e( 'Insert', 'quiz-master-next' ); ?></button>
+									<div class="qsm-<?php echo esc_attr( $type ); ?>-page-template-card-buttons<?php echo $kit ? ' qsm-ui-tmpl-card-foot' : ''; ?>">
+										<button class="qsm-<?php echo esc_attr( $type ); ?>-page-template-preview-button <?php echo esc_attr( $btn_class ); ?>" data-indexid="<?php echo esc_html($key); ?>"><?php echo $kit ? QSM_Admin_UI::icon( 'eye', 'qsm-ui-icon-sm' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Preview', 'quiz-master-next' ); ?></button>
+										<button class="qsm-<?php echo esc_attr( $type ); ?>-page-template-use-button <?php echo esc_attr( $use_btn_class ); ?>" data-structure="default" data-indexid="<?php echo esc_html($key); ?>"><?php if ( $kit ) { echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. */ } else { ?><img class="qsm-common-svg-image-class" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/download-line-blue.svg'); ?>" alt="download-line-blue.svg" /><?php } ?><?php esc_html_e( 'Insert', 'quiz-master-next' ); ?></button>
 									</div>
 								</div>
 								<?php
@@ -2205,8 +2229,8 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 					}
 					?>
 				</div>
-				<div class="qsm-<?php echo esc_attr( $type ); ?>-my-template-container qsm-<?php echo esc_attr( $type ); ?>-page-template-common">
-				<table class="qsm-my-templates-table wp-list-table widefat fixed striped">
+				<div class="qsm-<?php echo esc_attr( $type ); ?>-my-template-container qsm-<?php echo esc_attr( $type ); ?>-page-template-common<?php echo $kit ? ' qsm-ui-tmpl-mine' : ''; ?>">
+				<table class="qsm-my-templates-table <?php echo $kit ? 'qsm-ui-table' : 'wp-list-table widefat fixed striped'; ?>">
 					<tbody class="qsm-my-templates-table-body">
 					<?php if ( ! empty($my_templates) ) { ?>
 						<tr>
@@ -2218,21 +2242,27 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 							// translators: %s is the template type.
 							$no_templates_message = sprintf( __( 'No %s templates found.', 'quiz-master-next' ), esc_html( $type ) );?>
 						<tr class="qsm-no-templates-row">
-							<td colspan="3" class="qsm-no-templates-message">
+							<td colspan="3" class="qsm-no-templates-message<?php echo $kit ? ' qsm-ui-tmpl-empty' : ''; ?>">
 								<?php echo esc_html( $no_templates_message ); ?>
 							</td>
 						</tr>
 						<?php } ?>
 					</tbody></table>
 				</div>
-				<div class="qsm-preview-<?php echo esc_attr( $type ); ?>-page-template-container " style="display: none;">
-					<div class="qsm-<?php echo esc_attr( $type ); ?>-template-dependency-addons">
+				<div class="qsm-preview-<?php echo esc_attr( $type ); ?>-page-template-container<?php echo $kit ? ' qsm-ui-tmpl-preview' : ''; ?>" style="display: none;">
+					<div class="qsm-<?php echo esc_attr( $type ); ?>-template-dependency-addons<?php echo $kit ? ' qsm-ui-tmpl-addons' : ''; ?>">
 					</div>
-					<div class="qsm-preview-template-image-wrapper">
-						<img class="qsm-preview-template-image" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/screenshot-default-theme.png'); ?>" alt="screenshot-default-theme.png"/>
+					<div class="qsm-preview-template-image-wrapper<?php echo $kit ? ' qsm-ui-tmpl-stage' : ''; ?>">
+						<img class="qsm-preview-template-image<?php echo $kit ? ' qsm-ui-tmpl-stage-img' : ''; ?>" src="<?php echo esc_url(QSM_PLUGIN_URL . 'assets/screenshot-default-theme.png'); ?>" alt="screenshot-default-theme.png"/>
 					</div>
 				</div>
 				</main>
+				<?php if ( $kit ) { ?>
+					<footer class="qsm-popup__footer qsm-ui-tmpl-preview-foot">
+						<button type="button" class="qsm-preview-template-image-close qsm-ui-btn qsm-ui-foot-left" data-type="<?php echo esc_attr( $type ); ?>"><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-tmpl-back-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Back to templates', 'quiz-master-next' ); ?></button>
+						<button type="button" class="qsm-<?php echo esc_attr( $type ); ?>-page-template-use-button qsm-ui-btn qsm-ui-btn-primary" data-structure="default" data-indexid="" data-qsm-tmpl-preview-use><?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Use this template', 'quiz-master-next' ); ?></button>
+					</footer>
+				<?php } ?>
 			</div>
 		</div>
 	</div>
@@ -2696,3 +2726,72 @@ function qsm_show_legacy_fallback_notice() {
     <?php
 }
 add_action( 'admin_notices', 'qsm_show_legacy_fallback_notice' );
+
+/**
+ * Top bar of a QSM admin page (New UI), the same as the Dashboard's: QSM logo, page title, version,
+ * the page's own buttons and the Help menu. A full-width white bar at the top of the page.
+ *
+ * Its styles are in qsm-admin-ui.css, so any page that loads the kit can use it.
+ *
+ * @since 11.4.0
+ *
+ * @param array $args {
+ *     @type string $title      Page title (the page's h1).
+ *     @type string $title_id   Optional id for the h1, for pages whose heading has one.
+ *     @type string $subtitle   Optional line under the bar describing the page.
+ *     @type string $back_url   Optional link above the title back to a parent page.
+ *     @type string $back_label Its text.
+ *     @type string $actions    Buttons for the right side (escaped HTML, e.g. from QSM_Admin_UI::button()).
+ *     @type string $campaign   UTM source for the Help links.
+ *     @type string $class      Extra classes for the bar.
+ *     @type bool   $links      Print the qsm_welcome_panel_links add-on links (Dashboard).
+ * }
+ * @return void
+ */
+function qsm_admin_render_page_topbar( $args = array() ) {
+	global $mlwQuizMasterNext;
+	$args = wp_parse_args(
+		$args,
+		array(
+			'title'      => '',
+			'title_id'   => '',
+			'subtitle'   => '',
+			'back_url'   => '',
+			'back_label' => '',
+			'actions'    => '',
+			'campaign'   => 'admin_page',
+			'class'      => '',
+			'links'      => false,
+		)
+	);
+	?>
+	<div class="qsm-ui qsm-ui-quiz-frame-header qsm-ui-topbar <?php echo esc_attr( $args['class'] ); ?>">
+		<div class="qsm-ui-page-header qsm-ui-text">
+			<div class="qsm-ui-quiz-frame-heading qsm-ui-topbar-heading">
+				<img class="qsm-ui-topbar-logo" src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/logo-blue.svg' ); ?>" alt="<?php esc_attr_e( 'Quiz and Survey Master', 'quiz-master-next' ); ?>">
+				<span class="qsm-ui-topbar-sep" aria-hidden="true"></span>
+				<?php if ( $args['back_url'] ) { ?>
+					<a class="qsm-ui-topbar-back" href="<?php echo esc_url( $args['back_url'] ); ?>"><?php echo esc_html( $args['back_label'] ); ?></a>
+					<span class="qsm-ui-topbar-crumb" aria-hidden="true">/</span>
+				<?php } ?>
+				<h1 class="qsm-ui-h2 qsm-ui-topbar-title"<?php echo $args['title_id'] ? ' id="' . esc_attr( $args['title_id'] ) . '"' : ''; ?>><?php echo esc_html( $args['title'] ); ?></h1>
+				<?php echo QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+			</div>
+			<div class="qsm-ui-page-actions">
+				<?php if ( $args['links'] ) { ?>
+					<ul class="qsm-db-header-links"><?php do_action( 'qsm_welcome_panel_links' ); ?></ul>
+				<?php } ?>
+				<?php echo $args['actions']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the caller (QSM_Admin_UI). ?>
+				<?php if ( function_exists( 'qsm_admin_render_help_menu' ) ) { ?>
+					<div class="qsm-ui-quiz-frame-tools">
+						<?php qsm_admin_render_help_menu( $args['campaign'] ); ?>
+					</div>
+				<?php } ?>
+			</div>
+		</div>
+	</div>
+	<?php if ( $args['subtitle'] ) { ?>
+		<p class="qsm-ui qsm-ui-topbar-intro"><?php echo esc_html( $args['subtitle'] ); ?></p>
+	<?php } ?>
+	<?php
+}

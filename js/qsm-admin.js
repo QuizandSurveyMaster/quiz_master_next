@@ -656,9 +656,33 @@ function qsmShouldSuppressCreationAlerts() {
         $('.global_setting_system input[name="qsm-quiz-settings[system]"]:checked').trigger('change');
         jQuery(document).on('click', '.qsm-select-all-deleted-result', function () {
             $('.qsm-deleted-result-checkbox').prop('checked', $(this).prop('checked'));
+            qsmToolsSyncSelected($(this).closest('form'));
         });
         jQuery(document).on('click', '.qsm-select-all-deleted-question', function () {
             $('.qsm-deleted-question-checkbox').prop('checked', $(this).prop('checked'));
+            qsmToolsSyncSelected($(this).closest('form'));
+        });
+        jQuery(document).on('change', '.qsm-deleted-result-checkbox, .qsm-deleted-question-checkbox', function () {
+            qsmToolsSyncSelected($(this).closest('form'));
+        });
+        // Tools > Deleted Questions / Deleted Results: "N selected" next to Delete Selected, which needs a selection.
+        function qsmToolsSyncSelected($form) {
+            let $boxes = $form.find('.qsm-deleted-result-checkbox, .qsm-deleted-question-checkbox');
+            let count = $boxes.filter(':checked').length;
+            let $label = $form.find('[data-qsm-tools-selected]');
+            let all = $form.find('.qsm-select-all-deleted-result, .qsm-select-all-deleted-question').get(0);
+            if (all) {
+                all.checked = count > 0 && count === $boxes.length;
+                all.indeterminate = count > 0 && count < $boxes.length;
+            }
+            $boxes.each(function () {
+                $(this).closest('tr').toggleClass('is-selected', this.checked);
+            });
+            $label.text(String(1 === count ? $label.attr('data-one') : $label.attr('data-many')).replace('%s', count)).prop('hidden', 0 === count);
+            $form.find('.qsm-tools-delete-selected-questions, .qsm-tools-delete-selected-results').prop('disabled', 0 === count);
+        }
+        $('#qsm-tools-delete-questions-form, #qsm-tools-delete-results-form').each(function () {
+            qsmToolsSyncSelected($(this));
         });
 
         jQuery(document).on('click', '.qsm-tools-delete-all-questions, .qsm-tools-delete-selected-questions', function (e) {
@@ -702,13 +726,6 @@ function qsmShouldSuppressCreationAlerts() {
             restoreForm.submit();
         });
 
-    });
-
-    $(document).on('click', '#the-list .delete_table_quiz_results_item', function (e) {
-        e.preventDefault();
-        var qid = $(this).data('quiz-id');
-        var qname = $(this).data('quiz-name');
-        deleteResults(qid, qname);
     });
 
     $(document).on('click', '#the-list .qsm-quiz-proctor-addon', function (e) {
@@ -856,23 +873,6 @@ function qsmShouldSuppressCreationAlerts() {
     });
 }(jQuery));
 
-// result page
-jQuery('#results-screen-option-button').on('click', function (event) {
-    event.preventDefault();
-    MicroModal.show('modal-results-screen-option');
-});
-jQuery('#save-results-screen-option-button').on('click', function (event) {
-    event.preventDefault();
-    MicroModal.close('modal-results-screen-option');
-    jQuery('#results-screen-option-form').submit();
-});
-function deleteResults(id, quizName) {
-    MicroModal.show('qsm-delete-result-page-popup');
-    var idHidden = document.getElementById("result_id");
-    var idHiddenName = document.getElementById("delete_quiz_name");
-    idHidden.value = id;
-    idHiddenName.value = quizName;
-}
 //quiz options style tab
 jQuery('.quiz_style_tab').click(function (e) {
     e.preventDefault();
@@ -1269,7 +1269,7 @@ if (jQuery('body').hasClass('admin_page_mlw_quiz_options') || jQuery('body').has
                 }
             });
 
-            jQuery(document).on('click', 'a.qsm-view-templates-list', function (e) {
+            jQuery(document).on('click', '.qsm-view-templates-list', function (e) {
                 e.preventDefault();
                 let templateType = jQuery(this).data('type');
                 if(templateType == 'result') {
@@ -2671,6 +2671,108 @@ var QSMContact;
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('email');
             QSMAdminResultsAndEmail.addDefaultTemplateOptions('result');
 
+            // Save as Template: the result also shows inside the open popover, next to the field it is about
+            // (the toast alone appears in the page corner, away from the popover).
+            const qsmTmplPageAlert = QSMAdmin.displayAlert;
+            QSMAdmin.displayAlert = function (message, type = 'success') {
+                qsmTmplPageAlert.apply(this, arguments);
+                $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', 'error' === type);
+            };
+            $(document).on('click', '.qsm-ui-tmpl-save', function () {
+                $(this).siblings('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            });
+            // Kit popover: the Replace dropdown in the kit Select2 look, the field label follows New / Replace, Cancel closes.
+            $('.qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select').each(function () {
+                let $select = $(this);
+                if (!window.QSMAdminUI?.select2 || !$select.data('select2')) {
+                    return;
+                }
+                $select.select2('destroy');
+                QSMAdminUI.select2($select, { placeholder: qsm_admin_messages.select_template, allowClear: true });
+            });
+            $(document).on('change', '.qsm-ui-tmpl-pop .qsm-insert-template-action', function () {
+                let isReplace = 'replace' === $(this).val();
+                $('.qsm-ui-tmpl-pop-label').each(function () {
+                    $(this).text($(this).attr(isReplace ? 'data-replace' : 'data-new'));
+                    $(this).attr('for', isReplace ? '' : $(this).siblings('.qsm-insert-page-template-title').attr('id'));
+                });
+                $('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            });
+            $(document).on('click', '.qsm-ui-tmpl-pop-cancel', function () {
+                let $pop = $(this).closest('.qsm-ui-tmpl-pop');
+                // After the click reaches the popover's wrapper, which opens the popover.
+                setTimeout(function () {
+                    $pop.hide().find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+                }, 0);
+            });
+            $(document).on('input change', '.qsm-ui-tmpl-pop .qsm-insert-page-template-title, .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select', function () {
+                $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            });
+
+            // Kit template popups: the preview is its own view (tabs hidden, "Use this template" in the footer);
+            // the tabs, Back and reopening the popup always return to the list.
+            function qsmTmplPopupList($popup) {
+                $popup.removeClass('is-previewing');
+                $popup.find('.qsm-ui-tmpl-preview, .qsm-preview-template-image-close').hide();
+                $popup.find('.qsm-ui-tmpl-preview-meta').prop('hidden', true).empty();
+                $popup.find('.qsm-popup__title').each(function () {
+                    if ($(this).attr('data-list-title')) {
+                        $(this).text($(this).attr('data-list-title'));
+                    }
+                });
+            }
+            // Preview header: the template name, then "Requires:" and the add-ons it uses (active ones ticked).
+            function qsmTmplPreviewHeader($popup, indexId) {
+                let data = $popup.is('#qsm-email-page-templates') ? window.qsmDefaultEmailsObject : window.qsmDefaultResultsObject;
+                let tmpl = data?.script_tmpl?.[indexId] ?? null;
+                let $title = $popup.find('.qsm-popup__title');
+                let $meta = $popup.find('.qsm-ui-tmpl-preview-meta').empty();
+                if (!$title.attr('data-list-title')) {
+                    $title.attr('data-list-title', $title.text().trim());
+                }
+                if (tmpl?.template_name) {
+                    $title.text(tmpl.template_name);
+                }
+                let ids = tmpl?.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
+                let deps = (data?.dependency ?? []).filter(dep => ids.includes(Number(dep.id)));
+                if (deps.length) {
+                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-label')));
+                    deps.forEach(function (dep) {
+                        let active = 'activated' === dep.status;
+                        let $chip = $('<a>').addClass('qsm-ui-tmpl-req').toggleClass('is-active', active).attr({ href: dep.link, target: '_blank', rel: 'noopener noreferrer' });
+                        $chip.append($popup.find('.qsm-ui-tmpl-req-icon').html()).append($('<span>').text(dep.name));
+                        if (active) {
+                            $chip.append($popup.find('.qsm-ui-tmpl-req-check').html());
+                        }
+                        $meta.append($chip);
+                    });
+                } else {
+                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-none')));
+                }
+                $meta.prop('hidden', false);
+            }
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-email-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-email-page-template-card-content, .qsm-ui-tmpl-popup .qsm-result-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-result-page-template-card-content', function () {
+                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+                let indexId = $(this).data('indexid');
+                $popup.addClass('is-previewing');
+                $popup.find('.qsm-ui-tmpl-mine').hide();
+                qsmTmplPreviewHeader($popup, indexId);
+                $popup.find('[data-qsm-tmpl-preview-use]').attr('data-indexid', indexId).data('indexid', indexId);
+                $popup.find('.qsm-popup__content').scrollTop(0);
+            });
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close, .qsm-ui-tmpl-popup .qsm-ui-tmpl-tabs a', function () {
+                qsmTmplPopupList($(this).closest('.qsm-ui-tmpl-popup'));
+            });
+            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close', function () {
+                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+                $popup.find('.qsm-ui-tmpl-tabs a').removeClass('active').filter('[data-tab="page"]').addClass('active');
+                $popup.find('.qsm-ui-tmpl-mine').hide();
+                $popup.find('.qsm-ui-tmpl-grid').show();
+            });
+            $(document).on('click', '.qsm-view-templates-list', function () {
+                qsmTmplPopupList($('.qsm-ui-tmpl-popup'));
+            });
+
             // Click handler for .qsm-view-templates-list
             $(document).on('click', '.qsm-view-templates-list', function() {
                 let type = $(this).data('type');
@@ -3616,29 +3718,5 @@ jQuery(document).ready(function() {
     jQuery(document).on('input', '.question-title', function() {
         this.style.height = 'auto';
         this.style.height = (this.scrollHeight) + 'px';
-    });
-
-    const bulkActionSelect = jQuery('#qsm_bulk_action_select');
-    const applyBulkActionButton = jQuery('#qsm_apply_bulk_action');
-
-    applyBulkActionButton.on('click', function() {
-        const action = bulkActionSelect.val();
-
-        // Handle bulk delete action
-        if (action === 'bulk_delete') {
-            if (confirm(qsm_admin_messages.delete_confirm)) {
-                jQuery('form[name="bulk_delete_form"]').submit();
-            }
-        }
-        // Handle permanent delete action
-        else if (action === 'bulk_permanent_delete') {
-            if (confirm(qsm_admin_messages.delete_confirm)) {
-                jQuery('#bulk_permanent_delete').val('1');
-                jQuery('form[name="bulk_delete_form"]').submit();
-            }
-        }
-        else {
-            alert(qsm_admin_messages.delete_alert);
-        }
     });
 });

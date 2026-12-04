@@ -84,6 +84,11 @@
 .qsm-ui .qsm-ui-page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin: 0 0 22px; }
 .qsm-ui .qsm-ui-page-header .qsm-ui-subtitle { margin: 6px 0 0; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-page-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+/* A kit page header straight in a .qsm-ui .wrap, on WordPress's grey background. Muted grey one step darker than
+ * the kit's, which falls just under 4.5:1 on #f0f0f1. (QSM admin pages use the top bar further down instead.) */
+.qsm-ui.wrap .qsm-ui-page-header { margin: 8px 0 20px; }
+.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-h1 { padding: 0; color: var(--qsm-ink); }
+.qsm-ui.wrap .qsm-ui-page-header .qsm-ui-subtitle { color: #5c6880; }
 .qsm-ui .qsm-ui-breadcrumb { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 13px; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-breadcrumb a { color: var(--qsm-muted); text-decoration: none; }
 .qsm-ui .qsm-ui-breadcrumb a:hover { color: var(--qsm-blue); }
@@ -417,10 +422,11 @@
 .qsm-ui .qsm-ui-table .qsm-ui-col-actions { width: 60px; text-align: right; }
 .qsm-ui .qsm-ui-table .qsm-ui-col-handle { width: 36px; padding-right: 0; }
 .qsm-ui .qsm-ui-table .qsm-ui-num { text-align: right; font-variant-numeric: tabular-nums; }
-.qsm-ui .qsm-ui-table th button.qsm-ui-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.qsm-ui .qsm-ui-table th button.qsm-ui-sort::after { content: "↕"; opacity: .4; font-size: 12px; }
-.qsm-ui .qsm-ui-table th[aria-sort="ascending"] button.qsm-ui-sort::after { content: "↑"; opacity: 1; color: var(--qsm-blue); }
-.qsm-ui .qsm-ui-table th[aria-sort="descending"] button.qsm-ui-sort::after { content: "↓"; opacity: 1; color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-table th .qsm-ui-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-decoration: none; text-transform: inherit; cursor: pointer; }
+.qsm-ui .qsm-ui-table th a.qsm-ui-sort:hover, .qsm-ui .qsm-ui-table th a.qsm-ui-sort:focus { color: var(--qsm-blue); box-shadow: none; }
+.qsm-ui .qsm-ui-table th .qsm-ui-sort::after { content: "↕"; opacity: .4; font-size: 12px; }
+.qsm-ui .qsm-ui-table th[aria-sort="ascending"] .qsm-ui-sort::after { content: "↑"; opacity: 1; color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-table th[aria-sort="descending"] .qsm-ui-sort::after { content: "↓"; opacity: 1; color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cell-title { font-weight: 600; color: var(--qsm-ink); text-decoration: none; }
 .qsm-ui .qsm-ui-cell-title:hover { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cell-sub { display: block; font-size: 12px; color: var(--qsm-muted); }
@@ -438,6 +444,7 @@
 .qsm-ui .qsm-ui-pages button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-sm); background: #fff; color: var(--qsm-ink-2); font: 600 13px var(--qsm-font); cursor: pointer; }
 .qsm-ui .qsm-ui-pages button:hover { background: #f7f9fc; }
 .qsm-ui .qsm-ui-pages button[aria-current="page"] { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+.qsm-ui .qsm-ui-pages .qsm-ui-pages-gap { align-self: center; padding: 0 2px; }
 .qsm-ui .qsm-ui-pages button:disabled { opacity: .45; cursor: not-allowed; }
 .qsm-ui .qsm-ui-kv { width: 100%; border-collapse: collapse; }
 .qsm-ui .qsm-ui-kv th { width: 200px; padding: 10px 0; color: var(--qsm-muted); font-size: 13px; font-weight: 500; text-align: left; vertical-align: top; }
@@ -564,6 +571,10 @@
 .qsm-popup.qsm-ui-popup .qsm-popup__overlay { background: rgba(15, 23, 42, .45); }
 .qsm-popup.qsm-ui-popup .qsm-popup__container { min-width: 0; width: min(540px, calc(100vw - 32px)); max-width: none; padding: 0; border-radius: var(--qsm-radius-lg); box-shadow: var(--qsm-shadow-pop); color: var(--qsm-ink); font: 14px/1.5 var(--qsm-font); }
 .qsm-popup.qsm-ui-popup.is-lg .qsm-popup__container { width: min(820px, calc(100vw - 32px)); }
+/* Kit popups may use a <dialog open> element as the container (micromodal still shows and hides the popup).
+ * Drop the browser's dialog box styles so it looks like the <div> container it replaced. */
+.qsm-popup.qsm-ui-popup dialog.qsm-popup__container { position: relative; inset: auto; height: auto; max-height: none; margin: 0; border: 0; color: var(--qsm-ink); }
+.qsm-popup.qsm-ui-popup .qsm-ui-popup-info { display: block; }
 .qsm-popup.qsm-ui-popup .qsm-popup__header { gap: 12px; padding: 18px 22px 16px; border-bottom: 1px solid var(--qsm-line-soft); }
 .qsm-popup.qsm-ui-popup .qsm-popup__title { color: var(--qsm-ink); font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
 .qsm-popup.qsm-ui-popup .qsm-popup__close { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--qsm-radius); color: var(--qsm-muted); cursor: pointer; }
@@ -606,4 +617,61 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.qsm-ui [class*="qsm-ui-"], .qsm-ui [class*="qsm-ui-"]::before, .qsm-ui [class*="qsm-ui-"]::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---- Page top bar (L-01): the header of the quiz editor, the Dashboard and the QSM admin pages ----
+ * Moved from qsm-admin-ui-quiz-frame.css so every page that loads the kit gets it. */
+/* Full width white bar, edge to edge across the admin content area like the header it replaced (.qsm-quiz-nav-bar). */
+.qsm-ui.qsm-ui-quiz-frame-header { margin: -10px -20px 0 -21px; padding: 14px 20px 0; border-bottom: 1px solid var(--qsm-line); background: var(--qsm-surface); }
+/* Header actions: small kit buttons. View Quiz is the blue one; Settings, Import & Export and Help are one bordered
+   group of icon buttons with a line between them. Publish Quiz (drafts) stays a primary button. */
+.qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-actions { gap: 8px; }
+.qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-actions .qsm-ui-btn-primary:visited { color: #fff; }
+.qsm-ui .qsm-ui-quiz-frame-tools { display: inline-flex; align-items: stretch; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: var(--qsm-surface); }
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu > .qsm-ui-btn { width: 36px; min-height: calc(var(--qsm-control-h-sm) - 2px); border: 0; border-radius: 0; color: var(--qsm-ink-2); }
+.qsm-ui .qsm-ui-quiz-frame-tools > :is(.qsm-ui-btn, .qsm-ui-help-menu) + :is(.qsm-ui-btn, .qsm-ui-help-menu) { border-left: 1px solid var(--qsm-line); }
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn:first-child, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:first-child > .qsm-ui-btn { border-radius: var(--qsm-radius) 0 0 var(--qsm-radius); }
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:last-child > .qsm-ui-btn { border-radius: 0 var(--qsm-radius) var(--qsm-radius) 0; }
+.qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-help-toggle { color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-btn:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-header { margin: 0; }
+/* The bar's heading keeps no margin even when a page file loaded later has a .qsm-ui.wrap .qsm-ui-page-header rule
+ * (older qsm-admin-ui-admin-pages.css copies did: 8px/20px, a taller bar on Stats, Tools, Settings and About). */
+.qsm-ui.qsm-ui-quiz-frame-header.qsm-ui-topbar > .qsm-ui-page-header { margin: 0; }
+.qsm-ui .qsm-ui-quiz-frame-heading { min-width: 0; flex: 1 1 320px; }
+.qsm-ui.qsm-ui-quiz-frame-header a.qsm-ui-btn:focus { box-shadow: none; }
+/* Help menu: Core's toggle script still adds .opened; the kit only restyles it. */
+.qsm-ui .qsm-ui-help-menu { position: relative; display: inline-flex; }
+.qsm-ui .qsm-ui-help-toggle .qsm-ui-icon { pointer-events: none; }
+.qsm-ui .qsm-ui-help-list.qsm-help-tab-dropdown-list { display: none; top: calc(100% + 6px); right: 0; min-width: 300px; padding: 0 0 6px; overflow: hidden; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); box-shadow: var(--qsm-shadow-pop); transform: none; transition: none; z-index: 100; }
+.qsm-ui .qsm-ui-help-list.qsm-help-tab-dropdown-list.opened { display: block; }
+.qsm-ui .qsm-ui-help-title { margin: 0 0 6px; padding: 14px 16px 12px; border-bottom: 1px solid var(--qsm-line-soft); background: none; color: var(--qsm-muted); font: 700 11px/1.4 var(--qsm-font); letter-spacing: .055em; text-transform: uppercase; }
+.qsm-ui .qsm-ui-help-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--qsm-ink-2); font: 500 14px/1.4 var(--qsm-font); text-decoration: none; }
+.qsm-ui .qsm-ui-help-item:hover, .qsm-ui .qsm-ui-help-item:focus { background: var(--qsm-surface-2); color: var(--qsm-blue); box-shadow: none; }
+.qsm-ui .qsm-ui-help-item .dashicons { color: var(--qsm-muted); }
+.qsm-ui .qsm-ui-help-arrow { margin-left: auto; color: var(--qsm-muted); transform: rotate(-90deg); }
+.qsm-ui .qsm-ui-help-item:hover .qsm-ui-help-arrow, .qsm-ui .qsm-ui-help-item:focus .qsm-ui-help-arrow { color: var(--qsm-blue); }
+/* Admin page top bar (qsm_admin_render_page_topbar()): QSM logo | title, version badge; buttons and Help on the right. */
+.qsm-ui.qsm-ui-topbar { position: relative; z-index: 20; margin-bottom: 16px; padding-bottom: 14px; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-page-header { align-items: center; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 36px; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-logo { display: block; width: auto; height: 22px; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-sep { width: 1px; height: 24px; background: var(--qsm-line); }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-title { margin: 0; padding: 0; color: var(--qsm-ink); }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-back { color: var(--qsm-muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-back:hover { color: var(--qsm-blue); }
+.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-crumb { margin: 0 -4px; color: var(--qsm-line); }
+.qsm-ui.qsm-ui-topbar .qsm-ui-page-actions { display: flex; align-items: center; gap: 8px; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-help-item .qsm-ui-help-icon, .qsm-ui.qsm-ui-topbar .qsm-ui-help-item .dashicons { flex: none; width: 20px; height: 20px; font-size: 20px; }
+.qsm-ui.qsm-ui-topbar .qsm-ui-help-item + .qsm-ui-help-item { border-top: 1px solid var(--qsm-line-soft); }
+/* The page's one-line description, under the bar. */
+.qsm-ui.qsm-ui-topbar-intro { margin: 16px 0 18px; color: #5c6880; font-size: 13px; }
+/* Results and Failed Submissions keep the heading's old id, which qsm-admin.css sizes as a flex row. */
+.qsm-ui.qsm-ui-topbar #result_details.qsm-ui-topbar-title { display: block; margin: 0; font-size: 19px; }
+@media screen and (max-width: 782px) {
+	.qsm-ui.qsm-ui-quiz-frame-header { margin: -10px -12px 0 -10px; padding-inline: 10px; }
+	.qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-actions { width: 100%; }
+	.qsm-ui .qsm-ui-help-list.qsm-help-tab-dropdown-list { right: auto; left: 0; }
+	.qsm-ui.qsm-ui-topbar { margin-bottom: 16px; }
+	.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-sep, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-crumb, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-back { display: none; }
 }
