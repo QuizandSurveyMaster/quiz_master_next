@@ -719,6 +719,8 @@ function qsm_generate_dashboard_page() {
 	?>
 <div class="wrap qsm-db-wrap">
 	<?php qsm_dashboard_render_header(); ?>
+	<?php // WordPress puts admin notices after this line (without it, after the first h1: inside the header). ?>
+	<hr class="wp-header-end">
 	<div class="qsm-ui qsm-ui-text qsm-db">
 		<?php
 		if ( ! $qsm_admin_dd ) {

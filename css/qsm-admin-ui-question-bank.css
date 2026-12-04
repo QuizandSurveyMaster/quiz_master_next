@@ -6,7 +6,8 @@
  * page's card, toolbar, filter chips, list and paging, and undoes the legacy question list box from
  * qsm-admin-question.css. Same rules as the kit: every selector targets a qsm-ui-* class or a kit opt-in.
  */
-.qsm-ui.qsm-ui-qbp { max-width: 1200px; }
+/* Full width of the .wrap, like the other admin pages (qsm-admin.css capped it at 1200px). */
+.qsm-ui.qsm-ui-qbp { max-width: none; }
 
 /* ---- Card: toolbar, chips, selection, list, paging ---- */
 .qsm-ui .qsm-ui-qbp-card { overflow: visible; padding: 18px 20px 20px; }
