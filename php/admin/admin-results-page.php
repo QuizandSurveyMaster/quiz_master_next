@@ -93,27 +93,7 @@ add_action( 'init', 'qsm_results_overview_tab' );
  * @return void
  */
 function qsm_delete_results_attachments( $rows_before_update ) {
-	global $mlwQuizMasterNext;
-    // Loop through each row in the results
-    foreach ( $rows_before_update as $row ) {
-        // Unserialize the quiz results
-		$is_new_format = $mlwQuizMasterNext->pluginHelper->is_new_format_result( $row );
-		if ( $is_new_format ) {
-			// Load new format result structure
-			$mlw_qmn_results_array = $mlwQuizMasterNext->pluginHelper->get_formated_result_data( $row->result_id );
-		} else {
-			$mlw_qmn_results_array = maybe_unserialize( $row->quiz_results );
-		}
-        // Ensure the results array exists and has the expected structure
-		foreach ( $mlw_qmn_results_array[1] as $key => $value ) {
-			// Check if the question type is 11 and user answer is not empty
-			if ( 11 == $value['question_type'] && ! empty( $value['user_answer'] ) && isset( $value['user_answer']['file_id'] ) ) {
-				$attachment_id = $value['user_answer']['file_id'];
-				// Delete the attachment
-				wp_delete_attachment( $attachment_id, true );
-			}
-		}
-    }
+	QSM_File_Upload_Security::delete_result_files( $rows_before_update );
 }
 function qsm_results_overview_tab_content() {
 	$get_subtabs = apply_filters( 'qsm_ultimate_get_subtabs_options', array() );

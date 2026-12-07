@@ -118,8 +118,12 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 						continue;
 					}
 
-					$data = maybe_unserialize( $data );
-					if ( ! is_array( $data ) || ( 'processed' === $this->current_tab && empty( $data['processed'] ) ) || ( 'retrieve' === $this->current_tab && ! empty( $data['processed'] ) ) || empty( $data['qmn_array_for_variables'] ) ) {
+					// Never instantiate objects from the stored log. New rows are plain
+					// arrays; legacy rows may be a (possibly length-shifted) serialized
+					// string, so decode with object instantiation disabled.
+					$data = qsm_unserialize_no_objects( $data );
+					// A legitimate log never contains objects; skip tampered rows.
+					if ( ! is_array( $data ) || qsm_value_has_object( $data ) || ( 'processed' === $this->current_tab && empty( $data['processed'] ) ) || ( 'retrieve' === $this->current_tab && ! empty( $data['processed'] ) ) || empty( $data['qmn_array_for_variables'] ) ) {
 						continue;
 					}
 

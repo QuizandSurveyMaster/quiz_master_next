@@ -769,6 +769,7 @@ function qsm_get_deleted_results_records() {
         if ( 'selected' == $current_action && ! empty($_POST['quiz_results']) ) {
             $selected_ids = array_map('absint', (array) wp_unslash($_POST['quiz_results']));
             if ( ! empty($selected_ids) ) {
+                QSM_File_Upload_Security::delete_files_for_result_ids( $selected_ids );
                 $query = $wpdb->prepare(
                     "DELETE FROM {$wpdb->prefix}mlw_results WHERE result_id IN (" . implode(',', array_fill(0, count($selected_ids), '%d')) . ")",
                     $selected_ids
@@ -780,6 +781,7 @@ function qsm_get_deleted_results_records() {
 
         if ( 'all' == $current_action ) {
             // Delete all results marked as deleted
+            QSM_File_Upload_Security::delete_files_for_result_ids( $wpdb->get_col( "SELECT result_id FROM {$wpdb->prefix}mlw_results WHERE deleted = 1" ) );
             $wpdb->query(
                 $wpdb->prepare("DELETE FROM {$wpdb->prefix}mlw_results WHERE deleted = %d", 1)
             );

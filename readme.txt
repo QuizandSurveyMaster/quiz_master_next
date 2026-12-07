@@ -4,7 +4,7 @@ Tags: quiz, survey, quiz maker, survey maker, exam
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 11.3.3
+Stable tag: 11.3.4
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,15 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 18. Database and submission records
 
 == Changelog ==
+
+= 11.3.4 (December 7, 2026) =
+* Feature: Added a new filter to let add-ons access answer data for in-browser answer checks.
+* Bug: Fixed answer styling, answer locking, and Excel file upload issues in the new rendering system.
+* Bug: Fixed category conditions with special characters and selection persistence on the Emails and Results Pages tabs.
+* Bug: Fixed email formatting, square bracket display, and file cleanup when deleting quiz results.
+* Enhancement: Deleting quiz results now also deletes their uploaded files.
+* Security: Fixed stored XSS, public exposure of quiz answer keys, and unauthorized score manipulation.
+* Security: Secured file uploads, escaped user-submitted content, and fixed PHP object injection.
 
 = 11.3.3 (November 27, 2026) =
 * Security: Fixed an issue allowing unauthenticated users to manipulate quiz scores via hidden question inputs.

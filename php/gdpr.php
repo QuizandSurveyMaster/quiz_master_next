@@ -278,6 +278,13 @@ function qsm_data_eraser( $email, $page = 1 ) {
 	$items_removed = false;
 	$user          = get_user_by( 'email', $email );
 
+	// Deletes the File Upload files of those results before the rows go.
+	if ( $user && isset( $user->ID ) && 0 !== $user->ID ) {
+		QSM_File_Upload_Security::delete_files_for_result_ids( $wpdb->get_col( $wpdb->prepare( "SELECT result_id FROM {$wpdb->prefix}mlw_results WHERE user = %d OR email = %s", $user->ID, $email ) ) );
+	} else {
+		QSM_File_Upload_Security::delete_files_for_result_ids( $wpdb->get_col( $wpdb->prepare( "SELECT result_id FROM {$wpdb->prefix}mlw_results WHERE email = %s", $email ) ) );
+	}
+
 	// Deletes all results attached to user.
 	$user_sql = '';
 	if ( $user && isset( $user->ID ) && 0 !== $user->ID ) {
