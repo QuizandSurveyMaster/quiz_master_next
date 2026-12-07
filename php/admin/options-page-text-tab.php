@@ -57,26 +57,16 @@ function mlw_options_text_tab_content() {
 	}
 	$general_current  = $general_keys ? $general_keys[0] : null;
 	$variable_current = $variable_keys ? $variable_keys[0] : null;
-	$sub_tabs         = array(
-		'qsm_general_text'  => array(
-			'label'       => __( 'General', 'quiz-master-next' ),
-			'headline'    => __( 'Manage the text shown to users at different stages of the quiz.', 'quiz-master-next' ),
-			'subheadline' => __( 'Customize welcome messages, instructions, system messages, and sharing text to guide users through the quiz experience.', 'quiz-master-next' ),
-			'class'       => 'qsm-general-text-tab',
-		),
-		'qsm_variable_text' => array(
-			'label'       => __( 'QSM Variables', 'quiz-master-next' ),
-			'headline'    => __( 'Customize how quiz data is displayed using dynamic variables.', 'quiz-master-next' ),
-			'subheadline' => __( 'Control the format and content of question, answer, score, and result variables used across emails and result pages.', 'quiz-master-next' ),
-			'class'       => 'qsm-variable-text-tab',
-		),
-		'qsm_custom_label'  => array(
-			'label'       => __( 'Labels', 'quiz-master-next' ),
-			'headline'    => __( 'Customize the labels and system messages used across the quiz.', 'quiz-master-next' ),
-			'subheadline' => __( 'Edit button text, validation messages, and other interface labels to match your tone and terminology.', 'quiz-master-next' ),
-			'class'       => 'qsm-custom-label-tab',
-		),
+	// Each row: sub-tab id, label, intro headline, intro text, legacy class.
+	$sub_tabs = array();
+	$rows     = array(
+		array( 'qsm_general_text', __( 'General', 'quiz-master-next' ), __( 'Manage the text shown to users at different stages of the quiz.', 'quiz-master-next' ), __( 'Customize welcome messages, instructions, system messages, and sharing text to guide users through the quiz experience.', 'quiz-master-next' ), 'qsm-general-text-tab' ),
+		array( 'qsm_variable_text', __( 'QSM Variables', 'quiz-master-next' ), __( 'Customize how quiz data is displayed using dynamic variables.', 'quiz-master-next' ), __( 'Control the format and content of question, answer, score, and result variables used across emails and result pages.', 'quiz-master-next' ), 'qsm-variable-text-tab' ),
+		array( 'qsm_custom_label', __( 'Labels', 'quiz-master-next' ), __( 'Customize the labels and system messages used across the quiz.', 'quiz-master-next' ), __( 'Edit button text, validation messages, and other interface labels to match your tone and terminology.', 'quiz-master-next' ), 'qsm-custom-label-tab' ),
 	);
+	foreach ( $rows as $row ) {
+		$sub_tabs[ $row[0] ] = array_combine( array( 'label', 'headline', 'subheadline', 'class' ), array_slice( $row, 1 ) );
+	}
 	?>
 	<div class="qsm-ui qsm-ui-text qsm-ui-text-tab">
 	<div class="qsm-sub-text-tab-menu qsm-ui-tt-subtabs-bar">
@@ -167,7 +157,7 @@ function mlw_options_text_tab_content() {
 				?>
 			</div>
 		</div>
-		<div id="postbox-container-1" class="qsm-ui-card qsm-ui-tt-vars" role="region" aria-labelledby="qsm-ui-tt-vars-title">
+		<section id="postbox-container-1" class="qsm-ui-card qsm-ui-tt-vars" aria-labelledby="qsm-ui-tt-vars-title">
 			<div class="qsm-text-header qsm-ui-tt-vars-head">
 				<h3 class="qsm-ui-h3 qsm-ui-tt-vars-title" id="qsm-ui-tt-vars-title"><?php esc_html_e( 'Allowed Variables', 'quiz-master-next' ); ?></h3>
 				<p class="qsm-ui-tt-vars-desc"><?php esc_html_e( 'Click a variable to insert it where the cursor is.', 'quiz-master-next' ); ?></p>
@@ -196,7 +186,7 @@ function mlw_options_text_tab_content() {
 				?></div>
 				<p class="qsm-ui-tt-vars-empty" hidden><?php esc_html_e( 'No variable matches your search.', 'quiz-master-next' ); ?></p>
 			</div>
-		</div>
+		</section>
 	</div>
 	</div>
 	<?php
@@ -230,7 +220,7 @@ function qsm_text_tab_message_editor( $args ) {
 						$on     = $key === $current;
 						?>
 						<li class="qsm-custom-label-left-menu qsm-ui-tt-nav-item<?php echo $on ? ' currentli_' . esc_attr( $args['current_cls'] ) : ''; ?>">
-							<a role="button" tabindex="0" data-id="<?php echo esc_attr( $single['id'] ); ?>" data-label="<?php echo esc_attr( $single['label'] ); ?>" class="<?php echo esc_attr( $args['link_class'] ); ?> qsm-ui-tt-nav-link<?php echo $on ? ' current_' . esc_attr( $args['current_cls'] ) : ''; ?>"<?php echo $on ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $single['label'] ); ?></a>
+							<button type="button" data-id="<?php echo esc_attr( $single['id'] ); ?>" data-label="<?php echo esc_attr( $single['label'] ); ?>" class="<?php echo esc_attr( $args['link_class'] ); ?> qsm-ui-tt-nav-link<?php echo $on ? ' current_' . esc_attr( $args['current_cls'] ) : ''; ?>"<?php echo $on ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $single['label'] ); ?></button>
 						</li>
 						<?php
 					}

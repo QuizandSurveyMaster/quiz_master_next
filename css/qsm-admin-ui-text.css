@@ -38,7 +38,7 @@
 .qsm-ui .qsm-ui-tt-nav .qsm-ui-tt-nav-list { display: flex; flex-direction: column; gap: 0; width: auto; margin: 0; padding: 0; list-style: none; }
 .qsm-ui .qsm-ui-tt-nav-list .qsm-ui-tt-nav-item { margin: 0; padding: 3px 0; border: 0; border-bottom: 1px solid var(--qsm-line-soft); background: none; }
 .qsm-ui .qsm-ui-tt-nav-list .qsm-ui-tt-nav-item:last-child { border-bottom: 0; }
-.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link { display: block; width: auto; padding: 8px 10px; overflow-wrap: anywhere; border-radius: var(--qsm-radius-sm); color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; line-height: 1.4; text-decoration: none; cursor: pointer; }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link { display: block; width: 100%; margin: 0; padding: 8px 10px; border: 0; background: none; font-family: inherit; text-align: start; overflow-wrap: anywhere; border-radius: var(--qsm-radius-sm); color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; line-height: 1.4; text-decoration: none; cursor: pointer; }
 .qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:hover { background: #eef1f6; color: var(--qsm-ink); }
 .qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:focus { box-shadow: none; outline: 0; }
 .qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: -2px; }

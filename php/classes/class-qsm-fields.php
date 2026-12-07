@@ -261,41 +261,30 @@ class QSM_Fields {
 			if ( 'options' === $current_tab ) :
 				// Kit classes only on the Options tab's kit layout; ids, classes and fields underneath stay the same.
 				$kit      = self::$ui_layout;
-				$sections = array(
-					'qsm_general'     => array(
-						'option_tab'  => 'general',
-						'label'       => __( 'General', 'quiz-master-next' ),
-						'headline'    => __( 'Define the core behavior and rules of your quiz.', 'quiz-master-next' ),
-						'subheadline' => __( 'Choose the quiz type, grading method, answer logic, access rules, and overall experience settings.', 'quiz-master-next' ),
-					),
-					'quiz_submission' => array(
-						'option_tab'  => 'quiz_submission',
-						'label'       => __( 'Quiz submission', 'quiz-master-next' ),
-						'headline'    => __( 'Control how and when users can submit their quiz.', 'quiz-master-next' ),
-						'subheadline' => __( 'Set time limits, response restrictions, attempt limits, retake rules, and what happens after submission.', 'quiz-master-next' ),
-					),
-					'display'         => array(
-						'option_tab'  => 'display',
-						'label'       => __( 'Display', 'quiz-master-next' ),
-						'headline'    => __( 'Customize how the quiz looks and behaves for users.', 'quiz-master-next' ),
-						'subheadline' => __( 'Control progress indicators, question layout, result visibility, page animations, and visual experience settings.', 'quiz-master-next' ),
-					),
-					'legacy'          => array(
-						'option_tab'  => 'legacy',
-						'label'       => __( 'Legacy', 'quiz-master-next' ),
-						'headline'    => __( 'Access legacy settings from older versions of QSM.', 'quiz-master-next' ),
-						'subheadline' => __( 'These options are deprecated and will be removed in a future update. Use newer settings available in other tabs.', 'quiz-master-next' ),
-					),
+				// Each row: section id, the fields' option_tab, tab label, intro headline, intro text.
+				$sections = array();
+				$rows     = array(
+					array( 'qsm_general', 'general', __( 'General', 'quiz-master-next' ), __( 'Define the core behavior and rules of your quiz.', 'quiz-master-next' ), __( 'Choose the quiz type, grading method, answer logic, access rules, and overall experience settings.', 'quiz-master-next' ) ),
+					array( 'quiz_submission', 'quiz_submission', __( 'Quiz submission', 'quiz-master-next' ), __( 'Control how and when users can submit their quiz.', 'quiz-master-next' ), __( 'Set time limits, response restrictions, attempt limits, retake rules, and what happens after submission.', 'quiz-master-next' ) ),
+					array( 'display', 'display', __( 'Display', 'quiz-master-next' ), __( 'Customize how the quiz looks and behaves for users.', 'quiz-master-next' ), __( 'Control progress indicators, question layout, result visibility, page animations, and visual experience settings.', 'quiz-master-next' ) ),
+					array( 'legacy', 'legacy', __( 'Legacy', 'quiz-master-next' ), __( 'Access legacy settings from older versions of QSM.', 'quiz-master-next' ), __( 'These options are deprecated and will be removed in a future update. Use newer settings available in other tabs.', 'quiz-master-next' ) ),
 				);
+				foreach ( $rows as $row ) {
+					$sections[ $row[0] ] = array_combine( array( 'option_tab', 'label', 'headline', 'subheadline' ), array_slice( $row, 1 ) );
+				}
 				?>
 				<div class="qsm-sub-tab-menu<?php echo $kit ? ' qsm-ui-opt-subtabs-bar' : ''; ?>"<?php echo $kit ? '' : ' style="display: inline-block;width: 100%;"'; ?>>
 					<ul class="subsubsub<?php echo $kit ? ' qsm-ui-tabs qsm-ui-tabs-pill qsm-ui-opt-subtabs' : ''; ?>"<?php echo $kit ? ' role="tablist" aria-label="' . esc_attr__( 'Option sections', 'quiz-master-next' ) . '"' : ''; ?>>
 						<?php
 						$first = true;
 						foreach ( $sections as $section_id => $section ) {
+							$tab_attrs = '';
+							if ( $kit ) {
+								$tab_attrs = ' role="tab" id="' . esc_attr( 'qsm-opt-tab-' . $section_id ) . '" aria-controls="' . esc_attr( $section_id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '" tabindex="' . ( $first ? '0' : '-1' ) . '"';
+							}
 							?>
 							<li<?php echo $kit ? ' class="qsm-ui-opt-subtab" role="presentation"' : ''; ?>>
-								<a href="javascript:void(0)" data-id="<?php echo esc_attr( $section_id ); ?>" class="<?php echo $first ? 'current ' : ''; ?>quiz_style_tab<?php echo $kit ? ' qsm-ui-tab' : ''; ?>"<?php echo $kit ? ' role="tab" id="' . esc_attr( 'qsm-opt-tab-' . $section_id ) . '" aria-controls="' . esc_attr( $section_id ) . '" aria-selected="' . ( $first ? 'true' : 'false' ) . '" tabindex="' . ( $first ? '0' : '-1' ) . '"' : ''; ?>><?php echo esc_html( $section['label'] ); ?></a>
+								<a href="javascript:void(0)" data-id="<?php echo esc_attr( $section_id ); ?>" class="<?php echo $first ? 'current ' : ''; ?>quiz_style_tab<?php echo $kit ? ' qsm-ui-tab' : ''; ?>"<?php echo $tab_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>><?php echo esc_html( $section['label'] ); ?></a>
 							</li>
 							<?php
 							$first = false;
@@ -320,7 +309,7 @@ class QSM_Fields {
 							<p<?php echo $kit ? ' class="qsm-ui-opt-legacy-note"' : ''; ?>><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
 						<?php } ?>
 						<?php echo $kit ? '<div class="qsm-ui-card qsm-ui-opt-card">' : ''; ?>
-						<table class="form-table<?php echo $kit ? ' qsm-ui-opt-table' : ''; ?>" style="width: 100%;">
+						<table class="form-table<?php echo $kit ? ' qsm-ui-opt-table' : ''; ?>" style="width: 100%;"<?php echo $kit ? ' role="presentation"' : ''; ?>>
 							<?php
 							// Cycles through each field
 							foreach ( $fields as $field ) {
@@ -383,7 +372,7 @@ class QSM_Fields {
 						<?php if ( 'text-legacy' === $section_id ) { ?>
 							<p<?php echo $kit ? ' class="qsm-ui-tt-legacy-note"' : ''; ?>><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
 						<?php } ?>
-							<table class="form-table<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-table' ) ); ?>">
+							<table class="form-table<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-table' ) ); ?>"<?php echo $kit ? ' role="presentation"' : ''; ?>>
 							<?php
 							// Cycles through each field
 							foreach ( $fields as $field ) {
@@ -459,20 +448,7 @@ class QSM_Fields {
 		// form-table, so add-on rows on the same tab and `closest( 'tr' )` lookups keep working.
 		$renderer = self::ui_renderer( $field, $is_core );
 		if ( $renderer ) {
-			$row_id = 'multiple_fields' === $field['type'] ? '' : $field['id'];
-			$output = call_user_func( $renderer, $field, $value );
-			// A renderer returns the HTML, or array( 'html' => ..., 'row_class' => ..., 'row_style' => ... )
-			// to keep the classes and the inline display of the row the legacy markup had (scripts toggle them).
-			$row_class = '';
-			$row_style = '';
-			if ( is_array( $output ) ) {
-				$row_class = isset( $output['row_class'] ) ? (string) $output['row_class'] : '';
-				$row_style = isset( $output['row_style'] ) ? (string) $output['row_style'] : '';
-				$output    = isset( $output['html'] ) ? (string) $output['html'] : '';
-			}
-			echo '<tr class="' . esc_attr( trim( 'qsm-ui qsm-ui-fields-tr ' . $row_class ) ) . '"' . ( $row_id ? ' data-qsm-field="' . esc_attr( $row_id ) . '"' : '' ) . ( '' !== $row_style ? ' style="' . esc_attr( $row_style ) . '"' : '' ) . '><td colspan="2">';
-			echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit renderers return escaped HTML
-			echo '</td></tr>';
+			self::render_ui_row( $renderer, $field, $value );
 			return true;
 		}
 
@@ -481,6 +457,38 @@ class QSM_Fields {
 		self::$method( $field, $value );
 
 		return true;
+	}
+
+	/**
+	 * Prints a kit renderer's output as a full-width row of the same form-table.
+	 *
+	 * A renderer returns the HTML, or array( 'html' => ..., 'row_class' => ..., 'row_style' => ... ) to keep
+	 * the classes and the inline display of the row the legacy markup had (scripts toggle them).
+	 *
+	 * @param callable $renderer The renderer from the qsm_fields_ui_renderers filter.
+	 * @param array    $field    The field, with defaults applied.
+	 * @param mixed    $value    The current value of the setting.
+	 */
+	private static function render_ui_row( $renderer, $field, $value ) {
+		$row_id    = 'multiple_fields' === $field['type'] ? '' : $field['id'];
+		$output    = call_user_func( $renderer, $field, $value );
+		$row_class = '';
+		$row_style = '';
+		if ( is_array( $output ) ) {
+			$row_class = isset( $output['row_class'] ) ? (string) $output['row_class'] : '';
+			$row_style = isset( $output['row_style'] ) ? (string) $output['row_style'] : '';
+			$output    = isset( $output['html'] ) ? (string) $output['html'] : '';
+		}
+		$attrs = ' class="' . esc_attr( trim( 'qsm-ui qsm-ui-fields-tr ' . $row_class ) ) . '"';
+		if ( $row_id ) {
+			$attrs .= ' data-qsm-field="' . esc_attr( $row_id ) . '"';
+		}
+		if ( '' !== $row_style ) {
+			$attrs .= ' style="' . esc_attr( $row_style ) . '"';
+		}
+		echo '<tr' . $attrs . '><td colspan="2">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		echo $output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit renderers return escaped HTML
+		echo '</td></tr>';
 	}
 
 	/**

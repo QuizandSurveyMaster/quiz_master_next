@@ -181,18 +181,11 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_question_bank_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_question_bank_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-question-bank.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_questions_css' ), $version );
 		}
-		// The quiz Contact tab (field builder and its options).
-		if ( ! wp_style_is( 'qsm_admin_ui_contact_css', 'registered' ) ) {
-			wp_register_style( 'qsm_admin_ui_contact_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-contact.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
-		}
-		if ( ! wp_style_is( 'qsm_admin_ui_text_css', 'registered' ) ) {
-			wp_register_style( 'qsm_admin_ui_text_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-text.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
-		}
-		if ( ! wp_style_is( 'qsm_admin_ui_options_css', 'registered' ) ) {
-			wp_register_style( 'qsm_admin_ui_options_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-options.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
-		}
-		if ( ! wp_style_is( 'qsm_admin_ui_style_css', 'registered' ) ) {
-			wp_register_style( 'qsm_admin_ui_style_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-style.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		// The quiz Contact (field builder and its options), Text, Options and Style tabs.
+		foreach ( array( 'contact', 'text', 'options', 'style' ) as $quiz_tab ) {
+			if ( ! wp_style_is( "qsm_admin_ui_{$quiz_tab}_css", 'registered' ) ) {
+				wp_register_style( "qsm_admin_ui_{$quiz_tab}_css", QSM_PLUGIN_CSS_URL . "/qsm-admin-ui-{$quiz_tab}.css", array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+			}
 		}
 		// The quiz Emails and Results Pages tabs share one layout (cards, conditions, editor, variables popup, confirm, save bar).
 		if ( ! wp_style_is( 'qsm_admin_ui_conditional_pages_css', 'registered' ) ) {

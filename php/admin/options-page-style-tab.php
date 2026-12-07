@@ -268,7 +268,7 @@ function qsm_options_styling_tab_content() {
 				<div class="qsm-ui-st-css-foot">
 					<span class="qsm-ui-st-css-hint"><?php esc_html_e( 'Applies to this quiz only. Script tags are removed on save.', 'quiz-master-next' ); ?></span>
 					<?php wp_nonce_field( 'qsm_style_tab_nonce_action', 'qsm_style_tab_nonce' ); ?>
-					<button id="save_styles_button" class="qsm-ui-btn qsm-ui-btn-primary qsm-ui-st-save"><?php esc_html_e( 'Save Quiz Style', 'quiz-master-next' ); ?></button>
+					<button id="qsm-ui-st-save-css" class="qsm-ui-btn qsm-ui-btn-primary qsm-ui-st-save"><?php esc_html_e( 'Save Quiz Style', 'quiz-master-next' ); ?></button>
 				</div>
 			</div>
 		</div>
@@ -339,9 +339,10 @@ function qsm_options_styling_tab_content() {
 									$theme_val = $get_theme_default_settings[ $key ];
 								}
 								?>
-								<tr valign="top" class="qsm-ui-st-opt-row">
+								<?php $opt_input_id = 'qsm-theme-opt-' . sanitize_html_class( $key ); ?>
+								<tr class="qsm-ui-st-opt-row">
 									<th scope="row" class="qsm-opt-tr qsm-ui-st-opt-label">
-										<label for="form_type"><?php echo esc_attr( $theme_val['label'] ); ?></label>
+										<label for="<?php echo esc_attr( $opt_input_id ); ?>"><?php echo esc_attr( $theme_val['label'] ); ?></label>
 										<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][label]"
 											value="<?php echo esc_attr( $theme_val['label'] ); ?>">
 										<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][id]"
@@ -354,26 +355,26 @@ function qsm_options_styling_tab_content() {
 											case 'image':
                                                 ?>
 												<span class="qsm-ui-st-image-row">
-												<input class="quiz_background_image qsm-ui-input" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" value="<?php echo esc_attr( $theme_val['default'] ); ?>" >
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" class="quiz_background_image qsm-ui-input" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" value="<?php echo esc_attr( $theme_val['default'] ); ?>" >
 												<a class="set_background_image qsm-ui-btn" href="javascript:void(0);"><?php esc_html_e( 'Select Image', 'quiz-master-next' ); ?></a>
 												</span>
 												<?php
 												break;
 											case 'color':
                                                 ?>
-												<span class="qsm-ui-color"><input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" data-alpha-enabled="true" value="<?php echo esc_attr( $theme_val['default'] ); ?>" data-default-color="<?php echo esc_attr( $theme_val['default'] ); ?>" class="qsm-color-field" /></span>
+												<span class="qsm-ui-color"><input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" data-alpha-enabled="true" value="<?php echo esc_attr( $theme_val['default'] ); ?>" data-default-color="<?php echo esc_attr( $theme_val['default'] ); ?>" class="qsm-color-field" /></span>
 												<?php
 												break;
 											case 'checkbox':
 												$theme_val['default'] = ! empty($theme_val['default']) ? $theme_val['default'] : 0;
 												?>
 												<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][value]" value="<?php echo esc_attr( $theme_val['value'] ); ?>">
-												<input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" class="qsm-ui-st-opt-check" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" class="qsm-ui-st-opt-check" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
 												<?php
 												break;
 											default:
                                                 ?>
-												<input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" class="qsm-ui-input" value="<?php echo esc_attr( $theme_val['default'] ); ?>"/>
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" class="qsm-ui-input" value="<?php echo esc_attr( $theme_val['default'] ); ?>"/>
 												<?php
 												break;
 										} ?>

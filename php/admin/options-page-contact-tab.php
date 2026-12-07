@@ -51,7 +51,7 @@ function qsm_options_contact_tab_content() {
 				'id'      => 'qsm-cf-show-disabled',
 				'label'   => __( 'Show Disabled Fields', 'quiz-master-next' ),
 				'small'   => true,
-				'checked' => ( 'true' == $show_fields && true == $show_fields ), // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- same check as before; the user meta holds 'true' / 'false'.
+				'checked' => ( true === $show_fields || 'true' === $show_fields ), // Same result as before: on when the user meta is empty or 'true'.
 				'attrs'   => array( 'class' => 'qsm-ui-switch qsm-ui-switch-sm show-disabled-fields' ),
 			)
 		);
@@ -101,38 +101,19 @@ function qsm_options_contact_tab_content() {
 				'help'  => '',
 			),
 		);
-		$qsm_cf_messages = array(
-			'contact_field_required_error_text' => array(
-				'label'   => __( 'Required field error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message displayed when a required contact field is left empty', 'quiz-master-next' ),
-				'default' => __( 'Please complete all required fields!', 'quiz-master-next' ),
-			),
-			'email_error_text'                  => array(
-				'label'   => __( 'Invalid email error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message displayed when an invalid email is entered in contact field', 'quiz-master-next' ),
-				'default' => __( 'Not a valid e-mail address!', 'quiz-master-next' ),
-			),
-			'number_error_text'                 => array(
-				'label'   => __( 'Invalid number error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message displayed when an invalid number is entered in contact field', 'quiz-master-next' ),
-				'default' => __( 'This field must be a number!', 'quiz-master-next' ),
-			),
-			'url_error_text'                    => array(
-				'label'   => __( 'Invalid URL error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message displayed when an invalid URL is entered in contact field', 'quiz-master-next' ),
-				'default' => __( 'The entered URL is not valid!', 'quiz-master-next' ),
-			),
-			'minlength_error_text'              => array(
-				'label'   => __( 'Minimum length error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message for minimum length validation. Use %minlength% for the number.', 'quiz-master-next' ),
-				'default' => __( 'Required atleast %minlength% characters.', 'quiz-master-next' ),
-			),
-			'maxlength_error_text'              => array(
-				'label'   => __( 'Maximum length error message', 'quiz-master-next' ),
-				'help'    => __( 'Custom error message for maximum length validation. Use %maxlength% for the number.', 'quiz-master-next' ),
-				'default' => __( 'Maximum %maxlength% characters allowed.', 'quiz-master-next' ),
-			),
+		// Each row: setting key, label, help text, default message.
+		$qsm_cf_messages = array();
+		$message_rows    = array(
+			array( 'contact_field_required_error_text', __( 'Required field error message', 'quiz-master-next' ), __( 'Custom error message displayed when a required contact field is left empty', 'quiz-master-next' ), __( 'Please complete all required fields!', 'quiz-master-next' ) ),
+			array( 'email_error_text', __( 'Invalid email error message', 'quiz-master-next' ), __( 'Custom error message displayed when an invalid email is entered in contact field', 'quiz-master-next' ), __( 'Not a valid e-mail address!', 'quiz-master-next' ) ),
+			array( 'number_error_text', __( 'Invalid number error message', 'quiz-master-next' ), __( 'Custom error message displayed when an invalid number is entered in contact field', 'quiz-master-next' ), __( 'This field must be a number!', 'quiz-master-next' ) ),
+			array( 'url_error_text', __( 'Invalid URL error message', 'quiz-master-next' ), __( 'Custom error message displayed when an invalid URL is entered in contact field', 'quiz-master-next' ), __( 'The entered URL is not valid!', 'quiz-master-next' ) ),
+			array( 'minlength_error_text', __( 'Minimum length error message', 'quiz-master-next' ), __( 'Custom error message for minimum length validation. Use %minlength% for the number.', 'quiz-master-next' ), __( 'Required atleast %minlength% characters.', 'quiz-master-next' ) ),
+			array( 'maxlength_error_text', __( 'Maximum length error message', 'quiz-master-next' ), __( 'Custom error message for maximum length validation. Use %maxlength% for the number.', 'quiz-master-next' ), __( 'Maximum %maxlength% characters allowed.', 'quiz-master-next' ) ),
 		);
+		foreach ( $message_rows as $row ) {
+			$qsm_cf_messages[ $row[0] ] = array_combine( array( 'label', 'help', 'default' ), array_slice( $row, 1 ) );
+		}
 		?>
 		<?php // #contactformsettings: QSMContact.save() reads every input in it, and QSM Ultimate looks its location radios up here. ?>
 		<div id="contactformsettings" class="qsm-ui-cf-settings-wrap">
