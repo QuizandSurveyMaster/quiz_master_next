@@ -103,16 +103,22 @@ class QSM_Emails {
 	 *
 	 * Up to 11.3.3 the Emails tab saved a category condition with the category name,
 	 * and add-ons on this filter (e.g. Advanced Assessment) read extra_condition as that
-	 * name. Conditions are now saved as "qsm-cat-<term_id>", so the filter is still
-	 * handed the name, decoded as the browser used to submit it.
+	 * name. Conditions are now saved as "qsm-cat-<term_id>". For category points/score
+	 * conditions only, the filter receives the stored term name (as Advanced Assessment
+	 * keys it), not HTML-decoded. Label/option criteria keep "qsm-cat-<term_id>", which
+	 * add-ons use to scope the condition to that category.
 	 *
 	 * @since 11.3.4
 	 * @param array $condition The saved condition.
-	 * @return array The condition with a "qsm-cat-<term_id>" category replaced by its name.
+	 * @return array The condition, with a "qsm-cat-<term_id>" category points/score
+	 *               condition replaced by the stored term name.
 	 */
 	private static function condition_for_check_filter( $condition ) {
-		if ( isset( $condition['category'], $condition['extra_condition'] ) && 'category' === $condition['category'] && 0 === strpos( (string) $condition['extra_condition'], 'qsm-cat-' ) ) {
-			$condition['extra_condition'] = html_entity_decode( qsm_get_condition_category_name( $condition['extra_condition'] ), ENT_QUOTES, 'UTF-8' );
+		if ( isset( $condition['category'], $condition['extra_condition'], $condition['criteria'] )
+			&& 'category' === $condition['category']
+			&& in_array( $condition['criteria'], array( 'points', 'score' ), true )
+			&& 0 === strpos( (string) $condition['extra_condition'], 'qsm-cat-' ) ) {
+			$condition['extra_condition'] = qsm_get_condition_category_name( $condition['extra_condition'] );
 		}
 		return $condition;
 	}
