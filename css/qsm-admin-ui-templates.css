@@ -104,3 +104,6 @@
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg.is-error { background: var(--qsm-red-bg); color: var(--qsm-red); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-msg:empty { display: none; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--qsm-line-soft); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); background: var(--qsm-surface-2); }
+/* Cancel on the left, Save on the right (same as the kit popups' footer). */
+.qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-foot .qsm-ui-tmpl-pop-cancel { margin-right: auto; }
+.rtl .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-foot .qsm-ui-tmpl-pop-cancel { margin-right: 0; margin-left: auto; }
