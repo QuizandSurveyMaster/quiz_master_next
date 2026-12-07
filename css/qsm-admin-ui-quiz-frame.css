@@ -7,6 +7,8 @@
 /* ---- Quiz edit frame: header (L-01) + tab bar (L-02) around every quiz tab ---- */
 /* The header bar itself (.qsm-ui-quiz-frame-header), its icon-button group and the Help menu are in qsm-admin-ui.css:
  * every QSM admin page uses the same top bar (qsm_admin_render_page_topbar()). */
+/* The status / shortcode bar shows on the Questions tab only (for now); without it the header keeps its bottom spacing. */
+.qsm-ui.qsm-ui-quiz-frame-header.is-no-bar { padding-bottom: 14px; }
 /* Thin info bar under the title (status, shortcode), full width like the Reports page header. */
 .qsm-ui .qsm-ui-quiz-frame-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px -20px 0; padding: 7px 20px; border-top: 1px solid var(--qsm-line-soft); color: var(--qsm-muted); font-size: 12px; }
 .qsm-ui .qsm-ui-quiz-frame-meta { display: inline-flex; align-items: center; gap: 6px; }

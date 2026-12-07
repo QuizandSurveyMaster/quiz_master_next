@@ -60,29 +60,30 @@ function qsm_options_styling_tab_content() {
 	$registered_templates = $mlwQuizMasterNext->pluginHelper->get_quiz_templates();
 	?>
 
-	<div class="qsm-sub-tab-menu" style="display: inline-block;width: 100%;">
-		<ul class="subsubsub">
-			<li>
-				<a href="javascript:void(0)" data-id="theme-browser" class="current quiz_style_tab"><?php esc_html_e( 'Themes', 'quiz-master-next' ); ?></a>
+	<div class="qsm-ui qsm-ui-text qsm-ui-style-tab">
+	<div class="qsm-sub-tab-menu qsm-ui-st-subtabs-bar">
+		<ul class="subsubsub qsm-ui-tabs qsm-ui-tabs-pill qsm-ui-st-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Style sections', 'quiz-master-next' ); ?>">
+			<li role="presentation">
+				<a href="javascript:void(0)" data-id="theme-browser" class="current quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-theme-browser" aria-controls="theme-browser" aria-selected="true" tabindex="0"><?php esc_html_e( 'Themes', 'quiz-master-next' ); ?></a>
 			</li>
 			<?php
 			if ( ! class_exists( 'QSM_Ultimate' ) ) {
 				?>
-				<li>
-					<a href="javascript:void(0)" data-id="qsm-ultimate-upgrade" class="quiz_style_tab"><?php esc_html_e( 'Appearance', 'quiz-master-next' ); ?></a>
+				<li role="presentation">
+					<a href="javascript:void(0)" data-id="qsm-ultimate-upgrade" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-qsm-ultimate-upgrade" aria-controls="qsm-ultimate-upgrade" aria-selected="false" tabindex="-1"><?php esc_html_e( 'Appearance', 'quiz-master-next' ); ?></a>
 				</li>
 				<?php
 			}
 			?>
 			<?php do_action( 'qsm_add_style_sub_menu_after' ); ?>
-			<li>
-				<a href="javascript:void(0)" data-id="theme-featured-image" class="quiz_style_tab"><?php esc_html_e( 'Featured Image', 'quiz-master-next' ); ?></a>
+			<li role="presentation">
+				<a href="javascript:void(0)" data-id="theme-featured-image" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-theme-featured-image" aria-controls="theme-featured-image" aria-selected="false" tabindex="-1"><?php esc_html_e( 'Featured Image', 'quiz-master-next' ); ?></a>
 			</li>
-			<li>
-				<a href="javascript:void(0)" data-id="custom_css" class="quiz_style_tab"><?php esc_html_e( 'CSS', 'quiz-master-next' ); ?></a>
+			<li role="presentation">
+				<a href="javascript:void(0)" data-id="custom_css" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-custom_css" aria-controls="custom_css" aria-selected="false" tabindex="-1"><?php esc_html_e( 'CSS', 'quiz-master-next' ); ?></a>
 			</li>
-			<li>
-				<a href="javascript:void(0)" data-id="legacy" class="quiz_style_tab"><?php esc_html_e( 'Legacy', 'quiz-master-next' ); ?></a>
+			<li role="presentation">
+				<a href="javascript:void(0)" data-id="legacy" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-legacy" aria-controls="legacy" aria-selected="false" tabindex="-1"><?php esc_html_e( 'Legacy', 'quiz-master-next' ); ?></a>
 			</li>
 		</ul>
 	</div>
@@ -162,18 +163,18 @@ function qsm_options_styling_tab_content() {
 			display: none;
 		}
 		</style>
-		<div id="theme-browser" class="theme-browser quiz_style_tab_content current">
-		<div class="qsm-tab-description">
-			<p class="qsm-tab-description-headline">
+		<div id="theme-browser" class="theme-browser quiz_style_tab_content current qsm-ui-st-panel" role="tabpanel" aria-labelledby="qsm-st-tab-theme-browser">
+		<div class="qsm-tab-description qsm-ui-st-intro">
+			<p class="qsm-tab-description-headline qsm-ui-st-intro-title">
 				<?php esc_html_e( 'Choose a visual theme for your quiz or survey.', 'quiz-master-next' ); ?>
 			</p>
-			<p class="qsm-tab-description-subheadline">
+			<p class="qsm-tab-description-subheadline qsm-ui-st-intro-text">
 				<?php esc_html_e( 'Themes control the overall look and feel, helping your quiz match your brand or content style.', 'quiz-master-next' ); ?>
 			</p>
 		</div>
-		<h1 class="qsm-theme-featured-image-title"><?php esc_html_e( 'Themes', 'quiz-master-next' ); ?></h1>
-		<p class="qsm-theme-featured-image-description"><?php esc_html_e( 'Choose themes to enhance your quizzes and surveys, ensuring they align with your brand\'s aesthetic. You can easily customize the theme to change its look and feel.', 'quiz-master-next' ); ?></p>
-			<div class="themes wp-clearfix">
+		<h1 class="qsm-theme-featured-image-title qsm-ui-st-title"><?php esc_html_e( 'Themes', 'quiz-master-next' ); ?></h1>
+		<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Choose themes to enhance your quizzes and surveys, ensuring they align with your brand\'s aesthetic. You can easily customize the theme to change its look and feel.', 'quiz-master-next' ); ?></p>
+			<div class="themes wp-clearfix qsm-ui-st-themes">
 				<?php
 				qsm_get_installed_theme( $saved_quiz_theme );
 				qsm_fetch_theme_data();
@@ -181,45 +182,54 @@ function qsm_options_styling_tab_content() {
 				?>
 			</div>
 		</div>
-		<div id="theme-featured-image" class="theme-featured-image rendered quiz_style_tab_content" style="display:none;">
-			<div class="qsm-tab-description">
-				<p class="qsm-tab-description-headline">
+		<div id="theme-featured-image" class="theme-featured-image rendered quiz_style_tab_content qsm-ui-st-panel" style="display:none;" role="tabpanel" aria-labelledby="qsm-st-tab-theme-featured-image">
+			<div class="qsm-tab-description qsm-ui-st-intro">
+				<p class="qsm-tab-description-headline qsm-ui-st-intro-title">
 					<?php esc_html_e( 'Add a featured image to visually represent your quiz.', 'quiz-master-next' ); ?>
 				</p>
-				<p class="qsm-tab-description-subheadline">
+				<p class="qsm-tab-description-subheadline qsm-ui-st-intro-text">
 					<?php esc_html_e( 'This image helps set context, improve visual appeal, and align the quiz with your brand.', 'quiz-master-next' ); ?>
 				</p>
 			</div>
-			<h1 class="qsm-theme-featured-image-title"><?php esc_html_e( 'Featured Image', 'quiz-master-next' ); ?></h1>
-			<p class="qsm-theme-featured-image-description"><?php esc_html_e( 'Add a featured image to enhance your quiz\'s visual appeal and align it with your brand\'s style.', 'quiz-master-next' ); ?></p>
-			<div class="qsm-theme-featured-image-update">
-				<input type="text" class="quiz_featured_image" name="quiz_featured_image" value="<?php echo esc_url( $featured_image ); ?>" />
-				<input type="submit" name="save_featured_image" class="button button-secondary" value="<?php esc_attr_e( 'Save Image', 'quiz-master-next' ); ?>" />
+			<h1 class="qsm-theme-featured-image-title qsm-ui-st-title"><?php esc_html_e( 'Featured Image', 'quiz-master-next' ); ?></h1>
+			<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Add a featured image to enhance your quiz\'s visual appeal and align it with your brand\'s style.', 'quiz-master-next' ); ?></p>
+			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-featured">
+				<div class="qsm-ui-st-featured-preview">
+					<img alt="" class="qsm_featured_image_preview qsm-ui-st-featured-img" src="<?php echo ! empty( $featured_image ) ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>">
+				</div>
+				<div class="qsm-ui-st-featured-body">
+					<label class="qsm-ui-field-label" for="qsm-ui-st-featured-url"><?php esc_html_e( 'Image URL', 'quiz-master-next' ); ?></label>
+					<div class="qsm-theme-featured-image-update qsm-ui-st-featured-row">
+						<input type="text" id="qsm-ui-st-featured-url" class="quiz_featured_image qsm-ui-input" name="quiz_featured_image" value="<?php echo esc_url( $featured_image ); ?>" />
+						<button id="qsm-set-theme-feature-image" class="qsm-theme-featured-image-change qsm-ui-btn"><?php esc_attr_e( 'Upload Image', 'quiz-master-next' ); ?></button>
+					</div>
+					<div class="qsm-ui-st-featured-foot">
+						<input type="submit" name="save_featured_image" class="qsm-ui-btn qsm-ui-btn-primary" value="<?php esc_attr_e( 'Save Image', 'quiz-master-next' ); ?>" />
+					</div>
+				</div>
 			</div>
-			<br><img alt="" class="qsm_featured_image_preview" src="<?php echo ! empty( $featured_image ) ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>"><br>
-			<button id="qsm-set-theme-feature-image" class="button button-secondary qsm-theme-featured-image-change qsm-common-button-styles"><?php esc_attr_e( 'Upload Image', 'quiz-master-next' ); ?></button>
 		</div>
 		</div>
 	<?php
 	echo '</form>';
 	?>
 	<form action='' method='post' name='quiz_style_form'>
-		<div id="legacy" class="quiz_style_tab_content" style="display: none;">
-			<div class="qsm-tab-description">
-				<p class="qsm-tab-description-headline">
+		<div id="legacy" class="quiz_style_tab_content qsm-ui-st-panel" style="display: none;" role="tabpanel" aria-labelledby="qsm-st-tab-legacy">
+			<div class="qsm-tab-description qsm-ui-st-intro">
+				<p class="qsm-tab-description-headline qsm-ui-st-intro-title">
 					<?php esc_html_e( 'Use deprecated styling options from older versions of QSM.', 'quiz-master-next' ); ?>
 				</p>
-				<p class="qsm-tab-description-subheadline">
+				<p class="qsm-tab-description-subheadline qsm-ui-st-intro-text">
 					<?php esc_html_e( 'These styles will be removed in a future update. Use Themes and Appearance for styling new quizzes.', 'quiz-master-next' ); ?>
 				</p>
 			</div>
-			<p style="font-size: 18px;"><strong><?php esc_html_e( 'Note: ', 'quiz-master-next' ); ?></strong><?php esc_html_e( 'This option will be removed in future.', 'quiz-master-next' ); ?></p>
+			<p class="qsm-ui-st-legacy-note"><strong><?php esc_html_e( 'Note: ', 'quiz-master-next' ); ?></strong><?php esc_html_e( 'This option will be removed in future.', 'quiz-master-next' ); ?></p>
 			<input type='hidden' name='save_style_options' value='confirmation' />
 			<input type='hidden' name='style_quiz_id' value='<?php echo esc_attr( $quiz_id ); ?>' />
 			<input type='hidden' name='save_quiz_theme' id='save_quiz_theme' value='<?php echo esc_attr( $mlw_quiz_options->theme_selected ); ?>' />
 			<h3 style="display: none;"><?php esc_html_e( 'Quiz Styles', 'quiz-master-next' ); ?></h3>
-			<p><?php esc_html_e( 'Choose your style:', 'quiz-master-next' ); ?></p>
-			<div class="qsm-styles">
+			<p class="qsm-ui-st-legacy-label"><?php esc_html_e( 'Choose your style:', 'quiz-master-next' ); ?></p>
+			<div class="qsm-styles qsm-ui-st-legacy-styles">
 				<?php foreach ( $registered_templates as $slug => $template ) { ?>
 					<div onclick="mlw_qmn_theme('<?php echo esc_js( $slug ); ?>');" id="mlw_qmn_theme_block_<?php echo esc_attr( $slug ); ?>" class="qsm-info-widget <?php echo ( $mlw_quiz_options->theme_selected === $slug ) ? 'mlw_qmn_themeBlockActive' : ''; ?>">
 						<?php echo wp_kses_post( $template['name'] ); ?>
@@ -237,24 +247,30 @@ function qsm_options_styling_tab_content() {
 				);
 				?>
 			</div>
-			<button id="save_styles_button" class="button-primary">
+			<button id="save_styles_button" class="qsm-ui-btn qsm-ui-btn-primary qsm-ui-st-save">
 				<?php esc_html_e( 'Save Quiz Style', 'quiz-master-next' ); ?>
 			</button>
 		</div>
-		<div id="custom_css" class="quiz_style_tab_content" style="display: none;">
-			<div class="qsm-tab-description">
-				<p class="qsm-tab-description-headline">
+		<div id="custom_css" class="quiz_style_tab_content qsm-ui-st-panel" style="display: none;" role="tabpanel" aria-labelledby="qsm-st-tab-custom_css">
+			<div class="qsm-tab-description qsm-ui-st-intro">
+				<p class="qsm-tab-description-headline qsm-ui-st-intro-title">
 					<?php esc_html_e( 'Apply custom CSS for advanced styling control.', 'quiz-master-next' ); ?>
 				</p>
-				<p class="qsm-tab-description-subheadline">
+				<p class="qsm-tab-description-subheadline qsm-ui-st-intro-text">
 					<?php esc_html_e( 'Use custom CSS to override theme or appearance styles when deeper customization is required.', 'quiz-master-next' ); ?>
 				</p>
 			</div>
-			<h1 class="qsm-theme-featured-image-title"><?php esc_html_e( 'Custom Style CSS', 'quiz-master-next' ); ?></h1>
-			<p class="qsm-theme-featured-image-description"><?php esc_html_e( 'Now you can easily customize the appearance', 'quiz-master-next' ); ?></p>
-			<textarea style="width: 100%; height: 700px;" id="quiz_css" name="quiz_css"><?php echo esc_textarea( preg_replace( '#<script(.*?)>(.*?)</script>#is', '', htmlspecialchars_decode( $mlw_quiz_options->quiz_stye, ENT_QUOTES) ) ); ?></textarea></td>
-			<?php wp_nonce_field( 'qsm_style_tab_nonce_action', 'qsm_style_tab_nonce' ); ?>
-			<button id="save_styles_button" class="button-primary qsm-common-button-styles"><?php esc_html_e( 'Save Quiz Style', 'quiz-master-next' ); ?></button>
+			<h1 class="qsm-theme-featured-image-title qsm-ui-st-title"><?php esc_html_e( 'Custom Style CSS', 'quiz-master-next' ); ?></h1>
+			<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Now you can easily customize the appearance', 'quiz-master-next' ); ?></p>
+			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-css">
+				<label class="screen-reader-text" for="quiz_css"><?php esc_html_e( 'Custom Style CSS', 'quiz-master-next' ); ?></label>
+				<textarea id="quiz_css" name="quiz_css" class="qsm-ui-textarea is-code qsm-ui-st-css-input" spellcheck="false"><?php echo esc_textarea( preg_replace( '#<script(.*?)>(.*?)</script>#is', '', htmlspecialchars_decode( $mlw_quiz_options->quiz_stye, ENT_QUOTES) ) ); ?></textarea>
+				<div class="qsm-ui-st-css-foot">
+					<span class="qsm-ui-st-css-hint"><?php esc_html_e( 'Applies to this quiz only. Script tags are removed on save.', 'quiz-master-next' ); ?></span>
+					<?php wp_nonce_field( 'qsm_style_tab_nonce_action', 'qsm_style_tab_nonce' ); ?>
+					<button id="qsm-ui-st-save-css" class="qsm-ui-btn qsm-ui-btn-primary qsm-ui-st-save"><?php esc_html_e( 'Save Quiz Style', 'quiz-master-next' ); ?></button>
+				</div>
+			</div>
 		</div>
 		<?php do_action( 'qsm_add_style_section_content' ); ?>
 	</form>
@@ -278,23 +294,23 @@ function qsm_options_styling_tab_content() {
 			),
 		);
 		?>
-		<div id="qsm-ultimate-upgrade" class="quiz_style_tab_content" style="display: none;">
-			<div class="qsm-tab-description">
-				<p class="qsm-tab-description-headline">
+		<div id="qsm-ultimate-upgrade" class="quiz_style_tab_content qsm-ui-st-panel" style="display: none;" role="tabpanel" aria-labelledby="qsm-st-tab-qsm-ultimate-upgrade">
+			<div class="qsm-tab-description qsm-ui-st-intro">
+				<p class="qsm-tab-description-headline qsm-ui-st-intro-title">
 					<?php esc_html_e( 'Fine-tune the visual details of your quiz or survey.', 'quiz-master-next' ); ?>
 				</p>
-				<p class="qsm-tab-description-subheadline">
+				<p class="qsm-tab-description-subheadline qsm-ui-st-intro-text">
 					<?php esc_html_e( 'Customize colors, typography, buttons, answer styles, timers, progress bars, and layout elements.', 'quiz-master-next' ); ?>
 				</p>
 			</div>
-			<h1 class="qsm-theme-featured-image-title"><?php esc_html_e( 'Customize Quiz Appearance', 'quiz-master-next' ); ?></h1>
-			<p class="qsm-theme-featured-image-description"><?php esc_html_e( 'Personalize the look and feel of your quizzes and surveys effortlessly.', 'quiz-master-next' ); ?></p>
+			<h1 class="qsm-theme-featured-image-title qsm-ui-st-title"><?php esc_html_e( 'Customize Quiz Appearance', 'quiz-master-next' ); ?></h1>
+			<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Personalize the look and feel of your quizzes and surveys effortlessly.', 'quiz-master-next' ); ?></p>
 			<?php qsm_admin_upgrade_popup( $ultimate_args, 'page' );    ?>
 		</div>
 		<?php
 	}
 ?>
-<div class="qsm-popup qsm-popup-slide qsm-theme-color-settings" id="qsm-theme-color-settings" aria-hidden="true">
+<div class="qsm-popup qsm-popup-slide qsm-theme-color-settings qsm-ui-popup is-lg" id="qsm-theme-color-settings" aria-hidden="true">
 	<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
 		<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-2-title">
 			<form action="" method="post" class="qsm-theme-settings-frm">
@@ -306,7 +322,7 @@ function qsm_options_styling_tab_content() {
 				</header>
 				<main class="qsm-popup__content" id="theme-color-settings-content">
 					<?php wp_nonce_field( 'save_theme_settings', 'save_theme_settings_nonce' ); ?>
-					<table class="form-table" style="width: 100%;">
+					<table class="form-table qsm-ui-st-opt-table" style="width: 100%;">
 						<?php
 						global $wpdb;
 						$get_theme_settings         = $mlwQuizMasterNext->theme_settings->get_active_theme_settings( $quiz_id, $saved_quiz_theme );
@@ -323,39 +339,42 @@ function qsm_options_styling_tab_content() {
 									$theme_val = $get_theme_default_settings[ $key ];
 								}
 								?>
-								<tr valign="top">
-									<th scope="row" class="qsm-opt-tr">
-										<label for="form_type"><?php echo esc_attr( $theme_val['label'] ); ?></label>
+								<?php $opt_input_id = 'qsm-theme-opt-' . sanitize_html_class( $key ); ?>
+								<tr class="qsm-ui-st-opt-row">
+									<th scope="row" class="qsm-opt-tr qsm-ui-st-opt-label">
+										<label for="<?php echo esc_attr( $opt_input_id ); ?>"><?php echo esc_attr( $theme_val['label'] ); ?></label>
 										<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][label]"
 											value="<?php echo esc_attr( $theme_val['label'] ); ?>">
 										<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][id]"
 											value="<?php echo esc_attr( $theme_val['id'] ); ?>">
 										<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][type]" value="<?php echo esc_attr( $theme_val['type'] ); ?>">
 									</th>
-									<td>
+									<td class="qsm-ui-st-opt-control">
 										<?php
 										switch ( $theme_val['type'] ) {
 											case 'image':
                                                 ?>
-												<input class="quiz_background_image" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" value="<?php echo esc_attr( $theme_val['default'] ); ?>" >
-												<a class="set_background_image button" href="javascript:void(0);"><?php esc_html_e( 'Select Image', 'quiz-master-next' ); ?></a>
+												<span class="qsm-ui-st-image-row">
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" class="quiz_background_image qsm-ui-input" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" value="<?php echo esc_attr( $theme_val['default'] ); ?>" >
+												<a class="set_background_image qsm-ui-btn" href="javascript:void(0);"><?php esc_html_e( 'Select Image', 'quiz-master-next' ); ?></a>
+												</span>
 												<?php
 												break;
 											case 'color':
                                                 ?>
-												<input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" data-alpha-enabled="true" value="<?php echo esc_attr( $theme_val['default'] ); ?>" data-default-color="<?php echo esc_attr( $theme_val['default'] ); ?>" class="qsm-color-field" />
+												<span class="qsm-ui-color"><input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" data-alpha-enabled="true" value="<?php echo esc_attr( $theme_val['default'] ); ?>" data-default-color="<?php echo esc_attr( $theme_val['default'] ); ?>" class="qsm-color-field" /></span>
 												<?php
 												break;
 											case 'checkbox':
 												$theme_val['default'] = ! empty($theme_val['default']) ? $theme_val['default'] : 0;
 												?>
 												<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][value]" value="<?php echo esc_attr( $theme_val['value'] ); ?>">
-												<input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" class="qsm-ui-st-opt-check" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
 												<?php
 												break;
 											default:
                                                 ?>
-												<input name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" value="<?php echo esc_attr( $theme_val['default'] ); ?>"/>
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="text" class="qsm-ui-input" value="<?php echo esc_attr( $theme_val['default'] ); ?>"/>
 												<?php
 												break;
 										} ?>
@@ -370,14 +389,15 @@ function qsm_options_styling_tab_content() {
 				</main>
 				<footer class="qsm-popup__footer">
 					<button type="submit" id="qsm-save-theme-settings"
-						class="button button-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
-					<button class="button" data-micromodal-close
+						class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
+					<button class="qsm-ui-btn" data-micromodal-close
 						aria-label="Close this dialog window"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 				</footer>
 			</form>
 		</div>
 	</div>
 </div>
+	</div>
 <?php
 }
 

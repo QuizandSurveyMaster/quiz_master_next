@@ -1,0 +1,88 @@
+/**
+ * QSM Admin UI kit: the quiz Style tab (sub-tabs L-03, theme cards F-13, theme options with the colour
+ * picker F-21, custom CSS editor F-09).
+ *
+ * Loads on the Style tab only, after qsm-admin-ui.css (handle qsm_admin_ui_style_css). Same rules as the
+ * kit: every selector targets a qsm-ui-* class. The theme cards are printed by qsm_get_installed_theme()
+ * and qsm_get_default_wizard_themes(), which the new-quiz wizard shares, so their markup is unchanged and
+ * only restyled here. Add-on panels on this tab (QSM Ultimate's Appearance) keep their own look.
+ */
+
+/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
+.qsm-ui.qsm-ui-style-tab { max-width: 1240px; margin-top: -10px; padding-bottom: 40px; }
+
+/* Sub-tabs (L-03). Add-on tabs printed through qsm_add_style_sub_menu_after get the same pill look. */
+.qsm-ui .qsm-sub-tab-menu.qsm-ui-st-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
+.qsm-ui .subsubsub.qsm-ui-st-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: 13px; }
+.qsm-ui .qsm-ui-st-subtabs > li { margin: 0; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-st-subtabs > li > a { display: inline-flex; align-items: center; padding: 7px 13px; border: 0; border-radius: 999px; color: #5c6880; font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:hover { background: #eef1f6; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-st-subtabs > li > a.current { border: 0; background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+
+/* Sub-tab intro, as on the other tabs; the older big title + description under it repeated it. */
+.qsm-ui .qsm-tab-description.qsm-ui-st-intro { margin: 0 0 16px; }
+.qsm-ui .qsm-ui-st-intro .qsm-ui-st-intro-title { margin: 0 0 3px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-st-intro .qsm-ui-st-intro-text { margin: 0; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-theme-featured-image-title.qsm-ui-st-title, .qsm-ui .qsm-theme-featured-image-description.qsm-ui-st-desc { display: none; }
+.qsm-ui .qsm-ui-card.qsm-ui-st-card { margin: 0; }
+
+/* Theme cards (F-13): a responsive grid of selectable cards; the active theme has the blue ring. */
+.qsm-ui .themes.qsm-ui-st-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; padding: 0; }
+.qsm-ui .themes.qsm-ui-st-themes::after { content: none; }
+.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper { position: relative; float: none; width: auto; margin: 0; overflow: hidden; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper:hover { border-color: var(--qsm-blue-border); box-shadow: 0 16px 36px rgba(28, 43, 75, .1); }
+.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper.active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), var(--qsm-shadow); }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-screenshot { border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-id-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 0 14px; background: #fff; }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-name { position: static; float: none; display: flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: 14px 0; overflow: hidden; border: 0; background: none; box-shadow: none; color: var(--qsm-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-name { background: none; color: #2b55e6; }
+/* Check mark on the active theme's name. */
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-name::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-actions { position: static; display: flex; flex: none; gap: 6px; height: auto; padding: 0; border: 0; background: none; opacity: 1; transform: none; }
+.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-actions { background: none; }
+
+/* Featured image: preview on the left, URL and buttons on the right. */
+.qsm-ui .qsm-ui-st-featured { display: grid; grid-template-columns: minmax(200px, 320px) minmax(0, 1fr); align-items: start; }
+.qsm-ui .qsm-ui-st-featured-preview { padding: 20px; border-right: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-st-featured-preview .qsm-ui-st-featured-img { display: block; width: 100%; max-width: none; height: auto; max-height: 240px; border-radius: var(--qsm-radius); object-fit: contain; background: #fff; }
+.qsm-ui .qsm-ui-st-featured-body { padding: 20px 24px; }
+.qsm-ui .qsm-ui-st-featured-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.qsm-ui .qsm-ui-st-featured-row .qsm-ui-input { flex: 1 1 260px; width: auto; min-width: 0; max-width: none; }
+.qsm-ui .qsm-ui-st-featured-foot { display: flex; justify-content: flex-end; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--qsm-line-soft); }
+
+/* Custom CSS (F-09): code editor look. */
+.qsm-ui .qsm-ui-st-css { padding: 0; }
+.qsm-ui .qsm-ui-st-css .qsm-ui-st-css-input { display: block; width: 100%; max-width: none; min-height: 420px; height: 60vh; margin: 0; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; background: #fbfcfe; color: var(--qsm-ink); font: 13px/1.6 var(--qsm-mono); resize: vertical; tab-size: 4; }
+.qsm-ui .qsm-ui-st-css .qsm-ui-st-css-input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--qsm-blue-ring); }
+.qsm-ui .qsm-ui-st-css-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--qsm-surface-2); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); }
+.qsm-ui .qsm-ui-st-css-foot .qsm-ui-st-css-hint { color: var(--qsm-muted); font-size: 12px; }
+
+/* Legacy styles. */
+.qsm-ui .qsm-ui-st-legacy-note { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--qsm-amber-line); border-radius: var(--qsm-radius); background: var(--qsm-amber-bg); color: var(--qsm-amber); font-size: 13px; }
+.qsm-ui .qsm-ui-st-legacy-label { margin: 0 0 8px; color: var(--qsm-ink); font-weight: 600; }
+.qsm-ui .qsm-ui-st-legacy-styles { margin-bottom: 16px; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-save { margin: 0; }
+
+/* Theme options popup: rows Core prints from the theme's settings, with the kit colour picker (F-21).
+   Rows an add-on prints through qsm_theme_option_before / _end keep their look. */
+.qsm-ui .qsm-popup.qsm-ui-popup .qsm-popup__content { max-height: 70vh; overflow: auto; }
+.qsm-ui .form-table.qsm-ui-st-opt-table { margin: 0; }
+.qsm-ui .qsm-ui-st-opt-row .qsm-ui-st-opt-label { width: 220px; padding: 12px 16px 12px 0; color: var(--qsm-ink); font-weight: 600; vertical-align: middle; }
+.qsm-ui .qsm-ui-st-opt-row .qsm-ui-st-opt-control { padding: 10px 0; vertical-align: middle; }
+.qsm-ui .qsm-ui-st-opt-row + .qsm-ui-st-opt-row .qsm-ui-st-opt-label, .qsm-ui .qsm-ui-st-opt-row + .qsm-ui-st-opt-row .qsm-ui-st-opt-control { border-top: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-st-opt-control .qsm-ui-input { width: min(100%, 320px); }
+.qsm-ui .qsm-ui-st-opt-control .qsm-ui-st-image-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.qsm-ui .qsm-ui-st-opt-control .qsm-ui-st-opt-check { width: 18px; height: 18px; margin: 0; }
+
+@media screen and (max-width: 782px) {
+	.qsm-ui .qsm-ui-st-featured { grid-template-columns: minmax(0, 1fr); }
+	.qsm-ui .qsm-ui-st-featured-preview { border-right: 0; border-bottom: 1px solid var(--qsm-line-soft); }
+	.qsm-ui .qsm-ui-st-opt-row .qsm-ui-st-opt-label { width: auto; }
+}
+
+/* RTL. */
+.rtl .qsm-ui .qsm-ui-st-featured-preview { border-right: 0; border-left: 1px solid var(--qsm-line-soft); }
+.rtl .qsm-ui .qsm-ui-st-opt-row .qsm-ui-st-opt-label { padding: 12px 0 12px 16px; }
+@media screen and (max-width: 782px) { .rtl .qsm-ui .qsm-ui-st-featured-preview { border-left: 0; } }

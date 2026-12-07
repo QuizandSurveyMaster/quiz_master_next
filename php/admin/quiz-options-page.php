@@ -97,7 +97,7 @@ function qsm_generate_quiz_options() {
 	?>
 	<div class="wrap" id="mlw_quiz_wrap">
 		<div class='mlw_quiz_options' id="mlw_quiz_options">
-			<div class="qsm-ui qsm-ui-quiz-frame-header">
+			<div class="qsm-ui qsm-ui-quiz-frame-header<?php echo ( $quiz_id && 'questions' === $active_tab ) ? '' : ' is-no-bar'; ?>">
 				<div class="qsm-ui-page-header qsm-ui-text">
 					<div class="qsm-ui-quiz-frame-heading">
 						<div class="qsm-ui-row">
@@ -212,8 +212,8 @@ function qsm_generate_quiz_options() {
 						<?php endif; ?>
 					</div>
 				</div>
-				<?php if ( $quiz_id ) : ?>
-					<?php // Thin info bar under the title, like the Reports pages: quiz status and the shortcode. ?>
+				<?php if ( $quiz_id && 'questions' === $active_tab ) : ?>
+					<?php // Thin info bar under the title, like the Reports pages: quiz status and the shortcode. Questions tab only for now. ?>
 					<div class="qsm-ui-quiz-frame-bar qsm-ui-text">
 						<?php if ( $post_status ) : ?>
 							<span class="qsm-ui-quiz-frame-meta">
