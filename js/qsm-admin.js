@@ -401,7 +401,8 @@ function qsmShouldSuppressCreationAlerts() {
             var q = jQuery.trim($search.val()).toLowerCase();
             var shown = 0;
             jQuery('.qsm-ui-tt-vars-list .qsm-ui-tt-var').each(function () {
-                var match = !q || jQuery(this).text().toLowerCase().indexOf(q) > -1;
+                var text = (jQuery(this).text() + ' ' + (jQuery(this).find('.qsm-ui-tt-var-btn').attr('title') || '')).toLowerCase();
+                var match = !q || text.indexOf(q) > -1;
                 jQuery(this).prop('hidden', !match);
                 shown += match ? 1 : 0;
             });

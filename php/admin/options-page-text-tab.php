@@ -311,11 +311,10 @@ function qsm_text_tab_variable_chips( $variables, $variable_list ) {
 			continue;
 		}
 		$variable = (string) $variable;
-		$html    .= '<div class="qsm-ui-tt-var"><button type="button" class="qsm-ui-tt-var-btn" data-variable="' . esc_attr( $variable ) . '">';
-		$html    .= '<code class="qsm-ui-tt-var-code">' . esc_html( $variable ) . '</code>';
-		if ( isset( $descriptions[ $variable ] ) ) {
-			$html .= '<span class="qsm-ui-tt-var-desc">' . wp_kses_post( $descriptions[ $variable ] ) . '</span>';
-		}
+		// The description shows on hover and is read by the search, so every row is one line.
+		$title = isset( $descriptions[ $variable ] ) ? wp_strip_all_tags( $descriptions[ $variable ] ) : '';
+		$html .= '<div class="qsm-ui-tt-var"><button type="button" class="qsm-ui-tt-var-btn" data-variable="' . esc_attr( $variable ) . '"' . ( '' !== $title ? ' title="' . esc_attr( $title ) . '"' : '' ) . '>';
+		$html .= '<code class="qsm-ui-tt-var-code">' . esc_html( $variable ) . '</code>';
 		$html .= '</button></div>';
 	}
 	return $html;
