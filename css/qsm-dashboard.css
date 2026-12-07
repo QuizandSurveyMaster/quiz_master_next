@@ -3,17 +3,7 @@
  * Scoped to .qsm-db / .qsm-db-header so nothing leaks to other screens. Logical properties keep it RTL-safe.
  */
 
-/* ---- Header: same frame as the quiz edit and Create Quiz pages ---- */
-.qsm-ui.qsm-db-header { position: relative; z-index: 20; padding-bottom: 14px; }
-.qsm-ui.qsm-db-header .qsm-ui-page-header { align-items: center; }
-.qsm-ui.qsm-db-header .qsm-db-heading { display: flex; align-items: center; gap: 12px; min-height: 36px; }
-.qsm-ui.qsm-db-header .qsm-db-logo { display: block; height: 22px; width: auto; }
-.qsm-ui.qsm-db-header .qsm-db-heading-sep { width: 1px; height: 24px; background: var(--qsm-line); }
-.qsm-ui.qsm-db-header .qsm-db-title { padding: 0; color: var(--qsm-ink); }
-.qsm-ui.qsm-db-header .qsm-ui-page-actions { display: flex; align-items: center; gap: 8px; }
-.qsm-ui.qsm-db-header .qsm-ui-help-item .qsm-help-tab-icon { flex: none; width: 20px; height: 20px; }
-.qsm-ui.qsm-db-header .qsm-ui-help-item .dashicons { flex: none; width: 20px; height: 20px; font-size: 20px; }
-.qsm-ui.qsm-db-header .qsm-ui-help-item + .qsm-ui-help-item { border-top: 1px solid var(--qsm-line-soft); }
+/* ---- Header: the shared admin page top bar (qsm_admin_render_page_topbar(), styled in qsm-admin-ui.css) ---- */
 /* Links add-ons print through qsm_welcome_panel_links (list items). */
 .qsm-ui.qsm-db-header .qsm-db-header-links { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .qsm-ui.qsm-db-header .qsm-db-header-links:empty { display: none; }
@@ -140,7 +130,7 @@
 @media (max-width: 782px) {
 	.qsm-db { margin-top: 16px; }
 	.qsm-ui.qsm-db-header .qsm-db-header-links { display: none; }
-	.qsm-ui.qsm-db-header .qsm-db-heading-sep, .qsm-ui.qsm-db-header .qsm-db-title { display: none; }
+	.qsm-ui.qsm-db-header .qsm-ui-topbar-title { display: none; }
 }
 @media (max-width: 600px) {
 	.qsm-ui .qsm-db-theme-grid, .qsm-ui .qsm-db-addon-grid { grid-template-columns: minmax(0, 1fr); }

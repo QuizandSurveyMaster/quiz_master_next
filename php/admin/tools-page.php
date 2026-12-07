@@ -366,12 +366,15 @@ function qsm_generate_quiz_tools() {
 	$tab_content = ob_get_clean();
 	?>
 	<div class="wrap qsm-tools-page-wrapper qsm-ui">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div>
-				<h1 class="qsm-ui-h1"><?php esc_html_e( 'QSM Tools', 'quiz-master-next' ); ?></h1>
-				<p class="qsm-ui-subtitle"><?php esc_html_e( 'Review the audit trail, restore or permanently remove deleted items, and migrate the database.', 'quiz-master-next' ); ?></p>
-			</div>
-		</div>
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'QSM Tools', 'quiz-master-next' ),
+					'subtitle' => __( 'Review the audit trail, restore or permanently remove deleted items, and migrate the database.', 'quiz-master-next' ),
+					'campaign' => 'tools',
+				)
+			);
+		?>
 		<hr class="wp-header-end">
 		<nav class="qsm-ui-page-tabs-nav" aria-label="<?php esc_attr_e( 'Tools', 'quiz-master-next' ); ?>">
 			<div class="qsm-ui-tabs qsm-ui-page-tabs">
@@ -492,6 +495,21 @@ function qsm_tools_confirm_popup( $args ) {
 	</div>
 	<?php
 }
+/**
+ * Prints the "N selected" counter next to a Tools table's Delete Selected button (filled by qsm-admin.js).
+ *
+ * @since 11.3.0
+ * @param string $one  Text for one row, %s is the count.
+ * @param string $many Text for several rows, %s is the count.
+ */
+function qsm_tools_selected_count( $one, $many ) {
+	printf(
+		'<span class="qsm-ui-tools-selected" data-qsm-tools-selected data-one="%1$s" data-many="%2$s" aria-live="polite" hidden></span>',
+		esc_attr( $one ),
+		esc_attr( $many )
+	);
+}
+
 /**
  * Allows the admin to restore a deleted quiz
  *
@@ -806,7 +824,7 @@ function qsm_get_deleted_questions_records() {
 
     // Secure query execution using prepare
     $query = $wpdb->prepare(
-        "SELECT q.*, quiz.quiz_id AS quiz_quiz_id FROM {$wpdb->prefix}mlw_questions q LEFT JOIN {$wpdb->prefix}mlw_quizzes quiz
+        "SELECT q.*, quiz.quiz_id AS quiz_quiz_id, quiz.deleted AS quiz_deleted FROM {$wpdb->prefix}mlw_questions q LEFT JOIN {$wpdb->prefix}mlw_quizzes quiz
         ON q.quiz_id = quiz.quiz_id WHERE q.deleted = 1 OR quiz.quiz_id IS NULL
         ORDER BY q.question_id ". esc_sql( $order_by ) . " LIMIT %d, %d",
         $begin,
@@ -837,7 +855,8 @@ function qsm_get_deleted_questions_records() {
                     <button type="submit" class="qsm-ui-btn qsm-ui-btn-sm"><?php esc_html_e( 'Apply Filter', 'quiz-master-next' ); ?></button>
                 </div>
                 <div class="qsm-ui-row">
-                    <button data-actiontype="selected" type="submit" name="delete_selected" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-danger-ghost qsm-tools-delete-selected-questions"
+                    <?php qsm_tools_selected_count( /* translators: %s: number of selected questions */ __( '%s question selected', 'quiz-master-next' ), /* translators: %s: number of selected questions */ __( '%s questions selected', 'quiz-master-next' ) ); ?>
+                    <button data-actiontype="selected" type="submit" name="delete_selected" disabled class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-danger-ghost qsm-tools-delete-selected-questions"
                         data-message="<?php esc_attr_e( 'Are you sure you want to delete the selected questions?', 'quiz-master-next' ); ?>">
                         <?php esc_html_e( 'Delete Selected', 'quiz-master-next' ); ?>
                     </button>
@@ -870,7 +889,13 @@ function qsm_get_deleted_questions_records() {
                                 <label class="qsm-ui-check"><input type="checkbox" class="qsm-deleted-question-checkbox" name="delete_questions[]" value="<?php echo esc_attr( $row->question_id ); ?>" /><span class="qsm-ui-sr"><?php echo esc_html( sprintf( /* translators: %s: question ID */ __( 'Select question %s', 'quiz-master-next' ), $row->question_id ) ); ?></span></label>
                             </td>
                             <td class="qsm-ui-col-id"><?php echo esc_html( $row->question_id ); ?></td>
-                            <td class="qsm-ui-col-id"><?php echo esc_html( $row->quiz_id ); ?></td>
+                            <td class="qsm-ui-col-id">
+                                <?php if ( ! empty( $row->quiz_quiz_id ) && 0 === intval( $row->quiz_deleted ) ) { ?>
+                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $row->quiz_id ) ) ); ?>" title="<?php esc_attr_e( 'Edit quiz', 'quiz-master-next' ); ?>"><?php echo esc_html( $row->quiz_id ); ?></a>
+                                <?php } else { ?>
+                                    <?php echo esc_html( $row->quiz_id ); ?>
+                                <?php } ?>
+                            </td>
                             <td><?php echo esc_html( $question_title ); ?></td>
                         </tr>
                     <?php } ?>
@@ -978,7 +1003,8 @@ function qsm_get_deleted_results_records() {
             <div class="qsm-ui-table-toolbar qsm-deleted-question-options-wrap">
                 <div></div>
                 <div class="qsm-ui-row">
-                    <button data-actiontype="selected" type="submit" name="delete_selected" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-danger-ghost qsm-tools-delete-selected-results"
+                    <?php qsm_tools_selected_count( /* translators: %s: number of selected results */ __( '%s result selected', 'quiz-master-next' ), /* translators: %s: number of selected results */ __( '%s results selected', 'quiz-master-next' ) ); ?>
+                    <button data-actiontype="selected" type="submit" name="delete_selected" disabled class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-danger-ghost qsm-tools-delete-selected-results"
                         data-message="<?php esc_attr_e( 'Are you sure you want to delete the selected results?', 'quiz-master-next' ); ?>">
                         <?php esc_html_e( 'Delete Selected', 'quiz-master-next' ); ?>
                     </button>

@@ -384,3 +384,17 @@
 .qsm-ui .qsm-ui-cat-add .qsm-ui-cat-add-msg:empty { display: none; }
 .qsm-ui .qsm-ui-cat-add .qsm-ui-cat-add-msg.is-error { color: var(--qsm-red); }
 .qsm-ui .qsm-ui-qe-card #categorydiv .inside { margin: 0; padding: 0; }
+/* Question Bank page: the status is a read-only label instead of the Publish switch. */
+.qsm-ui .qsm-ui-qe-status { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+/* Question editor as a popup (#modal-1, e.g. Add Single Question on the Question Bank): the template preview's frame. */
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__overlay { z-index: 100000; display: flex; align-items: center; justify-content: center; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__container { display: flex; flex-direction: column; width: min(1200px, calc(100vw - 32px)); max-width: none; height: calc(100vh - 48px); max-height: none; margin: 0; padding: 0; overflow: hidden; border-radius: var(--qsm-radius-lg); background: #fff; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__header { display: flex; flex: none; align-items: center; justify-content: space-between; margin: 0; background: #fff; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__title { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; color: var(--qsm-ink); font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.3px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__title .qsm-ui-q-id:has(#edit-question-id:empty) { display: none; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__title .qsm-ui-q-id { gap: 4px; letter-spacing: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__content.qsm-ui-qe-card { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; border: 0; border-radius: 0; box-shadow: none; }
+.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-ui-qe-card .qsm-ui-qe { min-height: 100%; }
+@media (max-width: 782px) {
+	.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__container { width: calc(100vw - 16px); height: calc(100vh - 16px); }
+}

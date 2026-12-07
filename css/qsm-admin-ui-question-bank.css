@@ -1,0 +1,79 @@
+/**
+ * QSM Admin UI kit: the Question Bank page (admin.php?page=qsm_question_bank).
+ *
+ * Loads on that page only (handle qsm_admin_ui_question_bank_css), after qsm-admin-ui.css and
+ * qsm-admin-ui-questions.css, which give the question rows (G-02) and the selection bar. This file adds the
+ * page's card, toolbar, filter chips, list and paging, and undoes the legacy question list box from
+ * qsm-admin-question.css. Same rules as the kit: every selector targets a qsm-ui-* class or a kit opt-in.
+ */
+/* Full width of the .wrap, like the other admin pages (qsm-admin.css capped it at 1200px). */
+.qsm-ui.qsm-ui-qbp { max-width: none; }
+
+/* ---- Card: toolbar, chips, selection, list, paging ---- */
+.qsm-ui .qsm-ui-qbp-card { overflow: visible; padding: 18px 20px 20px; }
+.qsm-ui .qsm-ui-qbp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 0; }
+.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-qbp-search { flex: 1 1 240px; min-width: 200px; }
+.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-qbp-search .qsm-ui-input { width: 100%; }
+.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-select { flex: 0 1 190px; width: auto; min-width: 150px; max-width: 240px; }
+.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-qbp-filter-actions { display: flex; gap: 8px; }
+
+.qsm-ui .qsm-ui-qbp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13px; }
+.qsm-ui .qsm-ui-qbp-chips[hidden] { display: none; }
+.qsm-ui .qsm-ui-qbp-chips-label { color: var(--qsm-muted); }
+.qsm-ui .qsm-ui-qbp-chip-list { display: contents; }
+.qsm-ui .qsm-ui-qbp-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 320px; padding: 2px 4px 2px 10px; border: 1px solid var(--qsm-blue-border); border-radius: 999px; background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); line-height: 1.6; }
+.qsm-ui .qsm-ui-qbp-chip-key { flex: none; font-weight: 600; }
+.qsm-ui .qsm-ui-qbp-chip-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qsm-ui .qsm-ui-qbp-chip-remove { display: inline-flex; flex: none; justify-content: center; align-items: center; width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.qsm-ui .qsm-ui-qbp-chip-remove:hover { background: var(--qsm-blue-ring); }
+.qsm-ui .qsm-ui-qbp-chip-remove:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+.qsm-ui .qsm-ui-qbp-chips .qsm-ui-qbp-chips-clear { min-height: 26px; padding: 2px 8px; }
+
+.qsm-ui .qsm-ui-qbp-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0 10px; padding: 0 2px 0 12px; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-qbp-meta .qsm-ui-check { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--qsm-ink-2); font-weight: 600; }
+.qsm-ui .qsm-ui-qbp-meta .qsm-ui-check input[type="checkbox"] { margin: 0; }
+
+/* Selection bar: hidden until a question is ticked (qsm-admin.js fades it in), above the list. */
+.qsm-ui .qsm-ui-qbp-card .qsm-ui-qbp-bulk { display: none; margin: 0; text-align: left; }
+.qsm-ui .qsm-ui-qbp-bulk .qsm-ui-board-bar { margin: 0 0 10px; }
+
+/* List: the Questions tab rows without the legacy grey box; no reordering, so no grip or Move here. */
+.qsm-ui .qsm-ui-qbp-card .qsm-ui-qbp-list-wrap { margin: 0; padding: 0; border: 0; background: none; }
+.qsm-ui .qsm-ui-qbp-list.qsm-ui-board { gap: 8px; }
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row.question-new { background: #fff !important; }
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row:has(.qsm-ui-q-select:checked) { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft) !important; }
+/* On a ticked (blue) row the ID and type chips keep a white ground so they still read as chips. */
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row:has(.qsm-ui-q-select:checked) .qsm-ui-q-id, .qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row:has(.qsm-ui-q-select:checked) .qsm-ui-type-tag { background: #fff; }
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-question-handle, .qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row .move-question-button { display: none; }
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-q-row .qsm-ui-grow strong { cursor: pointer; }
+.qsm-ui .qsm-ui-qbp-list .qsm-ui-qbp-error { margin: 0; }
+
+.qsm-ui .qsm-ui-qbp-loader { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 14px 0 0; padding: 18px; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-qbp-loader .spinner { float: none; margin: 0; }
+.qsm-ui .qsm-ui-qbp-empty { margin-top: 8px; }
+
+.qsm-ui .qsm-ui-qbp-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--qsm-line-soft); color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-qbp-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.qsm-ui .qsm-ui-qbp-pages { display: flex; gap: 4px; }
+.qsm-ui .qsm-ui-qbp-pages .qsm-ui-btn { min-width: 34px; justify-content: center; }
+.qsm-ui .qsm-ui-qbp-pages .qsm-ui-btn.is-current { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; opacity: 1; }
+.qsm-ui .qsm-ui-qbp-pager .qsm-ui-btn:disabled:not(.is-current) { opacity: .5; cursor: not-allowed; }
+.qsm-ui .qsm-ui-qbp-prev-icon { transform: rotate(90deg); }
+.qsm-ui .qsm-ui-qbp-next-icon { transform: rotate(-90deg); }
+[dir="rtl"] .qsm-ui .qsm-ui-qbp-prev-icon { transform: rotate(-90deg); }
+[dir="rtl"] .qsm-ui .qsm-ui-qbp-next-icon { transform: rotate(90deg); }
+
+/* ---- Bulk upload popup ---- */
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-popup__container { max-width: 560px; }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-upload-intro { margin: 0 0 14px; color: var(--qsm-ink-2); }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-dropzone { padding: 28px 20px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius-lg); background: var(--qsm-surface-2); }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-dropzone.is-dragover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-dropzone-icon { width: 32px; height: 32px; margin-bottom: 8px; color: var(--qsm-blue); }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-browse { color: var(--qsm-blue); }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-upload-actions { justify-content: flex-end; margin-top: 16px; }
+.qsm-ui-popup.qsm-ui-qbp-upload .qsm-ui-qbp-upload-actions .qsm-ui-foot-left { margin-inline-end: auto; }
+
+@media (max-width: 782px) {
+	.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-select { flex: 1 1 100%; max-width: none; }
+	.qsm-ui .qsm-ui-qbp-card { padding: 14px; }
+}

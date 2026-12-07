@@ -686,36 +686,23 @@ function qsm_dashboard_recent_taken_quiz() {
  * @return void
  */
 function qsm_dashboard_render_header() {
-	global $mlwQuizMasterNext;
-	?>
-	<div class="qsm-ui qsm-ui-quiz-frame-header qsm-db-header">
-		<div class="qsm-ui-page-header qsm-ui-text">
-			<div class="qsm-ui-quiz-frame-heading qsm-db-heading">
-				<img class="qsm-db-logo" src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/logo-blue.svg' ); ?>" alt="<?php esc_attr_e( 'Quiz and Survey Master', 'quiz-master-next' ); ?>">
-				<span class="qsm-db-heading-sep" aria-hidden="true"></span>
-				<h1 class="qsm-ui-h2 qsm-db-title"><?php esc_html_e( 'Dashboard', 'quiz-master-next' ); ?></h1>
-				<?php echo QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-			</div>
-			<div class="qsm-ui-page-actions">
-				<ul class="qsm-db-header-links"><?php do_action( 'qsm_welcome_panel_links' ); ?></ul>
-				<?php
-				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-					__( 'Create quiz', 'quiz-master-next' ),
-					array(
-						'size'    => 'sm',
-						'variant' => 'primary',
-						'icon'    => 'plus',
-						'href'    => admin_url( 'admin.php?page=qsm_create_quiz_page' ),
-					)
-				);
-				?>
-				<div class="qsm-ui-quiz-frame-tools">
-					<?php qsm_admin_render_help_menu( 'dashboard' ); ?>
-				</div>
-			</div>
-		</div>
-	</div>
-	<?php
+	qsm_admin_render_page_topbar(
+		array(
+			'title'    => __( 'Dashboard', 'quiz-master-next' ),
+			'class'    => 'qsm-db-header',
+			'links'    => true,
+			'actions'  => QSM_Admin_UI::button(
+				__( 'Create quiz', 'quiz-master-next' ),
+				array(
+					'size'    => 'sm',
+					'variant' => 'primary',
+					'icon'    => 'plus',
+					'href'    => admin_url( 'admin.php?page=qsm_create_quiz_page' ),
+				)
+			),
+			'campaign' => 'dashboard',
+		)
+	);
 }
 
 /**
@@ -732,6 +719,8 @@ function qsm_generate_dashboard_page() {
 	?>
 <div class="wrap qsm-db-wrap">
 	<?php qsm_dashboard_render_header(); ?>
+	<?php // WordPress puts admin notices after this line (without it, after the first h1: inside the header). ?>
+	<hr class="wp-header-end">
 	<div class="qsm-ui qsm-ui-text qsm-db">
 		<?php
 		if ( ! $qsm_admin_dd ) {

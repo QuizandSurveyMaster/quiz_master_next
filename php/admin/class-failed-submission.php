@@ -344,12 +344,16 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 			$this->prepare_items();
 			?>
 			<div class="qmn-failed-submission wrap qsm-ui qsm-ui-fs-page" id="qmn-failed-submission-conatiner" >
-				<div class="qsm-ui-page-header qsm-ui-text">
-					<div>
-						<h1 class="qsm-ui-h1" id="result_details"><?php esc_html_e( 'Failed Submissions', 'quiz-master-next' ); ?></h1>
-						<p class="qsm-ui-subtitle"><?php esc_html_e( 'Quiz submissions that could not be saved. Resubmit them to save them to the results.', 'quiz-master-next' ); ?></p>
-					</div>
-				</div>
+				<?php
+					qsm_admin_render_page_topbar(
+						array(
+							'title'    => __( 'Failed Submissions', 'quiz-master-next' ),
+							'title_id' => 'result_details',
+							'subtitle' => __( 'Quiz submissions that could not be saved. Resubmit them to save them to the results.', 'quiz-master-next' ),
+							'campaign' => 'failed_submissions',
+						)
+					);
+				?>
 				<hr class="wp-header-end">
 				<nav class="qsm-ui-page-tabs-nav" aria-label="<?php esc_attr_e( 'Failed submissions', 'quiz-master-next' ); ?>">
 					<div class="qsm-ui-tabs qsm-ui-page-tabs">

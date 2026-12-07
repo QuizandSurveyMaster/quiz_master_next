@@ -54,6 +54,7 @@ function qsm_get_question_bank_page_data() {
 				$question_categories[] = array(
 					'category' => $term->name,
 					'cat_id'   => $term->term_id,
+					'parent'   => $term->parent,
 				);
 			}
 		}
@@ -77,6 +78,75 @@ function qsm_get_question_bank_page_data() {
 }
 
 /**
+ * Category filter options for the Question Bank page: sub-categories follow their parent, with their depth.
+ *
+ * @since 11.0.0
+ *
+ * @param array $categories Rows from qsm_get_question_bank_page_data(): category, and cat_id / parent once categories are terms.
+ * @return array Each with value, label and depth.
+ */
+function qsm_question_bank_category_options( $categories ) {
+	$ids = array();
+	foreach ( $categories as $category ) {
+		if ( qsm_question_bank_category_has_id( $category ) ) {
+			$ids[ (int) $category['cat_id'] ] = true;
+		}
+	}
+	$children = array();
+	foreach ( $categories as $category ) {
+		$has_id                = qsm_question_bank_category_has_id( $category );
+		$parent                = $has_id && ! empty( $category['parent'] ) && isset( $ids[ (int) $category['parent'] ] ) ? (int) $category['parent'] : 0;
+		$children[ $parent ][] = array(
+			'value' => $has_id ? $category['cat_id'] : $category['category'],
+			'id'    => $has_id ? (int) $category['cat_id'] : 0,
+			'label' => $category['category'],
+		);
+	}
+	$options = array();
+	qsm_question_bank_category_walk( $children, 0, 0, $options );
+	return $options;
+}
+
+/**
+ * Whether a Question Bank category row is a term (has a cat_id).
+ *
+ * @since 11.0.0
+ *
+ * @param array $category Category row.
+ * @return bool
+ */
+function qsm_question_bank_category_has_id( $category ) {
+	return isset( $category['cat_id'] ) && '' !== $category['cat_id'];
+}
+
+/**
+ * Appends a parent's categories, then each one's sub-categories, to $options (depth-first, at most 10 levels).
+ *
+ * @since 11.0.0
+ *
+ * @param array $children Category rows grouped by parent id.
+ * @param int   $parent   Parent id (0 for the top level).
+ * @param int   $depth    Depth of the parent's children.
+ * @param array $options  Options, by reference.
+ * @return void
+ */
+function qsm_question_bank_category_walk( $children, $parent, $depth, &$options ) {
+	if ( empty( $children[ $parent ] ) || $depth > 10 ) {
+		return;
+	}
+	foreach ( $children[ $parent ] as $child ) {
+		$options[] = array(
+			'value' => $child['value'],
+			'label' => $child['label'],
+			'depth' => $depth,
+		);
+		if ( $child['id'] ) {
+			qsm_question_bank_category_walk( $children, $child['id'], $depth + 1, $options );
+		}
+	}
+}
+
+/**
  * Renders the Question Bank admin page.
  *
  * @since 10.3.6
@@ -90,93 +160,136 @@ function qsm_render_question_bank_page() {
 
 	$page_data  = qsm_get_question_bank_page_data();
 	$quizzes    = $page_data['quizzes'];
-	$categories = $page_data['categories'];
+	$categories = qsm_question_bank_category_options( $page_data['categories'] );
 	$types      = $page_data['question_types'];
-	$max_upload_size      = wp_max_upload_size();
-	$max_upload_size_text = size_format( $max_upload_size );
+	// New UI (kit): ids, field names and classes the scripts and add-ons use are unchanged.
 	?>
-	<div class="wrap qsm-question-bank-admin">
-		<div class="qsm-question-bank-header">
-			<h1><?php esc_html_e( 'QSM Question Bank', 'quiz-master-next' ); ?></h1>
-			<p class="description"><?php esc_html_e( 'Add, browse, search, and filter questions across all of your quizzes without leaving the dashboard.', 'quiz-master-next' ); ?></p>
-			<div class="qsm-question-bank-actions">
-				<button type="button" class="button button-primary qsm-question-bank-create" id="qsm-question-bank-create">
-					<span class="dashicons dashicons-plus-alt2"></span>
-					<?php esc_html_e( 'Add Single Question', 'quiz-master-next' ); ?>
-				</button>
-				<button type="button" class="button button-primary qsm-bulk-question-import" id="qsm-bulk-question-import">
-					<span class="dashicons dashicons-cloud-upload"></span>
-					<?php esc_html_e( 'Bulk Upload', 'quiz-master-next' ); ?>
-				</button>
-			</div>
-			<form id="qsm-question-bank-filters" class="qsm-question-bank-filters">
-				<div class="qsm-filter-group">
-					<label for="qsm-question-bank-search"><?php esc_html_e( 'Search', 'quiz-master-next' ); ?></label>
-					<input type="search" id="qsm-question-bank-search" name="search" placeholder="<?php echo esc_attr__( 'Search questions…', 'quiz-master-next' ); ?>" />
+	<div class="wrap qsm-question-bank-admin qsm-ui qsm-ui-qbp">
+		<?php
+			qsm_admin_render_page_topbar(
+				array(
+					'title'    => __( 'Question Bank', 'quiz-master-next' ),
+					'subtitle' => __( 'Add, browse, search, and filter questions across all of your quizzes without leaving the dashboard.', 'quiz-master-next' ),
+					// Same ids and classes as before: qsm-question-bank.js binds to them.
+					'actions'  => QSM_Admin_UI::button(
+						__( 'Bulk Upload', 'quiz-master-next' ),
+						array(
+							'size'  => 'sm',
+							'icon'  => 'upload',
+							'class' => 'qsm-bulk-question-import',
+							'attrs' => array( 'id' => 'qsm-bulk-question-import' ),
+						)
+					) . QSM_Admin_UI::button(
+						__( 'Add Single Question', 'quiz-master-next' ),
+						array(
+							'size'    => 'sm',
+							'variant' => 'primary',
+							'icon'    => 'plus',
+							'class'   => 'qsm-question-bank-create',
+							'attrs'   => array( 'id' => 'qsm-question-bank-create' ),
+						)
+					),
+					'campaign' => 'question_bank',
+				)
+			);
+		?>
+		<hr class="wp-header-end">
+
+		<div class="qsm-ui-card qsm-ui-qbp-card">
+			<form id="qsm-question-bank-filters" class="qsm-question-bank-filters qsm-ui-qbp-toolbar qsm-ui-text">
+				<div class="qsm-ui-input-icon qsm-ui-qbp-search">
+					<?php echo QSM_Admin_UI::icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+					<label for="qsm-question-bank-search" class="screen-reader-text"><?php esc_html_e( 'Search', 'quiz-master-next' ); ?></label>
+					<input type="search" class="qsm-ui-input" id="qsm-question-bank-search" name="search" placeholder="<?php echo esc_attr__( 'Search questions…', 'quiz-master-next' ); ?>" />
 				</div>
-				<div class="qsm-filter-group">
-					<label for="qsm-question-bank-quiz"><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></label>
-					<select id="qsm-question-bank-quiz" name="quiz">
-						<option value=""><?php esc_html_e( 'All quizzes', 'quiz-master-next' ); ?></option>
-						<?php foreach ( $quizzes as $quiz ) : ?>
-							<option value="<?php echo esc_attr( $quiz['id'] ); ?>"><?php echo esc_html( $quiz['name'] ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-				<div class="qsm-filter-group">
-					<label for="qsm-question-bank-category"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></label>
-					<select id="qsm-question-bank-category" name="category">
-						<option value=""><?php esc_html_e( 'All categories', 'quiz-master-next' ); ?></option>
-						<?php foreach ( $categories as $category ) :
-							$value = isset( $category['cat_id'] ) && '' !== $category['cat_id'] ? $category['cat_id'] : $category['category'];
-							?>
-							<option value="<?php echo esc_attr( $value ); ?>"><?php echo esc_html( $category['category'] ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-				<div class="qsm-filter-group">
-					<label for="qsm-question-bank-type"><?php esc_html_e( 'Question type', 'quiz-master-next' ); ?></label>
-					<select id="qsm-question-bank-type" name="type">
-						<option value=""><?php esc_html_e( 'All question types', 'quiz-master-next' ); ?></option>
-						<?php foreach ( $types as $type ) :
-							$slug = isset( $type['slug'] ) ? $type['slug'] : '';
-							$name = isset( $type['name'] ) ? $type['name'] : '';
-							?>
-							<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $name ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
-				<div class="qsm-filter-actions">
-					<button type="submit" class="button button-primary"><?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?></button>
-					<button type="button" class="button" id="qsm-question-bank-reset">
-						<?php esc_html_e( 'Reset', 'quiz-master-next' ); ?>
+				<label for="qsm-question-bank-quiz" class="screen-reader-text"><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></label>
+				<select class="qsm-ui-select" id="qsm-question-bank-quiz" name="quiz" data-qbp-chip="<?php esc_attr_e( 'Quiz', 'quiz-master-next' ); ?>">
+					<option value=""><?php esc_html_e( 'All quizzes', 'quiz-master-next' ); ?></option>
+					<?php foreach ( $quizzes as $quiz ) : ?>
+						<option value="<?php echo esc_attr( $quiz['id'] ); ?>"><?php echo esc_html( $quiz['name'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<label for="qsm-question-bank-category" class="screen-reader-text"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></label>
+				<select class="qsm-ui-select" id="qsm-question-bank-category" name="category" data-qbp-chip="<?php esc_attr_e( 'Category', 'quiz-master-next' ); ?>">
+					<option value=""><?php esc_html_e( 'All categories', 'quiz-master-next' ); ?></option>
+					<?php foreach ( $categories as $category ) : ?>
+						<?php // Sub-categories sit under their parent, indented; the chip shows the plain name. ?>
+						<option value="<?php echo esc_attr( $category['value'] ); ?>" data-qbp-label="<?php echo esc_attr( $category['label'] ); ?>"><?php echo esc_html( str_repeat( '— ', $category['depth'] ) . $category['label'] ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<label for="qsm-question-bank-type" class="screen-reader-text"><?php esc_html_e( 'Question type', 'quiz-master-next' ); ?></label>
+				<select class="qsm-ui-select" id="qsm-question-bank-type" name="type" data-qbp-chip="<?php esc_attr_e( 'Type', 'quiz-master-next' ); ?>">
+					<option value=""><?php esc_html_e( 'All question types', 'quiz-master-next' ); ?></option>
+					<?php foreach ( $types as $type ) :
+						$slug = isset( $type['slug'] ) ? $type['slug'] : '';
+						$name = isset( $type['name'] ) ? $type['name'] : '';
+						?>
+						<option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<div class="qsm-filter-actions qsm-ui-qbp-filter-actions">
+					<button type="submit" class="qsm-ui-btn qsm-ui-btn-primary">
+						<?php echo QSM_Admin_UI::icon( 'filter', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+						<?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?>
 					</button>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-quiet" id="qsm-question-bank-reset"><?php esc_html_e( 'Reset', 'quiz-master-next' ); ?></button>
 				</div>
 			</form>
-		</div>
+			<?php // Active filters as chips (filled by qsm-question-bank.js); each one's x clears that filter. ?>
+			<div class="qsm-ui-qbp-chips qsm-ui-text" id="qsm-question-bank-chips" hidden>
+				<span class="qsm-ui-qbp-chips-label"><?php esc_html_e( 'Filtered by', 'quiz-master-next' ); ?></span>
+				<span class="qsm-ui-qbp-chip-list"></span>
+				<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet qsm-ui-qbp-chips-clear"><?php esc_html_e( 'Clear all', 'quiz-master-next' ); ?></button>
+			</div>
 
-		<div class="qsm-admin-bulk-actions qsm-question-bank-page">
-			<button id="qsm-bulk-delete-question" class="button button-danger"><?php esc_html_e( 'Delete Selected', 'quiz-master-next' ); ?> (<span class="qsm-selected-question-count">0</span>)</button>
-			<button id="qsm-bulk-delete-all-question" class="button button-danger"><?php esc_html_e( 'Delete All', 'quiz-master-next' ); ?></button>
-		</div>
+			<div class="qsm-ui-qbp-meta qsm-ui-text">
+				<label class="qsm-ui-check"><input type="checkbox" id="qsm-question-bank-select-all" /><span><?php esc_html_e( 'Select all shown', 'quiz-master-next' ); ?></span></label>
+				<span class="qsm-ui-qbp-shown" id="qsm-question-bank-shown" aria-live="polite"></span>
+			</div>
 
-		<div class="qsm-question-bank-list-wrapper qsm_tab_content">
-			<div id="qsm-question-bank-list" class="qsm-question-bank-list questions"></div>
-		</div>
+			<?php // The outer div keeps the class qsm-admin.js fades in and out; the inner one is the kit bar. ?>
+			<div class="qsm-admin-bulk-actions qsm-question-bank-page qsm-ui-qbp-bulk">
+				<div class="qsm-ui-board-bar qsm-ui-text">
+					<span class="qsm-ui-board-count">
+						<?php
+						/* translators: %s: number of selected questions */
+						printf( esc_html__( '%s selected', 'quiz-master-next' ), '<span class="qsm-selected-question-count">0</span>' );
+						?>
+					</span>
+					<button type="button" id="qsm-bulk-delete-question" class="qsm-ui-btn is-danger"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Delete selected', 'quiz-master-next' ); ?></button>
+					<button type="button" id="qsm-bulk-delete-all-question" class="qsm-ui-btn is-danger"><?php esc_html_e( 'Delete all shown', 'quiz-master-next' ); ?></button>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-quiet qsm-ui-board-clear"><?php esc_html_e( 'Clear', 'quiz-master-next' ); ?></button>
+				</div>
+			</div>
 
-		<div class="qsm-question-bank-loader" id="qsm-question-bank-loader" style="display:none;">
-			<span class="spinner is-active"></span>
-		</div>
+			<div class="qsm-question-bank-list-wrapper qsm_tab_content qsm-ui-qbp-list-wrap">
+				<div id="qsm-question-bank-list" class="qsm-question-bank-list questions qsm-ui-board qsm-ui-qbp-list"></div>
+			</div>
 
-		<div class="notice notice-info" id="qsm-question-bank-empty" style="display:none;">
-			<p><?php esc_html_e( 'No questions match your filters. Try adjusting your search criteria.', 'quiz-master-next' ); ?></p>
-		</div>
+			<div class="qsm-question-bank-loader qsm-ui-qbp-loader qsm-ui-text" id="qsm-question-bank-loader" style="display:none;">
+				<span class="spinner is-active"></span><?php esc_html_e( 'Loading questions…', 'quiz-master-next' ); ?>
+			</div>
 
-		<div class="qsm-question-bank-pagination" id="qsm-question-bank-pagination" style="display:none;">
-			<span class="qsm-question-bank-page-info" id="qsm-question-bank-page-info"></span>
-			<button type="button" class="button" id="qsm-question-bank-prev">&lsaquo; <?php esc_html_e( 'Previous', 'quiz-master-next' ); ?></button>
-			<div class="qsm-question-bank-page-buttons" id="qsm-question-bank-page-buttons"></div>
-			<button type="button" class="button" id="qsm-question-bank-next"><?php esc_html_e( 'Next', 'quiz-master-next' ); ?> &rsaquo;</button>
+			<div class="qsm-ui-qbp-empty" id="qsm-question-bank-empty" style="display:none;">
+				<?php
+				echo QSM_Admin_UI::empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					array(
+						'icon'  => 'search',
+						'title' => __( 'No questions found', 'quiz-master-next' ),
+						'text'  => __( 'No questions match your filters. Try adjusting your search criteria.', 'quiz-master-next' ),
+					)
+				);
+				?>
+			</div>
+
+			<div class="qsm-question-bank-pagination qsm-ui-qbp-pagination qsm-ui-text" id="qsm-question-bank-pagination" style="display:none;">
+				<span class="qsm-question-bank-page-info" id="qsm-question-bank-page-info"></span>
+				<div class="qsm-ui-qbp-pager">
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-sm" id="qsm-question-bank-prev"><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-qbp-prev-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Previous', 'quiz-master-next' ); ?></button>
+					<div class="qsm-question-bank-page-buttons qsm-ui-qbp-pages" id="qsm-question-bank-page-buttons"></div>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-sm" id="qsm-question-bank-next"><?php esc_html_e( 'Next', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-qbp-next-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
+				</div>
+			</div>
 		</div>
 	</div>
 	<?php
@@ -291,7 +404,16 @@ function qsm_question_bank_admin_assets( $hook ) {
 			'bulkUploadUploading' => __( 'Uploading… Please keep this tab open.', 'quiz-master-next' ),
 			'bulkUploadSuccess'   => __( 'Upload complete! We are processing your questions.', 'quiz-master-next' ),
 			'bulkUploadError'     => __( 'Upload failed. Please try again.', 'quiz-master-next' ),
+			/* translators: %d: number of questions on this page of the list */
+			'shown'               => __( '%d questions shown', 'quiz-master-next' ),
+			'shownOne'            => __( '1 question shown', 'quiz-master-next' ),
+			'search'              => __( 'Search', 'quiz-master-next' ),
+			/* translators: %s: filter value, e.g. a quiz name */
+			'removeFilter'        => __( 'Remove filter: %s', 'quiz-master-next' ),
+			'removedFromBank'     => __( 'Removed from the question bank.', 'quiz-master-next' ),
+			'removeFromBankError' => __( 'Could not remove the questions from the question bank. Please try again.', 'quiz-master-next' ),
 		),
+		'bankNonce'     => wp_create_nonce( 'delete_question_question_bank_nonce' ),
 		'bulkUpload'    => array(
 			'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 			'action'          => 'qsm_question_bank_import',
@@ -325,6 +447,19 @@ function qsm_question_bank_admin_assets( $hook ) {
 		'rest_user_nonce'       => $quiz_nonces[0],
 		'default_answers'       => is_array( $default_answers ) ? $default_answers : array(),
 		'can_manage_categories' => current_user_can( 'manage_qsm_quiz_categories' ) ? 'true' : 'false',
+		// Kit question rows (tmpl-qsm-ui-question): type name and category path, as on the Questions tab.
+		'multiple_category_enabled' => ( get_option( 'qsm_multiple_category_enabled' ) && 'cancelled' !== get_option( 'qsm_multiple_category_enabled' ) ) ? 1 : 0,
+		'question_type_names'   => wp_list_pluck( $page_data['question_types'], 'name', 'slug' ),
+		'board_i18n'            => array(
+			'copyId'      => __( 'Copy question ID', 'quiz-master-next' ),
+			'copied'      => __( 'Copied', 'quiz-master-next' ),
+			'delOne'      => __( 'Delete this question?', 'quiz-master-next' ),
+			'delSelOne'   => __( 'Delete the selected question?', 'quiz-master-next' ),
+			/* translators: %d: number of selected questions */
+			'delSelected' => __( 'Delete %d selected questions?', 'quiz-master-next' ),
+			/* translators: %d: number of questions shown */
+			'delAll'      => __( 'Delete all %d questions shown?', 'quiz-master-next' ),
+		),
 	);
 
 	wp_localize_script( 'qsm_admin_js', 'qsmQuestionSettings', $qsm_question_settings );
@@ -340,28 +475,20 @@ function qsm_questions_bank_question_editor() {
 		return;
 	}
 
-	global $wpdb, $mlwQuizMasterNext;
-	$quiz_id         = isset( $_GET['quiz_id'] ) ? intval( $_GET['quiz_id'] ) : 0;
-	$user_id         = get_current_user_id();
-	$form_type       = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'form_type' );
-	$quiz_system     = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'system' );
-
-	// Load Question Types.
-	$question_types             = $mlwQuizMasterNext->pluginHelper->get_question_type_options();
-	$question_types_categorized = $mlwQuizMasterNext->pluginHelper->categorize_question_types();
-	$sample_csv_url       = trailingslashit( QSM_PLUGIN_URL ) . 'assets/import-questions-sample.csv';
+	$sample_csv_url = trailingslashit( QSM_PLUGIN_URL ) . 'assets/import-questions-sample.csv';
 
 	?>
 	<!-- Popup for bulk upload -->
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup" id="qsm-bulk-upload-modal" aria-hidden="true">
+	<?php // Kit look on the same popup: ids and the handlers in qsm-question-bank.js are unchanged. ?>
+	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-qbp-upload" id="qsm-bulk-upload-modal" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="qsm-bulk-upload-modal-title">
-				<header class="qsm-popup__header">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-bulk-upload-modal-title">
+				<header class="qsm-popup__header qsm-ui-text">
 					<h2 class="qsm-popup__title" id="qsm-bulk-upload-modal-title"><?php esc_html_e( 'Bulk upload questions', 'quiz-master-next' ); ?></h2>
-					<a class="qsm-popup__close" aria-label="<?php esc_attr_e( 'Close modal', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 				</header>
-				<main class="qsm-popup__content" id="qsm-bulk-upload-modal-content">
-					<p>
+				<main class="qsm-popup__content qsm-ui-text" id="qsm-bulk-upload-modal-content">
+					<p class="qsm-ui-qbp-upload-intro">
 						<?php esc_html_e( 'Upload a CSV file that matches the Question Bank schema. Each question row should be followed by its answer rows.', 'quiz-master-next' ); ?>
 						<?php if ( $sample_csv_url ) : ?>
 							<a href="<?php echo esc_url( $sample_csv_url ); ?>" download="import-questions-sample.csv" rel="noopener noreferrer"><?php esc_html_e( 'Download sample CSV', 'quiz-master-next' ); ?></a>
@@ -369,561 +496,90 @@ function qsm_questions_bank_question_editor() {
 					</p>
 					<form id="qsm-bulk-upload-form" class="qsm-bulk-upload-form" method="post" enctype="multipart/form-data">
 						<?php wp_nonce_field( 'qsm_bulk_upload_questions', 'qsm_bulk_upload_nonce' ); ?>
-						<div class="qsm-bulk-upload-dropzone" id="qsm-bulk-upload-dropzone">
+						<div class="qsm-bulk-upload-dropzone qsm-ui-qbp-dropzone" id="qsm-bulk-upload-dropzone">
 							<input type="file" id="qsm-bulk-upload-file" name="bulk_csv" accept=".csv,text/csv" />
 							<div class="qsm-dropzone-content">
-								<span class="dashicons dashicons-media-spreadsheet"></span>
+								<?php echo QSM_Admin_UI::icon( 'upload', 'qsm-ui-qbp-dropzone-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 								<p>
 									<strong><?php esc_html_e( 'Drag & drop your CSV here', 'quiz-master-next' ); ?></strong>
 									<br />
-									<?php esc_html_e( 'or', 'quiz-master-next' ); ?> <button type="button" class="button-link qsm-bulk-upload-browse"><?php esc_html_e( 'select file', 'quiz-master-next' ); ?></button>
+									<?php esc_html_e( 'or', 'quiz-master-next' ); ?> <button type="button" class="button-link qsm-bulk-upload-browse qsm-ui-qbp-browse"><?php esc_html_e( 'select file', 'quiz-master-next' ); ?></button>
 								</p>
 								<p class="qsm-dropzone-file" id="qsm-bulk-upload-file-label"></p>
 							</div>
 						</div>
-						<div class="qsm-bulk-upload-actions">
-							<button type="submit" class="button button-primary" id="qsm-bulk-upload-submit">
-								<?php esc_html_e( 'Upload CSV', 'quiz-master-next' ); ?>
-							</button>
-							<button type="button" class="button" id="qsm-bulk-upload-cancel" data-micromodal-close>
+						<div class="qsm-bulk-upload-actions qsm-ui-qbp-upload-actions">
+							<button type="button" class="qsm-ui-btn qsm-ui-foot-left" id="qsm-bulk-upload-cancel" data-micromodal-close>
 								<?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?>
+							</button>
+							<button type="submit" class="qsm-ui-btn qsm-ui-btn-primary" id="qsm-bulk-upload-submit">
+								<?php echo QSM_Admin_UI::icon( 'upload', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+								<?php esc_html_e( 'Upload CSV', 'quiz-master-next' ); ?>
 							</button>
 						</div>
 						<div class="qsm-bulk-upload-status" id="qsm-bulk-upload-status" role="status" aria-live="polite"></div>
 						<div class="qsm-bulk-upload-summary" id="qsm-bulk-upload-summary"></div>
 					</form>
 				</main>
-			</div>
+			</dialog>
 		</div>
 	</div>
-	<!-- Popup for editing question -->
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-question-bank-editor" id="modal-1" aria-hidden="true">
-		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
-				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-1-title"></h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
-				</header>
-				<main class="qsm-popup__content questionElements" id="modal-1-content">
-					<input type="hidden" name="edit_question_id" id="edit_question_id" value="">
-					<input type="hidden" name="edit_quiz_id" id="edit_quiz_id" value="">
-					<div id="poststuff">
-						<div id="post-body" class="metabox-holder columns-2">
-							<div id="post-body-content" style="position: relative;">
-								<div class="qsm-linked-list-div-block">
-									<p><?php esc_attr_e( 'This question is linked with other quizzes ', 'quiz-master-next' ); ?> <span class="qsm-linked-list-view-button"><?php esc_attr_e( 'View', 'quiz-master-next' ); ?></span></p>
-									<div class="qsm-linked-list-container">
-										<div class="qsm-linked-list-inside"></div>
-									</div>
-								</div>
-								<div class="qsm-row">
-									<textarea id="question_title" rows="1" class="question-title" name="question-title" placeholder="<?php esc_attr_e( 'Type your question here', 'quiz-master-next' ); ?>"></textarea>
-								</div>
-								<a href="javascript:void(0)" class="qsm-show-question-desc-box">+ <?php esc_html_e( 'Edit description', 'quiz-master-next' ); ?></a>
-								<div class="qsm-row qsm-editor-wrap" style="display: none;">
-									<a href="javascript:void(0)" class="qsm-hide-question-desc-box">- <?php esc_html_e( 'Hide description', 'quiz-master-next' ); ?></a>
-									<textarea placeholder="<?php esc_attr_e( 'Add your description here', 'quiz-master-next' ); ?>" id="question-text"></textarea>
-								</div>
-								<div class="qsm-row" style="margin-bottom: 0;">
-									<?php
-									$description_arr = $mlwQuizMasterNext->pluginHelper->description_array();
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['description'] ) && null !== $type['options']['description'] ) {
-											$description = array(
-												'question_type_id'   => $type['slug'],
-												'description'        => $type['options']['description'],
-											);
-											array_push( $description_arr, $description );
-										}
-									}
-									// disabling polar for form type quiz and system correct/incorrect
-									if ( 0 === intval( $form_type ) && 0 === intval( $quiz_system ) ) {
-										$polar_class       = $polar_question_use   = '';
-										$description_arr[] = array(
-											'question_type_id' => '13',
-											'description' => __( 'Use points based grading system for Polar questions.', 'quiz-master-next' ),
-										);
-									} else {
-										$polar_class        = 'qsm_show_question_type_13';
-										$polar_question_use = ',13';
-									}
+	<?php qsm_render_question_editor_popup( array( 'bank' => true ) ); ?>
 
-									$show_answer_option = '';
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['show_answer_option'] ) && $type['options']['show_answer_option'] ) {
-											$show_answer_option .= ' qsm_show_question_type_' . $type['slug'];
-										}
-									}
-
-									$description_arr = apply_filters( 'qsm_question_type_description', $description_arr );
-									if ( $description_arr ) {
-										foreach ( $description_arr as $value ) {
-											$question_type_id = $value['question_type_id'];
-											?>
-											<p id="question_type_<?php echo esc_attr( $question_type_id ); ?>_description" class="question-type-description"><?php echo esc_attr( $value['description'] ); ?></p>
-											<?php
-										}
-									}
-									?>
-								</div>
-								<div id="qsm_optoins_wrapper" class="qsm-row qsm_hide_for_other qsm_show_question_type_0 qsm_show_question_type_1 qsm_show_question_type_2 qsm_show_question_type_3 qsm_show_question_type_4 qsm_show_question_type_5 qsm_show_question_type_7 qsm_show_question_type_10 qsm_show_question_type_12 qsm_show_question_type_14 <?php echo apply_filters( 'qsm_polar_class', esc_attr( $polar_class . $show_answer_option ) ); ?>">
-									<div class="correct-header"><?php esc_html_e( 'Correct', 'quiz-master-next' ); ?></div>
-									<div class="answers" id="answers">
-
-									</div>
-									<div class="qsm-wrap-add-new-answer">
-										<div class="new-answer-button">
-											<a href="javascript:void(0)" class="button-secondary" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add Answer!', 'quiz-master-next' ); ?></a>
-										</div>
-										<?php do_action( 'qsm_question_editor_button_section_after' ); ?>
-									</div>
-									<?php do_action( 'qsm_after_options' ); ?>
-								</div>
-								<div class="qsm-question-misc-options advanced-content">
-									<?php
-									$show_correct_answer_info     = '';
-									$show_autofill                = '';
-									$show_case_sensitive          = '';
-									$show_limit_text              = '';
-									$show_limit_multiple_response = '';
-									$show_file_upload_type        = '';
-									$show_file_upload_limit       = '';
-									$placeholder_text             = '';
-									foreach ( $question_types as $type ) {
-										if ( isset( $type['options']['show_correct_answer_info'] ) && $type['options']['show_correct_answer_info'] ) {
-											$show_correct_answer_info .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_autofill'] ) && $type['options']['show_autofill'] ) {
-											$show_autofill .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_case_sensitive'] ) && $type['options']['show_case_sensitive'] ) {
-											$show_case_sensitive .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_limit_text'] ) && $type['options']['show_limit_text'] ) {
-											$show_limit_text .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_limit_multiple_response'] ) && $type['options']['show_limit_multiple_response'] ) {
-											$show_limit_multiple_response .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_file_upload_type'] ) && $type['options']['show_file_upload_type'] ) {
-											$show_file_upload_type .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['show_file_upload_limit'] ) && $type['options']['show_file_upload_limit'] ) {
-											$show_file_upload_limit .= ',' . $type['slug'];
-										}
-										if ( isset( $type['options']['placeholder_text'] ) && $type['options']['placeholder_text'] ) {
-											$placeholder_text .= ',' . $type['slug'];
-										}
-									}
-									$advanced_question_option = array(
-										'correct_answer_info' => array(
-											'heading'  => __( 'Correct Answer Info', 'quiz-master-next' ),
-											'type'     => 'textarea',
-											'default'  => '',
-											'priority' => '2',
-											'show'     => '0,1,2,3,4,5,7,10,12,14' . $polar_question_use . $show_correct_answer_info,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
-										),
-										'image_size'       => array(
-											'heading'  => __( 'Set custom image size', 'quiz-master-next' ),
-											'type'     => 'multi_text',
-											'priority' => '2',
-											'options'  => array(
-												'width'  => __( 'Width ', 'quiz-master-next' ),
-												'height' => __( 'Height', 'quiz-master-next' ),
-											),
-											'default'  => '',
-											'show'     => '',
-											'documentation_link' => 'https://quizandsurveymaster.com/docs/creating-quizzes-and-surveys/adding-and-editing-questions/#7-set-custom-image-size',
-										),
-										'comments'         => array(
-											'heading'  => __( 'Comment Box', 'quiz-master-next' ),
-											'label'    => __( 'Field Type', 'quiz-master-next' ),
-											'type'     => 'select',
-											'priority' => '3',
-											'options'  => array(
-												'0' => __( 'Small Text Field', 'quiz-master-next' ),
-												'2' => __( 'Large Text Field', 'quiz-master-next' ),
-												'1' => __( 'None', 'quiz-master-next' ),
-											),
-											'default'  => '1',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
-										),
-										'hint'             => array(
-											'heading'  => __( 'Hint', 'quiz-master-next' ),
-											'label'    => __( 'Hint Text', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '4',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
-										),
-										'answer_limit'     => array(
-											'heading'  => __( 'Answer Limit', 'quiz-master-next' ),
-											'label'    => __( 'Answer Limit', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '1',
-											'show'     => '0,1,2,4,10',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
-										),
-										'autofill'         => array(
-											'heading'  => __( 'Autofill', 'quiz-master-next' ),
-											'label'    => __( 'Hide Autofill?', 'quiz-master-next' ),
-											'type'     => 'single_checkbox',
-											'priority' => '6',
-											'options'  => array(
-												'1' => __( 'Yes', 'quiz-master-next' ),
-											),
-											'default'  => '0',
-											'show'     => '3, 14' . $show_autofill,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
-										),
-										'case_sensitive'   => array(
-											'heading'  => __( 'Case Sensitivity', 'quiz-master-next' ),
-											'label'    => __( 'Require correct input of uppercase and lowercase letters', 'quiz-master-next' ),
-											'type'     => 'single_checkbox',
-											'priority' => '1',
-											'options'  => array(
-												'1' => __( 'Yes', 'quiz-master-next' ),
-											),
-											'default'  => '0',
-											'show'     => '3, 5, 14' . $show_case_sensitive,
-										),
-										'limit_text'       => array(
-											'heading'  => __( 'Limit Text', 'quiz-master-next' ),
-											'label'    => __( 'Maximum number of characters allowed', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '7',
-											'default'  => '',
-											'show'     => '3, 5, 7, 14' . $show_limit_text,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
-										),
-										'min_text_length'  => array(
-											'heading'  => __( 'Minimum Characters', 'quiz-master-next' ),
-											'label'    => __( 'Minimum number of characters required', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '11',
-											'default'  => '',
-											'show'     => '3, 5, 7, 14',
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
-										),
-										'limit_multiple_response' => array(
-											'heading'  => __( 'Limit Multiple choice', 'quiz-master-next' ),
-											'label'    => __( 'Maximum number of choice selection allowed', 'quiz-master-next' ),
-											'type'     => 'text',
-											'priority' => '8',
-											'default'  => '',
-											'show'     => '4,10' . $show_limit_multiple_response,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
-										),
-										'file_upload_limit' => array(
-											'heading'  => __( 'File upload limit ( in MB )', 'quiz-master-next' ),
-											'type'     => 'number',
-											'priority' => '9',
-											'default'  => '4',
-											'show'     => '11' . $show_file_upload_limit,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
-										),
-										'file_upload_type' => array(
-											'heading'  => __( 'Allow File type', 'quiz-master-next' ),
-											'type'     => 'multi_checkbox',
-											'priority' => '10',
-											'options'  => array(
-												'text/plain' => __( 'Text File', 'quiz-master-next' ),
-												'image' => __( 'Image', 'quiz-master-next' ),
-												'application/pdf' => __( 'PDF File', 'quiz-master-next' ),
-												'doc'   => __( 'Doc File', 'quiz-master-next' ),
-												'excel' => __( 'Excel File', 'quiz-master-next' ),
-												'video/mp4' => __( 'Video', 'quiz-master-next' ),
-											),
-											'default'  => 'image,application/pdf',
-											'show'     => '11' . $show_file_upload_type,
-											'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
-										),
-										'placeholder_text' => array(
-											'heading'  => __( 'Placeholder Text', 'quiz-master-next' ),
-											'type'     => 'text',
-											'default'  => '',
-											'priority' => '1',
-											'show'     => '3, 5, 7' . $placeholder_text,
-										),
-									);
-									$advanced_question_option = apply_filters( 'qsm_question_advanced_option', $advanced_question_option );
-									$keys                     = array_column( $advanced_question_option, 'priority' );
-									array_multisort( $keys, SORT_ASC, $advanced_question_option );
-									foreach ( $advanced_question_option as $qo_key => $single_option ) {
-										qsm_generate_question_option( $qo_key, $single_option );
-									}
-
-									do_action( 'qsm_question_form_fields', $quiz_id );
-									?>
-								</div>
-							</div>
-							<div id="postbox-container-1" class="postbox-container">
-								<div id="side-sortables" class="meta-box-sortables ui-sortable" style="">
-									<div id="submitdiv" class="postbox ">
-									<h2 class="hndle ui-sortable-handle">
-										<span id="qsm-question-status-text"><?php esc_html_e( 'Draft', 'quiz-master-next' ); ?></span>
-										<span id="qsm-question-id"></span>
-									</h2>
-										<div class="inside">
-											<div class="submitbox" id="submitpost">
-												<div id="minor-publishing">
-													<div class="qsm-row">
-														<label>
-															<?php esc_html_e( 'Question Type', 'quiz-master-next' ); ?>
-															<?php
-															echo '<a class="qsm-question-doc" href="' . esc_url( qsm_get_plugin_link( 'docs/about-quiz-survey-master/question-types/', 'quiz_editor', 'question_type', 'quizsurvey-question-type_doc' ) ) . '" target="_blank" title="' . esc_html__( 'View Documentation', 'quiz-master-next' ) . '">';
-															echo '<span class="dashicons dashicons-editor-help"></span>';
-															echo '</a>';
-															?>
-														</label>
-														<select name="question_type" id="question_type">
-															<?php
-															foreach ( $question_types_categorized as $category_name => $category_items ) {
-																?>
-																	<optgroup label="<?php echo esc_attr( $category_name ); ?>">
-																	<?php
-																	foreach ( $category_items as $type ) {
-																		if ( isset( $type['disabled'] ) && true === $type['disabled'] ) {
-																			echo '<option disabled value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
-																		} else {
-																			echo '<option value="' . esc_attr( $type['slug'] ) . '">' . esc_html( $type['name'] ) . '</option>';
-																		}
-																	}
-																	?>
-																	</optgroup>
-																<?php
-															}
-															?>
-														</select>
-														<p class="hidden" id="question_type_info"></p>
-													</div>
-													<?php
-													$show_change_answer_editor = '';
-													foreach ( $question_types as $type ) {
-														if ( isset( $type['options']['show_change_answer_editor'] ) && $type['options']['show_change_answer_editor'] ) {
-															$show_change_answer_editor .= ',' . $type['slug'];
-														}
-													}
-													$show_match_answer = '';
-													foreach ( $question_types as $type ) {
-														if ( isset( $type['options']['show_match_answer'] ) && $type['options']['show_match_answer'] ) {
-															$show_match_answer .= ',' . $type['slug'];
-														}
-													}
-													$simple_question_option = array(
-														'change-answer-editor'   => array(
-															'label'              => __( 'Answers Type', 'quiz-master-next' ),
-															'type'               => 'select',
-															'priority'           => '1',
-															'options'            => array(
-																'text'   => __( 'Text Answers', 'quiz-master-next' ),
-																'rich'   => __( 'Rich Answers', 'quiz-master-next' ),
-																'image'  => __( 'Image Answers', 'quiz-master-next' ),
-															),
-															'default'            => 'text',
-															'show'               => '0,1,4,10,13' . $show_change_answer_editor,
-															// 'tooltip' => __('You can use text and rich answer for question answers.', 'quiz-master-next'),.
-															'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
-														),
-														'match-answer'           => array(
-															'label'      => __( 'Match Answer', 'quiz-master-next' ),
-															'type'       => 'select',
-															'priority'   => '3',
-															'options'    => array(
-																'random'     => __( 'Randomly', 'quiz-master-next' ),
-																'sequence'   => __( 'Sequentially', 'quiz-master-next' ),
-															),
-															'default'    => 'random',
-															'show'       => '14' . $show_match_answer,
-														),
-														'required'               => array(
-															'label'      => __( 'Required?', 'quiz-master-next' ),
-															'type'       => 'single_checkbox',
-															'priority'   => '3',
-															'options'    => array(
-																'0' => __( 'Yes', 'quiz-master-next' ),
-															),
-															'default'    => '0',
-														),
-													);
-													$simple_question_option = apply_filters( 'qsm_question_format_option', $simple_question_option );
-													$keys                   = array_column( $simple_question_option, 'priority' );
-													array_multisort( $keys, SORT_ASC, $simple_question_option );
-													foreach ( $simple_question_option as $qo_key => $single_option ) {
-														qsm_display_question_option( $qo_key, $single_option );
-													}
-													?>
-													<div class="clear clearfix"></div>
-													<div id="qsm-question-publishing-action">
-														<div id="delete-action" style="float: none;">
-															<a class="submitdelete deletion" data-micromodal-close aria-label="Close this">Cancel</a>
-														</div>
-														<div id="publishing-action">
-															<span class="spinner" id="save-edit-question-spinner" style="float: none;"></span>
-															<button id="save-popup-button" class="button button-primary">Save Question</button>
-														</div>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-									<div id="categorydiv" class="postbox">
-										<h2 class="hndle ui-sortable-handle">
-											<span><?php esc_html_e( 'Select Category', 'quiz-master-next' ); ?></span>
-											<a class="qsm-question-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="View Documentation"><span class="dashicons dashicons-editor-help"></span></a>
-										</h2>
-										<div class="inside">
-											<?php
-											$enabled_multiple_category = get_option( 'qsm_multiple_category_enabled' );
-											if ( $enabled_multiple_category && 'cancelled' !== $enabled_multiple_category ) {
-												$category_question_option = array(
-													'categories' => array(
-														'label'      => '',
-														'type'       => 'multi_category',
-														'priority'   => '5',
-														'default'    => '',
-													),
-												);
-											} else {
-												$category_question_option = array(
-													'categories' => array(
-														'label'              => '',
-														'type'               => 'category',
-														'priority'           => '5',
-														'default'            => '',
-														'documentation_link' => qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys/adding-and-editing-questions/', 'quiz_editor', 'category', 'quizsurvey-category_doc' ),
-													),
-												);
-											}
-											$category_question_option = apply_filters( 'qsm_question_category_option', $category_question_option );
-											$keys                     = array_column( $category_question_option, 'priority' );
-											array_multisort( $keys, SORT_ASC, $category_question_option );
-											foreach ( $category_question_option as $qo_key => $single_cat_option ) {
-												qsm_display_question_option( $qo_key, $single_cat_option );
-											}
-											?>
-										</div>
-									</div>
-									<div id="featureImagediv" class="postbox">
-										<h2 class="hndle ui-sortable-handle">
-											<span><?php esc_html_e( 'Featured image', 'quiz-master-next' ); ?></span>
-										</h2>
-										<div class="inside">
-											<?php
-											echo '<a href="javascript:void(0)" class="qsm-feature-image-upl">' . esc_html__( 'Upload Image', 'quiz-master-next' ) . '</a>
-                                            <a href="javascript:void(0)" class="qsm-feature-image-rmv" style="display:none">' . esc_html__( 'Remove Image', 'quiz-master-next' ) . '</a>'
-											. '<input type="hidden" name="qsm-feature-image-id" class="qsm-feature-image-id" value="">'
-											. '<input type="hidden" name="qsm-feature-image-src" class="qsm-feature-image-src" value="">';
-											?>
-										</div>
-									</div>
-									<?php do_action( 'qsm_question_form_fields_side', $quiz_id ); ?>
-								</div>
-							</div>
-						</div>
-					</div>
-				</main>
-			</div>
-		</div>
-	</div>
-
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup" id="modal-7" aria-hidden="false">
+	<?php
+	// Delete confirm (O-02) on the same micromodal popup. #delete-question-button keeps its id, class and handler.
+	// "Remove from bank" replaces Unlink, which only removed the row here: there is no quiz on this page to unlink from.
+	?>
+	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-7" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-7-title">
-				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-7-title"><?php esc_html_e( 'Delete Options', 'quiz-master-next' ); ?></h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close=""></a>
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-7-title" aria-describedby="modal-7-content">
+				<header class="qsm-popup__header qsm-ui-text">
+					<div class="qsm-ui-confirm-head">
+						<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+						<h2 class="qsm-popup__title" id="modal-7-title"><?php esc_html_e( 'Delete this question?', 'quiz-master-next' ); ?></h2>
+					</div>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close=""></a>
 				</header>
-				<main class="qsm-popup__content" id="modal-7-content">
+				<main class="qsm-popup__content qsm-ui-text" id="modal-7-content">
 					<form action='' method='post' id="delete-question-form">
-						<table class="modal-7-table qsm-popup-table">
-							<tr class="qsm-popup-table-row">
-								<td>
-									<h3><?php esc_html_e( 'Unlink', 'quiz-master-next' ); ?></h3>
-									<?php esc_html_e( 'Remove this question from the quiz only.', 'quiz-master-next' ); ?></td>
-								<td><button id="unlink-question-button" class="qsm-popup__btn qsm-popup__btn-primary qsm-unlink-question-button-btn"><span class="dashicons dashicons-editor-unlink"></span><?php esc_html_e( 'Unlink', 'quiz-master-next' ); ?></button></td>
-							<tr>
-							<tr class="qsm-popup-table-row">
-								<td>
-									<h3><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></h3>
-									<?php esc_html_e( 'Permanently remove this question from all quizzes and the database. This cannot be undone.', 'quiz-master-next' ); ?></td>
-								<td><button id="delete-question-button" class="qsm-popup__btn qsm-popup__btn-primary qsm-delete-question-button-btn"><span class="dashicons dashicons-trash"></span><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button></td>
-							<tr>
-						</table>
+						<ul class="qsm-ui-confirm-options">
+							<li><strong><?php esc_html_e( 'Remove from bank', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Hide it from the question bank. Quizzes that use it keep it.', 'quiz-master-next' ); ?></li>
+							<li><strong><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Permanently remove the question from all quizzes and the database. This cannot be undone.', 'quiz-master-next' ); ?></li>
+						</ul>
 					</form>
 				</main>
-			</div>
+				<footer class="qsm-popup__footer">
+					<button type="button" class="qsm-ui-btn qsm-ui-confirm-cancel qsm-ui-foot-left" data-micromodal-close=""><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+					<button type="button" class="qsm-ui-btn qsm-ui-qbp-remove-bank"><?php esc_html_e( 'Remove from bank', 'quiz-master-next' ); ?></button>
+					<button type="button" id="delete-question-button" class="qsm-ui-btn qsm-ui-btn-danger qsm-delete-question-button-btn"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button>
+				</footer>
+			</dialog>
 		</div>
 	</div>
 
-	<div class="qsm-popup qsm-popup-slide" id="modal-8" aria-hidden="false">
+	<?php // Validation alert (Fill In The Blank). qsm-admin.js writes the message into .modal-8-table. ?>
+	<div class="qsm-popup qsm-popup-slide qsm-ui-popup" id="modal-8" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-8-title">
-				<header class="qsm-popup__header">
-					<h3 class="qsm-popup__title" id="modal-8-title"><?php esc_html_e( 'Alert', 'quiz-master-next' ); ?>
-					</h3>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close=""></a>
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-8-title">
+				<header class="qsm-popup__header qsm-ui-text">
+					<div class="qsm-ui-confirm-head">
+						<div class="qsm-ui-modal-icon is-warning"><?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+						<h2 class="qsm-popup__title" id="modal-8-title"><?php esc_html_e( 'Alert', 'quiz-master-next' ); ?></h2>
+					</div>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close=""></a>
 				</header>
-				<hr />
-				<main class="qsm-popup__content" id="modal-8-content">
+				<main class="qsm-popup__content qsm-ui-text" id="modal-8-content">
 					<div class="modal-8-table">
 					</div>
 				</main>
-				<hr />
 				<footer class="qsm-popup__footer">
-					<button id="cancel-button" class="qsm-popup__btn" data-micromodal-close=""
-						aria-label="Close this dialog window"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+					<button type="button" id="cancel-button" class="qsm-ui-btn" data-micromodal-close=""><?php esc_html_e( 'OK', 'quiz-master-next' ); ?></button>
 				</footer>
-			</div>
+			</dialog>
 		</div>
 	</div>
 
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup" id="modal-9" aria-hidden="false">
-		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-			<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-9-title">
-				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-9-title"><?php esc_html_e( 'Add New Category', 'quiz-master-next' ); ?></h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close=""></a>
-				</header>
-				<main class="qsm-popup__content" id="modal-9-content">
-					<table class="modal-9-table">
-						<tr>
-							<td><?php esc_html_e( 'Category Name', 'quiz-master-next' ); ?>
-							</td>
-							<td><input type="text" id="new-category-name" /></td>
-						</tr>
-						<tr>
-							<td><?php esc_html_e( 'Parent Category', 'quiz-master-next' ); ?></td>
-							<td>
-								<?php
-								wp_dropdown_categories(
-									array(
-										'taxonomy'         => 'qsm_category',
-										'descendants_and_self' => 0,
-										'selected_cats'    => true,
-										'echo'             => true,
-										'id'               => 'qsm-parent-category',
-										'hide_empty'       => false,
-										'hirerichal'       => 1,
-										'show_option_none' => 'None',
-										'option_none_value' => -1,
-										'orderby'          => 'name',
-									)
-								);
-								?>
-							</td>
-						<tr>
-					</table>
-					<div class="info"></div>
-				</main>
-				<footer class="qsm-popup__footer">
-					<button id="save-multi-category-button" class="qsm-popup__btn qsm-popup__btn-primary"></span><?php esc_html_e( 'Save', 'quiz-master-next' ); ?></button>
-				</footer>
-			</div>
-		</div>
-	</div>
+	<?php qsm_render_new_category_popup(); ?>
 	<?php
 }
 

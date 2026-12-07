@@ -140,6 +140,20 @@ class QSM_Admin_Assets {
 		if ( ! wp_script_is( 'qsm_admin_notices_js', 'registered' ) ) {
 			wp_register_script( 'qsm_admin_notices_js', QSM_PLUGIN_JS_URL . '/qsm-admin-notices.js', array( 'jquery' ), $version, true );
 		}
+		self::register_admin_ui( $version );
+		// QSMQuestion: the Questions tab and the Question Bank page. Printed right after qsm_admin_js, see keep_questions_script_order().
+		if ( ! wp_script_is( 'qsm_admin_questions_js', 'registered' ) ) {
+			wp_register_script( 'qsm_admin_questions_js', QSM_PLUGIN_JS_URL . '/qsm-admin-questions.js', array( 'qsm_admin_js' ), $version, true );
+		}
+	}
+
+	/**
+	 * Registers the New UI kit and its page stylesheets.
+	 *
+	 * @param string $version Plugin version (cache buster).
+	 * @return void
+	 */
+	private static function register_admin_ui( $version ) {
 		// New UI kit. Separate handles from the Legacy bundle; QSM_Admin_UI::enqueue() loads them.
 		if ( ! wp_style_is( 'qsm_admin_ui_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui.css', array(), $version );
@@ -154,6 +168,14 @@ class QSM_Admin_Assets {
 		// Plugin admin pages (Global Settings, Tools, Stats, Failed Submissions, Failed DB Queries, About, Extensions, Free Add-ons).
 		if ( ! wp_style_is( 'qsm_admin_ui_admin_pages_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_admin_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-admin-pages.css', array( 'qsm_admin_ui_css' ), $version );
+		}
+		// The Results list (tab bar from the quiz frame file).
+		if ( ! wp_style_is( 'qsm_admin_ui_results_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_results_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-results.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		}
+		// The Question Bank page: the kit question rows and bar from the Questions tab file, plus the page's toolbar and chips.
+		if ( ! wp_style_is( 'qsm_admin_ui_question_bank_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_question_bank_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-question-bank.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_questions_css' ), $version );
 		}
 		// The quiz Contact tab (field builder and its options).
 		if ( ! wp_style_is( 'qsm_admin_ui_contact_css', 'registered' ) ) {
@@ -172,10 +194,6 @@ class QSM_Admin_Assets {
 		// answers and add-on fields use its markup); see the 'questions' case in qsm_admin_scripts_style().
 		if ( ! wp_style_is( 'qsm_admin_ui_questions_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_questions_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-questions.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
-		}
-		// QSMQuestion: the Questions tab and the Question Bank page. Printed right after qsm_admin_js, see keep_questions_script_order().
-		if ( ! wp_script_is( 'qsm_admin_questions_js', 'registered' ) ) {
-			wp_register_script( 'qsm_admin_questions_js', QSM_PLUGIN_JS_URL . '/qsm-admin-questions.js', array( 'qsm_admin_js' ), $version, true );
 		}
 	}
 
