@@ -162,6 +162,9 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_text_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_text_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-text.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
 		}
+		if ( ! wp_style_is( 'qsm_admin_ui_options_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_options_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-options.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		}
 		// The quiz Questions tab still loads the legacy qsm-admin-question.css after this file (question editor fields,
 		// answers and add-on fields use its markup); see the 'questions' case in qsm_admin_scripts_style().
 		if ( ! wp_style_is( 'qsm_admin_ui_questions_css', 'registered' ) ) {

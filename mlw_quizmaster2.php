@@ -616,6 +616,9 @@ class MLWQuizMasterNext {
 					wp_enqueue_media();
 					break;
 				case 'options':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_options_css' );
+					}
 					wp_enqueue_style( 'qmn_jquery_redmond_theme', QSM_PLUGIN_CSS_URL . '/jquery-ui.css', array(), $this->version );
 					wp_enqueue_style( 'qsm_datetime_style', QSM_PLUGIN_CSS_URL . '/jquery.datetimepicker.css', array(), $this->version );
 					wp_enqueue_script( 'jquery' );

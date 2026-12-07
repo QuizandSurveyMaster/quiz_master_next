@@ -1,0 +1,90 @@
+/**
+ * QSM Admin UI kit: the quiz Options tab (sub-tabs L-03, setting rows L-06).
+ *
+ * Loads on the Options tab only, after qsm-admin-ui.css (handle qsm_admin_ui_options_css). Same rules as the
+ * kit: every selector targets a qsm-ui-* class. Core's own settings are kit rows (.qsm-ui-opt-row) whose
+ * controls keep the legacy markup, so these rules restyle that markup inside the row only; settings that
+ * add-ons registered or changed keep their legacy row and qsm-admin.css look.
+ */
+
+/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
+.qsm-ui.qsm-ui-options-tab { max-width: 1100px; margin-top: -10px; padding-bottom: 72px; }
+
+/* Sub-tabs (L-03): the legacy underline menu becomes the kit pill tabs. */
+.qsm-ui .qsm-sub-tab-menu.qsm-ui-opt-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
+.qsm-ui .subsubsub.qsm-ui-opt-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: 13px; }
+.qsm-ui .qsm-ui-opt-subtabs .qsm-ui-opt-subtab { margin: 0; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab { padding: 7px 13px; border: 0; border-radius: 999px; color: #5c6880; font-size: 13px; line-height: 1.4; text-decoration: none; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:hover { background: #eef1f6; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab.current { border: 0; background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+
+/* Sub-tab intro and the card around the settings table. */
+.qsm-ui .qsm-tab-description.qsm-ui-opt-intro { margin: 0 0 16px; }
+.qsm-ui .qsm-ui-opt-intro .qsm-ui-opt-intro-title { margin: 0 0 3px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-opt-intro .qsm-ui-opt-intro-text { margin: 0; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-opt-legacy-note { margin: -6px 0 14px; color: var(--qsm-amber); font-size: 13px; }
+.qsm-ui .qsm-ui-card.qsm-ui-opt-card { margin: 0; padding: 6px 14px; }
+.qsm-ui .form-table.qsm-ui-opt-table { margin: 0; }
+
+/* Setting rows (L-06): label column + the legacy control. WordPress pads each table cell 15px 10px. */
+.qsm-ui .qsm-ui-fields-tr .qsm-ui-opt-row { gap: 24px; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-opt-table tr ~ .qsm-ui-fields-tr .qsm-ui-opt-row { padding-top: 16px; border-top: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-opt-table tr ~ .qsm-ui-fields-tr .qsm-ui-opt-row.is-sub { padding-top: 0; border-top: 0; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-setting-label { color: var(--qsm-ink); line-height: 1.4; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-setting-label label { font-weight: 600; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-label-text { display: block; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-setting-label .qsm-ui-help a { color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control { min-width: 0; color: var(--qsm-ink-2); font-size: 14px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset { margin: 0; padding: 0; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset + fieldset { margin-top: 14px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control strong { color: var(--qsm-ink); }
+
+/* Core controls in the kit look: the markup, names and saved values are the legacy ones. */
+/* Choice labels (radio / checkbox inside a label): one per line. */
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset > label { display: block; width: auto; margin: 0 0 9px !important; line-height: 1.5; cursor: pointer; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset > label:last-child { margin-bottom: 0 !important; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset > br { display: none; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="checkbox"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="radio"] {
+	appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; width: 18px; height: 18px; min-width: 18px; margin: 0; margin-inline-end: 8px;
+	border: 1.5px solid #aeb8c8; background: #fff; box-shadow: none; cursor: pointer; transition: background-color .12s, border-color .12s;
+	/* Centre the box on the first text line whatever the font metrics: top of the line box plus half the leftover line height. */
+	font-size: inherit; vertical-align: top; margin-top: calc((1.5em - 18px) / 2);
+}
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="checkbox"] { border-radius: 5px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="radio"] { border-radius: 50%; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="checkbox"]::before, .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="radio"]::before { content: none; display: none; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="checkbox"]::after { content: ""; width: 10px; height: 6px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: 0; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input:checked { border-color: var(--qsm-blue); background: var(--qsm-blue); }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input:checked::after { opacity: 1; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 2px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input:disabled { background: #f2f4f8; border-color: #d5dbe6; cursor: not-allowed; }
+/* Text, number, email, url, date inputs and selects. */
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="text"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="email"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="url"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="number"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control select {
+	width: min(100%, 420px); min-width: 0; height: var(--qsm-control-h); margin: 0; padding: 0 12px;
+	border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-color: #fff; box-shadow: none;
+	color: var(--qsm-ink); font: 14px/1.4 var(--qsm-font); vertical-align: middle;
+}
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="number"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input.small-text { width: 110px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control select { width: auto; max-width: 100%; padding-inline-end: 32px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="number"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > input[type="text"], .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control label > select { margin: 0 6px; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="text"]:focus, .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="email"]:focus, .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="url"]:focus, .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control input[type="number"]:focus, .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control select:focus { border-color: #809aff; outline: 3px solid var(--qsm-blue-ring); box-shadow: none; }
+
+/* Save bar: qsm-admin.css keeps it fixed to the bottom of the screen; the kit restyles it. */
+.qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { flex-direction: row; justify-content: flex-end; gap: 12px; padding: 10px 24px; border-top-color: var(--qsm-line); background: rgba(255, 255, 255, .96); box-shadow: 0 -6px 18px rgba(28, 43, 75, .06); }
+.qsm-ui .qsm-ui-opt-savebar .qsm-ui-btn { margin: 0; }
+
+@media screen and (max-width: 782px) {
+	.qsm-ui .qsm-ui-card.qsm-ui-opt-card { padding: 4px 6px; }
+	.qsm-ui .qsm-ui-fields-tr .qsm-ui-opt-row { gap: 8px; }
+	.qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { padding: 10px 16px; }
+}
+
+/* RTL: core puts the admin menu on the right, so the fixed bar starts from the left edge. */
+.rtl .qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { left: 0 !important; right: 160px; }
+.rtl.folded .qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { right: 36px; }
+@media screen and (max-width: 960px) { .rtl.auto-fold .qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { right: 36px; } }
+@media screen and (max-width: 782px) { .rtl .qsm-ui .option-page-option-tab-footer.qsm-ui-opt-savebar { right: 0; } }
