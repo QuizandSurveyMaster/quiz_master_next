@@ -166,8 +166,12 @@ class QSM_Admin_Assets {
 			wp_register_style( 'qsm_admin_ui_quiz_frame_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-quiz-frame.css', array( 'qsm_admin_ui_css' ), $version );
 		}
 		// Plugin admin pages (Global Settings, Tools, Stats, Failed Submissions, Failed DB Queries, About, Extensions, Free Add-ons).
+		// Email / Result Page template library popups (Global Settings > Default Templates, quiz Emails tab).
+		if ( ! wp_style_is( 'qsm_admin_ui_templates_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_templates_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-templates.css', array( 'qsm_admin_ui_css' ), $version );
+		}
 		if ( ! wp_style_is( 'qsm_admin_ui_admin_pages_css', 'registered' ) ) {
-			wp_register_style( 'qsm_admin_ui_admin_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-admin-pages.css', array( 'qsm_admin_ui_css' ), $version );
+			wp_register_style( 'qsm_admin_ui_admin_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-admin-pages.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_templates_css' ), $version );
 		}
 		// The Results list (tab bar from the quiz frame file).
 		if ( ! wp_style_is( 'qsm_admin_ui_results_css', 'registered' ) ) {
@@ -176,6 +180,18 @@ class QSM_Admin_Assets {
 		// The Question Bank page: the kit question rows and bar from the Questions tab file, plus the page's toolbar and chips.
 		if ( ! wp_style_is( 'qsm_admin_ui_question_bank_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_question_bank_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-question-bank.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_questions_css' ), $version );
+		}
+		// The quiz Emails and Results Pages tabs share one layout (cards, conditions, editor, variables popup, confirm, save bar).
+		if ( ! wp_style_is( 'qsm_admin_ui_conditional_pages_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_conditional_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-conditional-pages.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css', 'qsm_admin_ui_templates_css' ), $version );
+		}
+		// The quiz Results Pages tab: results-only rules on top of the shared layout.
+		if ( ! wp_style_is( 'qsm_admin_ui_results_pages_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_results_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-results-pages.css', array( 'qsm_admin_ui_conditional_pages_css' ), $version );
+		}
+		// The quiz Emails tab: email-only rules on top of the shared layout.
+		if ( ! wp_style_is( 'qsm_admin_ui_emails_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_emails_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-emails.css', array( 'qsm_admin_ui_conditional_pages_css' ), $version );
 		}
 		// The quiz Questions tab still loads the legacy qsm-admin-question.css after this file (question editor fields,
 		// answers and add-on fields use its markup); see the 'questions' case in qsm_admin_scripts_style().
