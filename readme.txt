@@ -118,7 +118,7 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 
 == Changelog ==
 
-= 11.3.4 (December 4, 2026) =
+= 11.3.4 (December 7, 2026) =
 * Feature: Added a new filter to let add-ons access answer data for in-browser answer checks.
 * Bug: Fixed answer styling, answer locking, and Excel file upload issues in the new rendering system.
 * Bug: Fixed category conditions with special characters and selection persistence on the Emails and Results Pages tabs.
