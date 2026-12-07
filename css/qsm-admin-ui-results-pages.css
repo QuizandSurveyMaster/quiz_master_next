@@ -1,0 +1,28 @@
+/**
+ * QSM Admin UI kit: the quiz Results Pages tab, on top of the shared layout in qsm-admin-ui-conditional-pages.css
+ * (cards, conditions, editor, variables popup, confirm, save bar).
+ *
+ * Loads on the Results Pages tab only (handle qsm_admin_ui_results_pages_css). Same rules as the kit: every
+ * selector targets a qsm-ui-* class. Holds the results-only parts: the Show page / Redirect URL switch, the
+ * redirect field and the Webhooks upsell.
+ */
+
+/* "Then": Show following page / Redirect URL as a segmented control (the radios and their names are unchanged). */
+.qsm-ui .qsm-ui-cp-then .qsm-ui-segmented.qsm-ui-rs-view { display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0 0 16px; }
+.qsm-ui .qsm-ui-rs-view .qsm-ui-rs-view-option { margin: 0; cursor: pointer; }
+.qsm-ui .qsm-ui-rs-view .qsm-ui-rs-view-option span { white-space: nowrap; }
+
+/* "Then": redirect URL. qsm-admin.css sets its border, radius and width through .qsm_tab_content. */
+.qsm-ui-results-tab .qsm-ui-rs-redirect input[type="text"].results-page-redirect.qsm-ui-input { width: 100%; min-width: 0; max-width: 640px; margin: 0; border-color: var(--qsm-input); border-radius: var(--qsm-radius); }
+
+/* Webhooks upsell (QSM Webhooks not active): a dashed row with the locked field and an Upgrade button. */
+.qsm-ui .qsm-ui-cp-after .qsm-ui-rs-upsell { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 14px 16px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius-md); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-rs-upsell .qsm-ui-rs-upsell-field { flex: 1 1 auto; max-width: 360px; }
+.qsm-ui .qsm-ui-rs-upsell .qsm-ui-select { width: 100%; max-width: none; }
+.qsm-ui .qsm-ui-rs-upsell a.qsm-ui-rs-upsell-btn { flex: none; border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
+.qsm-ui .qsm-ui-rs-upsell a.qsm-ui-rs-upsell-btn:hover { background: #dfe7ff; }
+.qsm-ui .qsm-ui-rs-upsell a.qsm-ui-rs-upsell-btn:focus { box-shadow: none; }
+
+@media (max-width: 782px) {
+	.qsm-ui .qsm-ui-cp-after .qsm-ui-rs-upsell { flex-direction: column; align-items: stretch; }
+}

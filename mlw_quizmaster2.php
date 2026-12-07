@@ -666,6 +666,14 @@ class MLWQuizMasterNext {
 				case 'results-pages':
 				case 'emails':
 				case 'quiz-default-template':
+					// The quiz Emails and Results Pages tabs use the admin UI kit; Global Settings' default template tab keeps its own look.
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						if ( 'emails' === $current_tab ) {
+							wp_enqueue_style( 'qsm_admin_ui_emails_css' );
+						} elseif ( 'results-pages' === $current_tab ) {
+							wp_enqueue_style( 'qsm_admin_ui_results_pages_css' );
+						}
+					}
 					wp_enqueue_script( 'select2-js',  QSM_PLUGIN_JS_URL.'/jquery.select2.min.js', array( 'jquery' ), $this->version,true);
 					wp_enqueue_style( 'select2-css', QSM_PLUGIN_CSS_URL . '/jquery.select2.min.css', array(), $this->version );
 					wp_enqueue_editor();
@@ -762,6 +770,14 @@ class MLWQuizMasterNext {
 			'saving_emails'              => __('Saving emails...', 'quiz-master-next'),
 			'emails_saved'               => __('Emails were saved!', 'quiz-master-next'),
 			'emails_save_error'          => __('There was an error when saving the emails.', 'quiz-master-next'),
+			'email_delete_title'         => __('Delete this email?', 'quiz-master-next'),
+			'email_delete_message'       => __('The email and its conditions are removed. The change is saved when you click Save Emails.', 'quiz-master-next'),
+			'email_delete_button'        => __('Delete Email', 'quiz-master-next'),
+			'result_page_delete_title'   => __('Delete this results page?', 'quiz-master-next'),
+			'result_page_delete_message' => __('The results page and its conditions are removed. The change is saved when you click Save Results Pages.', 'quiz-master-next'),
+			'result_page_delete_button'  => __('Delete Results Page', 'quiz-master-next'),
+			'template_delete_title'      => __('Delete this template?', 'quiz-master-next'),
+			'template_delete_button'     => __('Delete Template', 'quiz-master-next'),
 			'saving_emails'              => __('Saving emails...', 'quiz-master-next'),
 			'saving_results_page'        => __('Saving results pages...', 'quiz-master-next'),
 			'results_page_saved'         => __('Results pages were saved!', 'quiz-master-next'),

@@ -1,4 +1,24 @@
 /**
+ * Kit confirm (O-02) for screens that print #qsm-ui-cp-confirm (the quiz Emails and Results Pages tabs).
+ * Fills the title, message and button, opens it, and runs onConfirm on the confirm button.
+ * Returns false when the popup isn't on the page, so callers fall back to the browser confirm().
+ */
+function qsmKitConfirm(args, onConfirm) {
+    let $popup = jQuery('#qsm-ui-cp-confirm');
+    if (!$popup.length || 'undefined' === typeof MicroModal) {
+        return false;
+    }
+    $popup.find('.qsm-popup__title').text(args.title || '');
+    $popup.find('.qsm-ui-cp-confirm-message').text(args.message || '');
+    $popup.find('.qsm-ui-cp-confirm-ok span').text(args.button || '');
+    $popup.find('.qsm-ui-cp-confirm-ok').off('click.qsmConfirm').on('click.qsmConfirm', function () {
+        MicroModal.close('qsm-ui-cp-confirm');
+        onConfirm();
+    });
+    MicroModal.show('qsm-ui-cp-confirm');
+    return true;
+}
+/**
  * Main admin file for functions to be used across many QSM admin pages.
  */
 
@@ -1332,10 +1352,24 @@ if (jQuery('body').hasClass('admin_page_mlw_quiz_options') || jQuery('body').has
 
             jQuery(document).on('click', 'a.qsm-result-page-template-remove-button, a.qsm-email-page-template-remove-button, a.qsm-global_email-page-template-remove-button, a.qsm-global_result-page-template-remove-button', async function (e) {
                 e.preventDefault();
-                if (!confirm(qsm_admin_messages.confirmDeleteTemplate)) {
-                    return;
-                }
                 const button = jQuery(this);
+                // Kit confirm where the page has one (quiz Emails tab), the browser confirm() elsewhere.
+                if (!button.data('qsmConfirmed')) {
+                    let asked = qsmKitConfirm({
+                        title: qsm_admin_messages.template_delete_title,
+                        message: qsm_admin_messages.confirmDeleteTemplate,
+                        button: qsm_admin_messages.template_delete_button
+                    }, function () {
+                        button.data('qsmConfirmed', true).trigger('click');
+                    });
+                    if (asked) {
+                        return;
+                    }
+                    if (!confirm(qsm_admin_messages.confirmDeleteTemplate)) {
+                        return;
+                    }
+                }
+                button.removeData('qsmConfirmed');
                 const templateId = button.data('id');
                 let type = button.data('type');
                 let nonce;
@@ -2571,6 +2605,11 @@ var QSMContact;
                         allowClear: true,
                         initSelection: function(e, cb) { }
                     });
+                    // Kit popover: the Replace dropdown in the kit Select2 look.
+                    if ($selectBox.hasClass('qsm-ui-tmpl-pop-select') && window.QSMAdminUI?.select2) {
+                        $selectBox.select2('destroy');
+                        QSMAdminUI.select2($selectBox, { placeholder: qsm_admin_messages.select_template, allowClear: true });
+                    }
                 },
                 newEmail: function () {
                     var conditions = [{
@@ -2608,6 +2647,24 @@ var QSMContact;
                         });
                     }
                 }
+            };
+            // Kit notifications on this tab: saving shows on the Save button, results as kit toasts, and a
+            // Save as Template result also inside the open popover, next to the field it is about.
+            const qsmEmailsLegacyAlert = QSMAdmin.displayAlert;
+            QSMAdmin.displayAlert = function (message, type = 'success') {
+                // qsm-admin-ui.js loads after this file, so check for the kit when the alert fires.
+                if (!(window.QSMAdminUI && QSMAdminUI.toast)) {
+                    return qsmEmailsLegacyAlert.apply(this, arguments);
+                }
+                let $save = $('.save-emails');
+                if ('info' === type && message === qsm_admin_messages.saving_emails) {
+                    QSMAdminUI.loading($save, true);
+                    return;
+                }
+                QSMAdminUI.loading($save, false);
+                let isError = 'error' === type || 'warning' === type;
+                QSMAdminUI.toast(message, isError ? { type: 'error' } : {});
+                $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', isError);
             };
             $(function () {
                 QSMAdminEmails.loadEmails();
@@ -2740,10 +2797,23 @@ var QSMContact;
                 });
                 $('#qsm_emails').on('click', '.qsm-delete-email-button', function (event) {
                     event.preventDefault();
-                    if (!confirm(qsm_admin_messages.confirmRemovePage)) {
-                        return;
+                    let $email = $(this).closest('.qsm-email');
+                    let asked = qsmKitConfirm({
+                        title: qsm_admin_messages.email_delete_title,
+                        message: qsm_admin_messages.email_delete_message,
+                        button: qsm_admin_messages.email_delete_button
+                    }, function () {
+                        $email.remove();
+                    });
+                    if (!asked && confirm(qsm_admin_messages.confirmRemovePage)) {
+                        $email.remove();
                     }
-                    $(this).closest('.qsm-email').remove();
+                });
+                // Kit card header (Emails tab): keep the "to ..." summary in step with the Send to field.
+                $('#qsm_emails').on('input', '.qsm-to-email', function () {
+                    let $to = $(this).closest('.qsm-email').find('.qsm-ui-em-to');
+                    let value = $.trim($(this).val());
+                    $to.text(value ? $to.data('prefix') + ' ' + value : '');
                 });
                 $('#qsm_emails').on('click', '.delete-condition-button', function (event) {
                     event.preventDefault();
@@ -2769,9 +2839,6 @@ var QSMContact;
                 qsmTmplPageAlert.apply(this, arguments);
                 $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', 'error' === type);
             };
-            $(document).on('click', '.qsm-ui-tmpl-save', function () {
-                $(this).siblings('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
-            });
             // Kit popover: the Replace dropdown in the kit Select2 look, the field label follows New / Replace, Cancel closes.
             $('.qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select').each(function () {
                 let $select = $(this);
@@ -2781,88 +2848,7 @@ var QSMContact;
                 $select.select2('destroy');
                 QSMAdminUI.select2($select, { placeholder: qsm_admin_messages.select_template, allowClear: true });
             });
-            $(document).on('change', '.qsm-ui-tmpl-pop .qsm-insert-template-action', function () {
-                let isReplace = 'replace' === $(this).val();
-                $('.qsm-ui-tmpl-pop-label').each(function () {
-                    $(this).text($(this).attr(isReplace ? 'data-replace' : 'data-new'));
-                    $(this).attr('for', isReplace ? '' : $(this).siblings('.qsm-insert-page-template-title').attr('id'));
-                });
-                $('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
-            });
-            $(document).on('click', '.qsm-ui-tmpl-pop-cancel', function () {
-                let $pop = $(this).closest('.qsm-ui-tmpl-pop');
-                // After the click reaches the popover's wrapper, which opens the popover.
-                setTimeout(function () {
-                    $pop.hide().find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
-                }, 0);
-            });
-            $(document).on('input change', '.qsm-ui-tmpl-pop .qsm-insert-page-template-title, .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select', function () {
-                $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
-            });
 
-            // Kit template popups: the preview is its own view (tabs hidden, "Use this template" in the footer);
-            // the tabs, Back and reopening the popup always return to the list.
-            function qsmTmplPopupList($popup) {
-                $popup.removeClass('is-previewing');
-                $popup.find('.qsm-ui-tmpl-preview, .qsm-preview-template-image-close').hide();
-                $popup.find('.qsm-ui-tmpl-preview-meta').prop('hidden', true).empty();
-                $popup.find('.qsm-popup__title').each(function () {
-                    if ($(this).attr('data-list-title')) {
-                        $(this).text($(this).attr('data-list-title'));
-                    }
-                });
-            }
-            // Preview header: the template name, then "Requires:" and the add-ons it uses (active ones ticked).
-            function qsmTmplPreviewHeader($popup, indexId) {
-                let data = $popup.is('#qsm-email-page-templates') ? window.qsmDefaultEmailsObject : window.qsmDefaultResultsObject;
-                let tmpl = data?.script_tmpl?.[indexId] ?? null;
-                let $title = $popup.find('.qsm-popup__title');
-                let $meta = $popup.find('.qsm-ui-tmpl-preview-meta').empty();
-                if (!$title.attr('data-list-title')) {
-                    $title.attr('data-list-title', $title.text().trim());
-                }
-                if (tmpl?.template_name) {
-                    $title.text(tmpl.template_name);
-                }
-                let ids = tmpl?.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
-                let deps = (data?.dependency ?? []).filter(dep => ids.includes(Number(dep.id)));
-                if (deps.length) {
-                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-label')));
-                    deps.forEach(function (dep) {
-                        let active = 'activated' === dep.status;
-                        let $chip = $('<a>').addClass('qsm-ui-tmpl-req').toggleClass('is-active', active).attr({ href: dep.link, target: '_blank', rel: 'noopener noreferrer' });
-                        $chip.append($popup.find('.qsm-ui-tmpl-req-icon').html()).append($('<span>').text(dep.name));
-                        if (active) {
-                            $chip.append($popup.find('.qsm-ui-tmpl-req-check').html());
-                        }
-                        $meta.append($chip);
-                    });
-                } else {
-                    $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-none')));
-                }
-                $meta.prop('hidden', false);
-            }
-            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-email-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-email-page-template-card-content, .qsm-ui-tmpl-popup .qsm-result-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-result-page-template-card-content', function () {
-                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
-                let indexId = $(this).data('indexid');
-                $popup.addClass('is-previewing');
-                $popup.find('.qsm-ui-tmpl-mine').hide();
-                qsmTmplPreviewHeader($popup, indexId);
-                $popup.find('[data-qsm-tmpl-preview-use]').attr('data-indexid', indexId).data('indexid', indexId);
-                $popup.find('.qsm-popup__content').scrollTop(0);
-            });
-            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close, .qsm-ui-tmpl-popup .qsm-ui-tmpl-tabs a', function () {
-                qsmTmplPopupList($(this).closest('.qsm-ui-tmpl-popup'));
-            });
-            $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close', function () {
-                let $popup = $(this).closest('.qsm-ui-tmpl-popup');
-                $popup.find('.qsm-ui-tmpl-tabs a').removeClass('active').filter('[data-tab="page"]').addClass('active');
-                $popup.find('.qsm-ui-tmpl-mine').hide();
-                $popup.find('.qsm-ui-tmpl-grid').show();
-            });
-            $(document).on('click', '.qsm-view-templates-list', function () {
-                qsmTmplPopupList($('.qsm-ui-tmpl-popup'));
-            });
 
             // Click handler for .qsm-view-templates-list
             $(document).on('click', '.qsm-view-templates-list', function() {
@@ -3174,6 +3160,11 @@ var QSMContact;
                         allowClear: true,
                         initSelection: function(e, cb) { }
                     });
+                    // Kit popover: the Replace dropdown in the kit Select2 look.
+                    if ($selectBox.hasClass('qsm-ui-tmpl-pop-select') && window.QSMAdminUI?.select2) {
+                        $selectBox.select2('destroy');
+                        QSMAdminUI.select2($selectBox, { placeholder: qsm_admin_messages.select_template, allowClear: true });
+                    }
                 },
                 newResultsPage: function () {
                     QSMAdminResults.addResultsPage([], '', '', false, {is_updated: 1});
@@ -3197,6 +3188,24 @@ var QSMContact;
                         $resultsPage.find('.qsm-result-page-common-section').hide();
                     }
                 }
+            };
+            // Kit notifications on this tab: saving shows on the Save button, results as kit toasts, and a
+            // Save as Template result also inside the open popover, next to the field it is about.
+            const qsmResultsLegacyAlert = QSMAdmin.displayAlert;
+            QSMAdmin.displayAlert = function (message, type = 'success') {
+                // qsm-admin-ui.js loads after this file, so check for the kit when the alert fires.
+                if (!(window.QSMAdminUI && QSMAdminUI.toast)) {
+                    return qsmResultsLegacyAlert.apply(this, arguments);
+                }
+                let $save = $('.save-pages');
+                if ('info' === type && message === qsm_admin_messages.saving_results_page) {
+                    QSMAdminUI.loading($save, true);
+                    return;
+                }
+                QSMAdminUI.loading($save, false);
+                let isError = 'error' === type || 'warning' === type;
+                QSMAdminUI.toast(message, isError ? { type: 'error' } : {});
+                $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', isError);
             };
             $(function () {
                 QSMAdminResults.loadResults();
@@ -3351,10 +3360,17 @@ var QSMContact;
                 });
                 $('#results-pages').on('click', '.qsm-delete-result-button', function (event) {
                     event.preventDefault();
-                    if (!confirm(qsm_admin_messages.confirmRemovePage)) {
-                        return;
+                    let $page = $(this).closest('.results-page');
+                    let asked = qsmKitConfirm({
+                        title: qsm_admin_messages.result_page_delete_title,
+                        message: qsm_admin_messages.result_page_delete_message,
+                        button: qsm_admin_messages.result_page_delete_button
+                    }, function () {
+                        $page.remove();
+                    });
+                    if (!asked && confirm(qsm_admin_messages.confirmRemovePage)) {
+                        $page.remove();
                     }
-                    $(this).closest('.results-page').remove();
                 });
                 $('#results-pages').on('click', '.delete-condition-button', function (event) {
                     event.preventDefault();
@@ -3473,8 +3489,105 @@ var QSMContact;
         }
     } 
 
+    // Kit template library popups (qsm_result_and_email_popups_for_templates( ..., true )): Global Settings >
+    // Default Templates and the quiz Emails tab. Delegated and scoped to .qsm-ui-tmpl-popup, so legacy popups are untouched.
+        // Kit template popups: the preview is its own view (tabs hidden, "Use this template" in the footer);
+        // the tabs, Back and reopening the popup always return to the list.
+        function qsmTmplPopupList($popup) {
+            $popup.removeClass('is-previewing');
+            $popup.find('.qsm-ui-tmpl-preview, .qsm-preview-template-image-close').hide();
+            $popup.find('.qsm-ui-tmpl-preview-meta').prop('hidden', true).empty();
+            $popup.find('.qsm-popup__title').each(function () {
+                if ($(this).attr('data-list-title')) {
+                    $(this).text($(this).attr('data-list-title'));
+                }
+            });
+        }
+        // Preview header: the template name, then "Requires:" and the add-ons it uses (active ones ticked).
+        function qsmTmplPreviewHeader($popup, indexId) {
+            // Global Settings localizes qsmDefault*Object, the quiz tabs qsm*Object (same shape).
+            let data = $popup.is('#qsm-email-page-templates') ? (window.qsmDefaultEmailsObject || window.qsmEmailsObject) : (window.qsmDefaultResultsObject || window.qsmResultsObject);
+            let tmpl = data?.script_tmpl?.[indexId] ?? null;
+            let $title = $popup.find('.qsm-popup__title');
+            let $meta = $popup.find('.qsm-ui-tmpl-preview-meta').empty();
+            if (!$title.attr('data-list-title')) {
+                $title.attr('data-list-title', $title.text().trim());
+            }
+            if (tmpl?.template_name) {
+                $title.text(tmpl.template_name);
+            }
+            let ids = tmpl?.dependency ? String(tmpl.dependency).split(',').map(id => Number.parseInt(id.trim(), 10)) : [];
+            let deps = (data?.dependency ?? []).filter(dep => ids.includes(Number(dep.id)));
+            if (deps.length) {
+                $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-label')));
+                deps.forEach(function (dep) {
+                    let active = 'activated' === dep.status;
+                    let $chip = $('<a>').addClass('qsm-ui-tmpl-req').toggleClass('is-active', active).attr({ href: dep.link, target: '_blank', rel: 'noopener noreferrer' });
+                    $chip.append($popup.find('.qsm-ui-tmpl-req-icon').html()).append($('<span>').text(dep.name));
+                    if (active) {
+                        $chip.append($popup.find('.qsm-ui-tmpl-req-check').html());
+                    }
+                    $meta.append($chip);
+                });
+            } else {
+                $meta.append($('<span>').addClass('qsm-ui-tmpl-req-label').text($meta.attr('data-none')));
+            }
+            $meta.prop('hidden', false);
+        }
+        $(document).on('click', '.qsm-ui-tmpl-popup .qsm-email-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-email-page-template-card-content, .qsm-ui-tmpl-popup .qsm-result-page-template-preview-button, .qsm-ui-tmpl-popup .qsm-result-page-template-card-content', function () {
+            let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+            let indexId = $(this).data('indexid');
+            $popup.addClass('is-previewing');
+            $popup.find('.qsm-ui-tmpl-mine').hide();
+            qsmTmplPreviewHeader($popup, indexId);
+            $popup.find('[data-qsm-tmpl-preview-use]').attr('data-indexid', indexId).data('indexid', indexId);
+            $popup.find('.qsm-popup__content').scrollTop(0);
+        });
+        $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close, .qsm-ui-tmpl-popup .qsm-ui-tmpl-tabs a', function () {
+            qsmTmplPopupList($(this).closest('.qsm-ui-tmpl-popup'));
+        });
+        $(document).on('click', '.qsm-ui-tmpl-popup .qsm-preview-template-image-close', function () {
+            let $popup = $(this).closest('.qsm-ui-tmpl-popup');
+            $popup.find('.qsm-ui-tmpl-tabs a').removeClass('active').filter('[data-tab="page"]').addClass('active');
+            $popup.find('.qsm-ui-tmpl-mine').hide();
+            $popup.find('.qsm-ui-tmpl-grid').show();
+        });
+        // Opening the popup always starts on QSM Templates, whatever view it was closed in (preview, My Templates).
+        $(document).on('click', '.qsm-view-templates-list, .qsm-start-with-template', function () {
+            let $popup = $('.qsm-ui-tmpl-popup');
+            qsmTmplPopupList($popup);
+            $popup.find('.qsm-ui-tmpl-tabs a').removeClass('active').filter('[data-tab="page"]').addClass('active');
+            $popup.find('.qsm-ui-tmpl-mine').hide();
+            $popup.find('.qsm-ui-tmpl-grid').show();
+        });
+        // Save as Template popover (kit): Global Settings > Default Templates and the quiz Emails tab.
+        $(document).on('click', '.qsm-ui-tmpl-save', function () {
+            $(this).siblings('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+        });
+        $(document).on('change', '.qsm-ui-tmpl-pop .qsm-insert-template-action', function () {
+            let isReplace = 'replace' === $(this).val();
+            $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-label').each(function () {
+                $(this).text($(this).attr(isReplace ? 'data-replace' : 'data-new'));
+                $(this).attr('for', isReplace ? '' : $(this).siblings('.qsm-insert-page-template-title').attr('id'));
+            });
+            $('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+        });
+        $(document).on('click', '.qsm-ui-tmpl-pop-cancel', function () {
+            let $pop = $(this).closest('.qsm-ui-tmpl-pop');
+            // After the click reaches the popover's wrapper, which opens the popover.
+            setTimeout(function () {
+                $pop.hide().find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+            }, 0);
+        });
+        $(document).on('input change', '.qsm-ui-tmpl-pop .qsm-insert-page-template-title, .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-select', function () {
+            $(this).closest('.qsm-ui-tmpl-pop').find('.qsm-ui-tmpl-pop-msg').text('').removeClass('is-error');
+        });
+
     jQuery(document).on('click', '.qsm-toggle-result-page-button, .qsm-toggle-email-template-button', function () {
-        jQuery(this).closest("header").next("main").slideToggle();
+        let $main = jQuery(this).closest("header").next("main");
+        // Kit header (Emails tab): the chevron turns with aria-expanded.
+        jQuery(this).attr('aria-expanded', $main.is(':visible') ? 'false' : 'true');
+        $main.slideToggle();
         let $img = jQuery(this).find('img');
         let currentSrc = $img.attr('src');
         let arrowUpImage = qsm_admin_messages.arrow_up_image;
@@ -3504,7 +3617,8 @@ var QSMContact;
         if (!jQuery(e.target).closest('.qsm-template-btn-group').length) {
             jQuery('.qsm-settings-box-details, .qsm-more-settings-box-details, .qsm-insert-template-wrap').hide();
         }
-        if (!$(e.target).closest('.email-show').length) {
+        // Clicks inside an email's or a results page's content area keep the "/" variable picker open.
+        if (!$(e.target).closest('.email-show, .results-page-show').length) {
             let autocomplete =  jQuery(document).find('.qsm-autocomplete');
             autocomplete.remove();
         }
