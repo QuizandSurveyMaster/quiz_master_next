@@ -906,7 +906,7 @@ jQuery('.quiz_style_tab').click(function (e) {
     e.preventDefault();
     let current_id = jQuery(this).attr('data-id');
     // Global Settings sub-tabs are role="tab": keep aria-selected in step with .current.
-    jQuery('.qsm-ui-gs-subtabs .quiz_style_tab, .qsm-ui-cf-subtabs .quiz_style_tab, .qsm-ui-opt-subtabs .quiz_style_tab').attr({ 'aria-selected': 'false', tabindex: '-1' });
+    jQuery('.qsm-ui-gs-subtabs .quiz_style_tab, .qsm-ui-cf-subtabs .quiz_style_tab, .qsm-ui-opt-subtabs .quiz_style_tab, .qsm-ui-st-subtabs .quiz_style_tab').attr({ 'aria-selected': 'false', tabindex: '-1' });
     jQuery(this).filter('[role="tab"]').attr({ 'aria-selected': 'true', tabindex: '0' });
     jQuery('.quiz_style_tab').removeClass('current');
     jQuery('.qsm-custom-label-left-menu').removeClass('currentli');
@@ -919,7 +919,7 @@ function qsmTemplateDetailRow($input) {
     return $input.closest('tr, .qsm-ui-setting-row').next('tr, .qsm-ui-setting-row');
 }
 // Global Settings sub-tabs and the Extensions switch: arrow keys (mirrored in RTL), Home and End move between tabs and open them.
-jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-cf-subtabs [role="tab"], .qsm-ui-tt-subtabs [role="tab"], .qsm-ui-opt-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
+jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-cf-subtabs [role="tab"], .qsm-ui-tt-subtabs [role="tab"], .qsm-ui-opt-subtabs [role="tab"], .qsm-ui-st-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
     const $tabs = jQuery(this).closest('[role="tablist"]').find('[role="tab"]');
     const index = $tabs.index(this);
     const rtl = 'rtl' === jQuery('html').attr('dir');
