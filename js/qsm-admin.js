@@ -3648,30 +3648,6 @@ function qsm_check_email_sent_option() {
 
 }(jQuery));
 
-(function ($) {
-    $(document).ready(function() {
-        let $settingsFields = $('.settings-field');
-        let $popups = $('.qsm-contact-form-field-settings');
-
-        // Function to hide all popups
-        function qsmHideAllPopups() {
-            $popups.hide();
-        }
-
-        // Close popup on document click if popup is open and clicking outside
-        $(document).on('click', function(event) {
-            if (!$settingsFields.is(event.target) && $settingsFields.has(event.target).length === 0) {
-                qsmHideAllPopups();
-            }
-        });
-
-        // Prevent the click event from propagating to the document when clicking inside the popup
-        $popups.on('click', function(event) {
-            event.stopPropagation();
-        });
-    });
-}(jQuery));
-
 jQuery(document).ready(function() {
     jQuery(document).on('input', '.question-title', function() {
         this.style.height = 'auto';
