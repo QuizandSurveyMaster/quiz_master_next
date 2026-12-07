@@ -286,101 +286,128 @@ function qsmShouldSuppressCreationAlerts() {
             }
         });
 
-        //Get the message in text tab general
-        jQuery(document).on('click', '.quiz_text_tab_message', function () {
-            var text_id = jQuery(this).attr('data-id');
-            var text_label = jQuery(this).attr('data-label');
-            jQuery(".select_message").html(text_label);
-            jQuery('.quiz_text_tab').removeClass('current_general');
-            jQuery('.qsm-custom-label-left-menu').removeClass('currentli_general');
-            jQuery(this).addClass('current_general');
-            jQuery(this).parent().addClass('currentli_general');
+        //Get the message in text tab general / variable text: both lists share this loader.
+        function qsmTextTabLoadMessage($link, type) {
+            var text_id = $link.attr('data-id');
+            var text_label = $link.attr('data-label');
+            var editorId = 'variable' === type ? 'qsm_question_text_message_variable' : 'qsm_question_text_message';
+            jQuery('variable' === type ? '.select_message_variable' : '.select_message').html(text_label);
+            jQuery('.quiz_text_tab').removeClass('current_' + type);
+            jQuery('.qsm-custom-label-left-menu').removeClass('currentli_' + type);
+            jQuery('.current_' + type).removeClass('current_' + type).removeAttr('aria-current');
+            $link.addClass('current_' + type).attr('aria-current', 'true');
+            $link.parent().addClass('currentli_' + type);
             jQuery('#' + text_id).show();
             jQuery('.qsm-text-main-wrap .qsm-text-tab-message-loader').show();
             jQuery.post(ajaxurl, { text_id: text_id, 'quiz_id': qsmTextTabObject.quiz_id, action: 'qsm_get_question_text_message' }, function (response) {
                 var data = jQuery.parseJSON(response);
                 if (data.success === true) {
                     var text_msg = data.text_message;
-                    if ($('#wp-qsm_question_text_message-wrap').hasClass('html-active')) {
-                        jQuery("#qsm_question_text_message").val(text_msg);
+                    var editor = window.tinyMCE ? tinyMCE.get(editorId) : null;
+                    if (!editor || $('#wp-' + editorId + '-wrap').hasClass('html-active')) {
+                        jQuery('#' + editorId).val(text_msg);
                     } else {
                         text_msg = text_msg.replace(/\n/g, "<br>");
-                        tinyMCE.get('qsm_question_text_message').setContent(text_msg);
+                        editor.setContent(text_msg);
                     }
                     jQuery('.qsm-text-allowed-variables > .qsm-text-variable-wrap').html('').html(data.allowed_variable_text);
+                    qsmTextTabFilterVariables();
                     jQuery('.qsm-text-main-wrap .qsm-text-tab-message-loader').hide();
                 }
             });
+        }
+        jQuery(document).on('click', '.quiz_text_tab_message', function () {
+            qsmTextTabLoadMessage(jQuery(this), 'general');
         });
-		//Get the message in text tab variable
-		jQuery(document).on('click', '.quiz_text_tab_message_variable', function () {
-			var text_id = jQuery(this).attr('data-id');
-			var text_label = jQuery(this).attr('data-label');
-			jQuery(".select_message_variable").html(text_label);
-			jQuery('.quiz_style_tab').removeClass('current_variable');
-			jQuery('.qsm-custom-label-left-menu').removeClass('currentli_variable');
-			jQuery(this).addClass('current_variable');
-			jQuery(this).parent().addClass('currentli_variable');
-			jQuery('#' + text_id).show();
-			jQuery('.qsm-text-main-wrap .qsm-text-tab-message-loader').show();
-			jQuery.post(ajaxurl, { text_id: text_id, 'quiz_id': qsmTextTabObject.quiz_id, action: 'qsm_get_question_text_message' }, function (response) {
-				var data = jQuery.parseJSON(response);
-				if (data.success === true) {
-					var text_msg = data.text_message;
-					if ($('#wp-qsm_question_text_message-wrap').hasClass('html-active')) {
-						jQuery("#qsm_question_text_message_variable").val(text_msg);
-					} else {
-						text_msg = text_msg.replace(/\n/g, "<br>");
-						tinyMCE.get('qsm_question_text_message_variable').setContent(text_msg);
-					}
-					jQuery('.qsm-text-allowed-variables > .qsm-text-variable-wrap').html('').html(data.allowed_variable_text);
-					jQuery('.qsm-text-main-wrap .qsm-text-tab-message-loader').hide();
-				}
-			});
-		});
-        //Save the message in text tab general text
-        jQuery(document).on('click', '#qsm_save_text_message', function () {
-            var $this = jQuery(this);
-            $this.siblings('.spinner').addClass('is-active');
-            var nonce   =  jQuery('#qsm_save_text_message_nonce').val();
-            var text_id =  jQuery(".currentli_general .current_general").data('id');
-            var message =  wp.editor.getContent('qsm_question_text_message');
-            jQuery.post(ajaxurl, { text_id: text_id, 'message': message, 'quiz_id': qsmTextTabObject.quiz_id, action: 'qsm_update_text_message', nonce: nonce }, function (response) {
-                var data = jQuery.parseJSON(response);
-                if (data.success === true) {
-                    //Do nothing
-                }
-                $this.siblings('.spinner').removeClass('is-active');
-            });
+        jQuery(document).on('click', '.quiz_text_tab_message_variable', function () {
+            qsmTextTabLoadMessage(jQuery(this), 'variable');
         });
-		//Save the message in text tab variable text
-		jQuery(document).on('click', '#qsm_save_text_message_variable', function () {
-			var $this = jQuery(this);
-			$this.siblings('.spinner').addClass('is-active');
-            var nonce   =  jQuery('#qsm_save_text_message_nonce').val();
-			var text_id =  jQuery(".currentli_variable .current_variable").data('id');
-			var message =  wp.editor.getContent('qsm_question_text_message_variable');
-			jQuery.post(ajaxurl, { text_id: text_id, 'message': message, 'quiz_id': qsmTextTabObject.quiz_id, action: 'qsm_update_text_message', nonce: nonce }, function (response) {
-				var data = jQuery.parseJSON(response);
-				if (data.success === true) {
-					//Do nothing
-				}
-				$this.siblings('.spinner').removeClass('is-active');
-			});
-		});
-        //On click append on tiny mce
-        jQuery(document).on('click', '.qsm-text-allowed-variables button.button', function () {
-            var content = jQuery(this).text();
-            if (jQuery('.qsm-question-text-tab .html-active').length > 0) {
-                var $txt = jQuery("#qsm_question_text_message");
-                var caretPos = $txt[0].selectionStart;
-                var textAreaTxt = $txt.val();
-                var txtToAdd = content;
-                $txt.val(textAreaTxt.substring(0, caretPos) + txtToAdd + textAreaTxt.substring(caretPos));
-            } else {
-                tinyMCE.activeEditor.execCommand('mceInsertContent', false, content);
+        // The message links are role="button": open them with Enter or Space too.
+        jQuery(document).on('keydown', '.qsm-ui-tt-nav-link[role="button"]', function (e) {
+            if ('Enter' === e.key || ' ' === e.key) {
+                e.preventDefault();
+                jQuery(this).trigger('click');
             }
         });
+        //Save the message in text tab general / variable text
+        function qsmTextTabSaveMessage($button, type) {
+            var editorId = 'variable' === type ? 'qsm_question_text_message_variable' : 'qsm_question_text_message';
+            var nonce = jQuery('#qsm_save_text_message_nonce').val();
+            var text_id = jQuery('.currentli_' + type + ' .current_' + type).data('id');
+            var message = wp.editor.getContent(editorId);
+            var kit = window.QSMAdminUI;
+            if (kit && kit.loading) {
+                kit.loading($button, true);
+            }
+            jQuery.post(ajaxurl, { text_id: text_id, 'message': message, 'quiz_id': qsmTextTabObject.quiz_id, action: 'qsm_update_text_message', nonce: nonce }, function (response) {
+                var data = {};
+                try {
+                    data = jQuery.parseJSON(response);
+                } catch (err) {
+                    data = {};
+                }
+                if (kit && kit.toast) {
+                    if (true === data.success) {
+                        kit.toast(qsm_admin_messages.text_saved || 'Text saved.');
+                    } else {
+                        kit.toast(data.message || qsm_admin_messages.text_save_error || 'The text could not be saved. Please try again.', { type: 'error' });
+                    }
+                }
+            }).fail(function () {
+                if (kit && kit.toast) {
+                    kit.toast(qsm_admin_messages.text_save_error || 'The text could not be saved. Please try again.', { type: 'error' });
+                }
+            }).always(function () {
+                if (kit && kit.loading) {
+                    kit.loading($button, false);
+                }
+            });
+        }
+        jQuery(document).on('click', '#qsm_save_text_message', function () {
+            qsmTextTabSaveMessage(jQuery(this), 'general');
+        });
+        jQuery(document).on('click', '#qsm_save_text_message_variable', function () {
+            qsmTextTabSaveMessage(jQuery(this), 'variable');
+        });
+        //On click insert the variable in the editor of the open sub-tab, where the cursor is.
+        jQuery(document).on('click', '.qsm-text-allowed-variables .qsm-ui-tt-var-btn, .qsm-text-allowed-variables button.button', function () {
+            var content = jQuery(this).attr('data-variable') || jQuery(this).text();
+            var editorId = jQuery('#qsm_variable_text').is(':visible') ? 'qsm_question_text_message_variable' : 'qsm_question_text_message';
+            var editor = window.tinyMCE ? tinyMCE.get(editorId) : null;
+            if (editor && !editor.isHidden()) {
+                editor.execCommand('mceInsertContent', false, content);
+            } else {
+                var $txt = jQuery('#' + editorId);
+                if (!$txt.length) {
+                    return;
+                }
+                var start = $txt[0].selectionStart;
+                var end = $txt[0].selectionEnd;
+                var textAreaTxt = $txt.val();
+                $txt.val(textAreaTxt.substring(0, start) + content + textAreaTxt.substring(end));
+                $txt[0].selectionStart = $txt[0].selectionEnd = start + content.length;
+                $txt.trigger('focus');
+            }
+            if (window.QSMAdminUI && QSMAdminUI.toast) {
+                QSMAdminUI.toast(content + ' ' + (qsm_admin_messages.inserted || 'inserted'));
+            }
+        });
+        // Search the template variables of the open message.
+        function qsmTextTabFilterVariables() {
+            var $search = jQuery('#qsm-ui-tt-vars-search');
+            if (!$search.length) {
+                return;
+            }
+            var q = jQuery.trim($search.val()).toLowerCase();
+            var shown = 0;
+            jQuery('.qsm-ui-tt-vars-list .qsm-ui-tt-var').each(function () {
+                var match = !q || jQuery(this).text().toLowerCase().indexOf(q) > -1;
+                jQuery(this).prop('hidden', !match);
+                shown += match ? 1 : 0;
+            });
+            jQuery('.qsm-ui-tt-vars-empty').prop('hidden', 0 !== shown || !q);
+        }
+        jQuery(document).on('input search', '#qsm-ui-tt-vars-search', qsmTextTabFilterVariables);
         //Show all the variable list
         jQuery('.qsm-show-all-variable-text').click(function (e) {
             e.preventDefault();
@@ -891,7 +918,7 @@ function qsmTemplateDetailRow($input) {
     return $input.closest('tr, .qsm-ui-setting-row').next('tr, .qsm-ui-setting-row');
 }
 // Global Settings sub-tabs and the Extensions switch: arrow keys (mirrored in RTL), Home and End move between tabs and open them.
-jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-cf-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
+jQuery(document).on('keydown', '.qsm-ui-gs-subtabs [role="tab"], .qsm-ui-cf-subtabs [role="tab"], .qsm-ui-tt-subtabs [role="tab"], .qsm-ui-addons-switch [role="tab"]', function (e) {
     const $tabs = jQuery(this).closest('[role="tablist"]').find('[role="tab"]');
     const index = $tabs.index(this);
     const rtl = 'rtl' === jQuery('html').attr('dir');
@@ -927,6 +954,9 @@ jQuery('.quiz_text_tab_custom').click(function (e) {
 jQuery('.quiz_text_tab').click(function (e) {
     e.preventDefault();
     var current_id = jQuery(this).attr('data-id');
+    // Text tab sub-tabs are role="tab": keep aria-selected in step with .current.
+    jQuery('.qsm-ui-tt-subtabs .quiz_text_tab').attr({ 'aria-selected': 'false', tabindex: '-1' });
+    jQuery(this).filter('[role="tab"]').attr({ 'aria-selected': 'true', tabindex: '0' });
     jQuery('.quiz_text_tab').removeClass('current');
     jQuery(this).addClass('current');
     jQuery('.quiz_text_tab_content').hide();

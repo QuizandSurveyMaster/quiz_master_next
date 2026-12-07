@@ -10,7 +10,7 @@
  *
  * 1. CSS scope: every selector in css/qsm-admin-ui.css (and its page files
  *    qsm-admin-ui-quiz-frame.css, qsm-admin-ui-questions.css, qsm-admin-ui-admin-pages.css,
- *    qsm-admin-ui-contact.css)
+ *    qsm-admin-ui-contact.css, qsm-admin-ui-text.css)
  *    styles a kit element.
  *    The selector must name a `qsm-ui-*` class, or its subject must carry
  *    `.qsm-ui` (the token wrapper). `.qsm-ui table` or `.qsm-ui .qsm-row` would
@@ -172,7 +172,7 @@ function qsm_compat_is_shared( $class ) {
 }
 
 // 1. CSS scope: the kit and its page files (quiz edit frame, Questions tab).
-$kit_css_files = array( 'css/qsm-admin-ui.css', 'css/qsm-admin-ui-quiz-frame.css', 'css/qsm-admin-ui-questions.css', 'css/qsm-admin-ui-admin-pages.css', 'css/qsm-admin-ui-contact.css' );
+$kit_css_files = array( 'css/qsm-admin-ui.css', 'css/qsm-admin-ui-quiz-frame.css', 'css/qsm-admin-ui-questions.css', 'css/qsm-admin-ui-admin-pages.css', 'css/qsm-admin-ui-contact.css', 'css/qsm-admin-ui-text.css' );
 foreach ( $kit_css_files as $kit_css ) {
 	foreach ( qsm_compat_selectors( qsm_compat_read( $root, $kit_css ) ) as $item ) {
 		list( $selector, $line ) = $item;

@@ -1,0 +1,112 @@
+/**
+ * QSM Admin UI kit: the quiz Text tab (sub-tabs L-03, rich text editor + template variables F-24, setting rows L-06).
+ *
+ * Loads on the Text tab only, after qsm-admin-ui.css (handle qsm_admin_ui_text_css). Same rules as the kit:
+ * every selector targets a qsm-ui-* class. qsm-admin.css still loads and keeps its legacy Text tab rules
+ * (an add-on's own sub-tab panel still uses them), so the rules below override them on Core's markup.
+ */
+
+/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
+.qsm-ui.qsm-ui-text-tab { max-width: 1320px; margin-top: -10px; }
+
+/* Sub-tabs (L-03): the legacy underline menu becomes the kit pill tabs. The <ul>/<li> stay for add-ons
+   that print a sub-tab through qsm_add_list_menu_text_tab_after. */
+.qsm-ui .qsm-sub-text-tab-menu.qsm-ui-tt-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
+.qsm-ui .subsubsub.qsm-ui-tt-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: 13px; }
+.qsm-ui .qsm-ui-tt-subtabs .qsm-ui-tt-subtab { margin: 0; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-tt-subtabs a.qsm-ui-tab { padding: 7px 13px; border: 0; border-radius: 999px; color: #5c6880; font-size: 13px; line-height: 1.4; text-decoration: none; }
+.qsm-ui .qsm-ui-tt-subtabs a.qsm-ui-tab:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-tt-subtabs a.qsm-ui-tab:hover { background: #eef1f6; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-tt-subtabs a.qsm-ui-tab.current { border: 0; background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-tt-subtabs a.qsm-ui-tab:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+
+/* Sub-tab intro line. */
+.qsm-ui .qsm-text-tab-description.qsm-ui-tt-intro { margin: 0 0 16px; }
+.qsm-ui .qsm-ui-tt-intro .qsm-ui-tt-intro-title { margin: 0 0 3px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-tt-intro .qsm-ui-tt-intro-text { margin: 0; color: var(--qsm-muted); font-size: 13px; }
+
+/* Main area: the open sub-tab, and the template variables beside it (hidden on Labels). */
+.qsm-ui .qsm-text-main-wrap.qsm-ui-tt-main { display: flex; align-items: flex-start; gap: 20px; width: auto; }
+.qsm-ui .qsm-ui-tt-panels { flex: 1 1 0; min-width: 0; }
+.qsm-ui .quiz_text_tab_content.qsm-ui-tt-panel { display: block; border: 0; }
+
+/* Message editor card: message list on the left, editor on the right. */
+.qsm-ui .qsm-ui-card.qsm-ui-tt-card { margin: 0; }
+.qsm-ui .qsm-ui-tt-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.qsm-ui .left-bar.qsm-ui-tt-nav { width: auto; padding: 16px 10px; border-right: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); box-sizing: border-box; }
+.qsm-ui .qsm-ui-tt-nav .qsm-ui-tt-nav-title { margin: 0 0 8px; padding: 0 10px; color: #5c6880; font-size: 11px; font-weight: 700; line-height: 1.6; letter-spacing: .055em; text-transform: uppercase; }
+.qsm-ui .qsm-ui-tt-nav .qsm-ui-tt-nav-list { display: flex; flex-direction: column; gap: 2px; width: auto; margin: 0; padding: 0; list-style: none; }
+.qsm-ui .qsm-ui-tt-nav-list .qsm-ui-tt-nav-item { margin: 0; padding: 0; border: 0; background: none; }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link { display: block; width: auto; padding: 8px 10px; border-radius: var(--qsm-radius-sm); color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; line-height: 1.4; text-decoration: none; cursor: pointer; }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:hover { background: #eef1f6; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:focus { box-shadow: none; outline: 0; }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: -2px; }
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link.current_general,
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link.current_variable,
+.qsm-ui .qsm-ui-tt-nav-item .qsm-ui-tt-nav-link.current { background: var(--qsm-blue-soft); color: #2b55e6; font-weight: 600; }
+
+.qsm-ui .right-bar.qsm-ui-tt-editor { width: auto; min-width: 0; padding: 20px 24px; border: 0; box-sizing: border-box; }
+.qsm-ui .qsm-ui-tt-editor .qsm-ui-tt-editor-title { margin: 0 0 14px; padding: 0; color: var(--qsm-ink); font-size: 16px; font-weight: 700; line-height: 1.35; }
+.qsm-ui .qsm-ui-editor.qsm-ui-tt-editor-frame .wp-editor-tools { padding: 8px 8px 0; }
+.qsm-ui .save-text-changes.qsm-ui-tt-editor-foot { display: flex; flex-direction: row; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 0 0; }
+
+/* Template variables (F-24): search, then the variables of the open message with their description. */
+.qsm-ui #postbox-container-1.qsm-ui-tt-vars { position: sticky; top: 46px; display: flex; flex: 0 0 300px; flex-direction: column; max-height: calc(100vh - 140px); margin: 0; border: 1px solid #e6eaf1; box-sizing: border-box; }
+.qsm-ui .qsm-text-header.qsm-ui-tt-vars-head { display: block; padding: 16px 16px 12px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-tt-vars-head .qsm-ui-tt-vars-title { margin: 0; padding: 0; }
+.qsm-ui .qsm-ui-tt-vars-head .qsm-ui-tt-vars-desc { margin: 4px 0 12px; color: var(--qsm-muted); font-size: 12px; }
+.qsm-ui .qsm-ui-tt-vars-head .qsm-ui-input-icon, .qsm-ui .qsm-ui-tt-vars-head .qsm-ui-tt-vars-search { width: 100%; max-width: none; }
+.qsm-ui .qsm-text-allowed-variables.qsm-ui-tt-vars-body { position: relative; flex: 1 1 auto; min-height: 120px; padding: 8px; border: 0; overflow: auto; }
+.qsm-ui .qsm-text-tab-message-loader.qsm-ui-tt-vars-loader { top: 60px; }
+.qsm-ui .qsm-ui-tt-vars-list { display: flex; flex-direction: column; gap: 2px; }
+.qsm-ui .qsm-ui-tt-vars-list .qsm-ui-tt-var[hidden] { display: none; }
+.qsm-ui .qsm-ui-tt-var .qsm-ui-tt-var-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--qsm-radius-sm); background: none; color: var(--qsm-ink-2); font: inherit; text-align: left; cursor: pointer; }
+.qsm-ui .qsm-ui-tt-var .qsm-ui-tt-var-btn:hover { background: var(--qsm-blue-soft); }
+.qsm-ui .qsm-ui-tt-var .qsm-ui-tt-var-btn:focus { outline: 0; box-shadow: none; }
+.qsm-ui .qsm-ui-tt-var .qsm-ui-tt-var-btn:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: -2px; }
+.qsm-ui .qsm-ui-tt-var-btn .qsm-ui-tt-var-code { padding: 2px 6px; border-radius: 4px; background: #edf1f8; color: #2449d8; font-family: var(--qsm-mono); font-size: 12px; word-break: break-all; }
+.qsm-ui .qsm-ui-tt-var-btn:hover .qsm-ui-tt-var-code { background: #fff; }
+.qsm-ui .qsm-ui-tt-var-btn .qsm-ui-tt-var-desc { color: var(--qsm-muted); font-size: 12px; line-height: 1.45; }
+.qsm-ui .qsm-ui-tt-vars-empty { margin: 0; padding: 16px 10px; color: var(--qsm-muted); font-size: 13px; text-align: center; }
+.qsm-ui .qsm-ui-tt-vars-empty[hidden] { display: none; }
+
+/* Labels sub-tab: the QSM_Fields form (section list + labels), Core's labels as kit setting rows (L-06). */
+.qsm-ui .qsm-text-label-wrapper.qsm-ui-tt-labels { margin: 0 0 72px; }
+.qsm-ui .qsm-ui-tt-labels-form { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+.qsm-ui .qsm-ui-tt-labels-body .qsm-ui-tt-label-section { padding: 0; }
+.qsm-ui .qsm-ui-tt-labels-body .qsm-ui-tt-legacy-note { margin: -6px 0 14px; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .form-table.qsm-ui-tt-label-table { width: 100%; margin: 0; }
+/* WordPress gives each .form-table cell 15px 10px of padding, which spaces the rows. */
+.qsm-ui .qsm-ui-fields-tr .qsm-ui-tt-label-row { gap: 16px; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-tt-label-row .qsm-ui-input { width: 100%; max-width: 520px; }
+/* Save bar: qsm-admin.css keeps it fixed to the bottom of the screen; the kit restyles it. */
+.qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { flex-direction: row; justify-content: flex-end; gap: 12px; padding: 10px 24px; border-top-color: var(--qsm-line); background: rgba(255, 255, 255, .96); box-shadow: 0 -6px 18px rgba(28, 43, 75, .06); }
+
+/* Narrower screens: the variables go under the editor, then the lists go above the editor. */
+@media screen and (max-width: 1279px) {
+	.qsm-ui .qsm-text-main-wrap.qsm-ui-tt-main { flex-direction: column; align-items: stretch; }
+	.qsm-ui #postbox-container-1.qsm-ui-tt-vars { position: static; flex-basis: auto; max-height: none; }
+	.qsm-ui .qsm-ui-tt-vars-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+@media screen and (max-width: 960px) {
+	.qsm-ui .qsm-ui-tt-layout, .qsm-ui .qsm-ui-tt-labels-form { grid-template-columns: minmax(0, 1fr); }
+	.qsm-ui .left-bar.qsm-ui-tt-nav { border-right: 0; border-bottom: 1px solid var(--qsm-line-soft); }
+	.qsm-ui .qsm-ui-tt-nav .qsm-ui-tt-nav-list { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+}
+@media screen and (max-width: 782px) {
+	.qsm-ui .right-bar.qsm-ui-tt-editor { padding: 16px; }
+	.qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { padding: 10px 16px; }
+}
+
+/* RTL: mirror the borders and text alignment; core puts the admin menu on the right, so the fixed bar starts from the left edge. */
+.rtl .qsm-ui .left-bar.qsm-ui-tt-nav { border-right: 0; border-left: 1px solid var(--qsm-line-soft); }
+.rtl .qsm-ui .qsm-ui-tt-var .qsm-ui-tt-var-btn { text-align: right; }
+.rtl .qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { left: 0 !important; right: 160px; }
+.rtl.folded .qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { right: 36px; }
+@media screen and (max-width: 960px) {
+	.rtl .qsm-ui .left-bar.qsm-ui-tt-nav { border-left: 0; }
+	.rtl.auto-fold .qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { right: 36px; }
+}
+@media screen and (max-width: 782px) {
+	.rtl .qsm-ui .option-page-option-tab-footer.qsm-ui-tt-labels-foot { right: 0; }
+}

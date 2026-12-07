@@ -19,216 +19,350 @@ add_action( "init", 'qmn_settings_text_tab', 5 );
 /**
  * Adds the Text tab content to the tab.
  *
+ * Kit layout: sub-tabs (L-03), message editor with its template variables
+ * (F-24), and setting rows (L-06) for Core's own labels. Ids, field names,
+ * hooks and AJAX actions are the same as before, so add-ons that add a
+ * sub-tab, a label or a variable keep working; labels registered by add-ons
+ * keep today's markup.
+ *
  * @return void
  * @since 4.4.0
  * @since 7.0 changed the design
+ * @since 11.3.0 admin UI kit layout
  */
 function mlw_options_text_tab_content() {
-	global $wpdb;
 	global $mlwQuizMasterNext;
-	//wp_enqueue_style( 'qmn_admin_style', QSM_PLUGIN_CSS_URL.'/qsm-admin.css' );
 	$variable_list   = qsm_text_template_variable_list();
+	$quiz_text_arr   = $mlwQuizMasterNext->quiz_settings->load_setting_fields( 'quiz_text' );
+	$editor_text_arr = array();
+	$text_text_arr   = array();
+	if ( $quiz_text_arr ) {
+		foreach ( $quiz_text_arr as $single_text_arr ) {
+			if ( 'editor' === $single_text_arr['type'] ) {
+				$editor_text_arr[] = $single_text_arr;
+			} else {
+				$text_text_arr[] = $single_text_arr;
+			}
+		}
+	}
+	// A message whose label names a %VARIABLE% is that variable's template (QSM Variables); the rest are General messages.
+	$general_keys  = array();
+	$variable_keys = array();
+	foreach ( $editor_text_arr as $key => $single_editor_arr ) {
+		if ( strpos( $single_editor_arr['label'], '%', 1 ) ) {
+			$variable_keys[] = $key;
+		} else {
+			$general_keys[] = $key;
+		}
+	}
+	$general_current  = $general_keys ? $general_keys[0] : null;
+	$variable_current = $variable_keys ? $variable_keys[0] : null;
+	$sub_tabs         = array(
+		'qsm_general_text'  => array(
+			'label'       => __( 'General', 'quiz-master-next' ),
+			'headline'    => __( 'Manage the text shown to users at different stages of the quiz.', 'quiz-master-next' ),
+			'subheadline' => __( 'Customize welcome messages, instructions, system messages, and sharing text to guide users through the quiz experience.', 'quiz-master-next' ),
+			'class'       => 'qsm-general-text-tab',
+		),
+		'qsm_variable_text' => array(
+			'label'       => __( 'QSM Variables', 'quiz-master-next' ),
+			'headline'    => __( 'Customize how quiz data is displayed using dynamic variables.', 'quiz-master-next' ),
+			'subheadline' => __( 'Control the format and content of question, answer, score, and result variables used across emails and result pages.', 'quiz-master-next' ),
+			'class'       => 'qsm-variable-text-tab',
+		),
+		'qsm_custom_label'  => array(
+			'label'       => __( 'Labels', 'quiz-master-next' ),
+			'headline'    => __( 'Customize the labels and system messages used across the quiz.', 'quiz-master-next' ),
+			'subheadline' => __( 'Edit button text, validation messages, and other interface labels to match your tone and terminology.', 'quiz-master-next' ),
+			'class'       => 'qsm-custom-label-tab',
+		),
+	);
 	?>
-	<div class="qsm-sub-text-tab-menu">
-		<ul class="subsubsub">
-			<li>
-				<a href="javascript:void(0)" data-id="qsm_general_text" class="current quiz_text_tab"><?php esc_html_e( 'General', 'quiz-master-next' ); ?></a>
-			</li>
-			<li>
-				<a href="javascript:void(0)" data-id="qsm_variable_text" class="quiz_text_tab"><?php esc_html_e( 'QSM Variables', 'quiz-master-next' ); ?></a>
-			</li>
-			<li>
-				<a href="javascript:void(0)" data-id="qsm_custom_label" class="quiz_text_tab"><?php esc_html_e( 'Labels', 'quiz-master-next' ); ?></a>
-			</li>
-			<?php do_action( 'qsm_add_list_menu_text_tab_after', $variable_list ); ?>
+	<div class="qsm-ui qsm-ui-text qsm-ui-text-tab">
+	<div class="qsm-sub-text-tab-menu qsm-ui-tt-subtabs-bar">
+		<ul class="subsubsub qsm-ui-tabs qsm-ui-tabs-pill qsm-ui-tt-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Text sections', 'quiz-master-next' ); ?>">
+			<?php
+			$first = true;
+			foreach ( $sub_tabs as $tab_id => $sub_tab ) {
+				?>
+				<li class="qsm-ui-tt-subtab" role="presentation">
+					<a href="javascript:void(0)" role="tab" id="<?php echo esc_attr( $tab_id . '-tab' ); ?>" aria-controls="<?php echo esc_attr( $tab_id ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-id="<?php echo esc_attr( $tab_id ); ?>" class="<?php echo $first ? 'current ' : ''; ?>quiz_text_tab qsm-ui-tab"><?php echo esc_html( $sub_tab['label'] ); ?></a>
+				</li>
+				<?php
+				$first = false;
+			}
+			do_action( 'qsm_add_list_menu_text_tab_after', $variable_list );
+			?>
 		</ul>
 	</div>
-	<div class="qsm-text-subtab-description">
-		<div class="qsm-text-tab-description qsm-general-text-tab" data-id="qsm_general_text">
-			<p class="qsm-tab-description-headline">
-				<?php esc_html_e( 'Manage the text shown to users at different stages of the quiz.', 'quiz-master-next' ); ?>
-			</p>
-			<p class="qsm-tab-description-subheadline">
-				<?php esc_html_e( 'Customize welcome messages, instructions, system messages, and sharing text to guide users through the quiz experience.', 'quiz-master-next' ); ?>
-			</p>
+	<div class="qsm-text-subtab-description qsm-ui-tt-intros">
+		<?php
+		$first = true;
+		foreach ( $sub_tabs as $tab_id => $sub_tab ) {
+			?>
+			<div class="qsm-text-tab-description <?php echo esc_attr( $sub_tab['class'] ); ?> qsm-ui-tt-intro" data-id="<?php echo esc_attr( $tab_id ); ?>"<?php echo $first ? '' : ' style="display:none;"'; ?>>
+				<p class="qsm-tab-description-headline qsm-ui-tt-intro-title"><?php echo esc_html( $sub_tab['headline'] ); ?></p>
+				<p class="qsm-tab-description-subheadline qsm-ui-tt-intro-text"><?php echo esc_html( $sub_tab['subheadline'] ); ?></p>
+			</div>
+			<?php
+			$first = false;
+		}
+		?>
+	</div>
+	<div class="qsm-text-main-wrap qsm-ui-tt-main">
+		<div class="qsm-question-text-tab qsm-ui-tt-panels">
+			<?php wp_nonce_field( 'qsm_save_text_message_nonce', 'qsm_save_text_message_nonce' ); ?>
+			<!-- General text tab -->
+			<div id="qsm_general_text" class="current quiz_text_tab_content qsm_general_text qsm-ui-tt-panel" role="tabpanel" aria-labelledby="qsm_general_text-tab">
+				<?php
+				qsm_text_tab_message_editor(
+					array(
+						'editor_arr'  => $editor_text_arr,
+						'keys'        => $general_keys,
+						'current'     => $general_current,
+						'nav_title'   => __( 'Select Message', 'quiz-master-next' ),
+						'title'       => __( 'Text Before Quiz', 'quiz-master-next' ),
+						'link_class'  => 'quiz_text_tab_message',
+						'current_cls' => 'general',
+						'bar_class'   => 'qsm_general_text_editor',
+						'title_class' => 'select_message',
+						'editor_id'   => 'qsm_question_text_message',
+						'save_id'     => 'qsm_save_text_message',
+					)
+				);
+				?>
+			</div>
+			<!-- Custom label -->
+			<div class="quiz_text_tab_content qsm_custom_label qsm-ui-tt-panel" style="display:none;" id="qsm_custom_label" role="tabpanel" aria-labelledby="qsm_custom_label-tab">
+				<div class="qsm-text-label-wrapper qsm-ui-card qsm-ui-tt-card qsm-ui-tt-labels">
+					<?php
+					// Core's own labels use kit setting rows; labels added by add-ons keep today's markup (QSM_Fields::is_core_field()).
+					add_filter( 'qsm_fields_ui_renderers', 'qsm_text_tab_ui_renderers' );
+					QSM_Fields::set_ui_layout( true );
+					$mlwQuizMasterNext->pluginHelper->generate_settings_section( 'quiz_text', $text_text_arr );
+					QSM_Fields::set_ui_layout( false );
+					remove_filter( 'qsm_fields_ui_renderers', 'qsm_text_tab_ui_renderers' );
+					?>
+				</div>
+			</div>
+			<?php do_action( 'qsm_add_list_menu_content_text_tab_after', array_merge( $editor_text_arr, $text_text_arr ) ); ?>
+			<!-- Variable text -->
+			<div class="quiz_text_tab_content qsm_variable_text qsm-ui-tt-panel" style="display:none;" id="qsm_variable_text" role="tabpanel" aria-labelledby="qsm_variable_text-tab">
+				<?php
+				qsm_text_tab_message_editor(
+					array(
+						'editor_arr'  => $editor_text_arr,
+						'keys'        => $variable_keys,
+						'current'     => $variable_current,
+						'nav_title'   => __( 'Select Variable Text', 'quiz-master-next' ),
+						'title'       => __( '%QUESTIONS_ANSWERS% Text', 'quiz-master-next' ),
+						'link_class'  => 'quiz_text_tab_message_variable',
+						'current_cls' => 'variable',
+						'bar_class'   => 'qsm_variable_text_editor',
+						'title_class' => 'select_message_variable',
+						'editor_id'   => 'qsm_question_text_message_variable',
+						'save_id'     => 'qsm_save_text_message_variable',
+					)
+				);
+				?>
+			</div>
 		</div>
-		<div class="qsm-text-tab-description qsm-variable-text-tab" data-id="qsm_variable_text" style="display:none;">
-				<p class="qsm-tab-description-headline">
-					<?php esc_html_e( 'Customize how quiz data is displayed using dynamic variables.', 'quiz-master-next' ); ?>
-				</p>
-				<p class="qsm-tab-description-subheadline">
-					<?php esc_html_e( 'Control the format and content of question, answer, score, and result variables used across emails and result pages.', 'quiz-master-next' ); ?>
-				</p>
-		</div>
-		<div class="qsm-text-tab-description qsm-custom-label-tab" data-id="qsm_custom_label" style="display:none;">
-			<p class="qsm-tab-description-headline">
-				<?php esc_html_e( 'Customize the labels and system messages used across the quiz.', 'quiz-master-next' ); ?>
-			</p>
-			<p class="qsm-tab-description-subheadline">
-				<?php esc_html_e( 'Edit button text, validation messages, and other interface labels to match your tone and terminology.', 'quiz-master-next' ); ?>
-			</p>
+		<div id="postbox-container-1" class="qsm-ui-card qsm-ui-tt-vars" role="region" aria-labelledby="qsm-ui-tt-vars-title">
+			<div class="qsm-text-header qsm-ui-tt-vars-head">
+				<h3 class="qsm-ui-h3 qsm-ui-tt-vars-title" id="qsm-ui-tt-vars-title"><?php esc_html_e( 'Allowed Variables', 'quiz-master-next' ); ?></h3>
+				<p class="qsm-ui-tt-vars-desc"><?php esc_html_e( 'Click a variable to insert it where the cursor is.', 'quiz-master-next' ); ?></p>
+				<?php
+				echo QSM_Admin_UI::input( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit helper escapes.
+					array(
+						'type'        => 'search',
+						'id'          => 'qsm-ui-tt-vars-search',
+						'icon'        => 'search',
+						'size'        => 'sm',
+						'placeholder' => __( 'Search variables', 'quiz-master-next' ),
+						'class'       => 'qsm-ui-tt-vars-search',
+						'attrs'       => array( 'aria-label' => __( 'Search variables', 'quiz-master-next' ) ),
+					)
+				);
+				?>
+			</div>
+			<div class="qsm-text-conent qsm-text-allowed-variables qsm-ui-tt-vars-body">
+				<div class="qsm-text-tab-message-loader qsm-ui-tt-vars-loader" style="display: none;"><div class="qsm-spinner-loader"></div></div>
+				<div class="qsm-text-variable-wrap qsm-ui-tt-vars-list"><?php
+					$first_key         = null !== $general_current ? array_search( $editor_text_arr[ $general_current ]['id'], array_column( $quiz_text_arr, 'id' ), true ) : false;
+					$allowed_variables = false !== $first_key && isset( $quiz_text_arr[ $first_key ]['variables'] ) ? $quiz_text_arr[ $first_key ]['variables'] : array();
+					/** This filter is documented in qsm_get_question_text_message(). */
+					$allowed_variables = false !== $first_key ? apply_filters( 'qsm_text_allowed_variables', $allowed_variables, $first_key ) : $allowed_variables;
+					echo qsm_text_tab_variable_chips( $allowed_variables, $variable_list ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper.
+				?></div>
+				<p class="qsm-ui-tt-vars-empty" hidden><?php esc_html_e( 'No variable matches your search.', 'quiz-master-next' ); ?></p>
+			</div>
 		</div>
 	</div>
-	<div class="qsm-text-main-wrap">
-		<div id="poststuff">
-			<div id="post-body" class="metabox-holder columns-2">
-				<div class="qsm-question-text-tab" id="post-body-content" style="position: relative;">
+	</div>
+	<?php
+}
+
+/**
+ * Prints one message editor of the Text tab: the message list, the wp_editor and its Save button.
+ *
+ * The General and QSM Variables sub-tabs use it with the ids, classes and
+ * data attributes the Text tab script reads (qsm-admin.js).
+ *
+ * @since 11.3.0
+ * @param array $args See mlw_options_text_tab_content().
+ * @return void
+ */
+function qsm_text_tab_message_editor( $args ) {
+	global $mlwQuizMasterNext;
+	$editor_arr = $args['editor_arr'];
+	$current    = $args['current'];
+	$value      = null !== $current ? $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', $editor_arr[ $current ]['id'] ) : '';
+	$title      = null !== $current ? $editor_arr[ $current ]['label'] : $args['title'];
+	?>
+	<div class="qsm-ui-card qsm-ui-tt-card">
+		<div class="qsm-ui-tt-layout">
+			<div class="left-bar qsm-ui-tt-nav">
+				<h2 class="qsm-ui-tt-nav-title"><?php echo esc_html( $args['nav_title'] ); ?></h2>
+				<ul class="qsm-ui-tt-nav-list">
 					<?php
-					$quiz_text_arr   = $mlwQuizMasterNext->quiz_settings->load_setting_fields( 'quiz_text' );
-					$editor_text_arr = $text_text_arr    = array();
-					if ( $quiz_text_arr ) {
-						foreach ( $quiz_text_arr as $key => $single_text_arr ) {
-							if ( 'editor' === $single_text_arr['type'] ) {
-								$editor_text_arr[] = $single_text_arr;
-							} else {
-								$text_text_arr[] = $single_text_arr;
-							}
-						}
+					foreach ( $args['keys'] as $key ) {
+						$single = $editor_arr[ $key ];
+						$on     = $key === $current;
+						?>
+						<li class="qsm-custom-label-left-menu qsm-ui-tt-nav-item<?php echo $on ? ' currentli_' . esc_attr( $args['current_cls'] ) : ''; ?>">
+							<a role="button" tabindex="0" data-id="<?php echo esc_attr( $single['id'] ); ?>" data-label="<?php echo esc_attr( $single['label'] ); ?>" class="<?php echo esc_attr( $args['link_class'] ); ?> qsm-ui-tt-nav-link<?php echo $on ? ' current_' . esc_attr( $args['current_cls'] ) : ''; ?>"<?php echo $on ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $single['label'] ); ?></a>
+						</li>
+						<?php
 					}
 					?>
-					<div class="qsm-text-header">
-						<div class="message-dropdown" style="width:100%">
-							<div class="qsm-row">
-								<!-- General text tab -->
-								<div id="qsm_general_text" class="current quiz_text_tab_content qsm_general_text">
-									<div class="left-bar">
-										<h2><?php esc_html_e( 'Select Message', 'quiz-master-next' ); ?></h2>
-										<ul>
-											<?php
-											if ( $editor_text_arr ) {
-												foreach ( $editor_text_arr as $key => $single_editor_arr ) {
-													if ( ! strpos( $single_editor_arr['label'], '%', 1 ) ) {
-														$class_current_li    = "";
-														$class               = "";
-														if ( 0 == $key ) {
-															$class_current_li    = "currentli_general";
-															$class               = "current_general";
-														}
-														?>
-														<li class="qsm-custom-label-left-menu <?php echo esc_attr( $class_current_li ); ?>">
-															<a data-id="<?php echo esc_attr( $single_editor_arr['id'] ); ?>" data-label= "<?php echo esc_attr( $single_editor_arr['label'] ); ?>" class="quiz_text_tab_message <?php echo esc_attr( $class ); ?>" ><?php echo esc_attr( $single_editor_arr['label'] ); ?></a>
-														</li>
-														<?php
-													}
-												}
-											}
-											?>
-										</ul>
-									</div>
-									<div class="right-bar qsm_general_text_editor">
-										<h2 class ="select_message"><?php esc_html_e( 'Text Before Quiz', 'quiz-master-next' ); ?></h2>
-										<div class="qsm-text-content">
-											<?php
-											$value_answer = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', $editor_text_arr[0]['id'] );
-											wp_editor( htmlspecialchars_decode( $value_answer, ENT_QUOTES ), 'qsm_question_text_message', array(
-												'editor_height' => 250,
-												'textarea_rows' => 10,
-												'tinymce' => true,
-											) );
-											?>
-										</div>
-										<div class="save-text-changes">
-											<?php wp_nonce_field( 'qsm_save_text_message_nonce', 'qsm_save_text_message_nonce' ); ?>
-											<button id="qsm_save_text_message" class="button button-primary qsm-common-button-styles"><?php esc_html_e( 'Save Text Message', 'quiz-master-next' ); ?></button>
-											<span class="spinner" ></span>
-										</div>
-									</div>
-								</div>
-								<!-- Custom lable -->
-								<div class="quiz_text_tab_content qsm_custom_label"   style="display:none;" id="qsm_custom_label" >
-								<div class="qsm-text-label-wrapper">
-									<?php
-									$mlwQuizMasterNext->pluginHelper->generate_settings_section( 'quiz_text', $text_text_arr );
-									?>
-								</div>
-								</div>
-								<?php do_action( 'qsm_add_list_menu_content_text_tab_after', array_merge( $editor_text_arr, $text_text_arr ) ); ?>
-								<!-- Variable text -->
-								<div class="quiz_text_tab_content qsm_variable_text" style="display:none;" id="qsm_variable_text" >
-									<div class="left-bar">
-										<h2><?php esc_html_e( 'Select Variable Text', 'quiz-master-next' ); ?></h2>
-										<ul>
-											<?php
-											if ( $editor_text_arr ) {
-												foreach ( $editor_text_arr as $key => $single_editor_arr ) {
-													if ( strpos( $single_editor_arr['label'], '%', 1 ) ) {
-														$class_current_li    = "";
-														$class               = "";
-														if ( 7 == $key ) {
-															$class_current_li    = "currentli_variable";
-															$class               = "current_variable";
-														}
-														?>
-														<li class="qsm-custom-label-left-menu <?php echo esc_attr( $class_current_li ); ?>">
-															<a data-id="<?php echo esc_attr( $single_editor_arr['id'] ); ?>" data-label= "<?php echo esc_attr( $single_editor_arr['label'] ); ?>" class="quiz_text_tab_message_variable <?php echo  esc_attr( $class ); ?>" ><?php echo esc_attr( $single_editor_arr['label'] ); ?></a>
-														</li>
-														<?php
-													}
-												}
-											}
-											?>
-										</ul>
-									</div>
-									<div class="right-bar qsm_variable_text_editor">
-										<h2 class ="select_message_variable"><?php esc_html_e( '%QUESTIONS_ANSWERS% Text', 'quiz-master-next' ); ?></h2>
-										<div class="qsm-text-content">
-											<?php
-											$value_answer        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', $editor_text_arr[7]['id'] );
-											wp_editor( htmlspecialchars_decode( $value_answer, ENT_QUOTES ), 'qsm_question_text_message_variable', array(
-												'editor_height' => 250,
-												'textarea_rows' => 10,
-												'tinymce' => true,
-											) );
-											?>
-										</div>
-										<div class="save-text-changes">
-											<?php wp_nonce_field( 'qsm_save_text_message_nonce', 'qsm_save_text_message_nonce' ); ?>
-											<button id="qsm_save_text_message_variable" class="button button-primary qsm-common-button-styles">
-												<?php esc_html_e( 'Save Text Message', 'quiz-master-next' ); ?></button>
-											<span class="spinner" ></span>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
+				</ul>
+			</div>
+			<div class="right-bar <?php echo esc_attr( $args['bar_class'] ); ?> qsm-ui-tt-editor">
+				<h2 class="<?php echo esc_attr( $args['title_class'] ); ?> qsm-ui-tt-editor-title"><?php echo esc_html( $title ); ?></h2>
+				<div class="qsm-text-content qsm-ui-editor qsm-ui-tt-editor-frame">
+					<?php
+					wp_editor(
+						htmlspecialchars_decode( (string) $value, ENT_QUOTES ),
+						$args['editor_id'],
+						array(
+							'editor_height' => 250,
+							'textarea_rows' => 10,
+							'tinymce'       => true,
+						)
+					);
+					?>
 				</div>
-				<div id="postbox-container-1" class="postbox-container">
-					<div class="qsm-text-header">
-						<h5>
-							<?php esc_html_e( 'Allowed Variables', 'quiz-master-next' ); ?>
-							<span class="description"><?php esc_html_e( 'click to insert the variable', 'quiz-master-next' ); ?></span>
-						</h5>
-					</div>
-					<div class="qsm-text-conent qsm-text-allowed-variables">
-						<div class="qsm-text-tab-message-loader" style="display: none;"><div class="qsm-spinner-loader"></div></div>
-						<div class="qsm-text-variable-wrap">
-							<?php
-							$allowed_variables   = isset( $editor_text_arr[0]['variables'] ) ? $editor_text_arr[0]['variables'] : array();
-							if ( $allowed_variables ) {
-								foreach ( $allowed_variables as $variable ) {
-									?>
-									<span class="qsm-text-template-span">
-										<button class="button button-default"><?php echo wp_kses_post( $variable ); ?></button>
-										<?php if ( isset( $variable_list[ $variable ] ) ) {
-											?>
-											<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-												<span class="qsm-tooltips"><?php echo wp_kses_post( $variable_list[ $variable ] ); ?></span>
-											</span>
-										<?php } ?>
-									</span>
-									<?php
-								}
-							}
-							?>
-						</div>
-					</div>
+				<div class="save-text-changes qsm-ui-tt-editor-foot">
+					<?php
+					echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit helper escapes.
+						__( 'Save Text Message', 'quiz-master-next' ),
+						array(
+							'variant' => 'primary',
+							'attrs'   => array( 'id' => $args['save_id'] ),
+						)
+					);
+					?>
 				</div>
 			</div>
 		</div>
 	</div>
-
 	<?php
+}
+
+/**
+ * Descriptions of the template variables, keyed by variable.
+ *
+ * qsm_text_variable_list is grouped ('Core' => array( '%VAR%' => description ), and one group per
+ * add-on); an add-on may also add a variable at the top level. Both are read.
+ *
+ * @since 11.3.0
+ * @param array $variable_list Result of qsm_text_template_variable_list().
+ * @return array
+ */
+function qsm_text_tab_variable_descriptions( $variable_list ) {
+	$descriptions = array();
+	foreach ( (array) $variable_list as $key => $value ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $variable => $description ) {
+				if ( is_string( $description ) && ! isset( $descriptions[ $variable ] ) ) {
+					$descriptions[ $variable ] = $description;
+				}
+			}
+		} elseif ( is_string( $value ) && ! isset( $descriptions[ $key ] ) ) {
+			$descriptions[ $key ] = $value;
+		}
+	}
+	return $descriptions;
+}
+
+/**
+ * Markup of the Text tab's template variable list (F-24).
+ *
+ * @since 11.3.0
+ * @param array $variables     Variables allowed in the message.
+ * @param array $variable_list Result of qsm_text_template_variable_list().
+ * @return string
+ */
+function qsm_text_tab_variable_chips( $variables, $variable_list ) {
+	$descriptions = qsm_text_tab_variable_descriptions( $variable_list );
+	$html         = '';
+	foreach ( (array) $variables as $variable ) {
+		if ( ! is_scalar( $variable ) || '' === (string) $variable ) {
+			continue;
+		}
+		$variable = (string) $variable;
+		$html    .= '<div class="qsm-ui-tt-var"><button type="button" class="qsm-ui-tt-var-btn" data-variable="' . esc_attr( $variable ) . '">';
+		$html    .= '<code class="qsm-ui-tt-var-code">' . esc_html( $variable ) . '</code>';
+		if ( isset( $descriptions[ $variable ] ) ) {
+			$html .= '<span class="qsm-ui-tt-var-desc">' . wp_kses_post( $descriptions[ $variable ] ) . '</span>';
+		}
+		$html .= '</button></div>';
+	}
+	return $html;
+}
+
+/**
+ * Kit renderers for the Text tab's labels (QSM_Fields, Core's own fields only).
+ *
+ * @since 11.3.0
+ * @param array $renderers type => callable.
+ * @return array
+ */
+function qsm_text_tab_ui_renderers( $renderers ) {
+	$renderers['text'] = 'qsm_text_tab_ui_text_field';
+	return $renderers;
+}
+
+/**
+ * Kit setting row (L-06) for a text label. Same name, id and value as QSM_Fields::generate_text_field().
+ *
+ * @since 11.3.0
+ * @param array $field Field definition.
+ * @param mixed $value Saved value.
+ * @return string
+ */
+function qsm_text_tab_ui_text_field( $field, $value ) {
+	$help = array();
+	foreach ( array( 'tooltip', 'help' ) as $key ) {
+		if ( isset( $field[ $key ] ) && '' !== $field[ $key ] ) {
+			$help[] = $field[ $key ];
+		}
+	}
+	return QSM_Admin_UI::field_row(
+		array(
+			'label'   => wp_strip_all_tags( $field['label'] ),
+			'for'     => $field['id'],
+			'help'    => implode( ' ', $help ),
+			'class'   => 'qsm-ui-tt-label-row',
+			'control' => QSM_Admin_UI::input(
+				array(
+					'name'  => $field['id'],
+					'id'    => $field['id'],
+					'value' => is_scalar( $value ) ? (string) $value : '',
+				)
+			),
+		)
+	);
 }
 
 /**
@@ -257,16 +391,7 @@ function qsm_get_question_text_message() {
 			 * Filter allowed variables for Text Tab options.
 			 */
 			$quiz_text_allowed_variables = apply_filters( 'qsm_text_allowed_variables', $quiz_text_arr[ $key ]['variables'], $key );
-			foreach ( $quiz_text_allowed_variables as $variable ) {
-				$allowed_text    .= '<span class="qsm-text-template-span">';
-				$allowed_text    .= '<button class="button button-default">' . $variable . '</button>';
-				if ( isset( $variable_list[ $variable ] ) ) {
-					$allowed_text    .= '<span class="dashicons dashicons-editor-help qsm-tooltips-icon">';
-					$allowed_text    .= '<span class="qsm-tooltips">' . $variable_list[ $variable ] . '</span>';
-					$allowed_text    .= '</span>';
-				}
-				$allowed_text .= '</span>';
-			}
+			$allowed_text                = qsm_text_tab_variable_chips( $quiz_text_allowed_variables, $variable_list );
 		}
 		$return = array(
 			'text_message'          => $settings,

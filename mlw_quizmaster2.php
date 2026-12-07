@@ -604,6 +604,11 @@ class MLWQuizMasterNext {
 					wp_enqueue_editor();
 					wp_enqueue_media();
 					break;
+				case 'text':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_text_css' );
+					}
+					break;
 				case 'style':
 					wp_enqueue_style( 'wp-color-picker' );
 					wp_enqueue_script( 'wp-color-picker');
@@ -703,6 +708,9 @@ class MLWQuizMasterNext {
 			'confirm_message'            => __('Are you sure?', 'quiz-master-next'),
 			'error_delete_result'        => __('Error to delete the result!', 'quiz-master-next'),
 			'copied'                     => __('Copied!', 'quiz-master-next'),
+			'text_saved'                 => __('Text saved.', 'quiz-master-next'),
+			'text_save_error'            => __('The text could not be saved. Please try again.', 'quiz-master-next'),
+			'inserted'                   => __('inserted', 'quiz-master-next'),
 			'set_feature_img'            => __('Set Featured Image', 'quiz-master-next'),
 			'set_bg_img'                 => __('Set Background Image', 'quiz-master-next'),
 			'insert_img'                 => __('Insert Image', 'quiz-master-next'),

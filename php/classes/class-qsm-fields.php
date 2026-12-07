@@ -254,10 +254,10 @@ class QSM_Fields {
 			$settings['result_page_fb_image'] = '' !== $result_page_fb_image ? $result_page_fb_image : $settings['result_page_fb_image'];
 		}
 		?>
-		<form action="" method="post">
+		<?php $current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : ''; ?>
+		<form action="" method="post"<?php echo self::$ui_layout && 'text' === $current_tab ? ' class="qsm-ui-tt-labels-form"' : ''; ?>>
 			<?php
 			wp_nonce_field( 'save_settings', 'save_settings_nonce' );
-			$current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : '';
 			if ( 'options' === $current_tab ) :
 				?>
 				<div class="qsm-sub-tab-menu" style="display: inline-block;width: 100%;">
@@ -375,89 +375,62 @@ class QSM_Fields {
 				</div>
 				<?php
 			elseif ( 'text' === $current_tab ) :
+				// Kit classes only on the Text tab's kit layout; the markup, ids and classes underneath stay the same.
+				$kit      = self::$ui_layout;
+				$kit_cls  = function ( $class ) use ( $kit ) {
+					return $kit ? ' ' . $class : '';
+				};
+				$sections = array(
+					'text-button'              => __( 'Buttons', 'quiz-master-next' ),
+					'text-validation-messages' => __( 'Validation Messages', 'quiz-master-next' ),
+					'text-other'               => __( 'Other', 'quiz-master-next' ),
+					'text-legacy'              => __( 'Legacy', 'quiz-master-next' ),
+				);
 				?>
-				<div class="left-bar">
-				<h2><?php esc_html_e( 'Select Labels', 'quiz-master-next' ); ?></h2>
-					<ul class="qsm-custom-label-left-menu-ul">
-						<li class="qsm-custom-label-left-menu currentli">
-							<a href="javascript:void(0)" data-id="text-button" class="current quiz_text_tab_custom">
-								<?php esc_html_e( 'Buttons', 'quiz-master-next' ); ?></a>
-						</li>
-						<li class="qsm-custom-label-left-menu">
-							<a href="javascript:void(0)" data-id="text-validation-messages" class="quiz_text_tab_custom">
-								<?php esc_html_e( 'Validation Messages', 'quiz-master-next' ); ?>
-							</a>
-						</li>
-						<li class="qsm-custom-label-left-menu">
-							<a href="javascript:void(0)" data-id="text-other" class="quiz_text_tab_custom">
-								<?php esc_html_e( 'Other', 'quiz-master-next' ); ?>
-							</a>
-						</li>
-						<li class="qsm-custom-label-left-menu">
-							<a href="javascript:void(0)" data-id="text-legacy" class="quiz_text_tab_custom">
-								<?php esc_html_e( 'Legacy', 'quiz-master-next' ); ?>
-							</a>
-						</li>
+				<div class="left-bar<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-nav' ) ); ?>">
+				<h2<?php echo $kit ? ' class="qsm-ui-tt-nav-title"' : ''; ?>><?php esc_html_e( 'Select Labels', 'quiz-master-next' ); ?></h2>
+					<ul class="qsm-custom-label-left-menu-ul<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-nav-list' ) ); ?>">
+						<?php
+						$first = true;
+						foreach ( $sections as $section_id => $section_label ) {
+							?>
+							<li class="qsm-custom-label-left-menu<?php echo $first ? ' currentli' : ''; ?><?php echo esc_attr( $kit_cls( 'qsm-ui-tt-nav-item' ) ); ?>">
+								<a href="javascript:void(0)" data-id="<?php echo esc_attr( $section_id ); ?>" class="<?php echo $first ? 'current ' : ''; ?>quiz_text_tab_custom<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-nav-link' ) ); ?>">
+									<?php echo esc_html( $section_label ); ?>
+								</a>
+							</li>
+							<?php
+							$first = false;
+						}
+						?>
 					</ul>
 				</div>
-				<div class="right-bar">
-					<div id="text-button" class="quiz_style_tab_content qsm-text-content">
-					<h2><?php esc_html_e( 'Buttons', 'quiz-master-next' ); ?></h2>
-						<table class="form-table">
-						<?php
-						// Cycles through each field
-						foreach ( $fields as  $field ) {
-							// Generate the field
-							if ( isset( $field['option_tab'] ) && 'text-button' === $field['option_tab'] ) {
-								self::generate_field( $field, $settings[ $field['id'] ] );
-							}
-						}
+				<div class="right-bar<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-editor qsm-ui-tt-labels-body' ) ); ?>">
+					<?php
+					$first = true;
+					foreach ( $sections as $section_id => $section_label ) {
 						?>
-						</table>
-					</div>
-					<div id="text-validation-messages" class="quiz_style_tab_content" style="display:none">
-					<h2><?php esc_html_e( 'Validation Messages', 'quiz-master-next' ); ?></h2>
-						<table class="form-table">
-						<?php
-						// Cycles through each field
-						foreach ( $fields as  $field ) {
-							// Generate the field
-							if ( isset( $field['option_tab'] ) && 'text-validation-messages' === $field['option_tab'] ) {
-								self::generate_field( $field, $settings[ $field['id'] ] );
+						<div id="<?php echo esc_attr( $section_id ); ?>" class="quiz_style_tab_content<?php echo $first ? ' qsm-text-content' : ''; ?><?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-section' ) ); ?>"<?php echo $first ? '' : ' style="display:none"'; ?>>
+						<h2<?php echo $kit ? ' class="qsm-ui-tt-editor-title"' : ''; ?>><?php echo esc_html( $section_label ); ?></h2>
+						<?php if ( 'text-legacy' === $section_id ) { ?>
+							<p<?php echo $kit ? ' class="qsm-ui-tt-legacy-note"' : ''; ?>><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
+						<?php } ?>
+							<table class="form-table<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-table' ) ); ?>">
+							<?php
+							// Cycles through each field
+							foreach ( $fields as $field ) {
+								// Generate the field
+								if ( isset( $field['option_tab'] ) && $section_id === $field['option_tab'] ) {
+									self::generate_field( $field, $settings[ $field['id'] ] );
+								}
 							}
-						}
-						?>
-						</table>
-					</div>
-					<div id="text-other" class="quiz_style_tab_content" style="display:none">
-					<h2><?php esc_html_e( 'Other', 'quiz-master-next' ); ?></h2>
-						<table class="form-table">
+							?>
+							</table>
+						</div>
 						<?php
-						// Cycles through each field
-						foreach ( $fields as  $field ) {
-							// Generate the field
-							if ( isset( $field['option_tab'] ) && 'text-other' === $field['option_tab'] ) {
-								self::generate_field( $field, $settings[ $field['id'] ] );
-							}
-						}
-						?>
-						</table>
-					</div>
-					<div id="text-legacy" class="quiz_style_tab_content" style="display:none">
-					<h2><?php esc_html_e( 'Legacy', 'quiz-master-next' ); ?></h2>
-						<p><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
-						<table class="form-table">
-						<?php
-						// Cycles through each field
-						foreach ( $fields as  $field ) {
-							// Generate the field
-							if ( isset( $field['option_tab'] ) && 'text-legacy' === $field['option_tab'] ) {
-								self::generate_field( $field, $settings[ $field['id'] ] );
-							}
-						}
-						?>
-						</table>
-					</div>
+						$first = false;
+					}
+					?>
 				</div>
 				<?php
 			else :
@@ -466,7 +439,8 @@ class QSM_Fields {
 				}
 			endif;
 			?>
-			<div class="option-page-option-tab-footer">
+			<?php $kit_text = self::$ui_layout && 'text' === $current_tab; ?>
+			<div class="option-page-option-tab-footer<?php echo $kit_text ? ' qsm-ui-tt-labels-foot' : ''; ?>">
 				<div id="footer-bar-notice" class="footer-bar-notice">
 					<?php $mlwQuizMasterNext->alertManager->showAlerts(); ?>
 				</div>
@@ -474,7 +448,7 @@ class QSM_Fields {
 					<?php if ( isset( $_GET['tab'], $_GET['page'] ) && 'options' == sanitize_text_field( wp_unslash( $_GET['tab'] ) ) && sanitize_text_field( wp_unslash( $_GET['page'] ) ) == 'mlw_quiz_options' ) { ?>
 						<a class="button-secondary qsm-common-button-styles" id="qsm-blobal-settings" href="javascript:void(0)" ><?php esc_html_e( 'Reset to Defaults', 'quiz-master-next' ); ?></a>
 					<?php } ?>
-					<button class="button-primary qsm-common-button-styles" type="submit"> <?php esc_html_e( 'Save Changes', 'quiz-master-next' ); ?></button>
+					<button class="<?php echo $kit_text ? 'qsm-ui-btn qsm-ui-btn-primary' : 'button-primary qsm-common-button-styles'; ?>" type="submit"> <?php esc_html_e( 'Save Changes', 'quiz-master-next' ); ?></button>
 				</div>
 			</div>
 		</form>
