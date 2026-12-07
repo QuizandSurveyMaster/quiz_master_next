@@ -1542,6 +1542,47 @@ function qsm_advanced_assessment_quiz_page_content() {
 	<?php
 }
 
+/**
+ * Prints the category <option>s of a results-page or email condition.
+ *
+ * The options are printed inside an Underscore (wp.template) template, so a category
+ * name is never compared or interpolated there: WordPress stores term names with
+ * &, < and > as entities ("A &amp; B") while the browser submits the decoded value
+ * ("A & B"), and a name with a quote, a backslash or "{{" breaks the template itself.
+ * Instead each option carries the decoded name in data-name, and the saved condition
+ * is selected in JavaScript (qsmSelectConditionCategory() in js/qsm-admin.js).
+ *
+ * @since 11.3.4
+ * @param array $categories Rows of array( name, term_id ) or array( name ) for legacy categories.
+ */
+function qsm_condition_category_options( $categories ) {
+	foreach ( (array) $categories as $cat ) {
+		$name  = isset( $cat[0] ) ? (string) $cat[0] : '';
+		$value = ! empty( $cat[1] ) ? 'qsm-cat-' . intval( $cat[1] ) : $name;
+		$label = html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		printf(
+			'<option class="qsm-condition-category" value="%1$s" data-name="%2$s">%3$s</option>',
+			qsm_escape_for_underscore_template( esc_attr( $value ) ),
+			qsm_escape_for_underscore_template( esc_attr( $label ) ),
+			qsm_escape_for_underscore_template( esc_html( $label ) )
+		);
+	}
+}
+
+/**
+ * Makes already-escaped HTML safe to print inside an Underscore (wp.template) template.
+ *
+ * esc_attr()/esc_html() already encode "<", so "<# #>" cannot appear; this also encodes
+ * the braces of "{{ }}" / "{{{ }}}", which the template would otherwise evaluate.
+ *
+ * @since 11.3.4
+ * @param string $html Escaped HTML.
+ * @return string
+ */
+function qsm_escape_for_underscore_template( $html ) {
+	return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), $html );
+}
+
 function qsm_extra_shortcode_popup_window_button( $quiz_id, $categories ) {
 	if ( ! class_exists('QSM_Extra_Shortcodes') ) {
 		$qsm_pop_up_arguments = array(

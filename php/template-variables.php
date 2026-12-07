@@ -11,6 +11,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'qsm_get_condition_category_name' ) ) {
+	/**
+	 * Resolves the category of a results-page or email condition to the stored term name
+	 * that %CATEGORY_POINTS_x% / %CATEGORY_SCORE_x% compare against.
+	 *
+	 * Conditions store "qsm-cat-<term_id>". Conditions saved before that (and every email
+	 * condition up to 11.3.3) store the category name as the browser submitted it, i.e.
+	 * with entities decoded ("A & B"), while WordPress stores term names with &, < and >
+	 * encoded ("A &amp; B"), so the name is looked up to get the stored form.
+	 *
+	 * @since 11.3.4
+	 * @param string $category The condition's extra_condition value.
+	 * @return string The category name to use in the category template variables.
+	 */
+	function qsm_get_condition_category_name( $category ) {
+		$category = (string) $category;
+		if ( 0 === strpos( $category, 'qsm-cat-' ) ) {
+			$term = get_term( intval( substr( $category, strlen( 'qsm-cat-' ) ) ), 'qsm_category' );
+			return ( $term && ! is_wp_error( $term ) ) ? $term->name : $category;
+		}
+		$enabled = get_option( 'qsm_multiple_category_enabled' );
+		if ( $enabled && 'cancelled' !== $enabled && '' !== $category ) {
+			// Try the stored (entity-encoded) form first: get_term_by() sanitizes the name it is
+			// given, which would strip "<B>" from a decoded "A <B> C" as if it were a tag.
+			foreach ( array( htmlspecialchars( $category, ENT_NOQUOTES, 'UTF-8', false ), $category ) as $name ) {
+				$term = get_term_by( 'name', $name, 'qsm_category' );
+				if ( $term && ! is_wp_error( $term ) ) {
+					return $term->name;
+				}
+			}
+		}
+		return $category;
+	}
+}
+
 if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	/**
 	 * Neutralise square brackets in submitter-supplied values.
@@ -37,20 +72,79 @@ if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'qsm_escape_submitted_answer' ) ) {
+	/**
+	 * Render a submitter-supplied value (a typed answer, a comment or a contact
+	 * field) as inert HTML text for the results page, the admin result view and
+	 * the results emails.
+	 *
+	 * The value is shown exactly as the submitter typed it, square brackets
+	 * included, but it can never become markup, a shortcode or a template variable:
+	 *
+	 * - Every storage encoding (htmlspecialchars(), htmlentities(), the &#91;/&#93;
+	 *   bracket encoding applied on save) is decoded first, so the text displays
+	 *   once-escaped and never as a visible "&#91;" or "&amp;#91;".
+	 * - The text is then HTML-escaped, so it cannot form a tag or attribute that
+	 *   kses could rebuild.
+	 * - "<", "[" and "%" are written as entities followed by an invisible word
+	 *   joiner (U+2060). The entity stops kses, do_shortcode() and the %VARIABLE%
+	 *   filters from matching; the word joiner keeps them from matching even after a
+	 *   later layer decodes entities (kses decodes them inside attribute values on
+	 *   WordPress 7.x, and the results email runs html_entity_decode()), because
+	 *   "<" + U+2060 cannot open a tag and "[" + U+2060 cannot open a shortcode.
+	 *
+	 * @param mixed $value Stored submitter value.
+	 * @return string HTML-safe text.
+	 */
+	function qsm_escape_submitted_answer( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		$value = (string) $value;
+		// Older rows can be encoded more than once (e.g. htmlentities() over &#91;).
+		for ( $i = 0; $i < 3; $i++ ) {
+			$decoded = html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			if ( $decoded === $value ) {
+				break;
+			}
+			$value = $decoded;
+		}
+		$value = htmlspecialchars( $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
+		return str_replace( array( '&lt;', '[', ']', '%' ), array( '&lt;&#8288;', '&#91;&#8288;', '&#93;', '&#37;&#8288;' ), $value );
+	}
+}
+
+if ( ! function_exists( 'qsm_is_submitter_text_question_type' ) ) {
+	/**
+	 * Whether a question type stores text the submitter typed (rather than an
+	 * admin-authored option they picked).
+	 *
+	 * 3 Short Answer, 5 Paragraph, 7 Number, 12 Date, 13 Polar (the stored text is
+	 * whatever was posted), 14 Fill in the Blank.
+	 *
+	 * @param int|string $question_type Question type id.
+	 * @return bool
+	 */
+	function qsm_is_submitter_text_question_type( $question_type ) {
+		$types = apply_filters( 'qsm_submitter_text_question_types', array( 3, 5, 7, 12, 13, 14 ) );
+		return in_array( intval( $question_type ), array_map( 'intval', (array) $types ), true );
+	}
+}
+
 if ( ! function_exists( 'qsm_strip_and_neutralize_shortcodes' ) ) {
 	/**
-	 * Strip shortcodes from a submitter value and neutralise any surviving brackets.
+	 * Prepare a submitter value (contact field, quiz comment) for storage.
 	 *
-	 * The two steps always go together on an unauthenticated-input storage sink, so
-	 * they are kept in one place: strip_shortcodes() removes known shortcodes and
-	 * qsm_neutralize_shortcode_brackets() then encodes the brackets that the [[tag]]
-	 * escape form leaves behind. See qsm_neutralize_shortcode_brackets() for why.
+	 * Kept for backward compatibility. It used to strip_shortcodes() as well, which
+	 * deleted any bracketed text that matched a registered shortcode (e.g. a name
+	 * like "[gallery]"). Submitter text is now kept as typed and made inert where it
+	 * is rendered (qsm_escape_submitted_answer()), so this only encodes the brackets.
 	 *
 	 * @param string $value Already-sanitised submitter value.
-	 * @return string Value safe to store and later pass through do_shortcode().
+	 * @return string Value with [ and ] encoded.
 	 */
 	function qsm_strip_and_neutralize_shortcodes( $value ) {
-		return qsm_neutralize_shortcode_brackets( strip_shortcodes( $value ) );
+		return qsm_neutralize_shortcode_brackets( $value );
 	}
 }
 
@@ -60,13 +154,14 @@ if ( ! function_exists( 'qsm_sanitize_submitted_comment' ) ) {
 	 *
 	 * Mirrors the historical comment handling (textarea sanitise + htmlspecialchars)
 	 * and adds bracket neutralisation on the outside so the encoded entities are not
-	 * themselves re-encoded by htmlspecialchars().
+	 * themselves re-encoded by htmlspecialchars(). Bracketed text is kept, not
+	 * stripped; it is made inert on output by qsm_escape_submitted_answer().
 	 *
 	 * @param string $value Raw (unslashed) comment value.
 	 * @return string Value safe to store.
 	 */
 	function qsm_sanitize_submitted_comment( $value ) {
-		return qsm_neutralize_shortcode_brackets( htmlspecialchars( strip_shortcodes( sanitize_textarea_field( $value ) ), ENT_QUOTES ) );
+		return qsm_neutralize_shortcode_brackets( htmlspecialchars( sanitize_textarea_field( $value ), ENT_QUOTES ) );
 	}
 }
 
@@ -306,8 +401,11 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 				}elseif ( 12 === intval( $answers['question_type'] ) ) {
 					$preferred_date_format = isset($quiz_options->preferred_date_format) ? $quiz_options->preferred_date_format : get_option('date_format');
 					foreach ( $answers['user_answer'] as $answer ) {
-						$answerstr = ! empty( $answer ) && strtotime( $answer ) ? date_i18n( $preferred_date_format, strtotime( $answer ) ) : $answer;
+						$answerstr = ! empty( $answer ) && strtotime( $answer ) ? date_i18n( $preferred_date_format, strtotime( $answer ) ) : qsm_escape_submitted_answer( $answer );
 					}
+				}elseif ( qsm_is_submitter_text_question_type( $answers['question_type'] ) ) {
+					// Typed text: escape regardless of answerEditor so it can never become markup.
+					$answerstr .= implode( ', ', array_map( 'qsm_escape_submitted_answer', $answers['user_answer'] ) );
 				}elseif ( 'rich' === $question_settings['answerEditor'] ) {
 					foreach ( $answers['user_answer'] as $answer ) {
 						$answerstr .= wp_kses_post( htmlspecialchars_decode($answer) );
@@ -330,6 +428,9 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 
 		if ( false !== $key && isset( $question_answers_array[ $key ] ) ) {
 			$answer = $question_answers_array[ $key ]['user_answer'] ?? '';
+			if ( qsm_is_submitter_text_question_type( $question_answers_array[ $key ]['question_type'] ?? 0 ) ) {
+				$answer = is_array( $answer ) ? array_map( 'qsm_escape_submitted_answer', $answer ) : qsm_escape_submitted_answer( $answer );
+			}
 			$user_answer = is_array( $answer ) ? implode( ', ', $answer ) : $answer;
 			$content = str_replace( '%USER_ANSWER_' . $question_id . '%', $user_answer, $content );
 		} else {
@@ -773,10 +874,7 @@ function qsm_variable_last_result( $content, $mlw_quiz_array ) {
 function mlw_qmn_variable_user_name( $content, $mlw_quiz_array ) {
 	$user_name = '';
 	if ( isset( $mlw_quiz_array['user_name'] ) ) {
-		// Decode HTML entities then escape to prevent XSS via entity injection. The decode also
-		// turns stored &#91;/&#93; back into brackets, so re-neutralise them before the results
-		// page runs do_shortcode().
-		$user_name = qsm_neutralize_shortcode_brackets( esc_html( html_entity_decode( $mlw_quiz_array['user_name'], ENT_QUOTES, 'UTF-8' ) ) );
+		$user_name = qsm_escape_submitted_answer( $mlw_quiz_array['user_name'] );
 	}
 	$content = str_replace( '%USER_NAME%', $user_name, $content );
 	return $content;
@@ -827,13 +925,13 @@ function mlw_qmn_variable_user_full_name( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_user_business( $content, $mlw_quiz_array ) {
-	$user_business = isset( $mlw_quiz_array['user_business'] ) ? esc_html( $mlw_quiz_array['user_business'] ) : '';
+	$user_business = isset( $mlw_quiz_array['user_business'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_business'] ) : '';
 	$content = str_replace( '%USER_BUSINESS%', $user_business, $content );
 	return $content;
 }
 
 function mlw_qmn_variable_user_phone( $content, $mlw_quiz_array ) {
-	$user_phone = isset( $mlw_quiz_array['user_phone'] ) ? esc_html( $mlw_quiz_array['user_phone'] ) : '';
+	$user_phone = isset( $mlw_quiz_array['user_phone'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_phone'] ) : '';
 	$content = str_replace( '%USER_PHONE%', $user_phone, $content );
 	return $content;
 }
@@ -858,7 +956,7 @@ function qsm_contact_field_variable( $content, $results_array ) {
 			$contact_index = intval( $contact_key ) - 1;
 
 			if ( isset( $results_array['contact'][ $contact_index ]['value'] ) ) {
-				$contact_value = esc_html( $results_array['contact'][ $contact_index ]['value'] );
+				$contact_value = qsm_escape_submitted_answer( $results_array['contact'][ $contact_index ]['value'] );
 				$content = str_replace( '%CONTACT_' . $contact_key . '%', $contact_value, $content );
 			} else {
 				$content = str_replace( '%CONTACT_' . $contact_key . '%', '', $content );
@@ -889,7 +987,7 @@ function qsm_all_contact_fields_variable( $content, $results ) {
 				$hasOptions = ! empty($options) ? trim($options) : "";
 
 				if ( ($isRadioOrSelect && $hasOptions) || ! $isRadioOrSelect ) {
-					$return .= $results_contact['label'] . ': ' . $results_contact['value'] . '<br>';
+					$return .= $results_contact['label'] . ': ' . qsm_escape_submitted_answer( $results_contact['value'] ) . '<br>';
 				}
 			}
 		}
@@ -970,7 +1068,7 @@ function mlw_qmn_variable_question_answers( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_comments( $content, $mlw_quiz_array ) {
-	$content = str_replace( '%COMMENT_SECTION%', ( isset( $mlw_quiz_array['comments'] ) ? $mlw_quiz_array['comments'] : '' ), $content );
+	$content = str_replace( '%COMMENT_SECTION%', ( isset( $mlw_quiz_array['comments'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['comments'] ) : '' ), $content );
 	return $content;
 }
 
@@ -1509,11 +1607,13 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 			if ( $total_answers ) {
 				if ( isset( $answer['question_type'] ) && in_array( intval( $answer['question_type'] ), $question_with_text_input, true ) ) {
 					$do_show_wrong       = true;
-					$user_given_answer   = '' === $answer[1] ? $quiz_options->no_answer_text : htmlentities( $answer[1] );
-    				$user_given_answer   = str_replace( "\n" , "<br>", $user_given_answer );
-					if ( 12 == $answer['question_type'] && ! empty( $answer[1] ) && strtotime( $user_given_answer ) ) {
+					if ( '' === $answer[1] ) {
+						$user_given_answer = $quiz_options->no_answer_text;
+					} elseif ( 12 == $answer['question_type'] && strtotime( $answer[1] ) ) {
 						$preferred_date_format = isset($quiz_options->preferred_date_format) ? $quiz_options->preferred_date_format : get_option('date_format');
-						$user_given_answer = date_i18n($preferred_date_format, strtotime($user_given_answer));
+						$user_given_answer     = date_i18n( $preferred_date_format, strtotime( $answer[1] ) );
+					} else {
+						$user_given_answer = str_replace( "\n", '<br>', qsm_escape_submitted_answer( $answer[1] ) );
 					}
 					foreach ( $total_answers as $single_answer_key => $single_answer ) {
 						$current_answer_zero = trim( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $single_answer[0], 'answer-' . $single_answer[0], 'QSM Answers' ) );
@@ -1583,11 +1683,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 							$is_answer_correct  = qsm_fill_blank_is_correct_response( $show_user_answer, $localized_answer, $case_sensitive_flag );
 							$index              = $key + 1;
 							if ( $is_answer_correct ) {
-								$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>(' . $index . ') ' . $show_user_answer . '</span>';
+								$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>(' . $index . ') ' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 							} else {
-								if ( '' === $show_user_answer ) {
-									$show_user_answer = $quiz_options->no_answer_text;
-								}
+								// Escape the submitter's text; the no-answer fallback is admin-authored.
+								$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 
 								$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>(' . $index . ') ' . $show_user_answer . '</span>';
 								$question_with_answer_text .= '<span class="qsm-text-correct-option"' . qsm_answer_status_describedby( 'correct' ) . '>(' . $index . ') ' . strval( $localized_answer ) . '</span>';
@@ -1606,12 +1705,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 							foreach ( $new_array_user_answer as $show_user_answer ) {
 								$key = array_search( $qsm_norm( $show_user_answer ), $options, true );
 								if ( false !== $key ) {
-									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . htmlspecialchars_decode( $show_user_answer, ENT_QUOTES ) . '</span>';
+									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 								} else {
 									$is_any_incorrect = true;
-									if ( '' === $show_user_answer ) {
-										$show_user_answer = $quiz_options->no_answer_text;
-									}
+									$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 									$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>' . $show_user_answer . '</span>';
 								}
 							}
@@ -1620,12 +1717,10 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 								$key = array_search( $qsm_norm( $show_user_answer ), $options, true );
 
 								if ( false !== $key ) {
-									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . $show_user_answer . '</span>';
+									$question_with_answer_text .= '<span class="qsm-text-correct-option qsm-text-user-correct-answer"' . qsm_answer_status_describedby( 'your-correct' ) . '>' . qsm_escape_submitted_answer( $show_user_answer ) . '</span>';
 								} else {
 									$is_any_incorrect = true;
-									if ( '' === $show_user_answer ) {
-										$show_user_answer = $quiz_options->no_answer_text;
-									}
+									$show_user_answer = '' === $show_user_answer ? $quiz_options->no_answer_text : qsm_escape_submitted_answer( $show_user_answer );
 									$question_with_answer_text .= '<span class="qsm-text-wrong-option"' . qsm_answer_status_describedby( 'your-incorrect' ) . '>' . $show_user_answer . '</span>';
 								}
 							}
@@ -1686,7 +1781,8 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 					$user_given_answer = date_i18n($preferred_date_format, strtotime($answer[1]));
 					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . $user_given_answer . '</span>';
 				} else {
-					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . preg_replace( "/[\n\r]+/", '', nl2br( htmlspecialchars_decode( $answer[1], ENT_QUOTES ) ) ) . '</span>';
+					$qsm_answer_text = qsm_is_submitter_text_question_type( $answer['question_type'] ?? 0 ) ? qsm_escape_submitted_answer( $answer[1] ) : htmlspecialchars_decode( $answer[1], ENT_QUOTES );
+					$question_with_answer_text .= '<span class="qsm-user-answer-text">' . preg_replace( "/[\n\r]+/", '', nl2br( $qsm_answer_text ) ) . '</span>';
 					$question_with_answer_text = apply_filters( 'qsm_result_page_answer_text_with_no_answer', $question_with_answer_text, $total_answers, $questions, $answer );
 			}
 		}
@@ -1717,10 +1813,12 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 		}
 		$user_answer_new         = $answer[1];
 		$no_answer_question_type = array( 0, 1, 2, 3, 4, 5, 7, 10, 12, 14 );
+		$user_answer_is_typed    = qsm_is_submitter_text_question_type( $answer['question_type'] );
 		if ( in_array( intval( $answer['question_type'] ), $no_answer_question_type, true) && "" == str_replace( ', ','',$user_answer_new ) ) {
-			$user_answer_new = $quiz_options->no_answer_text;
+			$user_answer_new      = $quiz_options->no_answer_text;
+			$user_answer_is_typed = false;
 		}
-		if ( isset( $question_settings['answerEditor'] ) && 'image' === $question_settings['answerEditor'] && '' !== $user_answer_new ) {
+		if ( ! $user_answer_is_typed && isset( $question_settings['answerEditor'] ) && 'image' === $question_settings['answerEditor'] && '' !== $user_answer_new ) {
 			$size_style = '';
 
 			if ( ! empty($question_settings['image_size-width']) ) {
@@ -1758,7 +1856,11 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 			} else {
 				$mlw_question_answer_display = str_replace( '%USER_ANSWER%', $open_span_tag . '<img src="' . esc_url( $image_url ) . '"  style="' . esc_attr( $size_style ) . '"/>' . $close_span_with_br . $caption, $mlw_question_answer_display );
 			}
-		} elseif ( 5 == $answer['question_type'] || 3 == $answer['question_type'] ) {
+		} elseif ( $user_answer_is_typed ) {
+			// Submitter-typed text is rendered inert and never passed to do_shortcode().
+			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( qsm_escape_submitted_answer( $user_answer_new ) ) . $close_span_with_br, $mlw_question_answer_display );
+		} elseif ( qsm_is_submitter_text_question_type( $answer['question_type'] ) ) {
+			// Typed question left unanswered: admin-authored "no answer" text.
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . nl2br( htmlspecialchars_decode( $user_answer_new, ENT_QUOTES ) ) . $close_span_with_br, $mlw_question_answer_display );
 		} else {
 			$mlw_question_answer_display = str_replace( '%USER_ANSWER%', "$open_span_tag" . do_shortcode( $user_answer_new ) . $close_span_with_br, $mlw_question_answer_display );
@@ -1788,7 +1890,7 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 	} else {
 		$mlw_question_answer_display = str_replace( '%CORRECT_ANSWER%', '' . do_shortcode( $answer_2 ) . '<br/>', $mlw_question_answer_display );
 	}
-	$answer_3                    = ! empty( $answer[3] ) ? $answer[3] : 'NA';
+	$answer_3                    = ! empty( $answer[3] ) ? qsm_escape_submitted_answer( $answer[3] ) : 'NA';
 	$mlw_question_answer_display = str_replace( '%USER_COMMENTS%', $answer_3, $mlw_question_answer_display );
 	$answer_4                    = ! empty( $qmn_questions[ $answer['id'] ] ) ? $qmn_questions[ $answer['id'] ] : '';
 	$answer_4                    = 6 == $answer['question_type'] ? "" : $answer_4 ;
@@ -2045,10 +2147,56 @@ function qsm_safe_unserialize( $value ) {
  */
 function qsm_unserialize_no_objects( $value ) {
 	if ( is_string( $value ) && is_serialized( $value ) ) {
-		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes:false blocks object injection
-		return unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+		// Suppress the warning for a corrupt/length-shifted string, as maybe_unserialize() does.
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize,WordPress.PHP.NoSilencedErrors.Discouraged -- allowed_classes:false blocks object injection
+		return @unserialize( trim( $value ), array( 'allowed_classes' => false ) );
 	}
 	return maybe_unserialize( $value );
+}
+
+/**
+ * Whether a value contains an object at any depth.
+ *
+ * qsm_unserialize_no_objects() turns an object payload into an inert
+ * __PHP_Incomplete_Class, but serializing that again restores the original
+ * class name. Callers that write decoded untrusted data back to storage must
+ * reject (or strip) such values first.
+ *
+ * Also descends into string values that are themselves serialized: a decoded
+ * payload can carry a nested serialized-object STRING that survives untouched
+ * and is instantiated later by a downstream maybe_unserialize() (second-order
+ * injection). The $depth cap fails closed on abnormally deep or self-referential
+ * ("R:") structures, which would otherwise recurse into a fatal.
+ *
+ * @since 11.3.4
+ * @param mixed $value Value to inspect.
+ * @param int   $depth Internal recursion guard; do not pass from callers.
+ * @return bool
+ */
+function qsm_value_has_object( $value, $depth = 0 ) {
+	if ( $depth > 64 ) {
+		// Abnormally deep or self-referential payload — treat as unsafe rather than recurse into a fatal.
+		return true;
+	}
+	if ( is_object( $value ) ) {
+		return true;
+	}
+	if ( is_array( $value ) ) {
+		foreach ( $value as $item ) {
+			if ( qsm_value_has_object( $item, $depth + 1 ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+	if ( is_string( $value ) && is_serialized( $value ) ) {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize,WordPress.PHP.NoSilencedErrors.Discouraged -- allowed_classes:false inspects without instantiating
+		$decoded = @unserialize( trim( $value ), array( 'allowed_classes' => false ) );
+		if ( is_array( $decoded ) || is_object( $decoded ) ) {
+			return qsm_value_has_object( $decoded, $depth + 1 );
+		}
+	}
+	return false;
 }
 
 /**

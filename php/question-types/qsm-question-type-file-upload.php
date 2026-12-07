@@ -64,10 +64,11 @@ function qmn_file_upload_review( $id, $question, $answers ) {
 	$user_text_array     = $current_question->get_user_answer();
 	$file_url            = (isset( $user_text_array['url'] ) && ! empty( $user_text_array['url'] )) ? $user_text_array['url'] : false;
 	if ( isset( $user_text_array['file_id'] ) && ! empty( $user_text_array['file_id'] ) ) {
-		$file_url = wp_get_attachment_url( $user_text_array['file_id'] );
+		// Gated handler: capability for results viewers, signed token for the submitter.
+		$file_url = QSM_File_Upload_Security::download_url( absint( $user_text_array['file_id'] ) );
 	}
 	$correct_text_array              = $current_question->get_correct_answer();
-	$return_array['user_text']       = ($file_url) ? '<a target="_blank" href="' . $file_url . '">' . __( 'Click here to view', 'quiz-master-next' ) . '</a>' : __( 'No file uploaded', 'quiz-master-next' );
+	$return_array['user_text']       = ($file_url) ? '<a target="_blank" href="' . esc_url( $file_url ) . '">' . __( 'Click here to view', 'quiz-master-next' ) . '</a>' : __( 'No file uploaded', 'quiz-master-next' );
 	$return_array['correct_text']    = ! empty( $correct_text_array ) ? implode( ', ', $correct_text_array ) : '';
 	$return_array['correct']         = $current_question->get_answer_status( 'url' );
 	$return_array['user_answer']     = $user_text_array;

@@ -39,113 +39,7 @@ class QSM_Results_Pages {
 				$page_content = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $page['page'], "quiz-result-page-{$index}-{$response_data['quiz_id']}" );
 				// Checks if any conditions are present. Else, set it as the default.
 				if ( ! empty( $page['conditions'] ) ) {
-					/**
-					 * Since we have many conditions to test, we set this to true first.
-					 * Then, we test each condition to see if it fails.
-					 * If one condition fails, the value will be set to false.
-					 * If all conditions pass, this will still be true and the page will
-					 * be shown.
-					 */
-					$show = true;
-
-					// Cycle through each condition to see if we should show this page.
-					foreach ( $page['conditions'] as $condition ) {
-						$value = $condition['value'];
-						$main_condition = '';
-						if ( isset($condition['category']) ) {
-							$main_condition = $condition['category'];
-						}
-						if ( ! empty($condition['extra_condition']) && 'category' == $main_condition ) {
-							$category = $condition['extra_condition'];
-							if ( false !== strpos($category, 'qsm-cat-') ) {
-								$cat_id = intval( str_replace( 'qsm-cat-', '', $category ) );
-								$term = get_term( $cat_id );
-								if ( $term ) {
-									$category = $term->name;
-								}
-							}
-						}else {
-							$category = $main_condition;
-						}
-						// First, determine which value we need to test.
-						switch ( $condition['criteria'] ) {
-							case 'score':
-								if ( '' == $main_condition || 'quiz' == $main_condition ) {
-									$test = $response_data['total_score'];
-								} else {
-									$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_SCORE_$category%", $response_data );
-								}
-
-								break;
-
-							case 'points':
-								if ( '' == $main_condition || 'quiz' == $main_condition ) {
-									$test = $response_data['total_points'];
-								} else {
-									$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_POINTS_$category%", $response_data );
-								}
-								break;
-
-							default:
-								$test = 0;
-								break;
-						}
-
-						// Then, determine how to test the vaue.
-						switch ( $condition['operator'] ) {
-							case 'greater-equal':
-								if ( $test < $value ) {
-									$show = false;
-								}
-								break;
-
-							case 'greater':
-								if ( $test <= $value ) {
-									$show = false;
-								}
-								break;
-
-							case 'less-equal':
-								if ( $test > $value ) {
-									$show = false;
-								}
-								break;
-
-							case 'less':
-								if ( $test >= $value ) {
-									$show = false;
-								}
-								break;
-
-							case 'not-equal':
-								if ( $test == $value ) {
-									$show = false;
-								}
-								break;
-
-							case 'equal':
-								if ( $test != $value ) {
-									$show = false;
-								}
-								break;
-						}
-
-						/**
-						 * Added custom criterias/operators to the results pages?
-						 * Use this filter to check if the condition passed.
-						 * If it fails your conditions, return false to prevent the
-						 * page from showing.
-						 * If it passes your condition or is not your custom criterias
-						 * or operators, then return the value as-is.
-						 * DO NOT RETURN TRUE IF IT PASSES THE CONDITION!!!
-						 * The value may have been set to false when failing a previous condition.
-						 */
-						$response_data['result_page_index'] = $index;
-						$show = apply_filters( 'qsm_results_page_condition_check', $show, $condition, $response_data );
-						if ( ! $show ) {
-							break;
-						}
-					}
+					$show = self::conditions_pass( $page['conditions'], $index, $response_data );
 
 					// If we passed all conditions, show this page.
 					if ( $show ) {
@@ -215,86 +109,7 @@ class QSM_Results_Pages {
 		// Assume the page shows, then let any failing condition disqualify it.
 		$show = true;
 		foreach ( $conditions as $condition ) {
-			$value          = $condition['value'];
-			$main_condition = '';
-			if ( isset( $condition['category'] ) ) {
-				$main_condition = $condition['category'];
-			}
-			if ( ! empty( $condition['extra_condition'] ) && 'category' == $main_condition ) {
-				$category = $condition['extra_condition'];
-				if ( false !== strpos( $category, 'qsm-cat-' ) ) {
-					$cat_id = intval( str_replace( 'qsm-cat-', '', $category ) );
-					$term   = get_term( $cat_id );
-					if ( $term ) {
-						$category = $term->name;
-					}
-				}
-			} else {
-				$category = $main_condition;
-			}
-
-			// First, determine which value we need to test.
-			switch ( $condition['criteria'] ) {
-				case 'score':
-					if ( '' == $main_condition || 'quiz' == $main_condition ) {
-						$test = $response_data['total_score'];
-					} else {
-						$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_SCORE_$category%", $response_data );
-					}
-					break;
-
-				case 'points':
-					if ( '' == $main_condition || 'quiz' == $main_condition ) {
-						$test = $response_data['total_points'];
-					} else {
-						$test = apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_POINTS_$category%", $response_data );
-					}
-					break;
-
-				default:
-					$test = 0;
-					break;
-			}
-
-			// Then, determine how to test the value.
-			switch ( $condition['operator'] ) {
-				case 'greater-equal':
-					if ( $test < $value ) {
-						$show = false;
-					}
-					break;
-
-				case 'greater':
-					if ( $test <= $value ) {
-						$show = false;
-					}
-					break;
-
-				case 'less-equal':
-					if ( $test > $value ) {
-						$show = false;
-					}
-					break;
-
-				case 'less':
-					if ( $test >= $value ) {
-						$show = false;
-					}
-					break;
-
-				case 'not-equal':
-					if ( $test == $value ) {
-						$show = false;
-					}
-					break;
-
-				case 'equal':
-					if ( $test != $value ) {
-						$show = false;
-					}
-					break;
-			}
-
+			$show                               = self::condition_passes( $condition, $response_data );
 			$response_data['result_page_index'] = $index;
 			$show                               = apply_filters( 'qsm_results_page_condition_check', $show, $condition, $response_data );
 			if ( ! $show ) {
@@ -303,6 +118,77 @@ class QSM_Results_Pages {
 		}
 
 		return $show;
+	}
+
+	/**
+	 * Tests one results-page or email condition against a submission.
+	 *
+	 * Shared by conditions_pass() (results pages) and QSM_Emails::send_emails(). The
+	 * qsm_results_page_condition_check / qsm_email_condition_check filters are applied
+	 * by the callers, after this test.
+	 *
+	 * @since 11.3.4
+	 * @param array $condition                 The condition (category, extra_condition, criteria, operator, value).
+	 * @param array $response_data             The data for the user's submission.
+	 * @param bool  $unknown_operator_is_equal Whether an unrecognised operator is tested as "equal" (emails).
+	 * @return bool True when the condition passes.
+	 */
+	public static function condition_passes( $condition, $response_data, $unknown_operator_is_equal = false ) {
+		$test  = self::get_condition_test_value( $condition, $response_data );
+		$value = $condition['value'];
+
+		switch ( $condition['operator'] ) {
+			case 'greater-equal':
+				$passes = $test >= $value;
+				break;
+			case 'greater':
+				$passes = $test > $value;
+				break;
+			case 'less-equal':
+				$passes = $test <= $value;
+				break;
+			case 'less':
+				$passes = $test < $value;
+				break;
+			case 'not-equal':
+				$passes = $test != $value;
+				break;
+			case 'equal':
+				$passes = $test == $value;
+				break;
+			default:
+				// Emails treat an unknown operator as "equal"; results pages leave it to the check filter.
+				$passes = ! $unknown_operator_is_equal || $test == $value;
+				break;
+		}
+
+		return $passes;
+	}
+
+	/**
+	 * Gets the value a condition compares: the quiz score/points, or a category's.
+	 *
+	 * @since 11.3.4
+	 * @param array $condition     The condition.
+	 * @param array $response_data The data for the user's submission.
+	 * @return mixed The score or points to compare, or 0 for an unknown criteria.
+	 */
+	private static function get_condition_test_value( $condition, $response_data ) {
+		$main_condition = isset( $condition['category'] ) ? $condition['category'] : '';
+		$is_quiz_mode   = '' == $main_condition || 'quiz' == $main_condition;
+		if ( ! empty( $condition['extra_condition'] ) && 'category' == $main_condition ) {
+			$category = qsm_get_condition_category_name( $condition['extra_condition'] );
+		} else {
+			$category = $main_condition;
+		}
+		switch ( $condition['criteria'] ) {
+			case 'score':
+				return $is_quiz_mode ? $response_data['total_score'] : apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_SCORE_$category%", $response_data );
+			case 'points':
+				return $is_quiz_mode ? $response_data['total_points'] : apply_filters( 'mlw_qmn_template_variable_results_page', "%CATEGORY_POINTS_$category%", $response_data );
+			default:
+				return 0;
+		}
 	}
 
 	/**
