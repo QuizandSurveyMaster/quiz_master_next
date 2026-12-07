@@ -1,183 +1,22 @@
 /**
- * QSM Admin UI kit: the quiz Emails tab (email cards L-05, condition builder R-02, rich text editor + template variables F-24).
+ * QSM Admin UI kit: the quiz Emails tab, on top of the shared layout in qsm-admin-ui-conditional-pages.css
+ * (cards, conditions, editor, variables popup, confirm, save bar).
  *
- * Loads on the Emails tab only, after qsm-admin-ui.css (handle qsm_admin_ui_emails_css). Same rules as the kit:
- * every selector targets a qsm-ui-* class. qsm-admin.css still loads with its legacy Emails / Results Pages rules
- * (the Results Pages tab and add-on markup printed into the email cards use them), so the rules below override
- * them on Core's markup only. Some legacy rules use the #qsm_emails id, so their overrides start with it too.
+ * Loads on the Emails tab only (handle qsm_admin_ui_emails_css). Same rules as the kit: every selector
+ * targets a qsm-ui-* class. qsm-admin.css styles the email cards through the #qsm_emails id, so the card
+ * overrides start with it too; the rest are the email-only fields (Send to, Reply-To, Subject).
  */
 
-/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the other kit tabs. */
-.qsm-ui.qsm-ui-email-tab { max-width: 1320px; margin-top: -10px; padding-bottom: 72px; }
-.qsm-ui.qsm-ui-email-tab > .qsm-ui-notice { margin-bottom: 16px; }
-
-/* Intro line. */
-.qsm-ui .qsm-tab-description.qsm-ui-em-intro { margin: 0 0 16px; }
-.qsm-ui .qsm-ui-em-intro .qsm-ui-em-intro-title { margin: 0 0 3px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; line-height: 1.4; }
-.qsm-ui .qsm-ui-em-intro .qsm-ui-em-intro-text { margin: 0; color: var(--qsm-muted); font-size: 13px; }
-
-/* Email list and the dashed add button under it. */
-.qsm-ui .qsm-ui-em-list { display: flex; flex-direction: column; gap: 16px; }
-.qsm-ui .qsm-ui-add-dashed.qsm-ui-em-add { margin-top: 16px; padding: 12px; }
-
-/* Email card (L-05): one card per email. */
-#qsm_emails .qsm-email.qsm-ui-em-card { width: auto; margin: 0; overflow: visible; box-shadow: var(--qsm-shadow); }
-#qsm_emails .qsm-email-header.qsm-ui-em-head { position: relative; gap: 16px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; background: var(--qsm-surface); }
-.qsm-ui .qsm-ui-em-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.qsm-ui .qsm-ui-em-num { display: inline-grid; flex: none; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: var(--qsm-blue-soft); color: #2b55e6; font-size: 12px; font-weight: 700; box-sizing: border-box; }
-.qsm-ui .qsm-ui-em-name { color: var(--qsm-ink); font-size: 15px; font-weight: 700; white-space: nowrap; }
+/* Email card (L-05): qsm-admin.css sets margin, shadow, padding and borders by id. */
+#qsm_emails .qsm-email.qsm-ui-cp-card { width: auto; margin: 0; overflow: visible; box-shadow: var(--qsm-shadow); }
+#qsm_emails .qsm-email-header.qsm-ui-cp-head { position: relative; gap: 16px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; background: var(--qsm-surface); }
+#qsm_emails .qsm-email .qsm-email-content.qsm-ui-cp-body { border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); }
 .qsm-ui .qsm-ui-em-to { overflow: hidden; color: var(--qsm-muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Header actions: the legacy bordered button strip becomes kit icon buttons. */
-.qsm-ui .qsm-template-btn-group.qsm-ui-em-actions { position: relative; display: flex; flex: none; align-items: center; gap: 2px; }
-.qsm-ui .qsm-actions-link-box.qsm-ui-em-action-box { display: flex; gap: 2px; margin: 0; border: 0; border-radius: 0; }
-.qsm-ui .qsm-ui-em-action-box a.qsm-ui-btn.qsm-ui-btn-icon { width: 34px; min-height: 34px; padding: 0; border: 0; border-radius: var(--qsm-radius); color: var(--qsm-muted); }
-.qsm-ui .qsm-ui-em-action-box a.qsm-ui-btn.qsm-ui-btn-icon:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-em-action-box a.qsm-ui-btn.qsm-ui-btn-icon:focus { box-shadow: none; outline: 0; background: transparent; }
-.qsm-ui .qsm-ui-em-action-box a.qsm-ui-btn.qsm-ui-btn-icon:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
-.qsm-ui .qsm-ui-em-toggle .qsm-ui-icon { transform: rotate(180deg); transition: transform .18s; }
-.qsm-ui .qsm-ui-em-toggle[aria-expanded="false"] .qsm-ui-icon { transform: none; }
-
-/* Popovers under the header buttons: quick settings, more options, save as template. */
-.qsm-ui .qsm-ui-em-actions .qsm-ui-em-pop { z-index: 100; top: calc(100% + 6px); right: 0; left: auto; margin: 0; padding: 8px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: var(--qsm-shadow-pop); box-sizing: border-box; }
-.qsm-ui .qsm-ui-em-actions .qsm-settings-box-details.qsm-ui-em-pop, .qsm-ui .qsm-ui-em-actions .qsm-more-settings-box-details.qsm-ui-em-pop { position: absolute; min-width: 200px; }
-.qsm-ui .qsm-ui-em-save-tmpl { position: relative; display: inline-flex; }
-.qsm-ui .qsm-ui-em-save-tmpl .qsm-ui-tmpl-save.qsm-ui-btn-icon { width: 34px; min-height: 34px; padding: 0; border: 0; border-radius: var(--qsm-radius); color: var(--qsm-muted); }
-.qsm-ui .qsm-ui-em-save-tmpl .qsm-ui-tmpl-save.qsm-ui-btn-icon:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-em-save-tmpl .qsm-ui-tmpl-pop { position: absolute; top: calc(100% + 8px); right: -60px; left: auto; }
-.qsm-ui .qsm-ui-em-save-tmpl .qsm-ui-tmpl-pop::before { right: 71px; }
-/* qsm-admin.css pins this field to 300px inside .qsm_tab_content; in the kit popover it fills the row. */
-.qsm-ui-email-tab .qsm-ui-tmpl-pop input[type="text"].qsm-insert-page-template-title.qsm-ui-input { width: 100%; min-width: 0; max-width: none; }
-.qsm-ui .qsm-ui-em-menu .qsm-ui-em-menu-item { border: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; color: var(--qsm-ink-2); font-size: 13px; text-decoration: none; }
-.qsm-ui .qsm-ui-em-menu .qsm-ui-em-menu-item:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-em-menu .qsm-ui-em-menu-item.is-danger { color: var(--qsm-red); }
-.qsm-ui .qsm-ui-em-menu .qsm-ui-em-menu-item.is-danger:hover { background: var(--qsm-red-bg); }
-.qsm-ui .qsm-ui-em-menu .qsm-ui-em-menu-item:focus { box-shadow: none; }
-.qsm-ui .qsm-ui-em-default-line { display: flex; align-items: center; gap: 10px; padding: 6px 4px; color: var(--qsm-ink-2); font-size: 13px; }
-
-/* Body: "When" (conditions) and "Then" (the email itself) side by side, 1/3 and 2/3 as before (qsm-admin.css sets the grid). */
-#qsm_emails .qsm-email .qsm-email-content.qsm-ui-em-body { border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); }
-.qsm-ui .qsm-email-when.qsm-ui-em-when, .qsm-ui .email-show.qsm-ui-em-then { min-width: 0; padding: 18px 20px 20px; border: 0; }
-.qsm-ui .qsm-email-when.qsm-ui-em-when { border-right: 1px solid var(--qsm-line-soft); }
-@media screen and (max-width: 759px) {
-	.qsm-ui .qsm-email-when.qsm-ui-em-when { border-right: 0; border-bottom: 1px solid var(--qsm-line-soft); }
-}
-.qsm-ui .email-content-header.qsm-ui-em-section-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px; }
-.qsm-ui .qsm-ui-em-section-head .qsm-ui-em-section-title { margin: 0; color: var(--qsm-ink); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-.qsm-ui .qsm-ui-em-section-head .qsm-ui-em-section-desc { margin: 0; color: var(--qsm-muted); font-size: 13px; }
-
-/* Condition builder (R-02): each condition is one grey group with If / And on the left. Conditions are all required. */
-.qsm-ui .qsm-ui-em-conds { counter-reset: qsm-ui-em-cond; }
-.qsm-ui .email-condition.qsm-ui-em-cond { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px 10px; align-items: center; margin: 0 0 8px; padding: 10px 10px 10px 12px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-condition-collection-wrap.qsm-ui-em-cond-label { grid-row: 1 / span 2; align-self: center; }
-.qsm-ui .qsm-ui-em-cond-label p { margin: 0; }
-.qsm-ui .qsm-ui-em-cond-join { display: block; color: var(--qsm-blue); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-align: center; text-transform: uppercase; }
-.qsm-ui .qsm-ui-em-cond-join::before { content: attr(data-and); }
-.qsm-ui .qsm-ui-em-cond:first-child .qsm-ui-em-cond-join::before { content: attr(data-if); }
-/* The "When" column is narrow: rows wrap, and Core's fields share a line two by two (add-on fields keep their own width). */
-.qsm-ui .qsm-email-condition-mode.qsm-ui-em-cond-row, .qsm-ui .qsm-email-condition-container.qsm-ui-em-cond-row { flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
-.qsm-ui .qsm-ui-em-cond-row .qsm-email-condition-container-inner.qsm-ui-em-cond-field { flex: 1 1 140px; width: auto; min-width: 0; }
-.qsm-ui .qsm-email-condition-mode.qsm-ui-em-cond-row .qsm-email-condition-container-inner.qsm-ui-em-cond-field { flex-basis: 0; }
-.qsm-ui .qsm-ui-em-cond-row .qsm-ui-select, .qsm-ui .qsm-ui-em-cond-row .qsm-ui-input { width: 100%; max-width: none; margin: 0; }
-.qsm-ui-email-tab .qsm-ui-em-cond .qsm-email-condition-container input[type="text"].qsm-ui-input { border-color: var(--qsm-input); border-radius: var(--qsm-radius); }
-.qsm-ui .delete-condition-button.qsm-ui-em-cond-del { position: static; flex: none; width: 32px; min-height: 32px; margin-left: auto; padding: 0; border: 0; }
-.qsm-ui .delete-condition-button.qsm-ui-em-cond-del:hover { transform: none; }
-.qsm-ui .qsm-new-condition.qsm-ui-em-add-cond, .qsm-ui .qsm-new-condition.qsm-ui-em-add-cond:focus, .qsm-ui .qsm-new-condition.qsm-ui-em-add-cond:active { width: auto; margin: 4px 0 0; padding: 6px 10px; border-radius: var(--qsm-radius); background: transparent; color: var(--qsm-blue); font-size: 13px; box-shadow: none; }
-.qsm-ui .qsm-new-condition.qsm-ui-em-add-cond:hover { background: var(--qsm-blue-soft); }
-
-/* "Then": first-run choice between a template and the default content. */
-.qsm-ui .qsm-email-page-template-options.qsm-ui-em-start { min-height: 0; margin: 0; padding: 22px 20px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius-md); background: var(--qsm-surface-2); text-align: center; }
-.qsm-ui .qsm-email-page-template-buttons.qsm-ui-em-start-buttons { gap: 10px; padding: 0; }
-.qsm-ui .qsm-ui-em-start-more p { margin: 12px 0 0; font-size: 13px; font-style: normal; }
-
-/* "Then": recipients and subject, the editor, then add-on settings (qsm_email_page_after). */
-.qsm-ui-email-tab .qsm-email-page-then-box-styles-wrap.qsm-ui-em-then-wrap { margin: 0; padding: 0; border-radius: 0; background: none; }
-.qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-fields, .qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-editor-box, .qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-after { padding: 0 0 18px; }
-.qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-fields:not(:last-child), .qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-editor-box:not(:last-child) { margin-bottom: 18px; border-bottom: 1px solid var(--qsm-line-soft); }
-.qsm-ui-email-tab .qsm-ui-em-then-wrap > .qsm-ui-em-after { padding-bottom: 0; }
-.qsm-ui .email-show .qsm-ui-em-fields .qsm-ui-field-label, .qsm-ui .email-show .qsm-ui-em-editor-box .qsm-ui-field-label { display: block; margin: 0 0 6px; color: var(--qsm-ink); font-size: 13px; font-weight: 600; }
+/* "Then": Send to, Reply-To and Subject. */
 .qsm-ui-email-tab .qsm-ui-em-fields input.qsm-to-email.qsm-ui-input, .qsm-ui-email-tab .qsm-ui-em-fields input[type="text"].qsm-email-subject.qsm-ui-input { max-width: 640px; margin: 0; border-color: var(--qsm-input); border-radius: var(--qsm-radius); }
 .qsm-ui .email-show .qsm-email-reply-to.qsm-ui-em-reply { display: flex; width: auto; margin: 12px 0 18px; color: var(--qsm-ink-2); font-size: 13px; }
-/* The "/" variable picker (.qsm-autocomplete) opens below the TinyMCE box, so the frame must not clip it; the toolbar keeps the rounded top. */
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor { margin-top: 4px; overflow: visible; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .wp-editor-tools { border-radius: var(--qsm-radius) var(--qsm-radius) 0 0; }
-/* The "/" variable picker in the kit look (search field, group headings, variable + description rows). */
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete { top: calc(100% + 4px); max-height: 320px; padding-bottom: 8px; box-sizing: border-box; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: var(--qsm-shadow-pop); }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-input-container { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-input-container label { color: var(--qsm-muted); font-size: 12px; font-weight: 600; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete input.qsm-autocomplete-search-input { flex: 1; width: auto; min-height: var(--qsm-control-h-sm); margin: 0; padding: 0 10px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); font-size: 13px; box-shadow: none; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete input.qsm-autocomplete-search-input:focus { border-color: #809aff; outline: 3px solid var(--qsm-blue-ring); }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item-group { padding: 10px 14px 4px; border-top: 0; color: var(--qsm-muted); font-size: 11px; font-weight: 700; letter-spacing: .055em; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item { align-items: center; margin: 0 6px 2px; padding: 7px 8px; border-radius: 6px; font-weight: 400; text-transform: none; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item:hover, .qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item-active { background: var(--qsm-blue-soft); }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item-title, .qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item:hover .qsm-autocomplete-item-title, .qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item-active .qsm-autocomplete-item-title { flex: none; padding: 0; background: none; color: var(--qsm-blue); font: 600 12px/1.5 var(--qsm-mono); text-transform: capitalize; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-item .qsm-autocomplete-item-description { margin: 0; color: var(--qsm-muted); font-size: 12px; font-style: normal; text-align: right; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .qsm-autocomplete .qsm-autocomplete-no-item { padding: 16px; color: var(--qsm-muted); text-align: center; }
-.qsm-ui .qsm-ui-editor.qsm-ui-em-editor .wp-editor-tabs { margin-top: 0; }
-.qsm-ui .qsm-email-page-content-buttons.qsm-ui-em-editor-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-.qsm-ui .qsm-ui-em-editor-foot .qsm-ui-em-editor-hint { margin: 0; color: var(--qsm-muted); font-size: 12px; line-height: 1.5; }
-.qsm-ui .qsm-ui-em-editor-hint kbd { padding: 1px 6px; border: 1px solid var(--qsm-line); border-radius: 4px; background: #fff; font: 600 12px var(--qsm-mono); }
-
-/* Save bar: qsm-admin.css keeps it fixed to the bottom of the screen; the kit restyles it like the Options tab's. */
-.qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { flex-direction: row; justify-content: flex-end; gap: 12px; padding: 10px 24px; border-top-color: var(--qsm-line); background: rgba(255, 255, 255, .96); box-shadow: 0 -6px 18px rgba(28, 43, 75, .06); }
-.qsm-ui .qsm-ui-em-savebar .qsm-ui-em-savebar-buttons { gap: 10px; }
-.qsm-ui .qsm-ui-em-savebar .qsm-ui-btn { margin: 0; }
-
-/* Template variables popup (F-24): grouped rows of variable + description; click copies, as before. */
-#show-all-variable.qsm-ui-em-vars .qsm-popup__container.qsm-ui-em-vars-box { min-width: 0; max-width: none; }
-#show-all-variable.qsm-ui-em-vars .qsm-ui-em-vars-head { display: block; padding: 18px 22px 16px; }
-#show-all-variable.qsm-ui-em-vars .qsm-popup__title.qsm-ui-em-vars-title { margin: 0 0 6px; }
-.qsm-ui-popup .qsm-ui-em-vars-desc { display: block; color: var(--qsm-muted); font-size: 13px; line-height: 1.5; }
-.qsm-ui-popup .qsm-ui-em-vars-desc .qsm-ui-em-vars-doc { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--qsm-blue); font-weight: 600; text-decoration: none; }
-.qsm-ui-popup .qsm-ui-em-vars-desc .qsm-ui-em-vars-doc:hover { text-decoration: underline; }
-.qsm-ui-popup .qsm-ui-em-vars-desc .qsm-ui-em-vars-doc:focus { box-shadow: none; outline: 0; }
-.qsm-ui-popup .qsm-ui-em-vars-desc .qsm-ui-em-vars-doc:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 2px; }
-.qsm-ui-popup .qsm-ui-em-vars-group-head .qsm-ui-badge.qsm-ui-em-pro { top: 0; text-decoration: none; }
-.qsm-ui-popup .qsm-ui-em-vars-group-head .qsm-ui-badge.qsm-ui-em-pro:hover { filter: brightness(1.1); }
-#show-all-variable.qsm-ui-em-vars .qsm-ui-em-vars-body { max-height: 60vh; margin: 0; padding: 8px 22px 18px; overflow: auto; }
-.qsm-ui-popup .qsm-ui-em-vars-group-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; }
-.qsm-ui-popup .qsm-ui-em-vars-group-head .qsm-ui-em-vars-group { margin: 0; color: var(--qsm-muted); font-size: 11px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
-.qsm-ui-popup .qsm-ui-em-vars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-em-var { display: block; margin: 0; border: 0; }
-/* qsm-admin.css paints the whole wrap on hover (dashed, light blue), which showed under shorter cards; the card itself highlights instead. */
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-em-var:hover { border: 0; background: none; }
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-em-var > .qsm-ui-em-var-item { height: 100%; }
-/* "Copied" state (qsm-admin.js swaps the card content for a tick + text for a second). */
-.qsm-ui-popup .qsm-ui-em-var-item .popup-copied-des { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; color: var(--qsm-green); font-size: 13px; font-weight: 600; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-em-var-item { position: relative; display: block; box-sizing: border-box; width: 100% !important; min-height: 52px; padding: 8px 32px 8px 10px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; text-align: left; cursor: pointer; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-em-var-item:hover, #show-all-variable-content span.qsm-text-template-span.qsm-ui-em-var-item:focus-visible { border-color: #b9c8f5; background: var(--qsm-blue-soft); outline: 0; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-em-var-item.is-pro { cursor: help; }
-.qsm-ui-popup .qsm-ui-em-var-item .qsm-ui-em-var-code { display: block; padding: 0; background: none; color: var(--qsm-blue); font: 600 12px/1.5 var(--qsm-mono); word-break: break-all; }
-.qsm-ui-popup .qsm-ui-em-var-item .qsm-ui-em-var-desc { display: block; color: var(--qsm-muted); font-size: 12px; line-height: 1.4; }
-.qsm-ui-popup .qsm-ui-em-var-item .qsm-ui-em-var-copy { position: absolute; top: 10px; right: 10px; color: var(--qsm-muted); opacity: 0; transition: opacity .15s; }
-.qsm-ui-popup .qsm-ui-em-var-item:hover .qsm-ui-em-var-copy, .qsm-ui-popup .qsm-ui-em-var-item:focus-visible .qsm-ui-em-var-copy { opacity: 1; }
-#show-all-variable.qsm-ui-em-vars .qsm-ui-em-vars-foot { display: flex; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--qsm-line-soft); }
-
-/* Delete confirm (O-02): also opens over the template library popup (deleting a saved template), so it stacks above it. */
-.qsm-ui-popup.qsm-ui-em-confirm .qsm-popup__overlay { z-index: 100001; }
-/* Toasts show above the template library popup and the confirm (both use the 100000+ layer). */
-.qsm-ui-toasts { z-index: 100002; }
-.qsm-ui-popup.qsm-ui-em-confirm .qsm-popup__header .qsm-ui-confirm-head { align-items: center; }
-.qsm-ui-popup.qsm-ui-em-confirm .qsm-popup__content .qsm-ui-em-confirm-message { display: block; margin: 0; font-size: 14px; }
 
 @media (max-width: 782px) {
-	.qsm-ui .email-condition.qsm-ui-em-cond { grid-template-columns: minmax(0, 1fr); }
-	.qsm-ui .qsm-condition-collection-wrap.qsm-ui-em-cond-label { grid-row: auto; }
-	.qsm-ui .qsm-ui-em-cond-join { text-align: left; }
 	.qsm-ui .qsm-ui-em-to { display: none; }
-	.qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { padding: 10px 16px; }
 }
-
-/* RTL: mirror the save bar offset (qsm-admin.css pins it with left: 160px !important) and the popovers. */
-.rtl .qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { left: 0 !important; right: 160px; }
-.rtl.folded .qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { right: 36px; }
-@media screen and (max-width: 960px) { .rtl.auto-fold .qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { right: 36px; } }
-@media screen and (max-width: 782px) { .rtl .qsm-ui .option-page-result-page-tab-footer.qsm-ui-em-savebar { right: 0; } }
-.rtl .qsm-ui .qsm-ui-em-actions .qsm-ui-em-pop { right: auto; left: 0; }
-.rtl .qsm-ui .qsm-ui-em-save-tmpl .qsm-ui-tmpl-pop { right: auto; left: -60px; }
-.rtl .qsm-ui .qsm-email-when.qsm-ui-em-when { border-right: 0; border-left: 1px solid var(--qsm-line-soft); }
-@media screen and (max-width: 759px) { .rtl .qsm-ui .qsm-email-when.qsm-ui-em-when { border-left: 0; } }
-.rtl .qsm-ui .delete-condition-button.qsm-ui-em-cond-del { margin-left: 0; margin-right: auto; }
-.rtl .qsm-ui-popup .qsm-ui-em-vars-desc .qsm-ui-em-vars-doc { margin-left: 0; margin-right: 4px; }
-.rtl .qsm-ui-popup .qsm-ui-em-var-item .qsm-ui-em-var-copy { right: auto; left: 10px; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-em-var-item:dir(rtl) { padding: 8px 10px 8px 32px; text-align: right; }

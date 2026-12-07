@@ -1,21 +1,21 @@
 /**
- * Kit confirm (O-02) for screens that print #qsm-ui-em-confirm (the quiz Emails tab).
+ * Kit confirm (O-02) for screens that print #qsm-ui-cp-confirm (the quiz Emails and Results Pages tabs).
  * Fills the title, message and button, opens it, and runs onConfirm on the confirm button.
  * Returns false when the popup isn't on the page, so callers fall back to the browser confirm().
  */
 function qsmKitConfirm(args, onConfirm) {
-    let $popup = jQuery('#qsm-ui-em-confirm');
+    let $popup = jQuery('#qsm-ui-cp-confirm');
     if (!$popup.length || 'undefined' === typeof MicroModal) {
         return false;
     }
     $popup.find('.qsm-popup__title').text(args.title || '');
-    $popup.find('.qsm-ui-em-confirm-message').text(args.message || '');
-    $popup.find('.qsm-ui-em-confirm-ok span').text(args.button || '');
-    $popup.find('.qsm-ui-em-confirm-ok').off('click.qsmConfirm').on('click.qsmConfirm', function () {
-        MicroModal.close('qsm-ui-em-confirm');
+    $popup.find('.qsm-ui-cp-confirm-message').text(args.message || '');
+    $popup.find('.qsm-ui-cp-confirm-ok span').text(args.button || '');
+    $popup.find('.qsm-ui-cp-confirm-ok').off('click.qsmConfirm').on('click.qsmConfirm', function () {
+        MicroModal.close('qsm-ui-cp-confirm');
         onConfirm();
     });
-    MicroModal.show('qsm-ui-em-confirm');
+    MicroModal.show('qsm-ui-cp-confirm');
     return true;
 }
 /**

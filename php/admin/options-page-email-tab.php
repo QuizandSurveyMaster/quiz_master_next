@@ -61,7 +61,7 @@ function qsm_options_emails_tab_content() {
 	$quiz_options    = $mlwQuizMasterNext->pluginHelper->get_quiz_setting( 'quiz_options' );
 	$emails_disabled = isset( $quiz_options['send_email'] ) && 1 != $quiz_options['send_email'];
 	?>
-<div class="qsm-ui qsm-ui-text qsm-ui-email-tab">
+<div class="qsm-ui qsm-ui-text qsm-ui-cp-tab qsm-ui-email-tab">
 	<?php
 	if ( $emails_disabled ) {
 		echo QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the kit helper escapes its parts.
@@ -72,21 +72,21 @@ function qsm_options_emails_tab_content() {
 	?>
 <!-- Emails Section -->
 <section class="qsm-quiz-email-tab qsm-ui-em">
-	<div class="qsm-tab-description qsm-ui-em-intro">
-		<h2 class="qsm-tab-description-headline qsm-ui-h3 qsm-ui-em-intro-title">
+	<div class="qsm-tab-description qsm-ui-cp-intro">
+		<h2 class="qsm-tab-description-headline qsm-ui-h3 qsm-ui-cp-intro-title">
 			<?php esc_html_e( 'Automate emails based on quiz behavior and results.', 'quiz-master-next' ); ?>
 		</h2>
-		<p class="qsm-tab-description-subheadline qsm-ui-em-intro-text">
+		<p class="qsm-tab-description-subheadline qsm-ui-cp-intro-text">
 			<?php esc_html_e( 'Set conditions for when an email should be sent and define who receives it and what it contains.', 'quiz-master-next' ); ?>
 		</p>
 	</div>
-	<div id="qsm_emails" class="qsm-ui-em-list">
+	<div id="qsm_emails" class="qsm-ui-cp-list">
 		<div style="margin-bottom: 30px;margin-top: 35px;" class="qsm-spinner-loader"></div>
 	</div>
-	<button type="button" class="add-new-email qsm-ui-add-dashed qsm-ui-em-add"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Add New Email', 'quiz-master-next' ); ?></button>
-	<div class="option-page-result-page-tab-footer qsm-ui-em-savebar">
+	<button type="button" class="add-new-email qsm-ui-add-dashed qsm-ui-cp-add"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( 'Add New Email', 'quiz-master-next' ); ?></button>
+	<div class="option-page-result-page-tab-footer qsm-ui-cp-savebar">
 		<div id="footer-bar-notice" class="footer-bar-notice"></div>
-		<div class="result-tab-footer-buttons qsm-ui-em-savebar-buttons">
+		<div class="result-tab-footer-buttons qsm-ui-cp-savebar-buttons">
 			<?php
 			echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the kit helper escapes its parts.
 				__( 'Insert Template Variables', 'quiz-master-next' ),
@@ -109,19 +109,19 @@ function qsm_options_emails_tab_content() {
 <!-- Templates -->
 	<?php add_action( 'admin_footer', 'qsm_options_emails_tab_template' ); ?>
 <!--Template popup: inside the kit wrapper so its buttons get the kit look.-->
-<div class="qsm-popup qsm-popup-slide qsm-ui-popup is-lg qsm-ui-em-vars" id="show-all-variable" aria-hidden="false">
+<div class="qsm-popup qsm-popup-slide qsm-ui-popup is-lg qsm-ui-cp-vars" id="show-all-variable" aria-hidden="false">
 	<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-		<div class="qsm-popup__container qsm-ui-em-vars-box" role="dialog" aria-modal="true" aria-labelledby="qsm-ui-em-vars-title">
-			<header class="qsm-popup__header qsm-ui-em-vars-head">
-				<h2 class="qsm-popup__title qsm-ui-em-vars-title" id="qsm-ui-em-vars-title"><?php esc_html_e( 'Template Variables', 'quiz-master-next' ); ?></h2>
-				<span class="description qsm-ui-em-vars-desc">
+		<div class="qsm-popup__container qsm-ui-cp-vars-box" role="dialog" aria-modal="true" aria-labelledby="qsm-ui-cp-vars-title">
+			<header class="qsm-popup__header qsm-ui-cp-vars-head">
+				<h2 class="qsm-popup__title qsm-ui-cp-vars-title" id="qsm-ui-cp-vars-title"><?php esc_html_e( 'Template Variables', 'quiz-master-next' ); ?></h2>
+				<span class="description qsm-ui-cp-vars-desc">
 					<?php esc_html_e( 'Use these dynamic variables to personalize your quiz or survey. Simply copy and paste one or more variables into your content templates—they’ll be automatically replaced with real values when a user takes the quiz.', 'quiz-master-next' ); ?>
 					<br /><strong><?php esc_html_e( 'Note: ', 'quiz-master-next' ); ?></strong>
 					<?php esc_html_e( 'Always use uppercase when inserting these variables.', 'quiz-master-next' ); ?>
-					<a class="qsm-ui-em-vars-doc" href="<?php echo esc_url( 'https://quizandsurveymaster.com/docs/about-quiz-survey-master/intro-to-template-variables/' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View Documentation', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
+					<a class="qsm-ui-cp-vars-doc" href="<?php echo esc_url( 'https://quizandsurveymaster.com/docs/about-quiz-survey-master/intro-to-template-variables/' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View Documentation', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
 				</span>
 			</header>
-			<main class="qsm-popup__content qsm-ui-em-vars-body" id="show-all-variable-content">
+			<main class="qsm-popup__content qsm-ui-cp-vars-body" id="show-all-variable-content">
 				<?php
 				$variable_list                                      = qsm_text_template_variable_list();
 				$variable_list = qsm_extra_template_and_leaderboard($variable_list);
@@ -145,44 +145,44 @@ function qsm_options_emails_tab_content() {
 							if ( ( ! class_exists( 'QSM_Extra_Variables' ) ) && ( 'Extra Template Variables' == $category_name ) ) {
 								$upgrade_link = qsm_get_plugin_link('extra-template-variables');
 								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-em-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
+								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
 
 							}
 							if ( ( ! class_exists( 'Mlw_Qmn_Al_Widget' ) ) && ( 'Advanced Leaderboard' == $category_name ) ) {
 								$upgrade_link = qsm_get_plugin_link('downloads/advanced-leaderboard/');
 								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-em-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
+								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
 
 							}
 							if ( ( ! class_exists( 'QSM_Analysis' ) ) && ( 'Analysis' == $category_name ) ) {
 								$upgrade_link = qsm_get_plugin_link('downloads/results-analysis/');
 								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-em-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
+								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
 
 							}
 							if ( ( ! class_exists( 'QSM_Advanced_Assessment' ) ) && ( 'Advanced Assessment' == $category_name ) ) {
 								$upgrade_link = qsm_get_plugin_link( 'downloads/advanced-assessment/' );
 								$classname = "qsm-upgrade-popup-variable qsm-upgrade-popup-advanced-assessment-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-em-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
+								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
 							}
 							$is_pro = false !== strpos( $classname, 'qsm-upgrade-popup-variable' );
 							?>
-							<div class="qsm-ui-em-vars-group-head"><h3 class="qsm-upgrade-popup-category-name qsm-ui-em-vars-group"><?php echo esc_html( $category_name ); ?></h3><?php echo wp_kses_post( $qsm_badge ); ?></div>
-							<div class="qsm-ui-em-vars-grid">
+							<div class="qsm-ui-cp-vars-group-head"><h3 class="qsm-upgrade-popup-category-name qsm-ui-cp-vars-group"><?php echo esc_html( $category_name ); ?></h3><?php echo wp_kses_post( $qsm_badge ); ?></div>
+							<div class="qsm-ui-cp-vars-grid">
 							<?php
 							foreach ( $category_variables as $variable_key => $variable ) {
 								?>
-								<div class="popup-template-span-wrap qsm-ui-em-var">
+								<div class="popup-template-span-wrap qsm-ui-cp-var">
 									<?php if ( $is_pro ) { ?>
-									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-em-var-item is-pro" title="<?php esc_attr_e( 'Available in pro', 'quiz-master-next' ); ?>">
-										<code class="template-variable qsm-ui-em-var-code"><?php echo esc_html( $variable_key ); ?></code>
-										<span class="qsm-ui-em-var-desc"><?php esc_html_e( 'Available in pro', 'quiz-master-next' ); ?></span>
+									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-cp-var-item is-pro" title="<?php esc_attr_e( 'Available in pro', 'quiz-master-next' ); ?>">
+										<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
+										<span class="qsm-ui-cp-var-desc"><?php esc_html_e( 'Available in pro', 'quiz-master-next' ); ?></span>
 									</span>
 									<?php } else { ?>
-									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-em-var-item" role="button" tabindex="0" title="<?php esc_attr_e( 'Click to Copy', 'quiz-master-next' ); ?>">
-										<code class="template-variable qsm-ui-em-var-code"><?php echo esc_html( $variable_key ); ?></code>
-										<span class="qsm-ui-em-var-desc"><?php echo esc_html( $variable ); ?></span>
-										<?php echo QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm qsm-ui-em-var-copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-cp-var-item" role="button" tabindex="0" title="<?php esc_attr_e( 'Click to Copy', 'quiz-master-next' ); ?>">
+										<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
+										<span class="qsm-ui-cp-var-desc"><?php echo esc_html( $variable ); ?></span>
+										<?php echo QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm qsm-ui-cp-var-copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									</span>
 									<?php } ?>
 								</div>
@@ -196,7 +196,7 @@ function qsm_options_emails_tab_content() {
 				}
 				?>
 			</main>
-			<footer class="qsm-popup__footer qsm-ui-em-vars-foot">
+			<footer class="qsm-popup__footer qsm-ui-cp-vars-foot">
 				<button class="qsm-ui-btn" type="button" data-micromodal-close=""
 					aria-label="<?php esc_attr_e( 'Close this dialog window', 'quiz-master-next' ); ?>"><?php esc_html_e( 'Close [Esc]', 'quiz-master-next' ); ?></button>
 			</footer>
@@ -206,22 +206,22 @@ function qsm_options_emails_tab_content() {
 	<?php
 	// Kit confirm (O-02) for deleting an email or a saved template; qsm-admin.js fills the title, message and button.
 	?>
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-em-confirm" id="qsm-ui-em-confirm" aria-hidden="true">
+	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-cp-confirm" id="qsm-ui-cp-confirm" aria-hidden="true">
 		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-ui-em-confirm-title">
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-ui-cp-confirm-title">
 				<header class="qsm-popup__header qsm-ui-text">
 					<div class="qsm-ui-confirm-head">
 						<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-						<h2 class="qsm-popup__title" id="qsm-ui-em-confirm-title"></h2>
+						<h2 class="qsm-popup__title" id="qsm-ui-cp-confirm-title"></h2>
 					</div>
 					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 				</header>
 				<main class="qsm-popup__content qsm-ui-text">
-					<p class="qsm-ui-em-confirm-message"></p>
+					<p class="qsm-ui-cp-confirm-message"></p>
 				</main>
 				<footer class="qsm-popup__footer">
 					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
-					<button type="button" class="qsm-ui-btn qsm-ui-btn-danger qsm-ui-em-confirm-ok"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span></span></button>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-danger qsm-ui-cp-confirm-ok"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span></span></button>
 				</footer>
 			</dialog>
 		</div>
@@ -252,22 +252,22 @@ function qsm_options_emails_tab_template() {
 	$categories = $wpdb->get_results( $query, ARRAY_N );
 	?>
 <script type="text/template" id="tmpl-email">
-	<div class="qsm-email qsm-ui-card qsm-ui-em-card">
-		<header class="qsm-email-header qsm-ui-em-head">
-			<div class="qsm-ui-em-title">
-				<span class="qsm-ui-em-num" aria-hidden="true">{{data.id}}</span>
-				<strong class="qsm-ui-em-name"><?php esc_html_e( 'Email Template ', 'quiz-master-next' ); ?> {{data.id}}</strong>
+	<div class="qsm-email qsm-ui-card qsm-ui-cp-card">
+		<header class="qsm-email-header qsm-ui-cp-head">
+			<div class="qsm-ui-cp-title">
+				<span class="qsm-ui-cp-num" aria-hidden="true">{{data.id}}</span>
+				<strong class="qsm-ui-cp-name"><?php esc_html_e( 'Email Template ', 'quiz-master-next' ); ?> {{data.id}}</strong>
 				<span class="qsm-ui-em-to" data-prefix="<?php esc_attr_e( 'to', 'quiz-master-next' ); ?>"><# if ( data.to ) { #><?php esc_html_e( 'to', 'quiz-master-next' ); ?> {{ data.to }}<# } #></span>
 			</div>
-			<div class="qsm-template-btn-group qsm-ui-em-actions">
-				<div class="qsm-actions-link-box qsm-ui-em-action-box">
+			<div class="qsm-template-btn-group qsm-ui-cp-actions">
+				<div class="qsm-actions-link-box qsm-ui-cp-action-box">
 					<a href="javascript:void(0)" role="button" class="qsm-settings-box-email-button qsm-ui-btn qsm-ui-btn-icon" title="<?php esc_attr_e( 'Quick Settings', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Quick Settings', 'quiz-master-next' ); ?>">
 						<?php echo QSM_Admin_UI::icon( 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 					<a href="javascript:void(0)" role="button" class="qsm-duplicate-email-template-button qsm-ui-btn qsm-ui-btn-icon" title="<?php esc_attr_e( 'Duplicate Page', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Duplicate Page', 'quiz-master-next' ); ?>">
 						<?php echo QSM_Admin_UI::icon( 'dup' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
-					<div data-template-type="email" class="qsm-insert-page-template-anchor qsm-ui-em-save-tmpl">
+					<div data-template-type="email" class="qsm-insert-page-template-anchor qsm-ui-cp-save-tmpl">
 						<button type="button" class="qsm-ui-btn qsm-ui-btn-icon qsm-ui-tmpl-save" title="<?php esc_attr_e( 'Save as Template', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Save as Template', 'quiz-master-next' ); ?>">
 							<?php echo QSM_Admin_UI::icon( 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						</button>
@@ -308,25 +308,25 @@ function qsm_options_emails_tab_template() {
 						<?php echo QSM_Admin_UI::icon( 'more' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				</div>
-				<div class="qsm-actions-link-box qsm-toggle-action-wrapper qsm-ui-em-action-box">
-					<a href="javascript:void(0)" role="button" class="qsm-toggle-email-template-button qsm-ui-btn qsm-ui-btn-icon qsm-ui-em-toggle" aria-expanded="true" title="<?php esc_attr_e( 'Collapse', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Collapse', 'quiz-master-next' ); ?>">
+				<div class="qsm-actions-link-box qsm-toggle-action-wrapper qsm-ui-cp-action-box">
+					<a href="javascript:void(0)" role="button" class="qsm-toggle-email-template-button qsm-ui-btn qsm-ui-btn-icon qsm-ui-cp-toggle" aria-expanded="true" title="<?php esc_attr_e( 'Collapse', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Collapse', 'quiz-master-next' ); ?>">
 						<?php echo QSM_Admin_UI::icon( 'chev' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</a>
 				</div>
-				<div class="qsm-more-settings-box-details qsm-ui-em-pop qsm-ui-em-menu">
+				<div class="qsm-more-settings-box-details qsm-ui-cp-pop qsm-ui-cp-menu">
 					<?php do_action( 'qsm_email_page_more_settings_box_before' ); ?>
-					<a href="javascript:void(0)" data-type="email" class="qsm-view-templates-list qsm-ui-em-menu-item" title="<?php esc_attr_e( 'Change Template', 'quiz-master-next' ); ?>" >
+					<a href="javascript:void(0)" data-type="email" class="qsm-view-templates-list qsm-ui-cp-menu-item" title="<?php esc_attr_e( 'Change Template', 'quiz-master-next' ); ?>" >
 						<?php echo QSM_Admin_UI::icon( 'shuffle', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<span><?php esc_html_e( 'Change Template', 'quiz-master-next' ); ?></span>
 					</a>
-					<a href="javascript:void(0)" class="qsm-delete-email-button qsm-ui-em-menu-item is-danger" title="<?php esc_attr_e( 'Delete Page', 'quiz-master-next' ); ?>" >
+					<a href="javascript:void(0)" class="qsm-delete-email-button qsm-ui-cp-menu-item is-danger" title="<?php esc_attr_e( 'Delete Page', 'quiz-master-next' ); ?>" >
 						<?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span><?php esc_html_e( 'Delete Page ', 'quiz-master-next' ); ?></span>
 					</a>
 					<?php do_action( 'qsm_email_page_more_settings_box_after' ); ?>
 				</div>
-				<div class="qsm-settings-box-details qsm-ui-em-pop">
+				<div class="qsm-settings-box-details qsm-ui-cp-pop">
 					<?php do_action( 'qsm_email_page_settings_box_before' ); ?>
-					<label class="qsm-template-mark-as-default qsm-ui-em-default-line">
+					<label class="qsm-template-mark-as-default qsm-ui-cp-default-line">
 						<input type="checkbox" name="qsm_mark_as_default" value="{{data.id}}" <# if( undefined != data.default_mark && data.default_mark == data.id ) { #> checked <# } #> class="qsm-mark-as-default qsm-ui-switch qsm-ui-switch-sm"/>
 						<span><?php esc_html_e( 'Mark as default', 'quiz-master-next' ); ?></span>
 					</label>
@@ -334,48 +334,48 @@ function qsm_options_emails_tab_template() {
 				</div> <!-- Closing qsm-settings-box-details -->
 			</div>
 		</header>
-		<main class="qsm-email-content qsm-ui-em-body">
-			<div class="qsm-email-when qsm-ui-em-when">
-				<div class="email-content-header qsm-ui-em-section-head">
-					<h4 class="qsm-ui-em-section-title"><?php esc_html_e( 'When..', 'quiz-master-next' ); ?></h4>
-					<p class="qsm-ui-em-section-desc"><?php esc_html_e( 'Condition for sending email', 'quiz-master-next' ); ?></p>
+		<main class="qsm-email-content qsm-ui-cp-body">
+			<div class="qsm-email-when qsm-ui-cp-when">
+				<div class="email-content-header qsm-ui-cp-section-head">
+					<h4 class="qsm-ui-cp-section-title"><?php esc_html_e( 'When..', 'quiz-master-next' ); ?></h4>
+					<p class="qsm-ui-cp-section-desc"><?php esc_html_e( 'Condition for sending email', 'quiz-master-next' ); ?></p>
 				</div>
-				<div class="qsm-email-when-conditions qsm-ui-em-conds">
+				<div class="qsm-email-when-conditions qsm-ui-cp-conds">
 					<!-- Conditions go here. Review template below. -->
 				</div>
-				<a class="qsm-new-condition qsm-block-btn qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet qsm-ui-em-add-cond" href="javascript:void(0);" role="button"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( ' Add Condition', 'quiz-master-next' ); ?></a>
+				<a class="qsm-new-condition qsm-block-btn qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet qsm-ui-cp-add-cond" href="javascript:void(0);" role="button"><?php echo QSM_Admin_UI::icon( 'plus', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e( ' Add Condition', 'quiz-master-next' ); ?></a>
 			</div>
-			<div class="email-show qsm-ui-em-then" data-email-page="{{ data.id }}">
-				<div class="email-content-header qsm-ui-em-section-head">
-					<h4 class="qsm-ui-em-section-title"><?php esc_html_e( '..Then', 'quiz-master-next' ); ?></h4>
+			<div class="email-show qsm-ui-cp-then" data-email-page="{{ data.id }}">
+				<div class="email-content-header qsm-ui-cp-section-head">
+					<h4 class="qsm-ui-cp-section-title"><?php esc_html_e( '..Then', 'quiz-master-next' ); ?></h4>
 				</div>
-				<div class="qsm-email-page-template-options qsm-email-page-then-box-styles qsm-ui-em-start">
-					<div class="qsm-email-page-template-buttons qsm-ui-em-start-buttons">
+				<div class="qsm-email-page-template-options qsm-email-page-then-box-styles qsm-ui-cp-start">
+					<div class="qsm-email-page-template-buttons qsm-ui-cp-start-buttons">
 						<button class="qsm-ui-btn qsm-ui-btn-primary qsm-start-with-template" data-email-page="{{ data.id }}"><?php esc_html_e( 'Start With a Template', 'quiz-master-next' );?></button>
 						<button class="qsm-ui-btn qsm-start-with-canvas"><?php esc_html_e( 'Default Template', 'quiz-master-next' );?></button>
 					</div>
-					<div class="qsm-email-page-template-learn-more qsm-ui-em-start-more">
+					<div class="qsm-email-page-template-learn-more qsm-ui-cp-start-more">
 						<p><a href="<?php echo esc_url( qsm_get_plugin_link('docs/advanced-topics/template-library', 'quiz-options-email-page') );?>" target="_blank" rel="noopener"><?php esc_html_e( "Learn More About Templates", 'quiz-master-next' ); ?></a></p>
 					</div>
 				</div>
-				<div class="qsm-email-page-then-box-styles-wrap qsm-ui-em-then-wrap">
-					<div class="qsm-email-page-common-section qsm-email-page-then-box-styles qsm-ui-em-fields">
-						<label class="qsm-ui-field-label" for="qsm-ui-em-to-{{ data.id }}"><?php esc_html_e( 'Send to: Use %USER_EMAIL% for the user or %QSM_ADMIN_EMAIL% for the admin. Separate multiple emails with commas.', 'quiz-master-next' ); ?></label>
+				<div class="qsm-email-page-then-box-styles-wrap qsm-ui-cp-then-wrap">
+					<div class="qsm-email-page-common-section qsm-email-page-then-box-styles qsm-ui-cp-section qsm-ui-em-fields">
+						<label class="qsm-ui-field-label" for="qsm-ui-cp-to-{{ data.id }}"><?php esc_html_e( 'Send to: Use %USER_EMAIL% for the user or %QSM_ADMIN_EMAIL% for the admin. Separate multiple emails with commas.', 'quiz-master-next' ); ?></label>
 						<?php do_action( 'qsm_after_send_email_label' ); ?>
-						<input type="email" id="qsm-ui-em-to-{{ data.id }}" class="qsm-to-email qsm-ui-input" value="{{ data.to }}">
+						<input type="email" id="qsm-ui-cp-to-{{ data.id }}" class="qsm-to-email qsm-ui-input" value="{{ data.to }}">
 						<label class="qsm-email-reply-to qsm-ui-switch-line qsm-ui-em-reply">
 							<input type="checkbox" class="reply-to qsm-ui-switch qsm-ui-switch-sm" <# if ( "true" == data.replyTo || true == data.replyTo ) { #>checked<# } #>>
-							<span class="qsm-ui-em-reply-text"><?php esc_html_e( 'Add user email as Reply-To', 'quiz-master-next' ); ?></span>
+							<span class="qsm-ui-cp-reply-text"><?php esc_html_e( 'Add user email as Reply-To', 'quiz-master-next' ); ?></span>
 						</label>
-						<label class="qsm-ui-field-label" for="qsm-ui-em-subject-{{ data.id }}"><?php esc_html_e( 'Email Subject', 'quiz-master-next' ); ?></label>
-						<input type="text" id="qsm-ui-em-subject-{{ data.id }}" class="qsm-email-subject qsm-ui-input" value="{{ data.subject }}">
+						<label class="qsm-ui-field-label" for="qsm-ui-cp-subject-{{ data.id }}"><?php esc_html_e( 'Email Subject', 'quiz-master-next' ); ?></label>
+						<input type="text" id="qsm-ui-cp-subject-{{ data.id }}" class="qsm-email-subject qsm-ui-input" value="{{ data.subject }}">
 					</div>
-					<div class="qsm-email-page-editor-options qsm-email-page-then-box-styles qsm-ui-em-editor-box" >
+					<div class="qsm-email-page-editor-options qsm-email-page-then-box-styles qsm-ui-cp-section qsm-ui-cp-editor-box" >
 						<label class="qsm-ui-field-label" for="email-template-{{ data.id }}"><?php esc_html_e( 'Email Content', 'quiz-master-next' ); ?></label>
 						<?php
 						do_action( 'qsm_email_page_content_before',  $quiz_id, $categories );
 						qsm_extra_shortcode_popup_window_button( $quiz_id, $categories ); ?>
-						<div class="qsm-ui-editor qsm-ui-em-editor">
+						<div class="qsm-ui-editor qsm-ui-cp-editor">
 						<textarea id="email-template-{{ data.id }}" class="email-template">
 						{{{ data.content.replace(/%([^%]+)%|\[qsm[^\]]*\](.*?)\[\/qsm[^\]]*\]/gs, function(match, capturedValue) {
 							let qsm_varaible_list = qsm_admin_messages.qsm_variables_name;
@@ -409,13 +409,13 @@ function qsm_options_emails_tab_template() {
 						}) }}}
 						</textarea>
 						</div>
-						<div class="qsm-email-page-content-buttons qsm-ui-em-editor-foot">
+						<div class="qsm-email-page-content-buttons qsm-ui-cp-editor-foot">
 							<button type="button" class="qsm-slashcommand-variables-button qsm-email-editor-custom-button qsm-ui-btn qsm-ui-btn-sm"><?php echo QSM_Admin_UI::icon( 'var', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><?php esc_html_e('Add Variables', 'quiz-master-next'); ?></button>
-							<span class="qsm-insert-template-variable-text qsm-ui-em-editor-hint"><?php esc_html_e( 'Or, Type', 'quiz-master-next' );?> <kbd>/</kbd> <?php esc_html_e( ' to insert template variables', 'quiz-master-next' ); ?></span>
+							<span class="qsm-insert-template-variable-text qsm-ui-cp-editor-hint"><?php esc_html_e( 'Or, Type', 'quiz-master-next' );?> <kbd>/</kbd> <?php esc_html_e( ' to insert template variables', 'quiz-master-next' ); ?></span>
 						</div>
 						<?php do_action( 'qsm_email_page_content_buttons_after',  $quiz_id, $categories ); ?>
 					</div>
-					<div class="qsm-email-page-common-section qsm-email-page-then-box-styles qsm-ui-em-after"><?php do_action( 'qsm_email_page_after',  $quiz_id, $categories ); ?></div>
+					<div class="qsm-email-page-common-section qsm-email-page-then-box-styles qsm-ui-cp-section qsm-ui-cp-after"><?php do_action( 'qsm_email_page_after',  $quiz_id, $categories ); ?></div>
 				</div>
 			</div>
 		</main>
@@ -423,12 +423,12 @@ function qsm_options_emails_tab_template() {
 </script>
 
 <script type="text/template" id="tmpl-email-condition">
-	<div class="email-condition qsm-ui-em-cond">
-		<div class="qsm-condition-collection-wrap qsm-ui-em-cond-label">
-			<p><span class="qsm-ui-em-cond-join" data-if="<?php esc_attr_e( 'If', 'quiz-master-next' ); ?>" data-and="<?php esc_attr_e( 'And', 'quiz-master-next' ); ?>"></span><span class="qsm-ui-sr"><?php echo esc_html__( 'Condition ', 'quiz-master-next' ); ?> <span class="qsm-condition-collection-count"></span></span></p>
+	<div class="email-condition qsm-ui-cp-cond">
+		<div class="qsm-condition-collection-wrap qsm-ui-cp-cond-label">
+			<p><span class="qsm-ui-cp-cond-join" data-if="<?php esc_attr_e( 'If', 'quiz-master-next' ); ?>" data-and="<?php esc_attr_e( 'And', 'quiz-master-next' ); ?>"></span><span class="qsm-ui-sr"><?php echo esc_html__( 'Condition ', 'quiz-master-next' ); ?> <span class="qsm-condition-collection-count"></span></span></p>
 		</div>
-		<div class="qsm-email-condition-mode qsm-ui-em-cond-row">
-			<div class="email-condition-category-container qsm-email-condition-container-inner qsm-ui-em-cond-field">
+		<div class="qsm-email-condition-mode qsm-ui-cp-cond-row qsm-ui-cp-cond-mode">
+			<div class="email-condition-category-container qsm-email-condition-container-inner qsm-ui-cp-cond-field">
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Select Mode', 'quiz-master-next' ); ?></label>
 				<select class="email-condition-category qsm-ui-select qsm-ui-input-sm" aria-label="<?php esc_attr_e( 'Select Mode', 'quiz-master-next' ); ?>">
 					<option value="quiz" <# if (data.category == 'quiz' || data.category == '') { #>selected<# } #>><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></option>
@@ -452,7 +452,7 @@ function qsm_options_emails_tab_template() {
 						do_action( 'qsm_email_page_condition_category' ); ?>
 				</select>
 			</div>
-			<div class="email-extra-condition-category-container qsm-email-condition-container-inner qsm-ui-em-cond-field">
+			<div class="email-extra-condition-category-container qsm-email-condition-container-inner qsm-ui-cp-cond-field">
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Select', 'quiz-master-next' ); ?> <span class="qsm-extra-condition-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span></label>
 				<select class="email-extra-condition-category qsm-ui-select qsm-ui-input-sm" aria-label="<?php esc_attr_e( 'Category', 'quiz-master-next' ); ?>">
 					<?php if ( ! empty( $categories ) ) { ?>
@@ -465,12 +465,12 @@ function qsm_options_emails_tab_template() {
 					<?php do_action( 'qsm_email_extra_condition_category' ); ?>
 				</select>
 			</div>
-			<button type="button" class="delete-condition-button qsm-ui-btn qsm-ui-btn-icon is-danger qsm-ui-em-cond-del" aria-label="<?php esc_attr_e( 'Remove condition', 'quiz-master-next' ); ?>" title="<?php esc_attr_e( 'Remove condition', 'quiz-master-next' ); ?>">
+			<button type="button" class="delete-condition-button qsm-ui-btn qsm-ui-btn-icon is-danger qsm-ui-cp-cond-del" aria-label="<?php esc_attr_e( 'Remove condition', 'quiz-master-next' ); ?>" title="<?php esc_attr_e( 'Remove condition', 'quiz-master-next' ); ?>">
 				<?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</button>
 		</div>
-		<div class="qsm-email-condition-container qsm-ui-em-cond-row">
-			<div class="email-condition-criteria-container qsm-email-condition-container-inner qsm-ui-em-cond-field">
+		<div class="qsm-email-condition-container qsm-ui-cp-cond-row">
+			<div class="email-condition-criteria-container qsm-email-condition-container-inner qsm-ui-cp-cond-field">
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Calculation Type', 'quiz-master-next' ); ?></label>
 				<select class="email-condition-criteria qsm-ui-select qsm-ui-input-sm" aria-label="<?php esc_attr_e( 'Calculation Type', 'quiz-master-next' ); ?>">
 					<option value="points" class="qsm-points-criteria" <# if (data.criteria == 'points') { #>selected<# } #>><?php esc_html_e( 'Total points', 'quiz-master-next' ); ?></option>
@@ -479,7 +479,7 @@ function qsm_options_emails_tab_template() {
 				</select>
 			</div>
 			<?php do_action( 'qsm_email_extra_condition_fields' ); ?>
-			<div class="email-condition-operator-container qsm-email-condition-container-inner qsm-ui-em-cond-field">
+			<div class="email-condition-operator-container qsm-email-condition-container-inner qsm-ui-cp-cond-field">
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Select Condition', 'quiz-master-next' ); ?></label>
 				<select class="email-condition-operator qsm-ui-select qsm-ui-input-sm" aria-label="<?php esc_attr_e( 'Select Condition', 'quiz-master-next' ); ?>">
 					<option class="default_operator" value="equal" <# if (data.operator == 'equal') { #>selected<# } #>><?php esc_html_e( 'is equal to', 'quiz-master-next' ); ?></option>
@@ -491,7 +491,7 @@ function qsm_options_emails_tab_template() {
 					<?php do_action( 'qsm_email_condition_operator' ); ?>
 				</select>
 			</div>
-			<div class="condition-default-value-container qsm-email-condition-container-inner qsm-ui-em-cond-field">
+			<div class="condition-default-value-container qsm-email-condition-container-inner qsm-ui-cp-cond-field">
 				<label class="qsm-email-condition-title"><?php esc_html_e( 'Value', 'quiz-master-next' ); ?></label>
 				<input type="text" class="email-condition-value condition-default-value qsm-ui-input qsm-ui-input-sm" value="{{ data.value }}" aria-label="<?php esc_attr_e( 'Value', 'quiz-master-next' ); ?>">
 			</div>
