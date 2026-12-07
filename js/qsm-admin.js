@@ -3069,6 +3069,11 @@ var QSMContact;
                         allowClear: true,
                         initSelection: function(e, cb) { }
                     });
+                    // Kit popover: the Replace dropdown in the kit Select2 look.
+                    if ($selectBox.hasClass('qsm-ui-tmpl-pop-select') && window.QSMAdminUI?.select2) {
+                        $selectBox.select2('destroy');
+                        QSMAdminUI.select2($selectBox, { placeholder: qsm_admin_messages.select_template, allowClear: true });
+                    }
                 },
                 newResultsPage: function () {
                     QSMAdminResults.addResultsPage([], '', '', false, {is_updated: 1});
@@ -3092,6 +3097,24 @@ var QSMContact;
                         $resultsPage.find('.qsm-result-page-common-section').hide();
                     }
                 }
+            };
+            // Kit notifications on this tab: saving shows on the Save button, results as kit toasts, and a
+            // Save as Template result also inside the open popover, next to the field it is about.
+            const qsmResultsLegacyAlert = QSMAdmin.displayAlert;
+            QSMAdmin.displayAlert = function (message, type = 'success') {
+                // qsm-admin-ui.js loads after this file, so check for the kit when the alert fires.
+                if (!(window.QSMAdminUI && QSMAdminUI.toast)) {
+                    return qsmResultsLegacyAlert.apply(this, arguments);
+                }
+                let $save = $('.save-pages');
+                if ('info' === type && message === qsm_admin_messages.saving_results_page) {
+                    QSMAdminUI.loading($save, true);
+                    return;
+                }
+                QSMAdminUI.loading($save, false);
+                let isError = 'error' === type || 'warning' === type;
+                QSMAdminUI.toast(message, isError ? { type: 'error' } : {});
+                $('.qsm-ui-tmpl-pop:visible .qsm-ui-tmpl-pop-msg').text(message).toggleClass('is-error', isError);
             };
             $(function () {
                 QSMAdminResults.loadResults();
@@ -3246,10 +3269,17 @@ var QSMContact;
                 });
                 $('#results-pages').on('click', '.qsm-delete-result-button', function (event) {
                     event.preventDefault();
-                    if (!confirm(qsm_admin_messages.confirmRemovePage)) {
-                        return;
+                    let $page = $(this).closest('.results-page');
+                    let asked = qsmKitConfirm({
+                        title: qsm_admin_messages.result_page_delete_title,
+                        message: qsm_admin_messages.result_page_delete_message,
+                        button: qsm_admin_messages.result_page_delete_button
+                    }, function () {
+                        $page.remove();
+                    });
+                    if (!asked && confirm(qsm_admin_messages.confirmRemovePage)) {
+                        $page.remove();
                     }
-                    $(this).closest('.results-page').remove();
                 });
                 $('#results-pages').on('click', '.delete-condition-button', function (event) {
                     event.preventDefault();
@@ -3496,7 +3526,8 @@ var QSMContact;
         if (!jQuery(e.target).closest('.qsm-template-btn-group').length) {
             jQuery('.qsm-settings-box-details, .qsm-more-settings-box-details, .qsm-insert-template-wrap').hide();
         }
-        if (!$(e.target).closest('.email-show').length) {
+        // Clicks inside an email's or a results page's content area keep the "/" variable picker open.
+        if (!$(e.target).closest('.email-show, .results-page-show').length) {
             let autocomplete =  jQuery(document).find('.qsm-autocomplete');
             autocomplete.remove();
         }

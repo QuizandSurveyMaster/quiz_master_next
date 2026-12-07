@@ -2269,6 +2269,121 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
 	<?php
 }
 /**
+ * Prints the kit Template Variables popup (#show-all-variable) of the quiz Emails and Results Pages tabs.
+ *
+ * Each variable is a card with its description; clicking copies it (qsm-admin.js, by the same classes as before).
+ * Print it inside the tab's .qsm-ui wrapper.
+ *
+ * @since 11.3.0
+ * @param array  $variable_list Category => array( variable => description ). Plain entries go to "Other Variables".
+ * @param array  $pro           Category => upgrade URL, for categories whose add-on is not active.
+ * @param string $intro         Description under the title.
+ * @param string $note          Note after the description.
+ * @return void
+ */
+function qsm_admin_ui_template_variables_popup( $variable_list, $pro, $intro, $note ) {
+	?>
+	<div class="qsm-popup qsm-popup-slide qsm-ui-popup is-lg qsm-ui-cp-vars" id="show-all-variable" aria-hidden="false">
+		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
+			<div class="qsm-popup__container qsm-ui-cp-vars-box" role="dialog" aria-modal="true" aria-labelledby="qsm-ui-cp-vars-title">
+				<header class="qsm-popup__header qsm-ui-cp-vars-head">
+					<h2 class="qsm-popup__title qsm-ui-cp-vars-title" id="qsm-ui-cp-vars-title"><?php esc_html_e( 'Template Variables', 'quiz-master-next' ); ?></h2>
+					<span class="description qsm-ui-cp-vars-desc">
+						<?php echo esc_html( $intro ); ?>
+						<br /><strong><?php esc_html_e( 'Note: ', 'quiz-master-next' ); ?></strong>
+						<?php echo esc_html( $note ); ?>
+						<a class="qsm-ui-cp-vars-doc" href="<?php echo esc_url( 'https://quizandsurveymaster.com/docs/about-quiz-survey-master/intro-to-template-variables/' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View Documentation', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+					</span>
+				</header>
+				<main class="qsm-popup__content qsm-ui-cp-vars-body" id="show-all-variable-content">
+					<?php
+					if ( $variable_list ) {
+						// Sort the variable list for backward compatibility: plain entries go to "Other Variables".
+						foreach ( $variable_list as $variable_name => $variable_value ) {
+							if ( ! is_array( $variable_value ) ) {
+								$variable_list['Other Variables'][ $variable_name ] = $variable_value;
+							}
+						}
+						foreach ( $variable_list as $category_name => $category_variables ) {
+							if ( ! is_array( $category_variables ) ) {
+								continue;
+							}
+							$is_pro    = isset( $pro[ $category_name ] );
+							$classname = '';
+							if ( $is_pro ) {
+								$classname = 'Advanced Assessment' === $category_name ? 'qsm-upgrade-popup-variable qsm-upgrade-popup-advanced-assessment-variable' : 'qsm-upgrade-popup-variable';
+							}
+							?>
+							<div class="qsm-ui-cp-vars-group-head">
+								<h3 class="qsm-upgrade-popup-category-name qsm-ui-cp-vars-group"><?php echo esc_html( $category_name ); ?></h3>
+								<?php if ( $is_pro ) { ?>
+									<a href="<?php echo esc_url( $pro[ $category_name ] ); ?>" target="_blank" class="qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro"><?php esc_html_e( 'PRO', 'quiz-master-next' ); ?></a>
+								<?php } ?>
+							</div>
+							<div class="qsm-ui-cp-vars-grid">
+								<?php foreach ( $category_variables as $variable_key => $variable ) { ?>
+									<div class="popup-template-span-wrap qsm-ui-cp-var">
+										<?php if ( $is_pro ) { ?>
+											<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-cp-var-item is-pro" title="<?php esc_attr_e( 'Available in pro', 'quiz-master-next' ); ?>">
+												<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
+												<span class="qsm-ui-cp-var-desc"><?php esc_html_e( 'Available in pro', 'quiz-master-next' ); ?></span>
+											</span>
+										<?php } else { ?>
+											<span class="qsm-text-template-span qsm-ui-cp-var-item" role="button" tabindex="0" title="<?php esc_attr_e( 'Click to Copy', 'quiz-master-next' ); ?>">
+												<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
+												<span class="qsm-ui-cp-var-desc"><?php echo esc_html( $variable ); ?></span>
+												<?php echo QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm qsm-ui-cp-var-copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+											</span>
+										<?php } ?>
+									</div>
+								<?php } ?>
+							</div>
+							<?php
+						}
+					}
+					?>
+				</main>
+				<footer class="qsm-popup__footer qsm-ui-cp-vars-foot">
+					<button class="qsm-ui-btn" type="button" data-micromodal-close="" aria-label="<?php esc_attr_e( 'Close this dialog window', 'quiz-master-next' ); ?>"><?php esc_html_e( 'Close [Esc]', 'quiz-master-next' ); ?></button>
+				</footer>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Prints the kit delete confirm (O-02) of the quiz Emails and Results Pages tabs (#qsm-ui-cp-confirm).
+ * qsmKitConfirm() in qsm-admin.js fills the title, message and button text.
+ *
+ * @since 11.3.0
+ * @return void
+ */
+function qsm_admin_ui_conditional_confirm_popup() {
+	?>
+	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-cp-confirm" id="qsm-ui-cp-confirm" aria-hidden="true">
+		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-ui-cp-confirm-title">
+				<header class="qsm-popup__header qsm-ui-text">
+					<div class="qsm-ui-confirm-head">
+						<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+						<h2 class="qsm-popup__title" id="qsm-ui-cp-confirm-title"></h2>
+					</div>
+					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+				</header>
+				<main class="qsm-popup__content qsm-ui-text">
+					<p class="qsm-ui-cp-confirm-message"></p>
+				</main>
+				<footer class="qsm-popup__footer">
+					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-danger qsm-ui-cp-confirm-ok"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><span></span></button>
+				</footer>
+			</dialog>
+		</div>
+	</div>
+	<?php
+}
+/**
  * Outputs a JavaScript template for rendering rows in the QSM Result and Email template table.
  * This function generates an HTML `<script>` tag containing a Handlebars-style template
  *

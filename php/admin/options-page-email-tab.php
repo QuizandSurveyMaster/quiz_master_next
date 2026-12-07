@@ -108,125 +108,32 @@ function qsm_options_emails_tab_content() {
 </section>
 <!-- Templates -->
 	<?php add_action( 'admin_footer', 'qsm_options_emails_tab_template' ); ?>
-<!--Template popup: inside the kit wrapper so its buttons get the kit look.-->
-<div class="qsm-popup qsm-popup-slide qsm-ui-popup is-lg qsm-ui-cp-vars" id="show-all-variable" aria-hidden="false">
-	<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">
-		<div class="qsm-popup__container qsm-ui-cp-vars-box" role="dialog" aria-modal="true" aria-labelledby="qsm-ui-cp-vars-title">
-			<header class="qsm-popup__header qsm-ui-cp-vars-head">
-				<h2 class="qsm-popup__title qsm-ui-cp-vars-title" id="qsm-ui-cp-vars-title"><?php esc_html_e( 'Template Variables', 'quiz-master-next' ); ?></h2>
-				<span class="description qsm-ui-cp-vars-desc">
-					<?php esc_html_e( 'Use these dynamic variables to personalize your quiz or survey. Simply copy and paste one or more variables into your content templates—they’ll be automatically replaced with real values when a user takes the quiz.', 'quiz-master-next' ); ?>
-					<br /><strong><?php esc_html_e( 'Note: ', 'quiz-master-next' ); ?></strong>
-					<?php esc_html_e( 'Always use uppercase when inserting these variables.', 'quiz-master-next' ); ?>
-					<a class="qsm-ui-cp-vars-doc" href="<?php echo esc_url( 'https://quizandsurveymaster.com/docs/about-quiz-survey-master/intro-to-template-variables/' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View Documentation', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></a>
-				</span>
-			</header>
-			<main class="qsm-popup__content qsm-ui-cp-vars-body" id="show-all-variable-content">
-				<?php
-				$variable_list                                      = qsm_text_template_variable_list();
-				$variable_list = qsm_extra_template_and_leaderboard($variable_list);
-				// filter to add or remove variables from variable list for email tab
-				$variable_list = apply_filters( 'qsm_text_variable_list_email', $variable_list );
-
-				if ( $variable_list ) {
-					// sort $variable list for backward compatibility
-					foreach ( $variable_list as $variable_name => $variable_value ) {
-						if ( ! is_array( $variable_value ) ) {
-							$variable_list['Other Variables'][ $variable_name ] = $variable_value;
-						}
-					}
-					foreach ( $variable_list as $category_name => $category_variables ) {
-						// check if the $category_variables is an array for backward compatibility
-						if ( is_array( $category_variables ) ) {
-							$classname = "qsm-text-template-span ";
-							$qsm_badge = "";
-							$upgrade_link = "";$variable = "";
-							$tooltip = '';
-							if ( ( ! class_exists( 'QSM_Extra_Variables' ) ) && ( 'Extra Template Variables' == $category_name ) ) {
-								$upgrade_link = qsm_get_plugin_link('extra-template-variables');
-								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
-
-							}
-							if ( ( ! class_exists( 'Mlw_Qmn_Al_Widget' ) ) && ( 'Advanced Leaderboard' == $category_name ) ) {
-								$upgrade_link = qsm_get_plugin_link('downloads/advanced-leaderboard/');
-								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
-
-							}
-							if ( ( ! class_exists( 'QSM_Analysis' ) ) && ( 'Analysis' == $category_name ) ) {
-								$upgrade_link = qsm_get_plugin_link('downloads/results-analysis/');
-								$classname = "qsm-upgrade-popup-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
-
-							}
-							if ( ( ! class_exists( 'QSM_Advanced_Assessment' ) ) && ( 'Advanced Assessment' == $category_name ) ) {
-								$upgrade_link = qsm_get_plugin_link( 'downloads/advanced-assessment/' );
-								$classname = "qsm-upgrade-popup-variable qsm-upgrade-popup-advanced-assessment-variable";
-								$qsm_badge = "<a  href =".$upgrade_link." target='_blank' class='qsm-upgrade-popup-badge qsm-ui-badge is-pro no-dot qsm-ui-cp-pro'>".esc_html__( 'PRO', 'quiz-master-next' )."</a>";
-							}
-							$is_pro = false !== strpos( $classname, 'qsm-upgrade-popup-variable' );
-							?>
-							<div class="qsm-ui-cp-vars-group-head"><h3 class="qsm-upgrade-popup-category-name qsm-ui-cp-vars-group"><?php echo esc_html( $category_name ); ?></h3><?php echo wp_kses_post( $qsm_badge ); ?></div>
-							<div class="qsm-ui-cp-vars-grid">
-							<?php
-							foreach ( $category_variables as $variable_key => $variable ) {
-								?>
-								<div class="popup-template-span-wrap qsm-ui-cp-var">
-									<?php if ( $is_pro ) { ?>
-									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-cp-var-item is-pro" title="<?php esc_attr_e( 'Available in pro', 'quiz-master-next' ); ?>">
-										<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
-										<span class="qsm-ui-cp-var-desc"><?php esc_html_e( 'Available in pro', 'quiz-master-next' ); ?></span>
-									</span>
-									<?php } else { ?>
-									<span class="qsm-text-template-span <?php echo esc_attr( $classname ); ?> qsm-ui-cp-var-item" role="button" tabindex="0" title="<?php esc_attr_e( 'Click to Copy', 'quiz-master-next' ); ?>">
-										<code class="template-variable qsm-ui-cp-var-code"><?php echo esc_html( $variable_key ); ?></code>
-										<span class="qsm-ui-cp-var-desc"><?php echo esc_html( $variable ); ?></span>
-										<?php echo QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm qsm-ui-cp-var-copy' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-									</span>
-									<?php } ?>
-								</div>
-								<?php
-							}
-							?>
-							</div>
-							<?php
-						}
-					}
-				}
-				?>
-			</main>
-			<footer class="qsm-popup__footer qsm-ui-cp-vars-foot">
-				<button class="qsm-ui-btn" type="button" data-micromodal-close=""
-					aria-label="<?php esc_attr_e( 'Close this dialog window', 'quiz-master-next' ); ?>"><?php esc_html_e( 'Close [Esc]', 'quiz-master-next' ); ?></button>
-			</footer>
-		</div>
-	</div>
-</div>
-	<?php
-	// Kit confirm (O-02) for deleting an email or a saved template; qsm-admin.js fills the title, message and button.
-	?>
-	<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-cp-confirm" id="qsm-ui-cp-confirm" aria-hidden="true">
-		<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-			<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-ui-cp-confirm-title">
-				<header class="qsm-popup__header qsm-ui-text">
-					<div class="qsm-ui-confirm-head">
-						<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
-						<h2 class="qsm-popup__title" id="qsm-ui-cp-confirm-title"></h2>
-					</div>
-					<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
-				</header>
-				<main class="qsm-popup__content qsm-ui-text">
-					<p class="qsm-ui-cp-confirm-message"></p>
-				</main>
-				<footer class="qsm-popup__footer">
-					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
-					<button type="button" class="qsm-ui-btn qsm-ui-btn-danger qsm-ui-cp-confirm-ok"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?><span></span></button>
-				</footer>
-			</dialog>
-		</div>
-	</div>
-	<?php
+<?php
+	// Template variables popup and delete confirm (shared with the Results Pages tab), inside the kit wrapper.
+	$variable_list = qsm_text_template_variable_list();
+	$variable_list = qsm_extra_template_and_leaderboard( $variable_list );
+	// filter to add or remove variables from variable list for email tab
+	$variable_list = apply_filters( 'qsm_text_variable_list_email', $variable_list );
+	$pro           = array();
+	if ( ! class_exists( 'QSM_Extra_Variables' ) ) {
+		$pro['Extra Template Variables'] = qsm_get_plugin_link( 'extra-template-variables' );
+	}
+	if ( ! class_exists( 'Mlw_Qmn_Al_Widget' ) ) {
+		$pro['Advanced Leaderboard'] = qsm_get_plugin_link( 'downloads/advanced-leaderboard/' );
+	}
+	if ( ! class_exists( 'QSM_Analysis' ) ) {
+		$pro['Analysis'] = qsm_get_plugin_link( 'downloads/results-analysis/' );
+	}
+	if ( ! class_exists( 'QSM_Advanced_Assessment' ) ) {
+		$pro['Advanced Assessment'] = qsm_get_plugin_link( 'downloads/advanced-assessment/' );
+	}
+	qsm_admin_ui_template_variables_popup(
+		$variable_list,
+		$pro,
+		__( 'Use these dynamic variables to personalize your quiz or survey. Simply copy and paste one or more variables into your content templates—they’ll be automatically replaced with real values when a user takes the quiz.', 'quiz-master-next' ),
+		__( 'Always use uppercase when inserting these variables.', 'quiz-master-next' )
+	);
+	qsm_admin_ui_conditional_confirm_popup();
 	// Template library popup in the kit look (same popup as Global Settings > Default Templates).
 	qsm_result_and_email_popups_for_templates( $template_from_script, $my_email_templates, 'email', true );
 	?>
