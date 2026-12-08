@@ -181,6 +181,10 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_question_bank_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_question_bank_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-question-bank.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_questions_css' ), $version );
 		}
+		// The Result Details page (Results tab cards; add-on tabs keep their own look).
+		if ( ! wp_style_is( 'qsm_admin_ui_result_details_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_result_details_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-result-details.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		}
 		// The quiz Contact (field builder and its options), Text, Options and Style tabs.
 		foreach ( array( 'contact', 'text', 'options', 'style' ) as $quiz_tab ) {
 			if ( ! wp_style_is( "qsm_admin_ui_{$quiz_tab}_css", 'registered' ) ) {
