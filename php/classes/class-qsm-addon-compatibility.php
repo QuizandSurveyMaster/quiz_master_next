@@ -206,27 +206,59 @@ class QSM_Addon_Compatibility {
 			$entry['core_update'] = $min_core;
 		}
 
-		if ( ! empty( $info['new_ui'] ) ) {
-			$min_kit     = isset( $info['min_ui_kit'] ) ? (string) $info['min_ui_kit'] : '';
-			$min_core_ui = isset( $info['min_core_new_ui'] ) ? (string) $info['min_core_new_ui'] : '';
-			if ( '' === $min_kit || ! self::lower( self::kit_version(), $min_kit ) ) {
-				$entry['ui'] = 'new';
-			} elseif ( '' !== $min_core_ui && ( '' === $entry['core_update'] || self::lower( $entry['core_update'], $min_core_ui ) ) ) {
-				// Built for a newer kit than this Core has: keep its Legacy UI, ask for a Core update.
-				$entry['core_update'] = $min_core_ui;
-			}
-		} else {
-			$required = '';
-			if ( ! empty( $info['min_addon_new_ui'] ) ) {
-				$required = (string) $info['min_addon_new_ui'];
-			} elseif ( isset( $known[ $slug ] ) ) {
-				$required = (string) $known[ $slug ];
-			}
-			if ( '' !== $required && ( '' === $entry['version'] || self::lower( $entry['version'], $required ) ) ) {
-				$entry['addon_update'] = $required;
-			}
+		return ! empty( $info['new_ui'] ) ? self::resolve_new_ui( $entry, $info ) : self::resolve_legacy( $entry, $slug, $info, $known );
+	}
+
+	/**
+	 * An add-on that ships a New UI: it runs it when this Core's kit is recent enough,
+	 * otherwise it keeps its Legacy UI and asks for a Core update.
+	 *
+	 * @param array $entry Entry built by resolve().
+	 * @param array $info  Declaration.
+	 * @return array
+	 */
+	private static function resolve_new_ui( $entry, $info ) {
+		$min_kit     = isset( $info['min_ui_kit'] ) ? (string) $info['min_ui_kit'] : '';
+		$min_core_ui = isset( $info['min_core_new_ui'] ) ? (string) $info['min_core_new_ui'] : '';
+		if ( '' === $min_kit || ! self::lower( self::kit_version(), $min_kit ) ) {
+			$entry['ui'] = 'new';
+		} elseif ( '' !== $min_core_ui && self::higher_requirement( $entry['core_update'], $min_core_ui ) ) {
+			$entry['core_update'] = $min_core_ui;
 		}
 		return $entry;
+	}
+
+	/**
+	 * A Legacy add-on: asks for an add-on update when a release with New UI support exists.
+	 *
+	 * @param array  $entry Entry built by resolve().
+	 * @param string $slug  Plugin folder.
+	 * @param array  $info  Declaration or empty.
+	 * @param array  $known Plugin folder => first New UI release.
+	 * @return array
+	 */
+	private static function resolve_legacy( $entry, $slug, $info, $known ) {
+		$required = '';
+		if ( ! empty( $info['min_addon_new_ui'] ) ) {
+			$required = (string) $info['min_addon_new_ui'];
+		} elseif ( isset( $known[ $slug ] ) ) {
+			$required = (string) $known[ $slug ];
+		}
+		if ( '' !== $required && self::higher_requirement( $entry['version'], $required ) ) {
+			$entry['addon_update'] = $required;
+		}
+		return $entry;
+	}
+
+	/**
+	 * Whether $required is needed over $current ('' current means none yet).
+	 *
+	 * @param string $current  Current version or requirement.
+	 * @param string $required Required version.
+	 * @return bool
+	 */
+	private static function higher_requirement( $current, $required ) {
+		return '' === $current || self::lower( $current, $required );
 	}
 
 	/**

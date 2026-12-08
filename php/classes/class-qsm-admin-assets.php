@@ -304,11 +304,7 @@ class QSM_Admin_Assets {
 	 * @return bool Whether it was enqueued.
 	 */
 	private static function enqueue_file( $type, $file, $screen, $version, $kit ) {
-		if ( ! is_array( $file ) || empty( $file['handle'] ) || empty( $file['src'] ) ) {
-			return false;
-		}
-		$screens = isset( $file['screens'] ) ? $file['screens'] : '*';
-		if ( '*' !== $screens && ! in_array( $screen, (array) $screens, true ) ) {
+		if ( ! self::file_applies( $file, $screen ) ) {
 			return false;
 		}
 		$handle   = (string) $file['handle'];
@@ -316,10 +312,7 @@ class QSM_Admin_Assets {
 		if ( $is_style ? wp_style_is( $handle, 'enqueued' ) : wp_script_is( $handle, 'enqueued' ) ) {
 			return true;
 		}
-		if ( ! empty( $file['path'] ) && ! file_exists( $file['path'] ) ) {
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( sprintf( 'QSM: add-on asset "%s" is missing: %s', $handle, $file['path'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			}
+		if ( self::file_missing( $file, $handle ) ) {
 			return false;
 		}
 		$deps = isset( $file['deps'] ) ? (array) $file['deps'] : array();
@@ -332,15 +325,59 @@ class QSM_Admin_Assets {
 			wp_enqueue_style( $handle, $file['src'], $deps, $ver );
 		} else {
 			wp_enqueue_script( $handle, $file['src'], $deps, $ver, isset( $file['in_footer'] ) ? (bool) $file['in_footer'] : true );
-			if ( ! empty( $file['localize'] ) && is_array( $file['localize'] ) ) {
-				foreach ( $file['localize'] as $object_name => $data ) {
-					if ( is_string( $object_name ) && '' !== $object_name && is_array( $data ) ) {
-						wp_localize_script( $handle, $object_name, $data );
-					}
-				}
-			}
+			self::localize_file( $handle, $file );
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a file spec is complete and meant for this screen.
+	 *
+	 * @param mixed  $file   File spec.
+	 * @param string $screen Screen key.
+	 * @return bool
+	 */
+	private static function file_applies( $file, $screen ) {
+		if ( ! is_array( $file ) || empty( $file['handle'] ) || empty( $file['src'] ) ) {
+			return false;
+		}
+		$screens = isset( $file['screens'] ) ? $file['screens'] : '*';
+		return '*' === $screens || in_array( $screen, (array) $screens, true );
+	}
+
+	/**
+	 * Whether the file's `path` is given but does not exist (logged when WP_DEBUG is on).
+	 *
+	 * @param array  $file   File spec.
+	 * @param string $handle Handle.
+	 * @return bool
+	 */
+	private static function file_missing( $file, $handle ) {
+		if ( empty( $file['path'] ) || file_exists( $file['path'] ) ) {
+			return false;
+		}
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( sprintf( 'QSM: add-on asset "%s" is missing: %s', $handle, $file['path'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+		return true;
+	}
+
+	/**
+	 * Passes a script's `localize` data (object name => array) to wp_localize_script().
+	 *
+	 * @param string $handle Script handle.
+	 * @param array  $file   File spec.
+	 * @return void
+	 */
+	private static function localize_file( $handle, $file ) {
+		if ( empty( $file['localize'] ) || ! is_array( $file['localize'] ) ) {
+			return;
+		}
+		foreach ( $file['localize'] as $object_name => $data ) {
+			if ( is_string( $object_name ) && '' !== $object_name && is_array( $data ) ) {
+				wp_localize_script( $handle, $object_name, $data );
+			}
+		}
 	}
 
 	/**
