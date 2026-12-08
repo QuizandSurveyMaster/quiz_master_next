@@ -1056,6 +1056,7 @@ ul.changelog li.update div.two:before {
 /* The update nag ("WordPress x is available") is hidden on the quiz editor and on the pages with the QSM top bar. */
 .admin_page_mlw_quiz_options .update-nag,
 .qsm_page_mlw_quiz_results .update-nag,
+.admin_page_qsm_quiz_result_details .update-nag,
 .qsm_page_qsm_question_bank .update-nag,
 .qsm_page_qmn_global_settings .update-nag,
 .qsm_page_qsm_quiz_tools .update-nag,

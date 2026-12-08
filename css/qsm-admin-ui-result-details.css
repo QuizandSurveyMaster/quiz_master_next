@@ -11,11 +11,11 @@
  */
 
 /* ---- Tab bar: the WordPress .nav-tab-wrapper look is replaced by the kit bar ---- */
-.qsm-ui.qsm-ui-rd-tabs-nav { margin: 8px 0 20px; padding: 0; border-bottom: 0; }
+.qsm-ui.qsm-ui-rd-tabs-nav { margin: 4px 0 14px; padding: 0; border-bottom: 0; }
 .qsm-ui.qsm-ui-rd-tabs-nav .qsm-ui-tab { margin: 0; }
 
 /* ---- Header: quiz name, meta, actions ---- */
-.qsm-ui.qsm-ui-rd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin: 0 0 20px; }
+.qsm-ui.qsm-ui-rd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0 0 14px; }
 .qsm-ui .qsm-ui-rd-head-main { min-width: 0; }
 .qsm-ui .result-page-title.qsm-ui-rd-title { display: block; float: none; margin: 0 0 6px; color: var(--qsm-ink); font-size: 20px; font-weight: 700; line-height: 1.3; text-align: start; overflow-wrap: anywhere; }
 .qsm-ui .qsm-ui-rd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -37,33 +37,35 @@
 .qsm-ui .qsm-ui-btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 
 /* ---- Overview cards ---- */
-.qsm-ui.qsm-ui-rd { display: grid; gap: 20px; }
-.qsm-ui .qsm-ui-rd-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start; }
+.qsm-ui.qsm-ui-rd { display: grid; gap: 14px; }
+.qsm-ui .qsm-ui-rd-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: stretch; }
 .qsm-ui .qsm-ui-card.qsm-ui-rd-card { margin: 0; }
-.qsm-ui .qsm-ui-rd-card .qsm-ui-card-head { align-items: center; }
+.qsm-ui .qsm-ui-rd-card .qsm-ui-card-head { align-items: center; padding: 12px 18px; }
+.qsm-ui .qsm-ui-rd-card .qsm-ui-card-body { padding: 12px 18px; }
+.qsm-ui .qsm-ui-rd-card .qsm-ui-card-head .qsm-ui-h3 { font-size: 15px; }
 
 /* User details (D-03) */
 .qsm-ui .qsm-ui-kv.qsm-ui-rd-kv { table-layout: fixed; }
-.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv th { width: 40%; padding-inline-end: 12px; overflow-wrap: anywhere; }
-.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv td { color: var(--qsm-ink); overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv th { width: 40%; padding: 6px 12px 6px 0; overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv td { padding: 6px 0; color: var(--qsm-ink); overflow-wrap: anywhere; }
 .qsm-ui .qsm-ui-rd-none { color: var(--qsm-muted); font-weight: 400; }
 /* Add-on contact rows (span markup) laid out like the rows above. */
-.qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span { display: flex; gap: 12px; padding: 6px 0; border-top: 1px solid var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span > label { flex: 0 0 40%; color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
 .qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span > span { flex: 1 1 auto; min-width: 0; float: none; color: var(--qsm-ink); font-weight: 500; overflow-wrap: anywhere; }
 
-/* Scorecard */
-.qsm-ui .qsm-ui-rd-stats { display: grid; gap: 10px; }
-.qsm-ui .qsm-ui-rd-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-ui-rd-stat-label { color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
-.qsm-ui .qsm-ui-rd-stat-value { color: var(--qsm-ink); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.qsm-ui .qsm-ui-rd-stat-of { color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
+/* Scorecard: three tiles in a row */
+.qsm-ui .qsm-ui-rd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qsm-ui .qsm-ui-rd-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); text-align: center; }
+.qsm-ui .qsm-ui-rd-stat-label { order: 2; color: var(--qsm-muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.qsm-ui .qsm-ui-rd-stat-value { order: 1; color: var(--qsm-ink); font-size: 22px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-ui-rd-stat-of { color: var(--qsm-muted); font-size: 12px; font-weight: 500; }
 
 /* Time taken */
-.qsm-ui .qsm-ui-rd-timer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.qsm-ui .qsm-ui-rd-timer-unit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-ui-rd-timer-num { color: var(--qsm-ink); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.qsm-ui .qsm-ui-rd-timer-text { color: var(--qsm-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.qsm-ui .qsm-ui-rd-timer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qsm-ui .qsm-ui-rd-timer-unit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-rd-timer-num { color: var(--qsm-ink); font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-ui-rd-timer-text { color: var(--qsm-muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .qsm-ui .qsm-ui-rd-timer-after { font-size: 13px; }
 
 /* ---- Responses (Core's %QUESTIONS_ANSWERS% output) ---- */
@@ -71,8 +73,8 @@
 .qsm-ui .qsm-ui-rd-responses-card .qsm-ui-card-body { padding: 0; }
 /* The last response's divider sits under the card edge (poll graph placeholders follow each response, so :last-child can't be used). */
 .qsm-ui .qsm-ui-rd-responses { margin-bottom: -1px; font-size: 14px; }
-.qsm-ui .qsm-ui-responses .qmn_question_answer { position: relative; margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; font-size: 14px; line-height: 1.6; }
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qsm-add-border-bottom { padding-bottom: 16px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-responses .qmn_question_answer { position: relative; margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; font-size: 14px; line-height: 1.6; }
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qsm-add-border-bottom { padding-bottom: 14px; border-bottom: 1px solid var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-responses .qmn_question_answer b, .qsm-ui .qsm-ui-responses .qmn_question_answer .mlw_qmn_question_number { color: var(--qsm-ink); font-size: 15px; }
 .qsm-ui .qsm-ui-responses .qsm-question-title-description { margin-bottom: 6px; }
 /* The answer template puts a line break after the question title; the title already has its margin. */
