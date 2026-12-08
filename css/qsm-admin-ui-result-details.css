@@ -61,19 +61,12 @@
 .qsm-ui .qsm-ui-rd-responses-card .qsm-ui-card-body { padding: 0; }
 /* The last response's divider sits under the card edge (poll graph placeholders follow each response, so :last-child can't be used). */
 .qsm-ui .qsm-ui-rd-responses { margin-bottom: -1px; font-size: 14px; }
-.qsm-ui .qsm-ui-responses .qmn_question_answer { position: relative; margin: 0; padding: 16px 52px 16px 20px; border-bottom: 1px solid var(--qsm-line-soft); border-inline-start: 3px solid transparent; background: #fff; font-size: 14px; line-height: 1.6; }
+.qsm-ui .qsm-ui-responses .qmn_question_answer { position: relative; margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; font-size: 14px; line-height: 1.6; }
 .qsm-ui .qsm-ui-responses .qmn_question_answer.qsm-add-border-bottom { padding-bottom: 16px; border-bottom: 1px solid var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-responses .qmn_question_answer b, .qsm-ui .qsm-ui-responses .qmn_question_answer .mlw_qmn_question_number { color: var(--qsm-ink); font-size: 15px; }
 .qsm-ui .qsm-ui-responses .qsm-question-title-description { margin-bottom: 6px; }
 /* The answer template puts a line break after the question title; the title already has its margin. */
 .qsm-ui .qsm-ui-responses .qsm-question-title-description + br { display: none; }
-/* Correct / incorrect marker (quizzes graded by correct answers). */
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_correct { border-inline-start-color: var(--qsm-green); }
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect { border-inline-start-color: var(--qsm-red); }
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_correct::after,
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect::after { content: ""; position: absolute; top: 16px; inset-inline-end: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--qsm-green-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2313764f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: inset 0 0 0 1px var(--qsm-green-line); }
-.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect::after { background: var(--qsm-red-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23d92d43' stroke-width='2' stroke-linecap='round' d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") center / 12px no-repeat; box-shadow: inset 0 0 0 1px var(--qsm-red-line); }
-
 /* Comments and the older template (setting "Use the old template"). */
 .qsm-ui .qsm-ui-rd-comments .qsm-ui-card-body { overflow-wrap: anywhere; }
 .qsm-ui.qsm-ui-card.qsm-ui-rd-legacy { padding: 20px 24px; }
@@ -83,5 +76,5 @@
 
 @media screen and (max-width: 782px) {
 	.qsm-ui .qsm-ui-rd-head-actions { width: 100%; }
-	.qsm-ui .qsm-ui-responses .qmn_question_answer { padding-inline: 14px 46px; }
+	.qsm-ui .qsm-ui-responses .qmn_question_answer { padding-inline: 14px; }
 }
