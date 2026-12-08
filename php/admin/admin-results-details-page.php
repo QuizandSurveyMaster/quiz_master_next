@@ -251,31 +251,29 @@ function qsm_generate_results_details_tab() {
  * @return void
  */
 function qsm_result_details_header( $results_data, $result_id, $previous_results, $next_results ) {
-	$form_types = array(
-		0 => array( __( 'Quiz', 'quiz-master-next' ), 'info' ),
-		1 => array( __( 'Survey', 'quiz-master-next' ), 'success' ),
-		2 => array( __( 'Simple Form', 'quiz-master-next' ), '' ),
-	);
-	$form_type  = isset( $form_types[ intval( $results_data->form_type ) ] ) ? $form_types[ intval( $results_data->form_type ) ] : $form_types[0];
-	$details    = admin_url( 'admin.php?page=qsm_quiz_result_details' );
-	$who        = array_filter( array( trim( (string) $results_data->name ), trim( (string) $results_data->email ) ) );
+	$details = admin_url( 'admin.php?page=qsm_quiz_result_details' );
+	// The page the user saw after submitting: the quiz page with the result's unique id (same link as %RESULT_LINK%).
+	$result_link = '';
+	if ( ! empty( $results_data->unique_id ) && function_exists( 'qsm_get_post_id_from_quiz_id' ) ) {
+		$quiz_link   = qsm_get_post_id_from_quiz_id( intval( $results_data->quiz_id ) );
+		$result_link = $quiz_link ? add_query_arg( 'result_id', $results_data->unique_id, $quiz_link ) : '';
+	}
 	?>
 	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head">
 		<div class="qsm-ui-rd-head-main">
 			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
 			<div class="qsm-ui-rd-meta">
-				<?php echo QSM_Admin_UI::badge( $form_type[0], $form_type[1], false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-				<span class="qsm-ui-rd-meta-item">
+				<span class="qsm-ui-badge no-dot qsm-ui-rd-pill">
 					<?php
 					/* translators: %d: result id */
 					echo esc_html( sprintf( __( 'Result #%d', 'quiz-master-next' ), $result_id ) );
 					?>
 				</span>
-				<?php if ( $who ) { ?>
-					<span class="qsm-ui-rd-meta-item"><?php echo QSM_Admin_UI::icon( 'users', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( implode( ' · ', $who ) ); ?></span>
-				<?php } ?>
 				<?php if ( ! empty( $results_data->time_taken ) ) { ?>
-					<span class="qsm-ui-rd-meta-item"><?php echo QSM_Admin_UI::icon( 'cal', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $results_data->time_taken ); ?></span>
+					<span class="qsm-ui-badge no-dot qsm-ui-rd-pill"><?php echo QSM_Admin_UI::icon( 'cal', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $results_data->time_taken ); ?></span>
+				<?php } ?>
+				<?php if ( $result_link ) { ?>
+					<a class="qsm-ui-badge is-info no-dot qsm-ui-rd-pill is-link" href="<?php echo esc_url( $result_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'View Results Page', 'quiz-master-next' ); ?><span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'quiz-master-next' ); ?></span></a>
 				<?php } ?>
 			</div>
 		</div>
