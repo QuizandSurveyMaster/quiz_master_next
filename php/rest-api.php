@@ -676,7 +676,12 @@ function qsm_rest_get_questions( WP_REST_Request $request ) {
 		if ( 0 !== $current_user ) {
 			$quiz_id = isset( $request['quizID'] ) ? intval( $request['quizID'] ) : 0;
 			if ( 0 !== $quiz_id ) {
-				$questions = QSM_Questions::load_questions_by_pages( $quiz_id, 'admin' );
+				// Security (IDOR, CU-14ypaj0tqwm): a quiz's stored pages can contain
+				// question IDs that belong to another author's quiz (e.g. linked in
+				// before this was fixed, or by an unpatched sibling path). Filter the
+				// loaded questions down to the ones the current user may actually edit
+				// so the endpoint can never return a foreign quiz's answer key.
+				$questions = qsm_filter_questions_by_quiz_access( QSM_Questions::load_questions_by_pages( $quiz_id, 'admin' ) );
 			} else {
 				// Security (IDOR): without a quizID this loads every question on the
 				// site, across all authors. Restrict it to the quizzes the current
@@ -797,7 +802,17 @@ function qsm_rest_create_question( WP_REST_Request $request ) {
 					$answers = $intial_answers;
 				}
 				if ( ! empty( $request['question_id'] ) ) {
-					$settings = $wpdb->get_var( $wpdb->prepare( 'SELECT question_settings FROM ' . $wpdb->prefix . 'mlw_questions WHERE question_id=%d', $request['question_id'] ) );
+					// The source question keeps its own quiz: authorise against it, not
+					// only the destination quizID, or its settings are copied out of a
+					// quiz the user cannot read.
+					$source_question_id = intval( $request['question_id'] );
+					if ( in_array( $source_question_id, qsm_get_uneditable_question_ids( array( $source_question_id ) ), true ) ) {
+						return array(
+							'status' => 'error',
+							'msg'    => __( 'Unauthorized!', 'quiz-master-next' ),
+						);
+					}
+					$settings = $wpdb->get_var( $wpdb->prepare( 'SELECT question_settings FROM ' . $wpdb->prefix . 'mlw_questions WHERE question_id=%d', $source_question_id ) );
 					$settings = maybe_unserialize( $settings );
 				}
 				$question_id = QSM_Questions::create_question( $data, $answers, $settings );

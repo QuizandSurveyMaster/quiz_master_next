@@ -4,7 +4,7 @@ Tags: quiz, survey, quiz maker, survey maker, exam
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 11.2.9
+Stable tag: 11.3.4
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,42 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 18. Database and submission records
 
 == Changelog ==
+
+= 11.3.4 (December 7, 2026) =
+* Feature: Added a new filter to let add-ons access answer data for in-browser answer checks.
+* Bug: Fixed answer styling, answer locking, and Excel file upload issues in the new rendering system.
+* Bug: Fixed category conditions with special characters and selection persistence on the Emails and Results Pages tabs.
+* Bug: Fixed email formatting, square bracket display, and file cleanup when deleting quiz results.
+* Enhancement: Deleting quiz results now also deletes their uploaded files.
+* Security: Fixed stored XSS, public exposure of quiz answer keys, and unauthorized score manipulation.
+* Security: Secured file uploads, escaped user-submitted content, and fixed PHP object injection.
+
+= 11.3.3 (November 27, 2026) =
+* Security: Fixed an issue allowing unauthenticated users to manipulate quiz scores via hidden question inputs.
+
+= 11.3.2 (November 17, 2026) =
+* Feature: Abilities API create-question and update-question now support an optional description below the question title.
+* Bug: Fixed "Limit answers" issues with randomization, grading, and correct answer display.
+* Bug: Fixed answer label ordering and WPML translation issues affecting answers and image captions.
+* Bug: Fixed reCAPTCHA v3 preventing quiz submission in the new rendering system.
+* Bug: Fixed Abilities API issues with programmatic installations, missing Submit buttons, and incorrect question title and description saving.
+* Security: Fixed Contributor+ vulnerabilities allowing unauthorized access to other authors' questions, answer keys, posts, and quiz settings.
+
+= 11.3.1 (November 11, 2026) =
+* Feature: Abilities API now lets AI agents create quizzes, update quiz settings, edit and delete questions, and read quiz results and summaries.
+* Feature: Abilities API list-results can now filter results by score range and by pass/fail status.
+* Bug: Fixed an error when a question could not be deleted.
+* Bug: Fixed correct answers containing square brackets being graded as incorrect.
+* Security: Fixed unauthenticated cross-user result disclosure via shortcode injection in quiz answers, contact fields, comments and Polar answers.
+* Security: Fixed result disclosure via logged-in users' profile names in the %FULL_NAME% and %USER_NAME% template variables.
+* Security: Fixed unauthenticated score manipulation via submitted hidden-question data and out-of-range Polar slider values.
+* Security: Fixed unauthenticated cross-quiz question disclosure in lazy-loaded quiz pages.
+* Security: Abilities API now checks quiz ownership, so Contributors can no longer read or change other authors' quizzes.
+
+= 11.3.0 (November 2, 2026) =
+* Bug: Fixed the Start button submitting the quiz in the new render.
+* Bug: Fixed the answer_array error in quick results in the legacy version.
+* Security: Fixed Contributor+ SQL injection via stored quiz page data (qpages).
 
 = 11.2.9 (October 23, 2026) =
 * Feature: Added an option to disable correct-answer highlighting for wrong responses.
