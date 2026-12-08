@@ -21,38 +21,53 @@ function qsm_generate_result_details() {
 		.qmn_question_answer b, .qmn_question_answer .mlw_qmn_question_number {font-size: 18px;margin-bottom: 0;}
 		.qmn_question_answer {margin-bottom: 30px;font-size: 16px;line-height: 1.5;}
 	</style>
-    <div class="wrap">
-        <h2 style="display: none;"><?php esc_html_e('Quiz Results', 'quiz-master-next'); ?></h2>
-        <h2 class="nav-tab-wrapper">
-        <?php
-        foreach ( $tab_array as $tab ) {
-            $active_class = '';
-            if ( $active_tab === $tab['slug'] ) {
-                $active_class = ' nav-tab-active';
-            }
-            $result_id = isset( $_GET['result_id'] ) ? sanitize_text_field( wp_unslash( $_GET['result_id'] ) ) : '';
-            $link = esc_url(add_query_arg(array(
-				'page'      => 'qsm_quiz_result_details',
-				'result_id' => $result_id,
-				'tab'       => isset($tab['slug']) ? $tab['slug'] : '',
-			), admin_url('admin.php')));
-
-            $link = apply_filters( 'qsm_admin_before_results_details_page_link', $link, $tab['slug'] );
-
-            echo '<a href="'.esc_url($link).'" class="nav-tab '.esc_attr( $active_class ).'">' . esc_html( $tab['title'] ) . '</a>';
-        }
-        ?>
-        </h2>
-        <div class="result-tab-content">
-            <?php
-            foreach ( $tab_array as $tab ) {
-                if ( $active_tab === $tab['slug'] ) {
-                    call_user_func( $tab['function'] );
-                }
-            }
-            ?>
-        </div>
-    </div>
+	<div class="wrap qsm-ui-rd-wrap">
+		<?php
+		// Top bar shared by the QSM admin pages, with a way back to the results list.
+		qsm_admin_render_page_topbar(
+			array(
+				'title'      => __( 'Result Details', 'quiz-master-next' ),
+				'back_url'   => admin_url( 'admin.php?page=mlw_quiz_results' ),
+				'back_label' => __( 'Quiz Results', 'quiz-master-next' ),
+				'campaign'   => 'result_details',
+			)
+		);
+		?>
+		<hr class="wp-header-end">
+		<?php // .nav-tab-wrapper stays on the bar: QSM Ultimate hides it on its Incomplete Attempts details. ?>
+		<nav class="qsm-ui qsm-ui-quiz-tabs-nav qsm-ui-rd-tabs-nav nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Result sections', 'quiz-master-next' ); ?>">
+			<div class="qsm-ui-tabs qsm-ui-quiz-tabs">
+				<?php
+				$result_id = isset( $_GET['result_id'] ) ? sanitize_text_field( wp_unslash( $_GET['result_id'] ) ) : '';
+				foreach ( $tab_array as $tab ) {
+					$link = esc_url(
+						add_query_arg(
+							array(
+								'page'      => 'qsm_quiz_result_details',
+								'result_id' => $result_id,
+								'tab'       => isset( $tab['slug'] ) ? $tab['slug'] : '',
+							),
+							admin_url( 'admin.php' )
+						)
+					);
+					$link = apply_filters( 'qsm_admin_before_results_details_page_link', $link, $tab['slug'] );
+					?>
+					<a href="<?php echo esc_url( $link ); ?>" class="qsm-ui-tab" data-tab="<?php echo esc_attr( $tab['slug'] ); ?>"<?php echo $active_tab === $tab['slug'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $tab['title'] ); ?></a>
+					<?php
+				}
+				?>
+			</div>
+		</nav>
+		<div class="result-tab-content">
+			<?php
+			foreach ( $tab_array as $tab ) {
+				if ( $active_tab === $tab['slug'] ) {
+					call_user_func( $tab['function'] );
+				}
+			}
+			?>
+		</div>
+	</div>
     <?php
 }
 
@@ -75,17 +90,22 @@ function qsm_generate_results_details_tab() {
 
     if ( empty($results_data) ) {
         $resultpage_link = admin_url('admin.php?page=mlw_quiz_results');
-        ?>
-        <div id="qsm-dashboard-error-container">
-            <div class="qsm-dashboard-error-content">
-                <h3><?php esc_html_e('Quiz Result Not Available', 'quiz-master-next'); ?></h3>
-                <p><?php esc_html_e('The quiz result you are trying to view could not be found. Please return to the results page.', 'quiz-master-next'); ?></p>
-                <a href="<?php echo esc_url($resultpage_link); ?>" class="qsm-dashboard-error-btn">
-                    <?php esc_html_e('Back to All Results', 'quiz-master-next'); ?>
-                </a>
-            </div>
-        </div>
-        <?php
+		echo '<div class="qsm-ui qsm-ui-text qsm-ui-rd-empty">';
+		echo QSM_Admin_UI::empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			array(
+				'icon'    => 'search',
+				'title'   => __( 'Quiz Result Not Available', 'quiz-master-next' ),
+				'text'    => __( 'The quiz result you are trying to view could not be found. Please return to the results page.', 'quiz-master-next' ),
+				'actions' => QSM_Admin_UI::button(
+					__( 'Back to All Results', 'quiz-master-next' ),
+					array(
+						'variant' => 'primary',
+						'href'    => $resultpage_link,
+					)
+				),
+			)
+		);
+		echo '</div>';
         return;
     }
 	// Prepare plugin helper.
@@ -111,21 +131,7 @@ function qsm_generate_results_details_tab() {
 		wp_enqueue_script( 'math_jax', QSM_PLUGIN_JS_URL . '/mathjax/tex-mml-chtml.js', false, '3.2.0', true );
 		wp_add_inline_script( 'math_jax', $mlwQuizMasterNext::$default_MathJax_script, 'before' );
 	}
-    echo '<div style="text-align:right; margin-top: 20px; margin-bottom: 20px;">';
-    echo '<h3 class="result-page-title">'.esc_html__('Quiz Result','quiz-master-next').' - '. esc_html( $results_data->quiz_name ) .'</h3>';
-    do_action( 'qsm_above_admin_results' );
-    echo '<a style="margin-right: 15px;" href="?page=mlw_quiz_results" class="button button-primary" title="Return to results">'. esc_html__( 'Back to Results', 'quiz-master-next' ) .'</a>';
-    if ( ! is_null( $previous_results ) && $previous_results ) {
-        echo "<a class='button button-primary' title='View Previous Result' href=\"?page=qsm_quiz_result_details&&result_id=" . intval( $previous_results ) . "\" ><span class='dashicons dashicons-arrow-left-alt2'></span></a> ";
-    }else {
-        echo "<a class='button button-primary' title='View Previous Result' href='#' disbled=disabled><span class='dashicons dashicons-arrow-left-alt2'></span></a> ";
-    }
-    if ( ! is_null( $next_results ) && $next_results ) {
-    echo " <a class='button button-primary' title='View Next Result' href=\"?page=qsm_quiz_result_details&&result_id=" . intval( $next_results ) . "\" ><span class='dashicons dashicons-arrow-right-alt2'></span></a>";
-    }else {
-        echo " <a class='button button-primary' title='View Next Result' href='#' disabled=disabled><span class='dashicons dashicons-arrow-right-alt2'></span></a>";
-    }
-    echo '</div>';
+	qsm_result_details_header( $results_data, $result_id, $previous_results, $next_results );
 
     // Prepare responses array.
     $total_hidden_questions = 0;
@@ -184,113 +190,7 @@ function qsm_generate_results_details_tab() {
         $new_template_result_detail = esc_attr( $settings['new_template_result_detail'] );
     }
     if ( 1 === intval( $new_template_result_detail ) ) {
-        $template = '';
-        if ( is_array( $mlw_qmn_results_array ) ) {
-            $span_start = '<span class="result-candidate-span"><label>';
-            $span_end = '</label><span>';
-            $spanend = '</span></span>';
-            $template .= '<div class="overview-main-wrapper">';
-            //User detail
-            $template .= '<div class="candidate-detail-wrap overview-inner-wrap">';
-            $template .= '<div id="submitdiv" class="postbox "><h2 class="hndle ui-sortable-handle"><span>'.__('User Detail','quiz-master-next').'</span></h2>';
-            $template .= '<div class="inside">';
-            if ( isset( $results_array['contact'] ) && is_array( $results_array['contact'] ) && ! empty( $results_array['contact'] ) ) {
-                for ( $i = 0; $i < count( $results_array["contact"] ); $i++ ) {
-                    $template .= $span_start. $results_array["contact"][ $i ]["label"] .$span_end. $results_array["contact"][ $i ]["value"] .$spanend;
-                }
-            } else {
-                $template .= $span_start. __( 'Name:', 'quiz-master-next' ) .$span_end. $results_data->name .$spanend;
-                $template .= $span_start. __( 'Business:', 'quiz-master-next' ) .$span_end. $results_data->business .$spanend;
-                $template .= $span_start. __( 'Phone:', 'quiz-master-next' ) .$span_end. $results_data->phone .$spanend;
-                $template .= $span_start. __( 'Email:', 'quiz-master-next' ) .$span_end. $results_data->email .$spanend;
-            }
-            $template .= apply_filters('qsm_admin_results_details_contact', "", $results_array);
-            $template .= '</div>';
-            $template .= '</div>';
-            $template .= '</div>';
-
-            if ( isset( $results_data->form_type ) && 0 === intval( $results_data->form_type ) ) {
-                //Scoreboard design
-                $template .= '<div class="candidate-detail-wrap overview-inner-wrap">';
-                $template .= '<div id="submitdiv" class="postbox qsm-scorecard-box"><h2 class="hndle ui-sortable-handle"><span>'.__('Scorecard','quiz-master-next').'</span></h2>';
-                $template .= '<div class="inside">';
-                $template .= $span_start. __( 'Correct Answers:', 'quiz-master-next' ) .'</label><span class="qsm-correct-span"> <span class="amount-correct">%AMOUNT_CORRECT%</span> '.__('Out of','quiz-master-next').' %TOTAL_QUESTIONS%</span></span>';
-                $template .= $span_start. __( 'Points:', 'quiz-master-next' ) .'</label><span class="qsm-total-point">%POINT_SCORE% </span></span>';
-                $template .= $span_start. __( 'Percentage:', 'quiz-master-next' ) .'</label><span class="qsm-total-percentage">%CORRECT_SCORE%%</span></span>';
-                $template .= '</div>';
-                $template .= '</div>';
-                $template .= '</div>';
-            }
-
-            //Timer design
-            $template .= '<div class="overview-inner-wrap">';
-            $template .= '<div id="submitdiv" class="postbox "><h2 class="hndle ui-sortable-handle"><span>'.__('Time Taken','quiz-master-next').'</span>';
-            $template .= apply_filters( 'qsm_admin_results_details_timer_after', '', $mlw_qmn_results_array );
-            $template .= '</h2>';
-            $template .= '<div class="inside">';
-            $template .= '<div class="timer-div-wrapper">';
-
-            $mlw_complete_hours = floor($mlw_qmn_results_array[0] / 3600);
-            if ( $mlw_complete_hours > 0 ) {
-                $template .= '<div>';
-                $template .= '<span class="hours timer-span">' . str_pad($mlw_complete_hours, 2, '0', STR_PAD_LEFT) . '</span>';
-                $hour_label = 1 === $mlw_complete_hours ? __( 'hour', 'quiz-master-next' ) : __( 'hours', 'quiz-master-next' );
-                $template .= '<span class="timer-text">'. $hour_label .'</span>';
-                $template .= '</div>';
-            } else {
-                $template .= '<div>';
-                $template .= '<span class="hours timer-span">00</span>';
-                $template .= '<span class="timer-text">'.__('hours','quiz-master-next').'</span>';
-                $template .= '</div>';
-            }
-            $mlw_complete_minutes = floor(($mlw_qmn_results_array[0] % 3600) / 60);
-            if ( $mlw_complete_minutes > 0 ) {
-                $template .= '<div>';
-                $template .= '<span class="minutes timer-span">' . str_pad($mlw_complete_minutes, 2, '0', STR_PAD_LEFT) . '</span>';
-                $min_label = 1 === $mlw_complete_minutes ? __( 'minute', 'quiz-master-next' ) : __( 'minutes', 'quiz-master-next' );
-                $template .= '<span class="timer-text">' . $min_label . '</span>';
-                $template .= '</div>';
-            } else {
-                $template .= '<div>';
-                $template .= '<span class="minutes timer-span">00</span>';
-                $template .= '<span class="timer-text">'.__('minutes','quiz-master-next').'</span>';
-                $template .= '</div>';
-            }
-
-            $mlw_complete_seconds = $mlw_qmn_results_array[0] % 60;
-            $template .= '<div>';
-            $template .= '<span class="seconds timer-span">' . str_pad($mlw_complete_seconds, 2, '0', STR_PAD_LEFT) . '</span>';
-            $sec_label = 1 === $mlw_complete_seconds ? __( 'second', 'quiz-master-next' ) : __( 'seconds', 'quiz-master-next' );
-            $template .= '<span class="timer-text">' . $sec_label . '</span>';
-            $template .= '</div>';
-
-            $template .= '</div>';
-            $template .= '</div>';
-            $template .= '</div>';
-            $template .= '</div>';
-            $template .= '</div>';
-            //Comment entered text
-
-            if ( 0 === intval( $comments_enabled ) ) {
-                $template .= '<div class="comment-inner-wrap" style="">';
-                $template .= '<div id="submitdiv" class="postbox" ><h2 class="hndle ui-sortable-handle"><span>'.__('User Comments','quiz-master-next').'</span></h2>';
-                $template .= '<div class="inside">';
-                $template .= '%COMMENT_SECTION%';
-                $template .= '</div>';
-                $template .= '</div>';
-                $template .= '</div>';
-            }
-            //Response div
-            $template .= '<div class="response-inner-wrap">';
-            $template .= '<div id="submitdiv" class="postbox "><h2 class="hndle ui-sortable-handle"><span>'.__('Responses','quiz-master-next').'</span></h2>';
-            $template .= '<div class="inside check">';
-            $template .= '%QUESTIONS_ANSWERS% ';
-            $template .= '</div>';
-            $template .= '</div>';
-            $template .= '</div>';
-        } else {
-            $template = __( 'Data is missing.', 'quiz-master-next' );
-        }
+        $template = qsm_result_details_template( $results_data, $results_array, $mlw_qmn_results_array, $comments_enabled );
     } else {
         //Old template design
         if ( isset( $settings['results_details_template'] ) ) {
@@ -321,7 +221,7 @@ function qsm_generate_results_details_tab() {
     $template = apply_filters( 'mlw_qmn_template_variable_results_page', $template, $results_array );
     $template = str_replace( "\n" , "<br>", $template );
     if ( 0 === intval( $new_template_result_detail ) ) {
-        echo '<div class="old_template_result_wrap">';
+        echo '<div class="old_template_result_wrap qsm-ui qsm-ui-card qsm-ui-rd-legacy">';
     }
 
     $allowed_tags = wp_kses_allowed_html( 'post' );
@@ -336,6 +236,187 @@ function qsm_generate_results_details_tab() {
     }
 	// Hook for below admin results
     do_action( 'qsm_below_admin_results', $results_array );
+}
+
+
+/**
+ * Prints the header of the Results tab: quiz name, result meta, the add-on slot and the
+ * Back / Previous / Next buttons.
+ *
+ * @since 12.0.0
+ * @param object     $results_data     The mlw_results row.
+ * @param int        $result_id        This result.
+ * @param int|string $previous_results The previous result id, or empty.
+ * @param int|string $next_results     The next result id, or empty.
+ * @return void
+ */
+function qsm_result_details_header( $results_data, $result_id, $previous_results, $next_results ) {
+	$form_types = array(
+		0 => array( __( 'Quiz', 'quiz-master-next' ), 'info' ),
+		1 => array( __( 'Survey', 'quiz-master-next' ), 'success' ),
+		2 => array( __( 'Simple Form', 'quiz-master-next' ), '' ),
+	);
+	$form_type  = isset( $form_types[ intval( $results_data->form_type ) ] ) ? $form_types[ intval( $results_data->form_type ) ] : $form_types[0];
+	$details    = admin_url( 'admin.php?page=qsm_quiz_result_details' );
+	?>
+	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head">
+		<div class="qsm-ui-rd-head-main">
+			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
+			<div class="qsm-ui-rd-meta">
+				<?php echo QSM_Admin_UI::badge( $form_type[0], $form_type[1], false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+				<span class="qsm-ui-rd-meta-item">
+					<?php
+					/* translators: %d: result id */
+					echo esc_html( sprintf( __( 'Result #%d', 'quiz-master-next' ), $result_id ) );
+					?>
+				</span>
+				<?php if ( ! empty( $results_data->time_taken ) ) { ?>
+					<span class="qsm-ui-rd-meta-item"><?php echo esc_html( $results_data->time_taken ); ?></span>
+				<?php } ?>
+			</div>
+		</div>
+		<div class="qsm-ui-rd-head-actions">
+			<?php
+			// Add-ons print here (QSM Ultimate: the attempt revision picker).
+			do_action( 'qsm_above_admin_results' );
+			echo QSM_Admin_UI::button( __( 'Back to Results', 'quiz-master-next' ), array( 'href' => admin_url( 'admin.php?page=mlw_quiz_results' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			?>
+			<div class="qsm-ui-rd-pager" role="group" aria-label="<?php esc_attr_e( 'Browse results', 'quiz-master-next' ); ?>">
+				<?php
+				$pager = array(
+					array( $previous_results, __( 'Previous', 'quiz-master-next' ), __( 'View Previous Result', 'quiz-master-next' ) ),
+					array( $next_results, __( 'Next', 'quiz-master-next' ), __( 'View Next Result', 'quiz-master-next' ) ),
+				);
+				foreach ( $pager as $item ) {
+					if ( ! empty( $item[0] ) ) {
+						echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+							$item[1],
+							array(
+								'href'  => add_query_arg( 'result_id', intval( $item[0] ), $details ),
+								'attrs' => array( 'title' => $item[2] ),
+							)
+						);
+					} else {
+						echo '<span class="qsm-ui-btn is-disabled" aria-disabled="true">' . esc_html( $item[1] ) . '</span>';
+					}
+				}
+				?>
+			</div>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Opens a card of the Results tab template. The template goes through wp_kses, so no SVG icons here.
+ *
+ * @since 12.0.0
+ * @param string $title   Card title.
+ * @param string $class   Extra classes.
+ * @param string $actions HTML for the right side of the card header.
+ * @return string
+ */
+function qsm_result_details_card_open( $title, $class = '', $actions = '' ) {
+	return '<div class="qsm-ui-card qsm-ui-rd-card ' . esc_attr( $class ) . '"><div class="qsm-ui-card-head"><div><h3 class="qsm-ui-h3">' . esc_html( $title ) . '</h3></div>' . $actions . '</div><div class="qsm-ui-card-body">';
+}
+
+/**
+ * Builds the Results tab template (the default "new" template): user details, scorecard, time taken,
+ * comments and responses. Template variables (%AMOUNT_CORRECT%, %QUESTIONS_ANSWERS%, ...) are
+ * replaced afterwards by mlw_qmn_template_variable_results_page, as before.
+ *
+ * The classes add-ons read stay: .qsm-scorecard-box, .qsm-correct-span .amount-correct, .qsm-total-point
+ * and .qsm-total-percentage (QSM Ultimate updates them after a manual review), and the hours / minutes /
+ * seconds .timer-span.
+ *
+ * @since 12.0.0
+ * @param object $results_data          The mlw_results row.
+ * @param array  $results_array         The results array for template variables.
+ * @param mixed  $mlw_qmn_results_array The stored results (timer, answers, comments).
+ * @param mixed  $comments_enabled      The quiz's comment_section setting (0 = on).
+ * @return string
+ */
+function qsm_result_details_template( $results_data, $results_array, $mlw_qmn_results_array, $comments_enabled ) {
+	if ( ! is_array( $mlw_qmn_results_array ) ) {
+		return __( 'Data is missing.', 'quiz-master-next' );
+	}
+	// No line breaks in this markup: the caller turns "\n" into <br>.
+	$template = '<div class="qsm-ui qsm-ui-text qsm-ui-rd">';
+	$template .= '<div class="qsm-ui-rd-overview">';
+
+	// User details (D-03).
+	$rows = array();
+	if ( isset( $results_array['contact'] ) && is_array( $results_array['contact'] ) && ! empty( $results_array['contact'] ) ) {
+		foreach ( $results_array['contact'] as $contact ) {
+			$rows[] = array( isset( $contact['label'] ) ? $contact['label'] : '', isset( $contact['value'] ) ? $contact['value'] : '' );
+		}
+	} else {
+		$rows[] = array( __( 'Name', 'quiz-master-next' ), $results_data->name );
+		$rows[] = array( __( 'Business', 'quiz-master-next' ), $results_data->business );
+		$rows[] = array( __( 'Phone', 'quiz-master-next' ), $results_data->phone );
+		$rows[] = array( __( 'Email', 'quiz-master-next' ), $results_data->email );
+	}
+	$template .= qsm_result_details_card_open( __( 'User Detail', 'quiz-master-next' ), 'qsm-ui-rd-user' );
+	$template .= '<table class="qsm-ui-kv qsm-ui-rd-kv"><tbody>';
+	foreach ( $rows as $row ) {
+		// Same values as before; the whole template is passed through wp_kses below.
+		$value     = is_array( $row[1] ) ? implode( ', ', $row[1] ) : (string) $row[1];
+		$template .= '<tr><th scope="row">' . $row[0] . '</th><td>' . ( '' !== trim( $value ) ? $value : '<span class="qsm-ui-rd-none">&mdash;</span>' ) . '</td></tr>';
+	}
+	$template .= '</tbody></table>';
+	// Add-on rows (CRM integrations) use the older span markup; they are laid out like the rows above.
+	$extra = apply_filters( 'qsm_admin_results_details_contact', '', $results_array );
+	if ( '' !== $extra ) {
+		$template .= '<div class="qsm-ui-rd-contact-extra">' . $extra . '</div>';
+	}
+	$template .= '</div></div>';
+
+	// Scorecard (quizzes only).
+	if ( isset( $results_data->form_type ) && 0 === intval( $results_data->form_type ) ) {
+		$systems = array(
+			0 => __( 'Correct / incorrect', 'quiz-master-next' ),
+			1 => __( 'Points', 'quiz-master-next' ),
+			3 => __( 'Correct and points', 'quiz-master-next' ),
+		);
+		$system  = intval( $results_data->quiz_system );
+		$badge   = isset( $systems[ $system ] ) ? QSM_Admin_UI::badge( $systems[ $system ], 'info', false ) : '';
+		$template .= qsm_result_details_card_open( __( 'Scorecard', 'quiz-master-next' ), 'qsm-scorecard-box qsm-ui-rd-score', $badge );
+		$template .= '<div class="qsm-ui-rd-stats">';
+		$template .= '<div class="qsm-ui-rd-stat"><span class="qsm-ui-rd-stat-label">' . esc_html__( 'Correct Answers', 'quiz-master-next' ) . '</span><span class="qsm-correct-span qsm-ui-rd-stat-value"><span class="amount-correct">%AMOUNT_CORRECT%</span> <span class="qsm-ui-rd-stat-of">' . esc_html__( 'Out of', 'quiz-master-next' ) . ' %TOTAL_QUESTIONS%</span></span></div>';
+		$template .= '<div class="qsm-ui-rd-stat"><span class="qsm-ui-rd-stat-label">' . esc_html__( 'Points', 'quiz-master-next' ) . '</span><span class="qsm-total-point qsm-ui-rd-stat-value">%POINT_SCORE%</span></div>';
+		$template .= '<div class="qsm-ui-rd-stat"><span class="qsm-ui-rd-stat-label">' . esc_html__( 'Percentage', 'quiz-master-next' ) . '</span><span class="qsm-total-percentage qsm-ui-rd-stat-value">%CORRECT_SCORE%%</span></div>';
+		$template .= '</div></div></div>';
+	}
+
+	// Time taken. Add-ons add to the header (Advanced Timer: overdue time).
+	$timer_after = apply_filters( 'qsm_admin_results_details_timer_after', '', $mlw_qmn_results_array );
+	$seconds     = isset( $mlw_qmn_results_array[0] ) ? intval( $mlw_qmn_results_array[0] ) : 0;
+	$units       = array(
+		array( 'hours', floor( $seconds / 3600 ), __( 'hour', 'quiz-master-next' ), __( 'hours', 'quiz-master-next' ) ),
+		array( 'minutes', floor( ( $seconds % 3600 ) / 60 ), __( 'minute', 'quiz-master-next' ), __( 'minutes', 'quiz-master-next' ) ),
+		array( 'seconds', $seconds % 60, __( 'second', 'quiz-master-next' ), __( 'seconds', 'quiz-master-next' ) ),
+	);
+	$template .= qsm_result_details_card_open( __( 'Time Taken', 'quiz-master-next' ), 'qsm-ui-rd-time', '' !== $timer_after ? '<div class="qsm-ui-rd-timer-after">' . $timer_after . '</div>' : '' );
+	$template .= '<div class="timer-div-wrapper qsm-ui-rd-timer">';
+	foreach ( $units as $unit ) {
+		$template .= '<div class="qsm-ui-rd-timer-unit"><span class="' . esc_attr( $unit[0] ) . ' timer-span qsm-ui-rd-timer-num">' . esc_html( str_pad( (string) $unit[1], 2, '0', STR_PAD_LEFT ) ) . '</span><span class="timer-text qsm-ui-rd-timer-text">' . esc_html( 1 == $unit[1] ? $unit[2] : $unit[3] ) . '</span></div>'; // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- float from floor().
+	}
+	$template .= '</div></div></div>';
+	$template .= '</div>';
+
+	// Comments entered by the user.
+	if ( 0 === intval( $comments_enabled ) ) {
+		$template .= qsm_result_details_card_open( __( 'User Comments', 'quiz-master-next' ), 'qsm-ui-rd-comments' ) . '%COMMENT_SECTION%</div></div>';
+	}
+
+	// Responses: Core's %QUESTIONS_ANSWERS% output, styled through the qsm-ui-responses opt-in.
+	/* translators: %s: number of questions */
+	$count     = QSM_Admin_UI::badge( sprintf( __( '%s questions', 'quiz-master-next' ), '%TOTAL_QUESTIONS%' ), '', false );
+	$template .= qsm_result_details_card_open( __( 'Responses', 'quiz-master-next' ), 'qsm-ui-rd-responses-card', $count );
+	$template .= '<div class="qsm-ui-responses qsm-ui-rd-responses check">%QUESTIONS_ANSWERS% </div>';
+	$template .= '</div></div>';
+
+	return $template . '</div>';
 }
 
 

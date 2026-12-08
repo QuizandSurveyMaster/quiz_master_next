@@ -537,6 +537,9 @@ class MLWQuizMasterNext {
 			wp_enqueue_style( 'jquery-ui-slider-rtl-css', QSM_PLUGIN_CSS_URL . '/jquery.ui.slider-rtl.css', array(), $this->version );
 			wp_enqueue_script( 'qsm_common', QSM_PLUGIN_JS_URL . '/qsm-common.js', array(), $this->version, true );
 			wp_enqueue_style( 'jquery-redmond-theme', QSM_PLUGIN_CSS_URL . '/jquery-ui.css', array(), $this->version );
+			// New UI: top bar, tab bar and the Results tab cards.
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_result_details_css' );
 		}
 		// results page (screen key, not the hook: the hook suffix changes with a translated menu title)
 		if ( 'results' === $screen ) {

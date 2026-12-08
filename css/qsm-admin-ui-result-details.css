@@ -1,0 +1,87 @@
+/**
+ * QSM Admin UI kit: the Result Details page (QSM > Results > a result).
+ *
+ * Loads on that page only, after qsm-admin-ui.css and qsm-admin-ui-quiz-frame.css (handle
+ * qsm_admin_ui_result_details_css). The tab bar comes from the quiz frame file. Add-on tabs (Proctor
+ * Results, Incomplete Attempts) print their own markup with the older classes and keep their look.
+ *
+ * The responses are Core's %QUESTIONS_ANSWERS% output, shared with the front end and emails, so
+ * their markup is unchanged: they are styled under the qsm-ui-responses opt-in. Add-on content
+ * inside a response (QSM Ultimate's review form, add-on question types) keeps its own styles.
+ */
+
+/* ---- Tab bar: the WordPress .nav-tab-wrapper look is replaced by the kit bar ---- */
+.qsm-ui.qsm-ui-rd-tabs-nav { margin: 8px 0 20px; padding: 0; border-bottom: 0; }
+.qsm-ui.qsm-ui-rd-tabs-nav .qsm-ui-tab { margin: 0; }
+
+/* ---- Header: quiz name, meta, actions ---- */
+.qsm-ui.qsm-ui-rd-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin: 0 0 20px; }
+.qsm-ui .qsm-ui-rd-head-main { min-width: 0; }
+.qsm-ui .result-page-title.qsm-ui-rd-title { display: block; float: none; margin: 0 0 6px; color: var(--qsm-ink); font-size: 20px; font-weight: 700; line-height: 1.3; text-align: start; overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-rd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-rd-meta-item + .qsm-ui-rd-meta-item::before { content: "\00b7"; margin-inline-end: 12px; }
+.qsm-ui .qsm-ui-rd-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qsm-ui .qsm-ui-rd-pager { display: inline-flex; gap: 0; }
+.qsm-ui .qsm-ui-rd-pager .qsm-ui-btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.qsm-ui .qsm-ui-rd-pager .qsm-ui-btn:last-child { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
+.qsm-ui .qsm-ui-btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+/* ---- Overview cards ---- */
+.qsm-ui.qsm-ui-rd { display: grid; gap: 20px; max-width: 1240px; }
+.qsm-ui .qsm-ui-rd-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start; }
+.qsm-ui .qsm-ui-card.qsm-ui-rd-card { margin: 0; }
+.qsm-ui .qsm-ui-rd-card .qsm-ui-card-head { align-items: center; }
+
+/* User details (D-03) */
+.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv { table-layout: fixed; }
+.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv th { width: 40%; padding-inline-end: 12px; overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-kv.qsm-ui-rd-kv td { color: var(--qsm-ink); overflow-wrap: anywhere; }
+.qsm-ui .qsm-ui-rd-none { color: var(--qsm-muted); font-weight: 400; }
+/* Add-on contact rows (span markup) laid out like the rows above. */
+.qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span > label { flex: 0 0 40%; color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
+.qsm-ui .qsm-ui-rd-contact-extra .result-candidate-span > span { flex: 1 1 auto; min-width: 0; float: none; color: var(--qsm-ink); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Scorecard */
+.qsm-ui .qsm-ui-rd-stats { display: grid; gap: 10px; }
+.qsm-ui .qsm-ui-rd-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-rd-stat-label { color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
+.qsm-ui .qsm-ui-rd-stat-value { color: var(--qsm-ink); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-ui-rd-stat-of { color: var(--qsm-muted); font-size: 13px; font-weight: 500; }
+
+/* Time taken */
+.qsm-ui .qsm-ui-rd-timer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.qsm-ui .qsm-ui-rd-timer-unit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
+.qsm-ui .qsm-ui-rd-timer-num { color: var(--qsm-ink); font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-ui-rd-timer-text { color: var(--qsm-muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.qsm-ui .qsm-ui-rd-timer-after { font-size: 13px; }
+
+/* ---- Responses (Core's %QUESTIONS_ANSWERS% output) ---- */
+.qsm-ui .qsm-ui-card.qsm-ui-rd-responses-card { overflow: hidden; }
+.qsm-ui .qsm-ui-rd-responses-card .qsm-ui-card-body { padding: 0; }
+/* The last response's divider sits under the card edge (poll graph placeholders follow each response, so :last-child can't be used). */
+.qsm-ui .qsm-ui-rd-responses { margin-bottom: -1px; font-size: 14px; }
+.qsm-ui .qsm-ui-responses .qmn_question_answer { position: relative; margin: 0; padding: 16px 52px 16px 20px; border-bottom: 1px solid var(--qsm-line-soft); border-inline-start: 3px solid transparent; background: #fff; font-size: 14px; line-height: 1.6; }
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qsm-add-border-bottom { padding-bottom: 16px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-responses .qmn_question_answer b, .qsm-ui .qsm-ui-responses .qmn_question_answer .mlw_qmn_question_number { color: var(--qsm-ink); font-size: 15px; }
+.qsm-ui .qsm-ui-responses .qsm-question-title-description { margin-bottom: 6px; }
+/* The answer template puts a line break after the question title; the title already has its margin. */
+.qsm-ui .qsm-ui-responses .qsm-question-title-description + br { display: none; }
+/* Correct / incorrect marker (quizzes graded by correct answers). */
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_correct { border-inline-start-color: var(--qsm-green); }
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect { border-inline-start-color: var(--qsm-red); }
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_correct::after,
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect::after { content: ""; position: absolute; top: 16px; inset-inline-end: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--qsm-green-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2313764f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; box-shadow: inset 0 0 0 1px var(--qsm-green-line); }
+.qsm-ui .qsm-ui-responses .qmn_question_answer.qmn_question_answer_incorrect::after { background: var(--qsm-red-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23d92d43' stroke-width='2' stroke-linecap='round' d='M5 5l6 6M11 5l-6 6'/%3E%3C/svg%3E") center / 12px no-repeat; box-shadow: inset 0 0 0 1px var(--qsm-red-line); }
+
+/* Comments and the older template (setting "Use the old template"). */
+.qsm-ui .qsm-ui-rd-comments .qsm-ui-card-body { overflow-wrap: anywhere; }
+.qsm-ui.qsm-ui-card.qsm-ui-rd-legacy { max-width: 1240px; padding: 20px 24px; }
+
+/* Not-found state */
+.qsm-ui.qsm-ui-rd-empty { max-width: 640px; margin: 40px auto; }
+
+@media screen and (max-width: 782px) {
+	.qsm-ui .qsm-ui-rd-head-actions { width: 100%; }
+	.qsm-ui .qsm-ui-responses .qmn_question_answer { padding-inline: 14px 46px; }
+}

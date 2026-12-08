@@ -12,7 +12,8 @@
  *    qsm-admin-ui-quiz-frame.css, qsm-admin-ui-questions.css, qsm-admin-ui-admin-pages.css,
  *    qsm-admin-ui-results.css, qsm-admin-ui-question-bank.css, qsm-admin-ui-emails.css,
  *    qsm-admin-ui-templates.css, qsm-admin-ui-conditional-pages.css, qsm-admin-ui-results-pages.css,
- *    qsm-admin-ui-contact.css, qsm-admin-ui-text.css, qsm-admin-ui-options.css, qsm-admin-ui-style.css)
+ *    qsm-admin-ui-contact.css, qsm-admin-ui-text.css, qsm-admin-ui-options.css, qsm-admin-ui-style.css,
+ *    qsm-admin-ui-result-details.css)
  *    styles a kit element.
  *    The selector must name a `qsm-ui-*` class, or its subject must carry
  *    `.qsm-ui` (the token wrapper). `.qsm-ui table` or `.qsm-ui .qsm-row` would
@@ -20,7 +21,8 @@
  *    Core/add-on class (qsm-*, select2-*, button-*, form-table) in the subject
  *    needs a kit class in the same compound, or an ancestor that is a library
  *    opt-in (qsm-ui-select2, qsm-ui-popup, qsm-ui-sort-*, qsm-ui-color,
- *    qsm-ui-editor around Core's own wp_editor), because
+ *    qsm-ui-editor around Core's own wp_editor, qsm-ui-responses around Core's own
+ *    %QUESTIONS_ANSWERS% output on the Result Details page), because
  *    add-on markup can be printed inside kit cards and rows.
  * 2. Existing Core CSS stays as it is: no kit class appears in
  *    qsm-admin.css, common.css, admin-dashboard.css or qsm-admin-question.css.
@@ -174,7 +176,7 @@ function qsm_compat_is_shared( $class ) {
 }
 
 // 1. CSS scope: the kit and its page files (quiz edit frame, Questions tab).
-$kit_css_files = array( 'css/qsm-admin-ui.css', 'css/qsm-admin-ui-quiz-frame.css', 'css/qsm-admin-ui-questions.css', 'css/qsm-admin-ui-admin-pages.css', 'css/qsm-admin-ui-results.css', 'css/qsm-admin-ui-question-bank.css', 'css/qsm-admin-ui-emails.css', 'css/qsm-admin-ui-templates.css', 'css/qsm-admin-ui-conditional-pages.css', 'css/qsm-admin-ui-results-pages.css', 'css/qsm-admin-ui-contact.css', 'css/qsm-admin-ui-text.css', 'css/qsm-admin-ui-options.css', 'css/qsm-admin-ui-style.css' );
+$kit_css_files = array( 'css/qsm-admin-ui.css', 'css/qsm-admin-ui-quiz-frame.css', 'css/qsm-admin-ui-questions.css', 'css/qsm-admin-ui-admin-pages.css', 'css/qsm-admin-ui-results.css', 'css/qsm-admin-ui-question-bank.css', 'css/qsm-admin-ui-emails.css', 'css/qsm-admin-ui-templates.css', 'css/qsm-admin-ui-conditional-pages.css', 'css/qsm-admin-ui-results-pages.css', 'css/qsm-admin-ui-contact.css', 'css/qsm-admin-ui-text.css', 'css/qsm-admin-ui-options.css', 'css/qsm-admin-ui-style.css', 'css/qsm-admin-ui-result-details.css' );
 foreach ( $kit_css_files as $kit_css ) {
 	foreach ( qsm_compat_selectors( qsm_compat_read( $root, $kit_css ) ) as $item ) {
 		list( $selector, $line ) = $item;
@@ -189,7 +191,7 @@ foreach ( $kit_css_files as $kit_css ) {
 			foreach ( qsm_compat_classes( $compound ) as $class ) {
 				if ( 0 === strpos( $class, 'qsm-ui-' ) ) {
 					$prefixed = true;
-					if ( $index < count( $compounds ) - 1 && preg_match( '/^qsm-ui-(select2|popup|sort-|color|editor|toasts)/', $class ) ) {
+					if ( $index < count( $compounds ) - 1 && preg_match( '/^qsm-ui-(select2|popup|sort-|color|editor|toasts|responses)/', $class ) ) {
 						$opted_in = true;
 					}
 				}
