@@ -27,7 +27,7 @@
 .qsm-ui .qsm-ui-btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 
 /* ---- Overview cards ---- */
-.qsm-ui.qsm-ui-rd { display: grid; gap: 20px; max-width: 1240px; }
+.qsm-ui.qsm-ui-rd { display: grid; gap: 20px; }
 .qsm-ui .qsm-ui-rd-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start; }
 .qsm-ui .qsm-ui-card.qsm-ui-rd-card { margin: 0; }
 .qsm-ui .qsm-ui-rd-card .qsm-ui-card-head { align-items: center; }
@@ -76,7 +76,7 @@
 
 /* Comments and the older template (setting "Use the old template"). */
 .qsm-ui .qsm-ui-rd-comments .qsm-ui-card-body { overflow-wrap: anywhere; }
-.qsm-ui.qsm-ui-card.qsm-ui-rd-legacy { max-width: 1240px; padding: 20px 24px; }
+.qsm-ui.qsm-ui-card.qsm-ui-rd-legacy { padding: 20px 24px; }
 
 /* Not-found state */
 .qsm-ui.qsm-ui-rd-empty { max-width: 640px; margin: 40px auto; }
