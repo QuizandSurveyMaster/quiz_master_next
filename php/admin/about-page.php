@@ -79,7 +79,7 @@ function qsm_generate_about_page() {
 /**
  * About tab: who we are and the GitHub contributors.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_about_us_tab() {
@@ -139,7 +139,7 @@ function qsm_about_us_tab() {
 /**
  * GitHub contributors, cached for an hour.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return array Contributor objects from the GitHub API; empty when GitHub does not answer.
  */
 function qsm_about_get_contributors() {
@@ -220,7 +220,7 @@ function qsm_documentation_meta_box_content() {
 /**
  * System Info tab: one card with every section, and a button that copies the report as plain text.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_about_system_info_tab() {
@@ -252,7 +252,7 @@ function qsm_about_system_info_tab() {
 /**
  * The system info report as plain text, for the copy button.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array[] $sections From qsm_get_system_info_sections().
  * @return string
  */
@@ -276,7 +276,7 @@ function qsm_system_info_plain_text( $sections ) {
 /**
  * Prints one system info section: a heading, then a label/value table per group.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $section One entry of qsm_get_system_info_sections().
  * @return void
  */
@@ -310,7 +310,7 @@ function qsm_system_meta_box_content() {
 /**
  * System info as sections of label/value rows.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return array[] Each section: title, groups[] (title, rows[] of array( label, value )).
  */
 function qsm_get_system_info_sections() {
@@ -413,7 +413,7 @@ function qsm_get_system_info_sections() {
 /**
  * WP_DEBUG as Enabled / Disabled / Not set.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return string
  */
 function qsm_system_info_debug_mode() {
@@ -426,7 +426,7 @@ function qsm_system_info_debug_mode() {
 /**
  * Name and version of the parent theme, or the template slug when there is none.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param WP_Theme $theme_data Active theme.
  * @return string
  */
@@ -442,7 +442,7 @@ function qsm_system_info_parent_theme( $theme_data ) {
 /**
  * Must-use, active and inactive plugins as system info groups.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return array[]
  */
 function qsm_system_info_plugin_groups() {
@@ -481,7 +481,7 @@ function qsm_system_info_plugin_groups() {
 /**
  * Recent QSM log entries as system info rows.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return array[]
  */
 function qsm_system_info_log_rows() {

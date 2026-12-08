@@ -1083,7 +1083,7 @@ class QMNGlobalSettingsPage {
 	 * around each field changes. Core's own fields get the kit look on their controls
 	 * (.is-core); fields an add-on registers on the page keep their own control markup.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param string $page              Settings page slug.
 	 * @param array  $groups            Cards: title, description, fields (field ids, or '*' for the rest), stacked (label above control).
 	 * @param bool   $section_callbacks Print the sections' callbacks (the database update notice) above the cards.
@@ -1106,7 +1106,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Whether a settings section or field callback belongs to this page (Core) rather than an add-on.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param mixed $callback Section or field callback.
 	 * @return bool
 	 */
@@ -1120,7 +1120,7 @@ class QMNGlobalSettingsPage {
 	 * Core section callbacks (the database update notice) print above the cards. A section an
 	 * add-on registers keeps its heading and intro, like do_settings_sections() prints them.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param string $page              Settings page slug.
 	 * @param bool   $section_callbacks Print Core's section callbacks.
 	 * @return array array( fields, addon sections as array( section, fields ) ).
@@ -1149,7 +1149,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Output of a section's callback.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $section Settings section.
 	 * @return string
 	 */
@@ -1165,7 +1165,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Sorts fields into the listed cards. Fields no card lists go to the '*' card, or to "More settings".
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $groups Cards: title, description, fields, stacked.
 	 * @param array $fields Settings fields.
 	 * @return array array( group, rows ) per card.
@@ -1204,7 +1204,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Prints one card of setting rows. Cards without rows are skipped.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $group Card: title, description, stacked.
 	 * @param array $rows  Settings fields.
 	 * @return void
@@ -1229,7 +1229,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Prints an add-on's settings section as its own card: its title, its intro, then its fields.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $section Settings section.
 	 * @param array $rows    The section's fields.
 	 * @return void
@@ -1257,7 +1257,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Prints one settings field as a kit setting row (L-06), like do_settings_fields() prints a <tr>.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $field   Entry of $wp_settings_fields.
 	 * @param bool  $stacked Label above the control instead of beside it.
 	 * @return void
@@ -1306,7 +1306,7 @@ class QMNGlobalSettingsPage {
 	 * A control counts as labelled when it sits inside a <label> with text, has aria-label(ledby),
 	 * or another label in the row names its id. Switches (an empty label around the checkbox) are not.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param string $html     Field callback output.
 	 * @param string $title_id Id of the row title.
 	 * @return string
@@ -1331,7 +1331,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Whether a control in a field's output already has a label (or needs none).
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param string $tag     The control's opening tag.
 	 * @param string $element input, select or textarea.
 	 * @param string $html    The field's whole output.
@@ -1348,7 +1348,7 @@ class QMNGlobalSettingsPage {
 	/**
 	 * Whether the position sits inside a <label> that has text. A switch (empty label) does not count.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param string $html   Field output.
 	 * @param int    $offset Position of the control.
 	 * @return bool

@@ -673,7 +673,7 @@ function qsm_generate_question_option( $key, $single_option ) {
  * An option an add-on added, or changed through `qsm_question_advanced_option`
  * / `qsm_question_format_option`, keeps today's markup.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $key           Option key.
  * @param array  $single_option Option after the filters ran.
  * @param array  $core_options  Core's options before the filters ran.
@@ -692,7 +692,7 @@ function qsm_is_core_question_option( $key, $single_option, $core_options ) {
  * the options themselves still come from the caller's apply_filters() run. Options it can't attribute go
  * under "Add-ons".
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $hook         Filter that added the options, e.g. `qsm_question_advanced_option`.
  * @param array  $options      Options after the filter ran, sorted.
  * @param array  $core_options Core's options before the filter ran.
@@ -718,7 +718,7 @@ function qsm_group_question_options( $hook, $options, $core_options ) {
 /**
  * Name of the plugin that added each non-Core option through a filter.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $hook         Filter name.
  * @param array  $core_options Core's options before the filter ran.
  * @return array Option key => plugin name.
@@ -755,7 +755,7 @@ function qsm_question_option_sources( $hook, $core_options ) {
 /**
  * Name of the plugin a callback is defined in, or '' for Core and anything outside a plugin.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param callable $callback Hook callback.
  * @return string
  */
@@ -792,7 +792,7 @@ function qsm_callback_plugin_name( $callback ) {
 /**
  * Field label line with the documentation link (kit look) for a question option.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $for           Id of the control the label is for ('' for none).
  * @param string $text          Label text (HTML allowed).
  * @param array  $single_option Option definition.
@@ -815,7 +815,7 @@ function qsm_question_option_ui_label( $for, $text, $single_option ) {
  * and the row is still a direct `.qsm-row` child of `.advanced-content`, so saving,
  * the type switch and add-ons that read these rows work as today.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $key           Option key.
  * @param array  $single_option Option definition.
  */
@@ -913,7 +913,7 @@ function qsm_generate_question_option_ui( $key, $single_option ) {
  * with the admin UI kit look (P-06). Same row id, show/hide classes, names and ids
  * as qsm_display_question_option().
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $key           Option key.
  * @param array  $single_option Option definition.
  */
@@ -962,7 +962,7 @@ function qsm_display_question_option_ui( $key, $single_option ) {
  * Questions are linked to qsm_category terms in mlw_question_terms, not through
  * term relationships, so WordPress term counts are always 0.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return array term_id => count
  */
 function qsm_question_category_counts() {
@@ -982,7 +982,7 @@ function qsm_question_category_counts() {
  * li#qsm_category-{id} > label > input[name="tax_input[qsm_category][]"]#in-qsm_category-{id},
  * children in ul.children. The kit adds a collapse toggle and the question count beside the label.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $by_parent Terms grouped by parent id.
  * @param int   $parent    Parent term id.
  * @param array $counts    term_id => number of questions.
@@ -1015,7 +1015,7 @@ function qsm_question_category_tree_items( $by_parent, $parent, $counts ) {
 /**
  * Parent options for the "Add category" form, indented by depth.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $by_parent Terms grouped by parent id.
  * @param int   $parent    Parent term id.
  * @param int   $depth     Depth.
@@ -1035,7 +1035,7 @@ function qsm_question_category_parent_options( $by_parent, $parent = 0, $depth =
  * multiple categories. Same field names and ids as the multi_category option of
  * qsm_display_question_option(), so loading, saving and add-ons work as today.
  *
- * @since 11.3.0
+ * @since 12.0.0
  */
 function qsm_display_question_category_tree_ui() {
 	$terms = get_terms(
@@ -2315,7 +2315,7 @@ function qsm_result_and_email_popups_for_templates( $template_from_script, $my_t
  * Each variable is a card with its description; clicking copies it (qsm-admin.js, by the same classes as before).
  * Print it inside the tab's .qsm-ui wrapper.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array  $variable_list Category => array( variable => description ). Plain entries go to "Other Variables".
  * @param array  $pro           Category => upgrade URL, for categories whose add-on is not active.
  * @param string $intro         Description under the title.
@@ -2397,7 +2397,7 @@ function qsm_admin_ui_template_variables_popup( $variable_list, $pro, $intro, $n
  * Prints the kit delete confirm (O-02) of the quiz Emails and Results Pages tabs (#qsm-ui-cp-confirm).
  * qsmKitConfirm() in qsm-admin.js fills the title, message and button text.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_admin_ui_conditional_confirm_popup() {
@@ -2889,7 +2889,7 @@ add_action( 'admin_notices', 'qsm_show_legacy_fallback_notice' );
  *
  * Its styles are in qsm-admin-ui.css, so any page that loads the kit can use it.
  *
- * @since 11.4.0
+ * @since 12.0.0
  *
  * @param array $args {
  *     @type string $title      Page title (the page's h1).

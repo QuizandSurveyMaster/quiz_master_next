@@ -40,7 +40,7 @@ class QSM_Quiz_Settings {
 	 * True while Core registers its own default settings.
 	 *
 	 * @var bool
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 */
 	private $registering_core = false;
 
@@ -51,7 +51,7 @@ class QSM_Quiz_Settings {
 	 * render them with the admin UI kit. Settings registered by add-ons are not
 	 * stamped and keep today's markup.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param bool $active True before Core registers its settings, false after.
 	 */
 	public function set_core_registration( $active ) {

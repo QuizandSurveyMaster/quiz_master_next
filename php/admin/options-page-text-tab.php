@@ -28,7 +28,7 @@ add_action( "init", 'qmn_settings_text_tab', 5 );
  * @return void
  * @since 4.4.0
  * @since 7.0 changed the design
- * @since 11.3.0 admin UI kit layout
+ * @since 12.0.0 admin UI kit layout
  */
 function mlw_options_text_tab_content() {
 	global $mlwQuizMasterNext;
@@ -198,7 +198,7 @@ function mlw_options_text_tab_content() {
  * The General and QSM Variables sub-tabs use it with the ids, classes and
  * data attributes the Text tab script reads (qsm-admin.js).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $args See mlw_options_text_tab_content().
  * @return void
  */
@@ -265,7 +265,7 @@ function qsm_text_tab_message_editor( $args ) {
  * qsm_text_variable_list is grouped ('Core' => array( '%VAR%' => description ), and one group per
  * add-on); an add-on may also add a variable at the top level. Both are read.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $variable_list Result of qsm_text_template_variable_list().
  * @return array
  */
@@ -288,7 +288,7 @@ function qsm_text_tab_variable_descriptions( $variable_list ) {
 /**
  * Markup of the Text tab's template variable list (F-24).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $variables     Variables allowed in the message.
  * @param array $variable_list Result of qsm_text_template_variable_list().
  * @return string
@@ -313,7 +313,7 @@ function qsm_text_tab_variable_chips( $variables, $variable_list ) {
 /**
  * Kit renderers for the Text tab's labels (QSM_Fields, Core's own fields only).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $renderers type => callable.
  * @return array
  */
@@ -325,7 +325,7 @@ function qsm_text_tab_ui_renderers( $renderers ) {
 /**
  * Kit setting row (L-06) for a text label. Same name, id and value as QSM_Fields::generate_text_field().
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $field Field definition.
  * @param mixed $value Saved value.
  * @return string

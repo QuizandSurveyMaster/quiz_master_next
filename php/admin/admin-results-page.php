@@ -113,7 +113,7 @@ function qsm_delete_results_attachments( $rows_before_update ) {
 /**
  * Query args that keep the current filters and sort on the results list.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $overrides Args to set; null removes one.
  * @return array
  */

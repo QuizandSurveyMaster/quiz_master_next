@@ -19,7 +19,7 @@
  *     } );
  *
  * @package QSM
- * @since 11.3.0
+ * @since 12.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -84,7 +84,7 @@ class QSM_Admin_Assets {
 		/**
 		 * Script handle => Core handles it needs.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $map Handle => array of Core script handles.
 		 */
 		$map = apply_filters(
@@ -265,7 +265,7 @@ class QSM_Admin_Assets {
 		/**
 		 * Add-on admin assets, keyed by plugin folder.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $assets Plugin folder => array( version, new_ui => sets, legacy => sets ).
 		 * @param string $screen Current QSM screen key.
 		 */
@@ -405,7 +405,7 @@ class QSM_Admin_Assets {
 		 *
 		 * An add-on with its own top-level admin page can return a key here to load QSM's admin assets.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param string $key  Screen key.
 		 * @param string $hook admin_enqueue_scripts hook suffix.
 		 */

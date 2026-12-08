@@ -12,7 +12,7 @@
  *             'new_ui'          => true,                // ships a New UI implementation
  *             'min_core'        => '9.0.0',             // basic compatibility (optional)
  *             'min_ui_kit'      => '1.0.0',             // kit API it was built for (QSM_ADMIN_UI_VERSION)
- *             'min_core_new_ui' => '11.4.0',            // Core release to name in the update notice
+ *             'min_core_new_ui' => '12.0.0',            // first Core release with the New UI
  *         );
  *         return $addons;
  *     } );
@@ -25,15 +25,17 @@
  * Whether a New UI add-on can run on this Core is decided by the kit API version
  * (`min_ui_kit` against QSM_ADMIN_UI_VERSION), not by the Core version number, so it
  * works on pre-release and QA builds whose version still matches the last release.
- * `min_core_new_ui` is only the Core release named in the update notice (and the one
- * the add-on bootstrap names on a Core without the kit).
+ * `min_core_new_ui` is the first Core release with the New UI, reported in core_update.
  *
  * On a Core older than the New UI this class does not exist. An add-on detects that with
- * `defined( 'QSM_ADMIN_UI_VERSION' )`, keeps its Legacy assets and reports the Core
- * update itself (one shared notice for all add-ons, see the add-on bootstrap in the PR).
+ * `defined( 'QSM_ADMIN_UI_VERSION' )`, keeps its Legacy UI and tells the user it needs
+ * QSM 12.0.0 or later for the New UI.
+ *
+ * Core does not print notices from this data yet; addons_needing_update() and
+ * addons_needing_core_update() are helpers for a later release.
  *
  * @package QSM
- * @since 11.3.0
+ * @since 12.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -74,7 +76,7 @@ class QSM_Addon_Compatibility {
 	/**
 	 * First add-on release with New UI support, for add-ons that cannot declare it yet.
 	 *
-	 * Only list releases that are PUBLISHED: the notice tells customers to update to them.
+	 * Only list releases that are PUBLISHED: customers are told to update to them.
 	 *
 	 * @return array Plugin folder => version.
 	 */
@@ -82,7 +84,7 @@ class QSM_Addon_Compatibility {
 		/**
 		 * Plugin folder => first add-on version that supports the New UI.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $versions Map.
 		 */
 		return (array) apply_filters( 'qsm_addon_new_ui_min_versions', array() );
@@ -236,7 +238,7 @@ class QSM_Addon_Compatibility {
 		/**
 		 * Add-on UI declarations, keyed by plugin folder.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $addons Plugin folder => array( name, version, new_ui, min_core, min_ui_kit, min_core_new_ui, min_addon_new_ui ).
 		 */
 		$raw = apply_filters( 'qsm_addon_ui_compatibility', array() );

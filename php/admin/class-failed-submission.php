@@ -299,7 +299,7 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 		/**
 		 * Table classes: the admin UI kit data table (D-01) on top of WP_List_Table's own.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 *
 		 * @return array
 		 */
@@ -310,7 +310,7 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 		/**
 		 * Message when the current view has no submissions.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 *
 		 * @return void
 		 */

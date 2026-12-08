@@ -403,7 +403,7 @@ function qsm_generate_quiz_tools() {
 /**
  * Previous / next links under a Tools table.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $args {
  *     @type string $url   Page URL without the page parameter.
  *     @type string $param Query parameter holding the 0-based page.
@@ -464,7 +464,7 @@ function qsm_tools_pagination( $args ) {
  * Kit confirm (O-02) on a micromodal popup. The Tools JS opens it by id, writes the
  * message into $message_class and submits the form from the confirm button.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $args id, title, message, message_class, note, confirm (label), confirm_class.
  * @return void
  */
@@ -498,7 +498,7 @@ function qsm_tools_confirm_popup( $args ) {
 /**
  * Prints the "N selected" counter next to a Tools table's Delete Selected button (filled by qsm-admin.js).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $one  Text for one row, %s is the count.
  * @param string $many Text for several rows, %s is the count.
  */

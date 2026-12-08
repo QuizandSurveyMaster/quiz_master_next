@@ -15,7 +15,7 @@ class QSM_Fields {
 	 * Whether the screen being rendered uses the admin UI kit layout.
 	 *
 	 * @var bool
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 */
 	private static $ui_layout = false;
 
@@ -24,7 +24,7 @@ class QSM_Fields {
 	 * (add an option, a variable, a default) and the field still counts as Core's.
 	 *
 	 * @var array
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 */
 	private static $ui_data_keys = array( 'options', 'variables', 'default', 'qsm_ui_core' );
 
@@ -35,7 +35,7 @@ class QSM_Fields {
 	 * types that have a kit renderer (see `qsm_fields_ui_renderers`). Every other
 	 * field keeps today's markup, even on the same tab.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param bool $enabled True to use the kit layout.
 	 */
 	public static function set_ui_layout( $enabled ) {
@@ -45,7 +45,7 @@ class QSM_Fields {
 	/**
 	 * Fingerprint of a field's markup-relevant keys.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $field Field definition.
 	 * @return string
 	 */
@@ -65,7 +65,7 @@ class QSM_Fields {
 	/**
 	 * Replaces values serialize() can't handle (closures, objects) with their type.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param mixed $value Value.
 	 * @return mixed
 	 */
@@ -87,7 +87,7 @@ class QSM_Fields {
 	 * through `qsm_register_settings_before` or `qsm_load_setting_fields_before`
 	 * (new sub-fields, a different type, extra HTML) no longer matches its stamp.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $field Field definition.
 	 * @return bool
 	 */
@@ -98,7 +98,7 @@ class QSM_Fields {
 	/**
 	 * Returns the kit renderer for a field, or null when the field keeps today's markup.
 	 *
-	 * @since 11.3.0
+	 * @since 12.0.0
 	 * @param array $field   Field definition (defaults applied).
 	 * @param bool  $is_core Result of is_core_field() on the field as registered, before defaults.
 	 * @return callable|null
@@ -115,7 +115,7 @@ class QSM_Fields {
 		 * name, id and saved value format, so saving and add-on JS work as today.
 		 * Types without a renderer keep today's markup.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $renderers type => callable.
 		 */
 		$renderers = apply_filters( 'qsm_fields_ui_renderers', array() );
