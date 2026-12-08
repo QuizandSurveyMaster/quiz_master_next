@@ -254,6 +254,8 @@ class QSM_Admin_Assets {
 	 *
 	 * Each file: handle, src, optional path (absolute; a missing file is skipped), deps,
 	 * version, screens (screen keys, or '*' for every QSM screen; default '*'), in_footer.
+	 * A script may also carry localize: object name => data array, passed to
+	 * wp_localize_script() when the script is enqueued (nonces, AJAX URL, strings).
 	 * New UI files get the kit as a dependency. A handle is enqueued once.
 	 *
 	 * @param string $screen QSM screen key.
@@ -330,6 +332,13 @@ class QSM_Admin_Assets {
 			wp_enqueue_style( $handle, $file['src'], $deps, $ver );
 		} else {
 			wp_enqueue_script( $handle, $file['src'], $deps, $ver, isset( $file['in_footer'] ) ? (bool) $file['in_footer'] : true );
+			if ( ! empty( $file['localize'] ) && is_array( $file['localize'] ) ) {
+				foreach ( $file['localize'] as $object_name => $data ) {
+					if ( is_string( $object_name ) && '' !== $object_name && is_array( $data ) ) {
+						wp_localize_script( $handle, $object_name, $data );
+					}
+				}
+			}
 		}
 		return true;
 	}
