@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Quiz And Survey Master
  * Description: Easily and quickly add quizzes and surveys to your website.
- * Version: 11.2.9
+ * Version: 11.3.4
  * Author: ExpressTech
  * Author URI: https://quizandsurveymaster.com/
  * Plugin URI: https://expresstech.io/
@@ -48,7 +48,7 @@ class MLWQuizMasterNext {
 	 * @var string
 	 * @since 4.0.0
 	 */
-	public $version = '11.2.9';
+	public $version = '11.3.4';
 
 	/**
 	 * QSM Alert Manager Object
@@ -282,7 +282,6 @@ class MLWQuizMasterNext {
 		include_once 'php/classes/class-qsm-admin-ui.php';
 		include_once 'php/classes/class-qsm-admin-assets.php';
 		include_once 'php/classes/class-qsm-addon-compatibility.php';
-		include_once 'php/classes/class-qsm-admin-compat-notices.php';
 
 		include_once 'php/classes/class-qmn-log-manager.php';
 		$this->log_manager = new QMN_Log_Manager();
@@ -383,7 +382,6 @@ class MLWQuizMasterNext {
 		add_action( 'plugins_loaded', array( &$this, 'qsm_load_textdomain' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'qsm_admin_scripts_style' ), 10 );
 		QSM_Admin_Assets::init( array( $this, 'qsm_admin_messages_data' ) );
-		QSM_Admin_Compat_Notices::init();
 		add_action( 'admin_init', array( $this, 'qsm_overide_old_setting_options' ) );
 		add_action( 'admin_notices', array( $this, 'qsm_admin_notices' ) );
 		add_filter( 'manage_edit-qsm_category_columns', array( $this, 'modify_qsm_category_columns' ) );
@@ -1048,7 +1046,13 @@ class MLWQuizMasterNext {
 		register_taxonomy( 'qsm_category', array( 'qsm-taxonomy' ), $taxonomy_args );
 	}
 
-	public function qsm_add_user_capabilities() {
+	/**
+	 * Returns QSM's default capabilities for a role (role list + contributor base).
+	 *
+	 * @param  string $rolename Role slug.
+	 * @return array
+	 */
+	public static function qsm_role_capabilities( $rolename ) {
 		$administrator_capabilities = array(
 			'duplicate_qsm_quiz',
 			'delete_qsm_quiz',
@@ -1092,6 +1096,19 @@ class MLWQuizMasterNext {
 			'create_qsm_quizzes',
 		);
 
+		$role_capabilities = array(
+			'administrator' => $administrator_capabilities,
+			'editor'        => $editor_capabilities,
+			'author'        => $author_capabilities,
+			'contributor'   => $contributor_capabilities,
+		);
+		if ( ! isset( $role_capabilities[ $rolename ] ) ) {
+			return array();
+		}
+		return array_values( array_unique( array_merge( $role_capabilities[ $rolename ], $contributor_capabilities ) ) );
+	}
+
+	public function qsm_add_user_capabilities() {
 		$user     = wp_get_current_user();
 		if ( empty( $user->roles ) || ! is_array( $user->roles ) ) {
 			return;
@@ -1106,10 +1123,9 @@ class MLWQuizMasterNext {
 			return;
 		}
 		// Dynamically determine the capabilities to add based on the current user role.
-		$capabilities_to_add = isset(${$rolename . '_capabilities'}) ? ${$rolename . '_capabilities'} : array();
 		$capabilities_to_add = apply_filters(
 			'qsm_default_user_capabilities',
-			isset(${$rolename . '_capabilities'}) ? array_unique( array_merge( $capabilities_to_add, $contributor_capabilities ) ) : array(),
+			self::qsm_role_capabilities( $rolename ),
 			$user
 		);
 

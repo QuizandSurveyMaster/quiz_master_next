@@ -26,7 +26,7 @@ add_action( 'init', 'qsm_settings_options_tab', 5 );
  *
  * @return void
  * @since 6.2.0
- * @since 11.3.0 admin UI kit layout
+ * @since 12.0.0 admin UI kit layout
  */
 function qsm_options_option_tab_content() {
 	global $mlwQuizMasterNext;
@@ -42,7 +42,7 @@ function qsm_options_option_tab_content() {
 /**
  * Kit renderers for the Options tab (QSM_Fields, Core's own fields only).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $renderers type => callable.
  * @return array
  */
@@ -60,7 +60,7 @@ function qsm_options_tab_ui_renderers( $renderers ) {
  * rules find their fieldsets, inputs and help text by the same ids and classes, and
  * the row keeps the legacy row's classes and inline display.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $field Field definition (defaults applied).
  * @param mixed $value Saved value (the whole section for multiple_fields).
  * @return array|string array( 'html', 'row_class', 'row_style' ).

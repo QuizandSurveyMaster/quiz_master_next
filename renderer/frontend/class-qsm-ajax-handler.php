@@ -142,9 +142,11 @@ class QSM_Ajax_Handler {
 		// Get questions from database
 		$questions = array();
 		foreach ( $question_ids as $question_id ) {
+			// Only render questions that belong to $quiz_id.
 			$question = $wpdb->get_row( $wpdb->prepare(
-				"SELECT * FROM {$wpdb->prefix}mlw_questions WHERE question_id = %d AND deleted = 0",
-				$question_id
+				"SELECT * FROM {$wpdb->prefix}mlw_questions WHERE question_id = %d AND quiz_id = %d AND deleted = 0",
+				$question_id,
+				$quiz_id
 			), ARRAY_A );
 
 			if ( ! $question ) {

@@ -459,6 +459,12 @@ function qsm_question_bank_admin_assets( $hook ) {
 			'delSelected' => __( 'Delete %d selected questions?', 'quiz-master-next' ),
 			/* translators: %d: number of questions shown */
 			'delAll'      => __( 'Delete all %d questions shown?', 'quiz-master-next' ),
+			// The shared question editor's "Add category" form (same strings as the Questions tab).
+			'catAdded'    => __( 'Category added', 'quiz-master-next' ),
+			'catError'    => __( 'Could not add the category. Please try again.', 'quiz-master-next' ),
+			'catNoAccess' => __( 'You are not allowed to manage quiz categories.', 'quiz-master-next' ),
+			/* translators: %s: category name */
+			'catCollapse' => __( 'Collapse %s', 'quiz-master-next' ),
 		),
 	);
 

@@ -19,7 +19,7 @@
  *     } );
  *
  * @package QSM
- * @since 11.3.0
+ * @since 12.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -84,7 +84,7 @@ class QSM_Admin_Assets {
 		/**
 		 * Script handle => Core handles it needs.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $map Handle => array of Core script handles.
 		 */
 		$map = apply_filters(
@@ -254,6 +254,8 @@ class QSM_Admin_Assets {
 	 *
 	 * Each file: handle, src, optional path (absolute; a missing file is skipped), deps,
 	 * version, screens (screen keys, or '*' for every QSM screen; default '*'), in_footer.
+	 * A script may also carry localize: object name => data array, passed to
+	 * wp_localize_script() when the script is enqueued (nonces, AJAX URL, strings).
 	 * New UI files get the kit as a dependency. A handle is enqueued once.
 	 *
 	 * @param string $screen QSM screen key.
@@ -263,7 +265,7 @@ class QSM_Admin_Assets {
 		/**
 		 * Add-on admin assets, keyed by plugin folder.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $assets Plugin folder => array( version, new_ui => sets, legacy => sets ).
 		 * @param string $screen Current QSM screen key.
 		 */
@@ -302,11 +304,7 @@ class QSM_Admin_Assets {
 	 * @return bool Whether it was enqueued.
 	 */
 	private static function enqueue_file( $type, $file, $screen, $version, $kit ) {
-		if ( ! is_array( $file ) || empty( $file['handle'] ) || empty( $file['src'] ) ) {
-			return false;
-		}
-		$screens = isset( $file['screens'] ) ? $file['screens'] : '*';
-		if ( '*' !== $screens && ! in_array( $screen, (array) $screens, true ) ) {
+		if ( ! self::file_applies( $file, $screen ) ) {
 			return false;
 		}
 		$handle   = (string) $file['handle'];
@@ -314,10 +312,7 @@ class QSM_Admin_Assets {
 		if ( $is_style ? wp_style_is( $handle, 'enqueued' ) : wp_script_is( $handle, 'enqueued' ) ) {
 			return true;
 		}
-		if ( ! empty( $file['path'] ) && ! file_exists( $file['path'] ) ) {
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( sprintf( 'QSM: add-on asset "%s" is missing: %s', $handle, $file['path'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			}
+		if ( self::file_missing( $file, $handle ) ) {
 			return false;
 		}
 		$deps = isset( $file['deps'] ) ? (array) $file['deps'] : array();
@@ -330,8 +325,59 @@ class QSM_Admin_Assets {
 			wp_enqueue_style( $handle, $file['src'], $deps, $ver );
 		} else {
 			wp_enqueue_script( $handle, $file['src'], $deps, $ver, isset( $file['in_footer'] ) ? (bool) $file['in_footer'] : true );
+			self::localize_file( $handle, $file );
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a file spec is complete and meant for this screen.
+	 *
+	 * @param mixed  $file   File spec.
+	 * @param string $screen Screen key.
+	 * @return bool
+	 */
+	private static function file_applies( $file, $screen ) {
+		if ( ! is_array( $file ) || empty( $file['handle'] ) || empty( $file['src'] ) ) {
+			return false;
+		}
+		$screens = isset( $file['screens'] ) ? $file['screens'] : '*';
+		return '*' === $screens || in_array( $screen, (array) $screens, true );
+	}
+
+	/**
+	 * Whether the file's `path` is given but does not exist (logged when WP_DEBUG is on).
+	 *
+	 * @param array  $file   File spec.
+	 * @param string $handle Handle.
+	 * @return bool
+	 */
+	private static function file_missing( $file, $handle ) {
+		if ( empty( $file['path'] ) || file_exists( $file['path'] ) ) {
+			return false;
+		}
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( sprintf( 'QSM: add-on asset "%s" is missing: %s', $handle, $file['path'] ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
+		return true;
+	}
+
+	/**
+	 * Passes a script's `localize` data (object name => array) to wp_localize_script().
+	 *
+	 * @param string $handle Script handle.
+	 * @param array  $file   File spec.
+	 * @return void
+	 */
+	private static function localize_file( $handle, $file ) {
+		if ( empty( $file['localize'] ) || ! is_array( $file['localize'] ) ) {
+			return;
+		}
+		foreach ( $file['localize'] as $object_name => $data ) {
+			if ( is_string( $object_name ) && '' !== $object_name && is_array( $data ) ) {
+				wp_localize_script( $handle, $object_name, $data );
+			}
+		}
 	}
 
 	/**
@@ -396,7 +442,7 @@ class QSM_Admin_Assets {
 		 *
 		 * An add-on with its own top-level admin page can return a key here to load QSM's admin assets.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param string $key  Screen key.
 		 * @param string $hook admin_enqueue_scripts hook suffix.
 		 */

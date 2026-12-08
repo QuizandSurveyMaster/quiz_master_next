@@ -1198,7 +1198,8 @@ var QSM_Quiz_Broadcast_Channel;
 					// editor before a page reload shows the status that was just saved.
 					model.set('settings', _.extend({}, model.get('settings') || {}, { isPublished: isPublished }));
                     jQuery(document).trigger('qsm_save_question_before', [questionID, CurrentElement, model, advanced_option]);
-                    $('.questionElements .advanced-content > .qsm-row:not(.core-option)').each(function () {
+                    // Rows printed on qsm_question_form_fields sit inside the "More options" wrapper.
+                    $('.questionElements .advanced-content > .qsm-row:not(.core-option), .questionElements .advanced-content > .qsm-ui-qe-adv-more > .qsm-row:not(.core-option)').each(function () {
                         if ($(this).find('input[type="text"]').length > 0) {
                             $($(this).find('input[type="text"]')).each(function () {
                                 let element_id = $(this).attr('id');

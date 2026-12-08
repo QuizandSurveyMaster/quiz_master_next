@@ -11,7 +11,8 @@
  *             'version'         => '3.0.0',             // installed add-on version
  *             'new_ui'          => true,                // ships a New UI implementation
  *             'min_core'        => '9.0.0',             // basic compatibility (optional)
- *             'min_core_new_ui' => '11.3.0',            // first Core whose kit it was built for
+ *             'min_ui_kit'      => '1.0.0',             // kit API it was built for (QSM_ADMIN_UI_VERSION)
+ *             'min_core_new_ui' => '12.0.0',            // first Core release with the New UI
  *         );
  *         return $addons;
  *     } );
@@ -21,12 +22,20 @@
  * (see known_new_ui_versions()). Version numbers alone never switch an add-on to the
  * New UI; only its own declaration does.
  *
+ * Whether a New UI add-on can run on this Core is decided by the kit API version
+ * (`min_ui_kit` against QSM_ADMIN_UI_VERSION), not by the Core version number, so it
+ * works on pre-release and QA builds whose version still matches the last release.
+ * `min_core_new_ui` is the first Core release with the New UI, reported in core_update.
+ *
  * On a Core older than the New UI this class does not exist. An add-on detects that with
- * `defined( 'QSM_ADMIN_UI_VERSION' )`, keeps its Legacy assets and reports the Core
- * update itself (one shared notice for all add-ons, see the add-on bootstrap in the PR).
+ * `defined( 'QSM_ADMIN_UI_VERSION' )`, keeps its Legacy UI and tells the user it needs
+ * QSM 12.0.0 or later for the New UI.
+ *
+ * Core does not print notices from this data yet; addons_needing_update() and
+ * addons_needing_core_update() are helpers for a later release.
  *
  * @package QSM
- * @since 11.3.0
+ * @since 12.0.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -56,9 +65,18 @@ class QSM_Addon_Compatibility {
 	}
 
 	/**
+	 * Admin UI kit API version, '' on a Core without the kit.
+	 *
+	 * @return string
+	 */
+	public static function kit_version() {
+		return defined( 'QSM_ADMIN_UI_VERSION' ) ? (string) QSM_ADMIN_UI_VERSION : '';
+	}
+
+	/**
 	 * First add-on release with New UI support, for add-ons that cannot declare it yet.
 	 *
-	 * Only list releases that are PUBLISHED: the notice tells customers to update to them.
+	 * Only list releases that are PUBLISHED: customers are told to update to them.
 	 *
 	 * @return array Plugin folder => version.
 	 */
@@ -66,7 +84,7 @@ class QSM_Addon_Compatibility {
 		/**
 		 * Plugin folder => first add-on version that supports the New UI.
 		 *
-		 * @since 11.3.0
+		 * @since 12.0.0
 		 * @param array $versions Map.
 		 */
 		return (array) apply_filters( 'qsm_addon_new_ui_min_versions', array() );
@@ -104,7 +122,10 @@ class QSM_Addon_Compatibility {
 				$addons[ $slug ] = self::resolve( $slug, array(), $info, $core, $known );
 			}
 		}
-		self::$addons = $addons;
+		// Declarations are added while plugins load; don't cache a list resolved before they all are.
+		if ( did_action( 'plugins_loaded' ) ) {
+			self::$addons = $addons;
+		}
 		return $addons;
 	}
 
@@ -115,6 +136,7 @@ class QSM_Addon_Compatibility {
 	 * @return bool
 	 */
 	public static function uses_new_ui( $slug ) {
+		$slug   = sanitize_key( (string) $slug ); // Declarations are keyed the same way.
 		$addons = self::get_addons();
 		return isset( $addons[ $slug ] ) && 'new' === $addons[ $slug ]['ui'];
 	}
@@ -184,26 +206,59 @@ class QSM_Addon_Compatibility {
 			$entry['core_update'] = $min_core;
 		}
 
-		if ( ! empty( $info['new_ui'] ) ) {
-			$min_core_ui = isset( $info['min_core_new_ui'] ) ? (string) $info['min_core_new_ui'] : '';
-			if ( '' === $min_core_ui || ! self::lower( $core, $min_core_ui ) ) {
-				$entry['ui'] = 'new';
-			} elseif ( '' === $entry['core_update'] || self::lower( $entry['core_update'], $min_core_ui ) ) {
-				// Built for a newer kit than this Core has: keep its Legacy UI, ask for a Core update.
-				$entry['core_update'] = $min_core_ui;
-			}
-		} else {
-			$required = '';
-			if ( ! empty( $info['min_addon_new_ui'] ) ) {
-				$required = (string) $info['min_addon_new_ui'];
-			} elseif ( isset( $known[ $slug ] ) ) {
-				$required = (string) $known[ $slug ];
-			}
-			if ( '' !== $required && ( '' === $entry['version'] || self::lower( $entry['version'], $required ) ) ) {
-				$entry['addon_update'] = $required;
-			}
+		return ! empty( $info['new_ui'] ) ? self::resolve_new_ui( $entry, $info ) : self::resolve_legacy( $entry, $slug, $info, $known );
+	}
+
+	/**
+	 * An add-on that ships a New UI: it runs it when this Core's kit is recent enough,
+	 * otherwise it keeps its Legacy UI and asks for a Core update.
+	 *
+	 * @param array $entry Entry built by resolve().
+	 * @param array $info  Declaration.
+	 * @return array
+	 */
+	private static function resolve_new_ui( $entry, $info ) {
+		$min_kit     = isset( $info['min_ui_kit'] ) ? (string) $info['min_ui_kit'] : '';
+		$min_core_ui = isset( $info['min_core_new_ui'] ) ? (string) $info['min_core_new_ui'] : '';
+		if ( '' === $min_kit || ! self::lower( self::kit_version(), $min_kit ) ) {
+			$entry['ui'] = 'new';
+		} elseif ( '' !== $min_core_ui && self::higher_requirement( $entry['core_update'], $min_core_ui ) ) {
+			$entry['core_update'] = $min_core_ui;
 		}
 		return $entry;
+	}
+
+	/**
+	 * A Legacy add-on: asks for an add-on update when a release with New UI support exists.
+	 *
+	 * @param array  $entry Entry built by resolve().
+	 * @param string $slug  Plugin folder.
+	 * @param array  $info  Declaration or empty.
+	 * @param array  $known Plugin folder => first New UI release.
+	 * @return array
+	 */
+	private static function resolve_legacy( $entry, $slug, $info, $known ) {
+		$required = '';
+		if ( ! empty( $info['min_addon_new_ui'] ) ) {
+			$required = (string) $info['min_addon_new_ui'];
+		} elseif ( isset( $known[ $slug ] ) ) {
+			$required = (string) $known[ $slug ];
+		}
+		if ( '' !== $required && self::higher_requirement( $entry['version'], $required ) ) {
+			$entry['addon_update'] = $required;
+		}
+		return $entry;
+	}
+
+	/**
+	 * Whether $required is needed over $current ('' current means none yet).
+	 *
+	 * @param string $current  Current version or requirement.
+	 * @param string $required Required version.
+	 * @return bool
+	 */
+	private static function higher_requirement( $current, $required ) {
+		return '' === $current || self::lower( $current, $required );
 	}
 
 	/**
@@ -215,8 +270,8 @@ class QSM_Addon_Compatibility {
 		/**
 		 * Add-on UI declarations, keyed by plugin folder.
 		 *
-		 * @since 11.3.0
-		 * @param array $addons Plugin folder => array( name, version, new_ui, min_core, min_core_new_ui, min_addon_new_ui ).
+		 * @since 12.0.0
+		 * @param array $addons Plugin folder => array( name, version, new_ui, min_core, min_ui_kit, min_core_new_ui, min_addon_new_ui ).
 		 */
 		$raw = apply_filters( 'qsm_addon_ui_compatibility', array() );
 		$out = array();

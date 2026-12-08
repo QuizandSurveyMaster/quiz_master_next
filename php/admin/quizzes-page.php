@@ -237,6 +237,10 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 				global $globalQuizsetting, $mlwQuizMasterNext;
 				foreach ( $post_ids as $post_id ) {
 					$quiz_id     = get_post_meta( $post_id, 'quiz_id', true );
+					// Skip quizzes the current user cannot edit.
+					if ( ! function_exists( 'qsm_current_user_can_edit_quiz' ) || ! qsm_current_user_can_edit_quiz( intval( $quiz_id ) ) ) {
+						continue;
+					}
 					$mlwQuizMasterNext->pluginHelper->prepare_quiz( $quiz_id );
 					$quiz_options = $mlwQuizMasterNext->quiz_settings->get_setting( 'quiz_options');
 					$settings = wp_parse_args($globalQuizsetting,$quiz_options);

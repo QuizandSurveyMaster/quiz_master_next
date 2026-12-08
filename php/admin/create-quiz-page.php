@@ -406,7 +406,7 @@ function qsm_dashboard_display_quizform_section() {
  * Types the kit has no control for (an add-on may add them through the
  * qsm_quiz_wizard_settings_option filter) fall back to QSM_Fields.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param array $setting Field array (id, label, type, value, default, options, help).
  * @return void
  */
@@ -476,7 +476,7 @@ function qsm_create_quiz_render_setting_field( $setting ) {
  * The two ways to create a quiz, as clickable cards. Shown on the QSM dashboard;
  * each card opens the Create Quiz page on that view.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_create_quiz_render_choice_cards() {
@@ -530,7 +530,7 @@ function qsm_create_quiz_render_choice_cards() {
 /**
  * Start-from-scratch view: quiz name, quiz type, grading system, theme, then the optional settings.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param array $quizoptions_boxes Quiz types from data/dashboard.json.
  * @param array  $theme_args        Arguments for qsm_dashboard_display_theme_section(), or empty when the theme list is unavailable.
  * @param string $view              Current view, so the other one starts hidden.
@@ -715,7 +715,7 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
  * Printed as a wp.template (tmpl-qsm-tpl-lead-cards); the QSM Installer's template browser puts it
  * in front of the templates on the unfiltered "All templates" list. Same card markup as a template.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_create_quiz_render_template_lead_cards() {
@@ -781,7 +781,7 @@ function qsm_create_quiz_render_template_lead_cards() {
  * Use a template view. The QSM Installer add-on prints the demo browser on the
  * qsm_create_quiz_templates action; without it the view says how to get it.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param string $view Current view, so this one starts hidden on the custom view.
  * @return void
  */
@@ -793,7 +793,7 @@ function qsm_create_quiz_render_template_view( $view = 'custom' ) {
 			/**
 			 * Prints the quiz template (demo) browser inside the Create Quiz page.
 			 *
-			 * @since 11.4.0
+			 * @since 12.0.0
 			 */
 			do_action( 'qsm_create_quiz_templates' );
 			qsm_create_quiz_render_template_lead_cards();
@@ -842,7 +842,7 @@ function qsm_create_quiz_render_template_view( $view = 'custom' ) {
  * Asset version for the Create Quiz page: plugin version plus the file's modified time,
  * so a changed script or stylesheet is never served from the browser cache.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param string $file Path relative to the plugin folder, e.g. 'js/qsm-create-quiz-script.js'.
  * @return string
  */
@@ -856,7 +856,7 @@ function qsm_create_quiz_asset_version( $file ) {
  * Help menu for the page headers (Create Quiz, Dashboard): the "i" button and the
  * Useful Resources list, same links and icons as the quiz edit page.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param string $campaign UTM source for the links, e.g. create_quiz or dashboard.
  * @return void
  */
@@ -899,7 +899,7 @@ function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
  * Page header, styled like the quiz edit frame header: the title of the current view,
  * a "switch" action and the Help menu (same links and icons as the quiz edit page).
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param string $view   Current view: custom or template.
  * @param array  $titles view => title.
  * @return void

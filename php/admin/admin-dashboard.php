@@ -55,14 +55,14 @@ function qsm_check_close_hidden_box( $widget_id ) {
 /**
  * Whether the QSM 11 results migration still has to run.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @return bool
  */
 function qsm_dashboard_migration_pending() {
 	/**
 	 * Filters whether the dashboard asks for the QSM 11 database migration.
 	 *
-	 * @since 11.4.0
+	 * @since 12.0.0
 	 * @param bool $pending True until the migration has been processed.
 	 */
 	return (bool) apply_filters( 'qsm_dashboard_migration_pending', 1 != get_option( 'qsm_migration_results_processed' ) ); // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- stored as '1' or 1.
@@ -75,7 +75,7 @@ function qsm_dashboard_migration_pending() {
  * qsm_admin_dashboard_compatibility_after. Prints nothing when there is nothing to show.
  *
  * @since 7.0
- * @since 11.4.0 Brief tiles inside the Create card; returns whether it printed.
+ * @since 12.0.0 Brief tiles inside the Create card; returns whether it printed.
  * @return bool True when the section was printed.
  */
 function qsm_check_plugins_compatibility() {
@@ -224,7 +224,7 @@ function qsm_check_plugins_compatibility() {
  * Changelog card: the five latest entries of readme.txt, each with its type as a badge.
  *
  * @since 7.0
- * @since 11.4.0 Admin UI kit card.
+ * @since 12.0.0 Admin UI kit card.
  * @return void
  */
 function qsm_dashboard_display_change_log_section() {
@@ -291,7 +291,7 @@ function qsm_dashboard_display_change_log_section() {
  * Help card: documentation, demos, FAQ and support as a list of links.
  *
  * @since 7.0
- * @since 11.4.0 Admin UI kit card.
+ * @since 12.0.0 Admin UI kit card.
  * @return void
  */
 function qsm_dashboard_display_need_help_section() {
@@ -348,7 +348,7 @@ function qsm_dashboard_display_need_help_section() {
  * Community card: GitHub, the Facebook group and the public roadmap, as link rows
  * with a short line on what each one is for.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_dashboard_display_community_section() {
@@ -402,7 +402,7 @@ function qsm_dashboard_display_community_section() {
  * Banner image for a theme or add-on: the same 16:9 image the QSM Installer's Extensions page
  * shows (all_addons[].img), falling back to the item's own image.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @param array $item       Theme or add-on from the parsing script data.
  * @param array $all_addons all_addons from the parsing script data.
  * @return string Image URL, or '' when there is none.
@@ -420,7 +420,7 @@ function qsm_dashboard_banner_image( $item, $all_addons ) {
  * Popular add-ons card.
  *
  * @since 7.0
- * @since 11.4.0 Admin UI kit card.
+ * @since 12.0.0 Admin UI kit card.
  * @param array $popular_addons Add-ons from the parsing script data.
  * @param array $all_addons     all_addons from the parsing script data, for the banner images.
  * @return void
@@ -477,7 +477,7 @@ function qsm_dashboard_display_popular_addon_section( $popular_addons, $all_addo
  * Popular themes card.
  *
  * @since 7.0
- * @since 11.4.0 Admin UI kit card.
+ * @since 12.0.0 Admin UI kit card.
  * @param array $themes     Themes from the parsing script data.
  * @param array $all_addons all_addons from the parsing script data, for the banner images.
  * @return void
@@ -525,7 +525,7 @@ function qsm_dashboard_display_popular_theme_section( $themes, $all_addons = arr
  * Recent activity card: the five latest results as table rows. Hidden when there are no results yet.
  *
  * @since 10.2.7
- * @since 11.4.0 Admin UI kit card.
+ * @since 12.0.0 Admin UI kit card.
  * @return void
  */
 function qsm_dashboard_recent_taken_quiz() {
@@ -682,7 +682,7 @@ function qsm_dashboard_recent_taken_quiz() {
  * Dashboard header, styled like the quiz edit frame header: logo, version, a Create
  * button, add-on links (qsm_welcome_panel_links) and the Help menu.
  *
- * @since 11.4.0
+ * @since 12.0.0
  * @return void
  */
 function qsm_dashboard_render_header() {
@@ -707,7 +707,7 @@ function qsm_dashboard_render_header() {
 
 /**
  * @since 7.0
- * @since 11.4.0 Admin UI kit layout: full-width header, fluid two-column grid.
+ * @since 12.0.0 Admin UI kit layout: full-width header, fluid two-column grid.
  * @return void Dashboard for QSM.
  */
 function qsm_generate_dashboard_page() {

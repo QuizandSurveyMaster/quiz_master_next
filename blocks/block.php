@@ -608,7 +608,8 @@ if ( ! class_exists( 'QSMBlock' ) ) {
 			//quiz data
 			$_POST['quizData'] = ! empty( $_POST['quizData'] ) ? json_decode( wp_unslash( $_POST['quizData']  ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			$quiz_id = ! empty( $_POST['quizData']['quiz_id'] ) ? intval( sanitize_key( wp_unslash( $_POST['quizData']['quiz_id'] ) ) ) : 0;
-			$post_id = ! empty( $_POST['quizData']['post_id'] ) ? intval( sanitize_key( wp_unslash( $_POST['quizData']['post_id'] ) ) ) : 0;
+			// Use the quiz's own post; the request post_id is not trusted.
+			$post_id = $quiz_id ? intval( $this->get_post_id_from_quiz_id( $quiz_id ) ) : 0;
 			if ( empty( $quiz_id ) || empty( $post_id ) ) {
 				return array(
 					'status' => 'error',

@@ -403,7 +403,7 @@ function qsm_generate_quiz_tools() {
 /**
  * Previous / next links under a Tools table.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $args {
  *     @type string $url   Page URL without the page parameter.
  *     @type string $param Query parameter holding the 0-based page.
@@ -464,7 +464,7 @@ function qsm_tools_pagination( $args ) {
  * Kit confirm (O-02) on a micromodal popup. The Tools JS opens it by id, writes the
  * message into $message_class and submits the form from the confirm button.
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param array $args id, title, message, message_class, note, confirm (label), confirm_class.
  * @return void
  */
@@ -498,7 +498,7 @@ function qsm_tools_confirm_popup( $args ) {
 /**
  * Prints the "N selected" counter next to a Tools table's Delete Selected button (filled by qsm-admin.js).
  *
- * @since 11.3.0
+ * @since 12.0.0
  * @param string $one  Text for one row, %s is the count.
  * @param string $many Text for several rows, %s is the count.
  */
@@ -951,6 +951,7 @@ function qsm_get_deleted_results_records() {
         if ( 'selected' == $current_action && ! empty($_POST['quiz_results']) ) {
             $selected_ids = array_map('absint', (array) wp_unslash($_POST['quiz_results']));
             if ( ! empty($selected_ids) ) {
+                QSM_File_Upload_Security::delete_files_for_result_ids( $selected_ids );
                 $query = $wpdb->prepare(
                     "DELETE FROM {$wpdb->prefix}mlw_results WHERE result_id IN (" . implode(',', array_fill(0, count($selected_ids), '%d')) . ")",
                     $selected_ids
@@ -962,6 +963,7 @@ function qsm_get_deleted_results_records() {
 
         if ( 'all' == $current_action ) {
             // Delete all results marked as deleted
+            QSM_File_Upload_Security::delete_files_for_result_ids( $wpdb->get_col( "SELECT result_id FROM {$wpdb->prefix}mlw_results WHERE deleted = 1" ) );
             $wpdb->query(
                 $wpdb->prepare("DELETE FROM {$wpdb->prefix}mlw_results WHERE deleted = %d", 1)
             );
