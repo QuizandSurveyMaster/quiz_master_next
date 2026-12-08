@@ -34,7 +34,11 @@ function qsm_generate_result_details() {
 		);
 		?>
 		<hr class="wp-header-end">
-		<?php // .nav-tab-wrapper stays on the bar: QSM Ultimate hides it on its Incomplete Attempts details. ?>
+		<?php
+		// The tab bar shows once an add-on adds a tab (Proctor Results, Incomplete Attempts); with Results alone it is
+		// left out. .nav-tab-wrapper stays on it: QSM Ultimate hides it on its Incomplete Attempts details.
+		if ( count( $tab_array ) > 1 ) :
+			?>
 		<nav class="qsm-ui qsm-ui-quiz-tabs-nav qsm-ui-rd-tabs-nav nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Result sections', 'quiz-master-next' ); ?>">
 			<div class="qsm-ui-tabs qsm-ui-quiz-tabs">
 				<?php
@@ -58,6 +62,7 @@ function qsm_generate_result_details() {
 				?>
 			</div>
 		</nav>
+		<?php endif; ?>
 		<div class="result-tab-content">
 			<?php
 			foreach ( $tab_array as $tab ) {
@@ -221,7 +226,7 @@ function qsm_generate_results_details_tab() {
     $template = apply_filters( 'mlw_qmn_template_variable_results_page', $template, $results_array );
     $template = str_replace( "\n" , "<br>", $template );
     if ( 0 === intval( $new_template_result_detail ) ) {
-        echo '<div class="old_template_result_wrap qsm-ui qsm-ui-card qsm-ui-rd-legacy">';
+        echo '<div class="qsm-ui"><div class="old_template_result_wrap qsm-ui-card qsm-ui-rd-legacy">';
     }
 
     $allowed_tags = wp_kses_allowed_html( 'post' );
@@ -232,7 +237,7 @@ function qsm_generate_results_details_tab() {
     echo wp_kses( $template, $allowed_tags );
 
     if ( 0 === intval( $new_template_result_detail ) ) {
-        echo '</div>';
+        echo '</div></div>';
     }
 	// Hook for below admin results
     do_action( 'qsm_below_admin_results', $results_array );
@@ -258,20 +263,27 @@ function qsm_result_details_header( $results_data, $result_id, $previous_results
 	);
 	$form_type  = isset( $form_types[ intval( $results_data->form_type ) ] ) ? $form_types[ intval( $results_data->form_type ) ] : $form_types[0];
 	$details    = admin_url( 'admin.php?page=qsm_quiz_result_details' );
+	$who        = array_filter( array( trim( (string) $results_data->name ), trim( (string) $results_data->email ) ) );
 	?>
-	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head">
+	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head-wrap">
+	<div class="qsm-ui-card qsm-ui-rd-head">
 		<div class="qsm-ui-rd-head-main">
-			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
-			<div class="qsm-ui-rd-meta">
+			<div class="qsm-ui-rd-eyebrow">
 				<?php echo QSM_Admin_UI::badge( $form_type[0], $form_type[1], false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-				<span class="qsm-ui-rd-meta-item">
+				<span class="qsm-ui-rd-eyebrow-id">
 					<?php
 					/* translators: %d: result id */
 					echo esc_html( sprintf( __( 'Result #%d', 'quiz-master-next' ), $result_id ) );
 					?>
 				</span>
+			</div>
+			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
+			<div class="qsm-ui-rd-meta">
+				<?php if ( $who ) { ?>
+					<span class="qsm-ui-rd-meta-item"><?php echo QSM_Admin_UI::icon( 'users', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( implode( ' · ', $who ) ); ?></span>
+				<?php } ?>
 				<?php if ( ! empty( $results_data->time_taken ) ) { ?>
-					<span class="qsm-ui-rd-meta-item"><?php echo esc_html( $results_data->time_taken ); ?></span>
+					<span class="qsm-ui-rd-meta-item"><?php echo QSM_Admin_UI::icon( 'cal', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $results_data->time_taken ); ?></span>
 				<?php } ?>
 			</div>
 		</div>
@@ -279,30 +291,34 @@ function qsm_result_details_header( $results_data, $result_id, $previous_results
 			<?php
 			// Add-ons print here (QSM Ultimate: the attempt revision picker).
 			do_action( 'qsm_above_admin_results' );
-			echo QSM_Admin_UI::button( __( 'Back to Results', 'quiz-master-next' ), array( 'href' => admin_url( 'admin.php?page=mlw_quiz_results' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			if ( current_user_can( 'edit_qsm_quizzes' ) ) {
+				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					__( 'Edit Quiz', 'quiz-master-next' ),
+					array(
+						'icon' => 'edit',
+						'href' => admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $results_data->quiz_id ) ),
+					)
+				);
+			}
 			?>
 			<div class="qsm-ui-rd-pager" role="group" aria-label="<?php esc_attr_e( 'Browse results', 'quiz-master-next' ); ?>">
 				<?php
 				$pager = array(
-					array( $previous_results, __( 'Previous', 'quiz-master-next' ), __( 'View Previous Result', 'quiz-master-next' ) ),
-					array( $next_results, __( 'Next', 'quiz-master-next' ), __( 'View Next Result', 'quiz-master-next' ) ),
+					array( $previous_results, __( 'Previous', 'quiz-master-next' ), __( 'View Previous Result', 'quiz-master-next' ), 'is-prev' ),
+					array( $next_results, __( 'Next', 'quiz-master-next' ), __( 'View Next Result', 'quiz-master-next' ), 'is-next' ),
 				);
 				foreach ( $pager as $item ) {
+					$icon = QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-rd-pager-icon' );
 					if ( ! empty( $item[0] ) ) {
-						echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-							$item[1],
-							array(
-								'href'  => add_query_arg( 'result_id', intval( $item[0] ), $details ),
-								'attrs' => array( 'title' => $item[2] ),
-							)
-						);
+						echo '<a class="qsm-ui-btn qsm-ui-rd-pager-btn ' . esc_attr( $item[3] ) . '" href="' . esc_url( add_query_arg( 'result_id', intval( $item[0] ), $details ) ) . '" title="' . esc_attr( $item[2] ) . '">' . $icon . '<span>' . esc_html( $item[1] ) . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon escaped by QSM_Admin_UI.
 					} else {
-						echo '<span class="qsm-ui-btn is-disabled" aria-disabled="true">' . esc_html( $item[1] ) . '</span>';
+						echo '<span class="qsm-ui-btn qsm-ui-rd-pager-btn is-disabled ' . esc_attr( $item[3] ) . '" aria-disabled="true">' . $icon . '<span>' . esc_html( $item[1] ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon escaped by QSM_Admin_UI.
 					}
 				}
 				?>
 			</div>
 		</div>
+	</div>
 	</div>
 	<?php
 }
