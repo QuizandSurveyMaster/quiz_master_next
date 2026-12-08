@@ -34,11 +34,7 @@ function qsm_generate_result_details() {
 		);
 		?>
 		<hr class="wp-header-end">
-		<?php
-		// The tab bar shows once an add-on adds a tab (Proctor Results, Incomplete Attempts); with Results alone it is
-		// left out. .nav-tab-wrapper stays on it: QSM Ultimate hides it on its Incomplete Attempts details.
-		if ( count( $tab_array ) > 1 ) :
-			?>
+		<?php // .nav-tab-wrapper stays on the bar: QSM Ultimate hides it on its Incomplete Attempts details. ?>
 		<nav class="qsm-ui qsm-ui-quiz-tabs-nav qsm-ui-rd-tabs-nav nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Result sections', 'quiz-master-next' ); ?>">
 			<div class="qsm-ui-tabs qsm-ui-quiz-tabs">
 				<?php
@@ -62,7 +58,6 @@ function qsm_generate_result_details() {
 				?>
 			</div>
 		</nav>
-		<?php endif; ?>
 		<div class="result-tab-content">
 			<?php
 			foreach ( $tab_array as $tab ) {
@@ -265,20 +260,17 @@ function qsm_result_details_header( $results_data, $result_id, $previous_results
 	$details    = admin_url( 'admin.php?page=qsm_quiz_result_details' );
 	$who        = array_filter( array( trim( (string) $results_data->name ), trim( (string) $results_data->email ) ) );
 	?>
-	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head-wrap">
-	<div class="qsm-ui-card qsm-ui-rd-head">
+	<div class="qsm-ui qsm-ui-text qsm-ui-rd-head">
 		<div class="qsm-ui-rd-head-main">
-			<div class="qsm-ui-rd-eyebrow">
+			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
+			<div class="qsm-ui-rd-meta">
 				<?php echo QSM_Admin_UI::badge( $form_type[0], $form_type[1], false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-				<span class="qsm-ui-rd-eyebrow-id">
+				<span class="qsm-ui-rd-meta-item">
 					<?php
 					/* translators: %d: result id */
 					echo esc_html( sprintf( __( 'Result #%d', 'quiz-master-next' ), $result_id ) );
 					?>
 				</span>
-			</div>
-			<h2 class="result-page-title qsm-ui-rd-title"><?php echo esc_html( $results_data->quiz_name ); ?></h2>
-			<div class="qsm-ui-rd-meta">
 				<?php if ( $who ) { ?>
 					<span class="qsm-ui-rd-meta-item"><?php echo QSM_Admin_UI::icon( 'users', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( implode( ' · ', $who ) ); ?></span>
 				<?php } ?>
@@ -291,15 +283,7 @@ function qsm_result_details_header( $results_data, $result_id, $previous_results
 			<?php
 			// Add-ons print here (QSM Ultimate: the attempt revision picker).
 			do_action( 'qsm_above_admin_results' );
-			if ( current_user_can( 'edit_qsm_quizzes' ) ) {
-				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-					__( 'Edit Quiz', 'quiz-master-next' ),
-					array(
-						'icon' => 'edit',
-						'href' => admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $results_data->quiz_id ) ),
-					)
-				);
-			}
+			echo '<a class="qsm-ui-btn qsm-ui-rd-back" href="' . esc_url( admin_url( 'admin.php?page=mlw_quiz_results' ) ) . '">' . QSM_Admin_UI::icon( 'list', 'qsm-ui-icon-sm' ) . esc_html__( 'Back to Results', 'quiz-master-next' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon escaped by QSM_Admin_UI.
 			?>
 			<div class="qsm-ui-rd-pager" role="group" aria-label="<?php esc_attr_e( 'Browse results', 'quiz-master-next' ); ?>">
 				<?php
@@ -318,7 +302,6 @@ function qsm_result_details_header( $results_data, $result_id, $previous_results
 				?>
 			</div>
 		</div>
-	</div>
 	</div>
 	<?php
 }
