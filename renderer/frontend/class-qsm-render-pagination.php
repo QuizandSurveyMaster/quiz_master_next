@@ -1695,7 +1695,7 @@ class QSM_New_Pagination_Renderer {
 		}
 
 		$output .= '<input type="hidden" name="qmn_question_list" value="' . esc_attr( implode( 'Q', $question_list ) ) . '" />';
-		// SECURITY: signs the served set so check_answers() grades exactly these questions.
+		// Sign the served set so check_answers() grades exactly these questions.
 		$output .= QMNQuizManager::qsm_served_questions_sig_input( $this->options->quiz_id, array_map( 'intval', $question_list ) );
 		
 		// Security and unique identifiers

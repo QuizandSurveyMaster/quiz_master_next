@@ -827,13 +827,7 @@ function qsm_ajax_save_pages() {
 	$qpages        = isset( $_POST['qpages'] ) ? qsm_sanitize_rec_array( wp_unslash( $_POST['qpages'] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$all_questions = array();
 
-	// IDOR fix (CU-14ypaj0tqwm): the ownership check above only authorises the
-	// parent $quiz_id. The question IDs carried in $pages are attacker-controlled,
-	// so a Contributor could link another author's (e.g. an administrator's)
-	// questions into their own quiz and then read the answer key back through the
-	// REST endpoint. Build the set of question IDs the current user is actually
-	// allowed to place: every submitted ID whose owning quiz they may edit. IDs
-	// that do not resolve to a known question are rejected (fail closed).
+	// Keep only question IDs the current user may edit; unknown IDs are dropped.
 	$submitted_ids = array();
 	foreach ( $pages as $page_questions_raw ) {
 		foreach ( (array) $page_questions_raw as $id ) {
@@ -889,8 +883,7 @@ function qsm_ajax_save_pages() {
 			continue;
 		}
 		$qpage_questions = isset( $qpage['questions'] ) ? (array) $qpage['questions'] : array();
-		// IDOR fix (CU-14ypaj0tqwm): qpages is a second route to the same stored
-		// IDs, so apply the same ownership allowlist built above.
+		// Apply the same allowlist to qpages.
 		$qpages[ $page_key ]['questions'] = array_values( array_filter( array_map( 'intval', $qpage_questions ), function ( $id ) use ( $allowed_ids ) {
 			return $id > 0 && isset( $allowed_ids[ $id ] );
 		} ) );

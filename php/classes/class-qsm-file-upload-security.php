@@ -2,9 +2,7 @@
 /**
  * Storage, access control and gated delivery for File Upload question submissions.
  *
- * Before this class, File Upload answers were written to the public uploads tree
- * as parentless "inherit" attachments, so anyone could list them through
- * /wp/v2/media and download them by URL. This class:
+ * This class:
  *
  *  - stores new uploads in uploads/qsm-quiz-uploads/ (direct access denied via
  *    .htaccess / web.config) under an unguessable name, as "private" attachments;
@@ -117,8 +115,7 @@ class QSM_File_Upload_Security {
 	}
 
 	/**
-	 * Strip file URLs from /wp/v2/media/<id> for a QSM upload, which is otherwise
-	 * reachable by guessing the sequential id.
+	 * Strip file URLs from /wp/v2/media/<id> for a QSM upload.
 	 *
 	 * @param WP_REST_Response $response Response.
 	 * @param WP_Post          $post     Attachment.

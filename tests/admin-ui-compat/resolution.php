@@ -1,6 +1,6 @@
 <?php
 /**
- * Add-on UI compatibility resolution and add-on asset loading (ClickUp CU-14ypaj0u861).
+ * Add-on UI compatibility resolution and add-on asset loading.
  *
  * Run from the plugin root, no WordPress needed:
  *

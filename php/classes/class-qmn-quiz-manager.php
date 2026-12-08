@@ -100,7 +100,7 @@ class QMNQuizManager {
 
 		// Run failed ALTER TABLE query via ajax on notification button click
 		add_action( 'wp_ajax_qsm_check_fix_db', array( $this, 'has_alter_table_issue_solved' ) );
-		// SECURITY: drop question_ids_<quiz_id> cookies the server did not sign, before any render or grading reads them.
+		// Drop unsigned question_ids_<quiz_id> cookies before render or grading reads them.
 		add_action( 'init', array( $this, 'qsm_discard_unsigned_question_cookies' ), 1 );
 	}
 
@@ -3047,20 +3047,9 @@ class QMNQuizManager {
 			$client_hidden_questions = is_array( $client_hidden_questions ) ? array_values( array_filter( $client_hidden_questions, 'qsm_is_valid_hidden_question_id' ) ) : array();
 		}
 		/*
-		 * SECURITY: qsm_hidden_questions excludes questions from scoring (both the
-		 * earned points and the percentage denominator). It is POSTed by the client,
-		 * so trusting it as-is lets an unauthenticated quiz taker mark any question
-		 * hidden and inflate the stored score to an arbitrary value (CWE-20/CWE-840).
-		 * The feature that legitimately hides questions is conditional logic, which
-		 * lives in the qsm-logic add-on, so the authoritative hidden set has to be
-		 * recomputed server-side from the saved rules and the submitted answers --
-		 * which only the add-on can do. Core therefore never trusts the raw client
-		 * list on its own:
-		 *   - the add-on supplies the verified set via qsm_verified_hidden_questions;
-		 *   - when no verifier answers (null), nothing is excluded: the client list is
-		 *     never used as a fallback. qsm-logic 2.3.3+ registers the verifier; a quiz
-		 *     on an older qsm-logic scores hidden questions as unanswered until the
-		 *     add-on is updated, which can only lower a score, never inflate it.
+		 * Hidden questions are excluded from scoring only when an add-on verifies them
+		 * through qsm_verified_hidden_questions (qsm-logic 2.3.3+). The client list is never
+		 * used on its own; with no verifier nothing is excluded.
 		 */
 		$verified_hidden_questions = apply_filters( 'qsm_verified_hidden_questions', null, $client_hidden_questions, $qmn_array_for_variables, $qmn_quiz_options );
 		if ( ! is_array( $verified_hidden_questions ) ) {
@@ -3077,10 +3066,7 @@ class QMNQuizManager {
 			$qmn_array_for_variables['comments'] = $this->check_comment_section( $qmn_quiz_options, $qmn_array_for_variables );
 			$result_display                      = apply_filters( 'qmn_after_check_comments', $result_display, $qmn_quiz_options, $qmn_array_for_variables );
 			$unique_id                           = ! empty( $_REQUEST['qsm_unique_key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['qsm_unique_key'] ) ) : uniqid();
-			// Security: every legitimate key is a uniqid() hex token. Anything else (shortcode
-			// delimiters rendered via do_shortcode() on the public result page, CVE-2026-103917;
-			// serialized payloads; keys longer than the varchar(100) column that force a failed
-			// insert into the failed-submission log) is discarded for a fresh server-side token.
+			// Only a uniqid() hex token is accepted; anything else gets a fresh server token.
 			if ( ! preg_match( '/^[a-f0-9]{13,32}$/D', $unique_id ) ) {
 				$unique_id = uniqid();
 			}
@@ -3219,11 +3205,7 @@ class QMNQuizManager {
 							0,
 							'error',
 							array(
-								// Store the raw array so WordPress serializes it exactly once.
-								// Pre-serializing here caused a double-serialize in update_metadata()
-								// whose wp_unslash() shifted the embedded length prefixes, enabling
-								// PHP object injection when the log was unserialized on read.
-								// wp_slash() offsets that wp_unslash() so backslashes survive.
+								// Store the raw array so WordPress serializes it once; wp_slash() offsets the wp_unslash() in update_metadata().
 								'result_insert_data' => wp_slash( $insert_data ),
 							)
 						);
@@ -3351,15 +3333,10 @@ class QMNQuizManager {
 		$pages            = $mlwQuizMasterNext->pluginHelper->get_quiz_setting( 'pages', array() );
 		$questions        = QSM_Questions::load_questions_by_pages( $options->quiz_id );
 		$randomness_order = $mlwQuizMasterNext->pluginHelper->qsm_get_randomization_modes( $options->randomness_order );
-		// SECURITY: the graded set is the set of questions the server served, never a list the
-		// client chose. qmn_question_list and the question_ids_<quiz_id> cookie are both
-		// client-editable; trusting them let an unauthenticated taker omit the questions they
-		// answered wrong and store 100%. Order of trust:
-		// 1. qmn_question_list, only with a valid qsm_question_list_sig from the render;
-		// 2. the randomization cookie (unsigned cookies are dropped on init);
-		// 3. otherwise, fail closed: every configured question is graded, so an omitted
-		//    question scores as unanswered. This can lower a score, never raise it.
-		// total_questions is counted below from the graded questions, not taken from the POST.
+		// Grade the questions the server served, in this order:
+		// 1. qmn_question_list with a valid qsm_question_list_sig;
+		// 2. the signed randomization cookie;
+		// 3. otherwise every configured question.
 		$total_questions = 0;
 		$question_list   = array();
 		$posted_list     = isset( $_POST['qmn_question_list'] ) ? self::qsm_parse_question_id_list( sanitize_text_field( wp_unslash( $_POST['qmn_question_list'] ) ), 'Q' ) : array();
