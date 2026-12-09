@@ -279,12 +279,14 @@
  */
 #modal-10.qsm-ui-popup .qsm-popup__container { width: min(480px, calc(100vw - 32px)); }
 #modal-10.qsm-ui-popup .qsm-popup__header { align-items: flex-start; }
-#modal-10.qsm-ui-popup .qsm-popup__footer { justify-content: flex-end; }
+#modal-10.qsm-ui-popup .qsm-popup__footer { justify-content: flex-end; border-top-color: var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-move-subtitle { margin: 4px 0 0; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-move-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .qsm-ui .qsm-ui-move-fields .qsm-ui-input { width: 100%; }
 .qsm-ui .qsm-ui-move-error { margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--qsm-red-line); border-radius: var(--qsm-radius); background: var(--qsm-red-bg); color: var(--qsm-red); font-size: 13px; }
 .qsm-ui .qsm-ui-move-error:empty { display: none; }
+/* qsm-admin.css colours #move-question-error pure red. */
+.qsm-ui #move-question-error.qsm-ui-move-error { color: var(--qsm-red); }
 @media (max-width: 480px) {
 	.qsm-ui .qsm-ui-move-fields { grid-template-columns: 1fr; }
 }
@@ -398,3 +400,18 @@
 @media (max-width: 782px) {
 	.qsm-popup.qsm-ui-popup.qsm-ui-qe-popup:not(#qsm-ui-none) .qsm-popup__container { width: calc(100vw - 16px); height: calc(100vh - 16px); }
 }
+
+/* ---- qsm-admin.css / qsm-admin-question.css rules that outrank the kit on the Questions tab and Question Bank ----
+ * They style these elements by id (or with !important) for the old markup, so the kit repeats the ids here.
+ */
+/* Delete buttons in popup footers: qsm-admin.css sets color: red !important. */
+.qsm-popup.qsm-ui-popup .qsm-popup__footer .qsm-ui-btn-danger-ghost.qsm-action-link-delete,
+.qsm-popup.qsm-ui-popup .qsm-popup__footer .qsm-ui-btn-danger-ghost.delete-page-button { color: var(--qsm-red) !important; }
+/* Default Question Settings: qsm-admin-question.css sizes this button like a WordPress button. */
+.qsm-popup.qsm-ui-popup #qsm-save-default-question-settings.qsm-ui-btn { min-height: 40px; padding: 9px 14px; line-height: 1.2; }
+/* Validation alert (#modal-8): qsm-admin-question.css pulls the close button out with negative margins. */
+#modal-8.qsm-ui-popup .qsm-popup__header .qsm-popup__close { margin: 0; font-size: 18px; }
+/* Question bank filters and the question editor: small offsets from qsm-admin-question.css. */
+.qsm-ui #question-bank-type.qsm-ui-select { margin-top: 0; }
+.qsm-ui input#image_size-width.qsm-ui-input { margin-left: 0; }
+.qsm-ui .qsm-ui-qe-card .qsm-ui-editor #wp-question-text-wrap { margin-bottom: 0; }

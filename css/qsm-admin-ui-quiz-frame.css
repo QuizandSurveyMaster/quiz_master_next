@@ -24,6 +24,7 @@
 /* Edit Name popup (micromodal #modal-3) */
 .qsm-popup.qsm-ui-popup .qsm-ui-edit-name-popup .qsm-ui-input { width: 100%; }
 .qsm-popup.qsm-ui-popup .qsm-ui-edit-name-popup .qsm-popup__header { justify-content: space-between; }
+#modal-3.qsm-ui-popup .qsm-popup__container.qsm-ui-edit-name-popup .qsm-popup__footer { border-top-color: var(--qsm-line-soft); }
 .qsm-ui.qsm-ui-quiz-tabs-nav { margin: 8px 0 20px; }
 /* Core's alert box sits between the header and the tab bar; notices inside keep their own margins. */
 .qsm-ui-quiz-alerts.qsm-alerts { margin-top: 0; }

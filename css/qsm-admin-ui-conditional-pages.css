@@ -50,7 +50,7 @@
 .qsm-ui .qsm-ui-cp-save-tmpl .qsm-ui-tmpl-pop { position: absolute; top: calc(100% + 8px); right: -60px; left: auto; }
 .qsm-ui .qsm-ui-cp-save-tmpl .qsm-ui-tmpl-pop::before { right: 71px; }
 /* qsm-admin.css pins this field to 300px inside .qsm_tab_content; in the kit popover it fills the row. */
-.qsm-ui-cp-tab .qsm-ui-tmpl-pop input[type="text"].qsm-insert-page-template-title.qsm-ui-input { width: 100%; min-width: 0; max-width: none; }
+.qsm-ui-cp-tab .qsm-ui-tmpl-pop input[type="text"].qsm-insert-page-template-title.qsm-ui-input { width: 100%; min-width: 0; max-width: none; border-radius: var(--qsm-radius); }
 .qsm-ui .qsm-ui-cp-menu .qsm-ui-cp-menu-item { border: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; color: var(--qsm-ink-2); font-size: 13px; text-decoration: none; }
 .qsm-ui .qsm-ui-cp-menu .qsm-ui-cp-menu-item:hover { background: #eef1f6; color: var(--qsm-ink); }
 .qsm-ui .qsm-ui-cp-menu .qsm-ui-cp-menu-item.is-danger { color: var(--qsm-red); }
@@ -127,6 +127,9 @@
 #show-all-variable.qsm-ui-cp-vars .qsm-popup__container.qsm-ui-cp-vars-box { min-width: 0; max-width: none; }
 #show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-head { display: block; padding: 18px 22px 16px; }
 #show-all-variable.qsm-ui-cp-vars .qsm-popup__title.qsm-ui-cp-vars-title { margin: 0 0 6px; }
+/* qsm-admin.css colours this popup's header by id. */
+#show-all-variable.qsm-ui-cp-vars .qsm-popup__header.qsm-ui-cp-vars-head { border-bottom-color: var(--qsm-line-soft); }
+#show-all-variable.qsm-ui-cp-vars .qsm-popup__header .qsm-popup__title.qsm-ui-cp-vars-title { color: var(--qsm-ink); }
 .qsm-ui-popup .qsm-ui-cp-vars-desc { display: block; color: var(--qsm-muted); font-size: 13px; line-height: 1.5; }
 .qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--qsm-blue); font-weight: 600; text-decoration: none; }
 .qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc:hover { text-decoration: underline; }
@@ -180,3 +183,16 @@
 .rtl .qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc { margin-left: 0; margin-right: 4px; }
 .rtl .qsm-ui-popup .qsm-ui-cp-var-item .qsm-ui-cp-var-copy { right: auto; left: 10px; }
 #show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item:dir(rtl) { padding: 8px 10px 8px 32px; text-align: right; }
+
+/* ---- qsm-admin.css rules that outrank the kit on these tabs ----
+ * They still style the old markup (and add-ons that keep it), so the kit wins here with more specific selectors.
+ */
+/* "Add new" buttons: qsm-admin.css gives them a solid blue border and weight 500. */
+.qsm-ui .qsm-ui-cp-add.qsm-ui-add-dashed { border: 1.5px dashed var(--qsm-input); font-weight: 600; }
+.qsm-ui .qsm-ui-cp-add.qsm-ui-add-dashed:hover { border-color: var(--qsm-blue); }
+/* Condition and "then" fields: qsm-admin.css sets 2px vertical padding and a 5px radius. */
+.qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="text"],
+.qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="email"],
+.qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card select.qsm-ui-select { padding-top: 0; padding-bottom: 0; border-radius: var(--qsm-radius); }
+/* "Start with a template" box: qsm-admin.css draws a solid divider under it. */
+.qsm-ui .qsm-ui-cp-card .qsm-ui-cp-then .qsm-ui-cp-start { border-bottom: 1.5px dashed var(--qsm-input); }
