@@ -259,13 +259,31 @@ function qsm_get_system_info() {
 	$recent_errors = $mlwQuizMasterNext->log_manager->get_logs();
 	if ( $recent_errors ) {
 		foreach ( $recent_errors as $error ) {
-			$sys_info .= "Log created at {$error->post_date}: {$error->post_title} - {$error->post_content}<br />";
+			$sys_info .= 'Log created at ' . esc_html( $error->post_date ) . ': ' . qsm_log_entry_as_text( $error->post_title ) . ' - ' . qsm_log_entry_as_text( $error->post_content ) . '<br />';
 		}
 	} else {
 		$sys_info .= __('No recent logs','quiz-master-next') . '<br />';
 	}
 
 	return $sys_info;
+}
+
+/**
+ * Renders a stored QSM log title/body as escaped plain text.
+ *
+ * Log entries can carry visitor-submitted values. Those values may have been
+ * stored as "< tag ...>" (which strip_tags() ignores) and rebuilt into live
+ * markup by kses on save, so the stored HTML is never trusted on output: tags
+ * are stripped and everything that remains is escaped.
+ *
+ * @param string $text Stored log title or content.
+ * @return string Escaped text, safe to print inside HTML.
+ */
+function qsm_log_entry_as_text( $text ) {
+	$text = preg_replace( '#<br\s*/?>|</(?:tr|p|div)>#i', ' ', (string) $text );
+	$text = preg_replace( '#</td>#i', ' | ', $text );
+	$text = wp_strip_all_tags( $text );
+	return esc_html( trim( preg_replace( '/\s+/', ' ', $text ) ) );
 }
 
 ?>
