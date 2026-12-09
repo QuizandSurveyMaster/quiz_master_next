@@ -25,6 +25,12 @@
 .qsm-popup.qsm-ui-popup .qsm-ui-edit-name-popup .qsm-ui-input { width: 100%; }
 .qsm-popup.qsm-ui-popup .qsm-ui-edit-name-popup .qsm-popup__header { justify-content: space-between; }
 #modal-3.qsm-ui-popup .qsm-popup__container.qsm-ui-edit-name-popup .qsm-popup__footer { border-top-color: var(--qsm-line-soft); }
+/* Reset to Defaults confirmation (#qsm-global-default-popup); qsm-admin.css spaces its footer buttons by id. */
+.qsm-popup.qsm-ui-reset-defaults .qsm-popup__container.qsm-ui { width: min(480px, calc(100vw - 32px)); }
+.qsm-popup.qsm-ui-reset-defaults .qsm-popup__header .qsm-ui-confirm-head { align-items: center; }
+.qsm-popup.qsm-ui-reset-defaults .qsm-popup__content p { margin: 0; color: var(--qsm-ink-2); font-size: 14px; line-height: 1.55; }
+.qsm-popup.qsm-ui-reset-defaults .qsm-popup__content a { color: var(--qsm-blue); font-weight: 600; }
+#qsm-global-default-popup.qsm-ui-reset-defaults .qsm-popup__footer .qsm-ui-btn { margin: 0; }
 .qsm-ui.qsm-ui-quiz-tabs-nav { margin: 8px 0 20px; }
 /* Core's alert box sits between the header and the tab bar; notices inside keep their own margins. */
 .qsm-ui-quiz-alerts.qsm-alerts { margin-top: 0; }
