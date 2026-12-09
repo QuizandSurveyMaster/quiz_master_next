@@ -388,7 +388,7 @@ function qsm_generate_quiz_options() {
 		<?php // "Reset to Defaults" on the Options tab (#qsm-blobal-settings, qsm-admin.js) opens this; Continue posts global_setting as before. ?>
 		<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-reset-defaults" id="qsm-global-default-popup" aria-hidden="true">
 			<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-				<div class="qsm-popup__container qsm-ui" role="dialog" aria-modal="true" aria-labelledby="qsm-global-default-popup-title" aria-describedby="qsm-global-default-popup-content">
+				<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-global-default-popup-title" aria-describedby="qsm-global-default-popup-content">
 					<header class="qsm-popup__header qsm-ui-text">
 						<div class="qsm-ui-confirm-head">
 							<div class="qsm-ui-modal-icon is-warning"><?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
@@ -409,7 +409,7 @@ function qsm_generate_quiz_options() {
 							<button name="global_setting" class="qsm-ui-btn qsm-ui-btn-primary" type="submit"><?php esc_html_e( 'Continue', 'quiz-master-next' ); ?></button>
 						</form>
 					</footer>
-				</div>
+				</dialog>
 			</div>
 		</div>
 		<!-- set global setting popup end -->

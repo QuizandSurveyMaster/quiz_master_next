@@ -22,7 +22,9 @@
 
 /* List of cards and the dashed add button under it. */
 .qsm-ui .qsm-ui-cp-list { display: flex; flex-direction: column; gap: 16px; }
-.qsm-ui .qsm-ui-add-dashed.qsm-ui-cp-add { margin-top: 16px; padding: 12px; }
+/* The border and weight repeat the kit button because qsm-admin.css gives these buttons a solid blue border and weight 500. */
+.qsm-ui .qsm-ui-add-dashed.qsm-ui-cp-add { margin-top: 16px; padding: 12px; border: 1.5px dashed var(--qsm-input); font-weight: 600; }
+.qsm-ui .qsm-ui-add-dashed.qsm-ui-cp-add:hover { border-color: var(--qsm-blue); }
 
 /* Card (L-05). */
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card { width: auto; margin: 0; overflow: visible; box-shadow: var(--qsm-shadow); }
@@ -187,9 +189,6 @@
 /* ---- qsm-admin.css rules that outrank the kit on these tabs ----
  * They still style the old markup (and add-ons that keep it), so the kit wins here with more specific selectors.
  */
-/* "Add new" buttons: qsm-admin.css gives them a solid blue border and weight 500. */
-.qsm-ui .qsm-ui-cp-add.qsm-ui-add-dashed { border: 1.5px dashed var(--qsm-input); font-weight: 600; }
-.qsm-ui .qsm-ui-cp-add.qsm-ui-add-dashed:hover { border-color: var(--qsm-blue); }
 /* Condition and "then" fields: qsm-admin.css sets 2px vertical padding and a 5px radius. */
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="text"],
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="email"],
