@@ -65,9 +65,19 @@
 		// A modal <dialog> sits in the top layer, above anything in <body>: show the toast inside it.
 		var $open = $( 'dialog.qsm-ui-modal[open]' ).last();
 		$box.appendTo( $open.length ? $open : document.body );
-		var isError = 'error' === opts.type;
-		var $t = $( '<div class="qsm-ui-toast"></div>' ).toggleClass( 'is-error', isError );
-		$t.append( icon( isError ? 'alert' : 'ok' ) ).append( $( '<span></span>' ).text( message ) );
+		var type = opts.type || 'success';
+		var icons = { error: 'alert', warning: 'alert', info: 'info' };
+		// A keyed toast replaces the earlier one with the same key (e.g. "Loading..." then "Saved").
+		if ( opts.key ) {
+			$( '.qsm-ui-toast' ).filter( function () {
+				return $( this ).attr( 'data-key' ) === String( opts.key );
+			} ).remove();
+		}
+		var $t = $( '<div class="qsm-ui-toast"></div>' ).toggleClass( 'is-error', 'error' === type ).toggleClass( 'is-warning', 'warning' === type ).toggleClass( 'is-info', 'info' === type );
+		if ( opts.key ) {
+			$t.attr( 'data-key', String( opts.key ) );
+		}
+		$t.append( icon( icons[ type ] || 'ok' ) ).append( $( '<span></span>' ).text( message ) );
 		if ( 'function' === typeof opts.undo ) {
 			$( '<button type="button" class="qsm-ui-toast-action"></button>' ).text( i18n.undo ).on( 'click', function () {
 				$t.remove();

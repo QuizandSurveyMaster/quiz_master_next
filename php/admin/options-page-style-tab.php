@@ -265,7 +265,12 @@ function qsm_options_styling_tab_content() {
 			<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Now you can easily customize the appearance', 'quiz-master-next' ); ?></p>
 			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-css">
 				<label class="screen-reader-text" for="quiz_css"><?php esc_html_e( 'Custom Style CSS', 'quiz-master-next' ); ?></label>
-				<textarea id="quiz_css" name="quiz_css" class="qsm-ui-textarea is-code qsm-ui-st-css-input" spellcheck="false"><?php echo esc_textarea( preg_replace( '#<script(.*?)>(.*?)</script>#is', '', htmlspecialchars_decode( $mlw_quiz_options->quiz_stye, ENT_QUOTES) ) ); ?></textarea>
+				<?php
+				$quiz_css_quiz_id = isset( $_GET['quiz_id'] ) ? absint( $_GET['quiz_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, example selector only.
+				/* translators: %d: quiz ID, used in the example selector. */
+				$quiz_css_placeholder = sprintf( __( "/* Add CSS for this quiz only. For example: */\n\n.qsm-quiz-container-%d .qsm-btn {\n\tborder-radius: 8px;\n}", 'quiz-master-next' ), $quiz_css_quiz_id );
+				?>
+				<textarea id="quiz_css" name="quiz_css" class="qsm-ui-textarea is-code qsm-ui-st-css-input" spellcheck="false" placeholder="<?php echo esc_attr( $quiz_css_placeholder ); ?>"><?php echo esc_textarea( preg_replace( '#<script(.*?)>(.*?)</script>#is', '', htmlspecialchars_decode( $mlw_quiz_options->quiz_stye, ENT_QUOTES) ) ); ?></textarea>
 				<div class="qsm-ui-st-css-foot">
 					<span class="qsm-ui-st-css-hint"><?php esc_html_e( 'Applies to this quiz only. Script tags are removed on save.', 'quiz-master-next' ); ?></span>
 					<?php wp_nonce_field( 'qsm_style_tab_nonce_action', 'qsm_style_tab_nonce' ); ?>

@@ -132,6 +132,12 @@ function qsmShouldSuppressCreationAlerts() {
          * @param string type The type of alert. Choose from 'error', 'info', 'success', and 'warning'
          */
         displayAlert: function (message, type = "success") {
+            // New UI pages: the kit toast (one at a time, as before). qsm-admin-ui.js loads after this file,
+            // so check for the kit when the alert fires. Old UI pages keep the footer notice below.
+            if (window.QSMAdminUI && QSMAdminUI.toast && jQuery('.qsm-ui').length) {
+                QSMAdminUI.toast(jQuery('<div>').html(String(message)).text(), { type: type, key: 'qsm-admin-alert' });
+                return;
+            }
             QSMAdmin.clearAlerts();
             QSMAdmin.ensureAlertWrapper();
             const $wrapper = jQuery('.qsm-message-notice-wrap');
@@ -191,7 +197,11 @@ function qsmShouldSuppressCreationAlerts() {
             }
         },
 
-        clearAlerts: function () {},
+        // Clears a progress alert ("Loading questions...") once the work is done. Only the kit toast: the old
+        // footer notice hides itself.
+        clearAlerts: function () {
+            jQuery('.qsm-ui-toast[data-key="qsm-admin-alert"]').remove();
+        },
         selectTab: function (tab) {
             $('.qsm-tab').removeClass('nav-tab-active');
             $('.qsm-tab-content').hide();

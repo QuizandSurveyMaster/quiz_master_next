@@ -1304,8 +1304,8 @@ var QSM_Quiz_Broadcast_Channel;
                         $('#save-edit-question-spinner').removeClass('is-active');
                     }, 250);
                     setTimeout(QSMQuestion.removeNew, 250);
+                    QSMAdmin.displayAlert(qsm_admin_messages.question_saved, 'success');
                     if ( is_question_bank_page ) {
-                        QSMAdmin.displayAlert(qsm_admin_messages.question_saved, 'success');
                         QSMQuestion.closeEditPopup();
                     }
 					jQuery(document).trigger('qsm_admin_question_saved_success', [model]);
