@@ -88,6 +88,11 @@
 .qsm-ui .qsm-ui-tmpl-pop::before { content: ""; position: absolute; top: -7px; right: 80px; width: 12px; height: 12px; border-top: 1px solid var(--qsm-line); border-left: 1px solid var(--qsm-line); background: #fff; transform: rotate(45deg); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::before, .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-field::after { content: none; }
 .qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-head, .qsm-ui .qsm-ui-tmpl-pop > .qsm-ui-tmpl-pop-body { margin: 0; }
+/* qsm-admin.css spaces the old popover's rows with margin-bottom: 10px; the kit popover has its own padding. */
+.qsm-ui .qsm-ui-tmpl-pop.qsm-insert-template-wrap > .qsm-ui-tmpl-pop-head, .qsm-ui .qsm-ui-tmpl-pop.qsm-insert-template-wrap > .qsm-ui-tmpl-pop-body { margin: 0; }
+/* Template library popups: qsm-admin.css colours their close button by id. */
+#qsm-email-page-templates.qsm-ui-popup .qsm-popup__close, #qsm-result-page-templates.qsm-ui-popup .qsm-popup__close { color: var(--qsm-muted); }
+#qsm-email-page-templates.qsm-ui-popup .qsm-popup__close:hover, #qsm-result-page-templates.qsm-ui-popup .qsm-popup__close:hover { color: var(--qsm-ink); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-title { margin: 0; color: var(--qsm-ink); font-size: 15px; font-weight: 700; }
 .qsm-ui .qsm-ui-tmpl-pop .qsm-ui-tmpl-pop-sub { margin: 2px 0 0; color: var(--qsm-muted); font-size: 12.5px; }

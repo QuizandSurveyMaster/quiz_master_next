@@ -407,6 +407,7 @@
 .qsm-ui .qsm-ui-modal-body { padding: 18px 22px 20px; color: var(--qsm-ink-2); }
 .qsm-ui .qsm-ui-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
 .qsm-ui .qsm-ui-modal-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--qsm-red-bg); color: var(--qsm-red); margin-bottom: 12px; }
+.qsm-ui .qsm-ui-modal-icon.is-warning { background: var(--qsm-amber-bg); color: var(--qsm-amber); }
 
 /* ---- Tables ---- */
 .qsm-ui .qsm-ui-table-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }

@@ -39,6 +39,9 @@
 .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control { min-width: 0; color: var(--qsm-ink-2); font-size: 14px; }
 .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset { margin: 0; padding: 0; }
 .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset + fieldset { margin-top: 14px; }
+/* qsm-admin.css spaces these two fieldsets by id. */
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset#correct_answer_logic { padding-bottom: 0; }
+.qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control fieldset + fieldset#enable_quick_correct_answer_info { margin-top: 14px; }
 .qsm-ui .qsm-ui-opt-row .qsm-ui-opt-control strong { color: var(--qsm-ink); }
 
 /* Core controls in the kit look: the markup, names and saved values are the legacy ones. */

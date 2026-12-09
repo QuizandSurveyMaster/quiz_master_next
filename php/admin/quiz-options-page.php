@@ -387,27 +387,31 @@ function qsm_generate_quiz_options() {
 			</div>
 		</div>
 		<!-- set global setting popup start -->
-		<div class="qsm-popup qsm-popup-slide qsm-standard-popup" id="qsm-global-default-popup" aria-hidden="true">
+		<?php // "Reset to Defaults" on the Options tab (#qsm-blobal-settings, qsm-admin.js) opens this; Continue posts global_setting as before. ?>
+		<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-ui-reset-defaults" id="qsm-global-default-popup" aria-hidden="true">
 			<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-				<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
-					<header class="qsm-popup__header">
-						<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Are you sure?', 'quiz-master-next' ); ?></h2>
-						<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+				<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-global-default-popup-title" aria-describedby="qsm-global-default-popup-content">
+					<header class="qsm-popup__header qsm-ui-text">
+						<div class="qsm-ui-confirm-head">
+							<div class="qsm-ui-modal-icon is-warning"><?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+							<h2 class="qsm-popup__title" id="qsm-global-default-popup-title"><?php esc_html_e( 'Are you sure?', 'quiz-master-next' ); ?></h2>
+						</div>
+						<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 					</header>
-					<main class="qsm-popup__content" id="qsm-global-default-popup-content">
+					<main class="qsm-popup__content qsm-ui-text" id="qsm-global-default-popup-content">
 						<p>
 							<?php esc_html_e( 'Do you want to continue and reset all the settings as per', 'quiz-master-next' ); ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=qmn_global_settings&tab=quiz-default-options' ) );?>" target="_blank"><?php esc_html_e( 'global defaults', 'quiz-master-next' ); ?></a> ?
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=qmn_global_settings&tab=quiz-default-options' ) ); ?>" target="_blank"><?php esc_html_e( 'global defaults', 'quiz-master-next' ); ?></a> ?
 						</p>
 					</main>
 					<footer class="qsm-popup__footer">
-						<button class="qsm-popup__btn" data-micromodal-close="" aria-label="Close this dialog window"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
-						<form action="" method="post">
-							<?php wp_nonce_field( 'set_global_default_settings','set_global_default_settings_nonce' ); ?>
-							<button name="global_setting" class="button button-primary" type="submit"><?php esc_html_e( 'Continue', 'quiz-master-next' ); ?></button>
+						<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+						<form action="" method="post" class="qsm-ui-inline-form">
+							<?php wp_nonce_field( 'set_global_default_settings', 'set_global_default_settings_nonce' ); ?>
+							<button name="global_setting" class="qsm-ui-btn qsm-ui-btn-primary" type="submit"><?php esc_html_e( 'Continue', 'quiz-master-next' ); ?></button>
 						</form>
 					</footer>
-				</div>
+				</dialog>
 			</div>
 		</div>
 		<!-- set global setting popup end -->
