@@ -343,6 +343,8 @@ function qsm_generate_quiz_options() {
 					}
 					?>
 				</div>
+				<?php // Alerts a tab added while rendering (the Style tab saves here); moved up to the alerts bar below. ?>
+				<div class="qsm-alerts-pending"><?php $mlwQuizMasterNext->alertManager->showPendingAlerts(); ?></div>
 				<?php
 			} else {
 				?>
@@ -411,7 +413,7 @@ function qsm_generate_quiz_options() {
 		<!-- set global setting popup end -->
 		<div id="footer-bar-notice" class="footer-bar-notice"></div>
 	</div><!-- Backbone Views -->
-	<script type="text/javascript">jQuery(document).ready(function(){jQuery(".qsm-alerts-placeholder").length>0&&jQuery(".qsm-alerts").length>0&&jQuery(".qsm-alerts-placeholder").replaceWith(jQuery(".qsm-alerts"))});</script>
+	<script type="text/javascript">jQuery(document).ready(function(){jQuery(".qsm-alerts-placeholder").length>0&&jQuery(".qsm-alerts").length>0&&jQuery(".qsm-alerts-placeholder").replaceWith(jQuery(".qsm-alerts"));jQuery(".qsm-alerts-pending").children().appendTo(jQuery(".qsm-alerts").first())});</script>
 	<?php
 	add_action('admin_footer', 'qsm_quiz_options_notice_template');?>
 	<!--Div for the upgrade popup of advanced question type -->
