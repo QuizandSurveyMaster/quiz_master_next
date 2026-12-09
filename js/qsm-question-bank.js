@@ -466,7 +466,8 @@
 				return;
 			}
 			$node.attr('data-quiz-name', quizName);
-			$('<span class="qsm-ui-qb-quiz"></span>').text(quizName).prependTo($node.find('.qsm-ui-q-meta').first());
+			// Three lines: title, quiz name (muted italic), then ID, type and categories.
+			$('<div class="qsm-ui-qb-quiz qsm-ui-qbp-quiz-line"></div>').text(quizName).insertBefore($node.find('.qsm-ui-q-meta').first());
 		},
 
 		renderShown() {

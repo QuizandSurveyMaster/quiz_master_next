@@ -3938,3 +3938,24 @@ jQuery(document).ready(function() {
         this.style.height = (this.scrollHeight) + 'px';
     });
 });
+
+/* Template Variables popup (#show-all-variable): live search over the variable cards. */
+jQuery(function ($) {
+    $(document).on('input', '#qsm-ui-cp-vars-search-input', function () {
+        const term = $.trim($(this).val()).toLowerCase();
+        const $popup = $(this).closest('#show-all-variable');
+        let shown = 0;
+        $popup.find('.qsm-ui-cp-var').each(function () {
+            const match = !term || $(this).text().toLowerCase().indexOf(term) !== -1;
+            $(this).prop('hidden', !match);
+            if (match) { shown++; }
+        });
+        $popup.find('.qsm-ui-cp-vars-grid').each(function () {
+            const group = $(this).attr('data-qsm-vars-group');
+            const empty = !$(this).children('.qsm-ui-cp-var:not([hidden])').length;
+            $(this).prop('hidden', empty);
+            $popup.find('.qsm-ui-cp-vars-group-head[data-qsm-vars-group="' + group + '"]').prop('hidden', empty);
+        });
+        $popup.find('.qsm-ui-cp-vars-none').prop('hidden', shown > 0);
+    });
+});

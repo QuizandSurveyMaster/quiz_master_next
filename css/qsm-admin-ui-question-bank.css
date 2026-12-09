@@ -77,3 +77,6 @@
 	.qsm-ui .qsm-ui-qbp-toolbar .qsm-ui-select { flex: 1 1 100%; max-width: none; }
 	.qsm-ui .qsm-ui-qbp-card { padding: 14px; }
 }
+
+/* Row line 2: the quiz the question belongs to, muted and italic (line 3 is ID, type and categories). */
+.qsm-ui .qsm-ui-qb-quiz.qsm-ui-qbp-quiz-line { display: block; max-width: 100%; margin: 3px 0 0; padding: 0; border: 0; background: none; color: var(--qsm-muted); font-size: 12.5px; font-style: italic; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

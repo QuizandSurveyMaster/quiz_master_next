@@ -90,8 +90,19 @@
 .qsm-ui .qsm-ui-cp-when .qsm-ui-cp-add-cond:hover { background: var(--qsm-blue-soft); }
 
 /* "Then": first-run choice between a template and the default content. */
-.qsm-ui .qsm-ui-cp-then .qsm-ui-cp-start { display: block; min-height: 0; margin: 0; padding: 22px 20px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius-md); background: var(--qsm-surface-2); text-align: center; }
-.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-buttons { display: flex; justify-content: center; gap: 10px; padding: 0; }
+.qsm-ui .qsm-ui-cp-then .qsm-ui-cp-start { display: block; min-height: 0; margin: 0; padding: 18px; border: 1px solid var(--qsm-blue-border); border-radius: var(--qsm-radius-md); background: linear-gradient(135deg, #f5f8ff 0%, #f8f5ff 100%); text-align: center; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 0; }
+/* Two choice cards: icon, title and a line of help; the template one is the highlighted default. */
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 14px 16px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); color: var(--qsm-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice:hover { border-color: var(--qsm-blue); box-shadow: 0 4px 14px rgba(49, 94, 251, .14); transform: translateY(-1px); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice.is-primary { border-color: var(--qsm-blue-border); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-icon { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--qsm-surface-2); color: var(--qsm-ink-2); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice.is-primary .qsm-ui-cp-start-icon { background: var(--qsm-blue); color: #fff; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-icon .qsm-ui-icon { width: 20px; height: 20px; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label strong { color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label span { color: var(--qsm-muted); font-size: 12.5px; line-height: 1.4; }
 .qsm-ui .qsm-ui-cp-start-more p { margin: 12px 0 0; font-size: 13px; font-style: normal; }
 
 /* "Then": sections (fields, editor, add-on settings) divided by lines. */
@@ -127,7 +138,7 @@
 
 /* Template variables popup (F-24): grouped rows of variable + description; click copies, as before. */
 #show-all-variable.qsm-ui-cp-vars .qsm-popup__container.qsm-ui-cp-vars-box { min-width: 0; max-width: none; }
-#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-head { display: block; padding: 18px 22px 16px; }
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-head { position: relative; display: block; padding: 18px 56px 16px 22px; }
 #show-all-variable.qsm-ui-cp-vars .qsm-popup__title.qsm-ui-cp-vars-title { margin: 0 0 6px; }
 /* qsm-admin.css colours this popup's header by id. */
 #show-all-variable.qsm-ui-cp-vars .qsm-popup__header.qsm-ui-cp-vars-head { border-bottom-color: var(--qsm-line-soft); }
@@ -194,4 +205,14 @@
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="email"],
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card select.qsm-ui-select { padding-top: 0; padding-bottom: 0; border-radius: var(--qsm-radius); }
 /* "Start with a template" box: qsm-admin.css draws a solid divider under it. */
-.qsm-ui .qsm-ui-cp-card .qsm-ui-cp-then .qsm-ui-cp-start { border-bottom: 1.5px dashed var(--qsm-input); }
+.qsm-ui .qsm-ui-cp-card .qsm-ui-cp-then .qsm-ui-cp-start { border-bottom: 1px solid var(--qsm-blue-border); }
+
+/* Template Variables popup: close button in the header and a live search over the cards. */
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-close { position: absolute; top: 14px; right: 14px; }
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-search { margin: 14px 0 0; max-width: 420px; }
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-search .qsm-ui-input { width: 100%; }
+#show-all-variable.qsm-ui-cp-vars [hidden] { display: none !important; }
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-none { margin: 24px 0; color: var(--qsm-muted); text-align: center; }
+#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-body { max-height: 64vh; border-radius: 0 0 var(--qsm-radius-lg, 12px) var(--qsm-radius-lg, 12px); }
+.rtl #show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-head { padding: 18px 22px 16px 56px; }
+.rtl #show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-close { right: auto; left: 14px; }

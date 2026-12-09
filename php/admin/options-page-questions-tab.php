@@ -1676,7 +1676,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 									</div>
 									<div class="qsm-wrap-add-new-answer">
 										<div class="new-answer-button qsm-ui-new-answer-wrap">
-											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add Answer!', 'quiz-master-next' ); ?></a>
+											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add answer', 'quiz-master-next' ); ?></a>
 										</div>
 										<?php do_action( 'qsm_question_editor_button_section_after' ); ?>
 									</div>

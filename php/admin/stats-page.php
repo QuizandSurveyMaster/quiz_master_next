@@ -89,13 +89,13 @@ function qmn_stats_overview_content() {
 	if ( isset($_POST["range"]) && '' !== $_POST["range"] ) {
 		$range = sanitize_text_field( wp_unslash( $_POST["range"] ) );
 	}
-	$data = qmn_load_stats($range, 7);
-	$labels = array();
-	$value = array();
+	$data   = qmn_load_stats( $range, 7 );
+	$labels = qmn_stats_period_labels( $range, count( $data ) );
+	$value  = array();
 	foreach ( $data as $stat ) {
-		array_push($labels,"");
-		array_push($value,intval($stat));
+		array_push( $value, intval( $stat ) );
 	}
+	$period_total = array_sum( $value );
 
 	$qsm_admin_stats = array(
 		'labels' => $labels,
@@ -107,12 +107,18 @@ function qmn_stats_overview_content() {
 		'weekly'  => __( 'Weekly', 'quiz-master-next' ),
 		'monthly' => __( 'Monthly', 'quiz-master-next' ),
 	);
+	qsm_stats_render_summary();
 	?>
 	<div class="qsm-ui-card qsm-ui-stats-card">
 		<div class="qsm-ui-card-head qsm-ui-text">
 			<div>
 				<h3 class="qsm-ui-h3"><?php esc_html_e( 'Quiz And Survey Submissions', 'quiz-master-next' ); ?></h3>
-				<p><?php esc_html_e( 'Submissions for the last 7 periods.', 'quiz-master-next' ); ?></p>
+				<p>
+					<?php
+					/* translators: %s: number of submissions in the chart */
+					echo esc_html( sprintf( _n( '%s submission in the last 7 periods.', '%s submissions in the last 7 periods.', $period_total, 'quiz-master-next' ), number_format_i18n( $period_total ) ) );
+					?>
+				</p>
 			</div>
 			<form action="" method="post" class="qsm-ui-row qsm-ui-stats-filter">
 				<label class="qsm-ui-sr" for="qsm-stats-range"><?php esc_html_e( 'Range', 'quiz-master-next' ); ?></label>
@@ -129,6 +135,144 @@ function qmn_stats_overview_content() {
 			<div class="qsm-ui-stats-chart">
 				<canvas id="graph_canvas"></canvas>
 			</div>
+		</div>
+	</div>
+	<?php
+	qsm_stats_render_analysis_upsell();
+}
+
+/**
+ * Returns the x-axis labels for the submissions chart, oldest first, matching qmn_load_stats().
+ *
+ * @since 12.0.0
+ * @param string $range  daily, weekly or monthly. Other (add-on) ranges get empty labels.
+ * @param int    $amount Number of periods.
+ * @return array
+ */
+function qmn_stats_period_labels( $range, $amount ) {
+	$labels = array();
+	for ( $i = $amount - 1; $i >= 0; $i-- ) {
+		switch ( $range ) {
+			case 'daily':
+				$labels[] = date_i18n( 'M j', mktime( 0, 0, 0, gmdate( 'm' ), gmdate( 'd' ) - $i, gmdate( 'Y' ) ) );
+				break;
+			case 'weekly':
+				$start    = mktime( 0, 0, 0, gmdate( 'm' ), gmdate( 'd' ) - ( 6 + ( $i * 7 ) ), gmdate( 'Y' ) );
+				$end      = mktime( 0, 0, 0, gmdate( 'm' ), gmdate( 'd' ) - ( $i * 7 ), gmdate( 'Y' ) );
+				$labels[] = date_i18n( 'M j', $start ) . ' – ' . date_i18n( 'M j', $end );
+				break;
+			case 'monthly':
+				$labels[] = date_i18n( 'M Y', mktime( 0, 0, 0, gmdate( 'm' ) - $i, 1, gmdate( 'Y' ) ) );
+				break;
+			default:
+				$labels[] = '';
+		}
+	}
+	return $labels;
+}
+
+/**
+ * Prints the summary tiles above the submissions chart: all-time and 30-day submissions,
+ * published quizzes, and the quiz with the most submissions in the last 30 days.
+ *
+ * @since 12.0.0
+ * @return void
+ */
+function qsm_stats_render_summary() {
+	global $wpdb;
+	$results   = $wpdb->prefix . 'mlw_results';
+	$since_30  = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+	$since_60  = gmdate( 'Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS );
+	$total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$results} WHERE deleted = 0" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
+	$last_30   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$results} WHERE deleted = 0 AND time_taken_real >= %s", $since_30 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
+	$prev_30   = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$results} WHERE deleted = 0 AND time_taken_real >= %s AND time_taken_real < %s", $since_60, $since_30 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
+	$quizzes   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_quizzes WHERE deleted = 0" );
+	$top       = $wpdb->get_row( $wpdb->prepare( "SELECT quiz_id, COUNT(*) AS taken FROM {$results} WHERE deleted = 0 AND time_taken_real >= %s GROUP BY quiz_id ORDER BY taken DESC LIMIT 1", $since_30 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
+	$top_name  = $top ? $wpdb->get_var( $wpdb->prepare( "SELECT quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE quiz_id = %d", $top->quiz_id ) ) : '';
+	$trend     = '';
+	$trend_cls = '';
+	if ( $prev_30 > 0 ) {
+		$change    = round( ( $last_30 - $prev_30 ) / $prev_30 * 100 );
+		$trend_cls = $change >= 0 ? 'is-up' : 'is-down';
+		/* translators: %s: percentage change, with sign */
+		$trend = sprintf( __( '%s vs previous 30 days', 'quiz-master-next' ), ( $change > 0 ? '+' : '' ) . $change . '%' );
+	} elseif ( $last_30 > 0 ) {
+		$trend_cls = 'is-up';
+		$trend     = __( 'New this month', 'quiz-master-next' );
+	}
+	?>
+	<div class="qsm-ui-stats-tiles qsm-ui-text">
+		<div class="qsm-ui-stats-tile">
+			<span class="qsm-ui-stats-tile-label"><?php esc_html_e( 'Total submissions', 'quiz-master-next' ); ?></span>
+			<strong class="qsm-ui-stats-tile-value"><?php echo esc_html( number_format_i18n( $total ) ); ?></strong>
+			<span class="qsm-ui-stats-tile-note"><?php esc_html_e( 'All time', 'quiz-master-next' ); ?></span>
+		</div>
+		<div class="qsm-ui-stats-tile">
+			<span class="qsm-ui-stats-tile-label"><?php esc_html_e( 'Last 30 days', 'quiz-master-next' ); ?></span>
+			<strong class="qsm-ui-stats-tile-value"><?php echo esc_html( number_format_i18n( $last_30 ) ); ?></strong>
+			<span class="qsm-ui-stats-tile-note <?php echo esc_attr( $trend_cls ); ?>"><?php echo esc_html( $trend ? $trend : __( 'No submissions yet', 'quiz-master-next' ) ); ?></span>
+		</div>
+		<div class="qsm-ui-stats-tile">
+			<span class="qsm-ui-stats-tile-label"><?php esc_html_e( 'Quizzes & surveys', 'quiz-master-next' ); ?></span>
+			<strong class="qsm-ui-stats-tile-value"><?php echo esc_html( number_format_i18n( $quizzes ) ); ?></strong>
+			<a class="qsm-ui-stats-tile-note" href="<?php echo esc_url( admin_url( 'admin.php?page=qsm_create_quiz_page' ) ); ?>"><?php esc_html_e( 'Create a new one', 'quiz-master-next' ); ?></a>
+		</div>
+		<div class="qsm-ui-stats-tile">
+			<span class="qsm-ui-stats-tile-label"><?php esc_html_e( 'Most taken (30 days)', 'quiz-master-next' ); ?></span>
+			<?php if ( $top ) : ?>
+				<strong class="qsm-ui-stats-tile-value is-text" title="<?php echo esc_attr( $top_name ); ?>"><?php echo esc_html( $top_name ? $top_name : '#' . $top->quiz_id ); ?></strong>
+				<a class="qsm-ui-stats-tile-note" href="<?php echo esc_url( admin_url( 'admin.php?page=mlw_quiz_results&quiz_id=' . absint( $top->quiz_id ) ) ); ?>">
+					<?php
+					/* translators: %s: number of submissions */
+					echo esc_html( sprintf( _n( '%s submission · View results', '%s submissions · View results', (int) $top->taken, 'quiz-master-next' ), number_format_i18n( (int) $top->taken ) ) );
+					?>
+				</a>
+			<?php else : ?>
+				<strong class="qsm-ui-stats-tile-value is-text">—</strong>
+				<span class="qsm-ui-stats-tile-note"><?php esc_html_e( 'No submissions in the last 30 days', 'quiz-master-next' ); ?></span>
+			<?php endif; ?>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * Prints the Reporting & Analysis add-on offer under the chart when the add-on is not active.
+ *
+ * @since 12.0.0
+ * @return void
+ */
+function qsm_stats_render_analysis_upsell() {
+	if ( class_exists( 'QSM_Analysis' ) ) {
+		return;
+	}
+	$bundle_link = qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' );
+	$addon_link  = qsm_get_plugin_link( 'downloads/results-analysis', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_buy_addon', 'qsm_plugin_upsell' );
+	$points      = array(
+		__( 'See how people answered every question, with charts per answer', 'quiz-master-next' ),
+		__( 'Compare scores and pass rates across quizzes and date ranges', 'quiz-master-next' ),
+		__( 'Spot hard questions and drop-off points to improve your quizzes', 'quiz-master-next' ),
+		__( 'Export reports to share with your team', 'quiz-master-next' ),
+	);
+	?>
+	<div class="qsm-ui-card qsm-ui-stats-upsell qsm-ui-text">
+		<div class="qsm-ui-stats-upsell-main">
+			<span class="qsm-ui-stats-upsell-icon"><?php echo QSM_Admin_UI::icon( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+			<div>
+				<?php echo QSM_Admin_UI::badge( __( 'PRO', 'quiz-master-next' ), 'pro', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+				<h3 class="qsm-ui-h3"><?php esc_html_e( 'Go beyond submission counts', 'quiz-master-next' ); ?></h3>
+				<p><?php esc_html_e( 'Reporting & Analysis turns your results into answers: what people chose, where they struggled and how each quiz is performing.', 'quiz-master-next' ); ?></p>
+				<ul class="qsm-ui-stats-upsell-list">
+					<?php foreach ( $points as $point ) : ?>
+						<li><?php echo QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $point ); ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		</div>
+		<div class="qsm-ui-stats-upsell-actions">
+			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Get the Bundle & Save 90%', 'quiz-master-next' ); ?></a>
+			<a class="qsm-ui-btn" href="<?php echo esc_url( $addon_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Buy Reporting & Analysis', 'quiz-master-next' ); ?></a>
+			<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in every QSM bundle with all add-ons and premium themes.', 'quiz-master-next' ); ?></span>
 		</div>
 	</div>
 	<?php
