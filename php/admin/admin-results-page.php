@@ -684,8 +684,14 @@ function qsm_results_overview_tab_content() {
 									if ( isset( $v['content'][ $x ] ) ) {
 										$cell_data = apply_filters( 'mlw_qmn_admin_results_page_result', $v['content'][ $x ], $quiz_info, $k );
 										if ( 'start_date' === $k || 'time_taken' === $k ) {
-											$date_time_format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
-											$cell_data = '<abbr title="' . gmdate( $date_time_format, strtotime( $cell_data ) ) . '">' . gmdate( get_option( 'date_format' ), strtotime( $cell_data ) ) . '<br>' . gmdate( get_option( 'time_format' ), strtotime( $cell_data ) ) . '</abbr>';
+											// strtotime( ' ' ) is "now", so an unrecorded date would show the current time.
+											$cell_time = is_scalar( $cell_data ) && '' !== trim( (string) $cell_data ) ? strtotime( (string) $cell_data ) : false;
+											if ( false === $cell_time ) {
+												$cell_data = is_scalar( $cell_data ) && '' !== trim( (string) $cell_data ) ? $cell_data : '&mdash;';
+											} else {
+												$date_time_format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+												$cell_data = '<abbr title="' . gmdate( $date_time_format, $cell_time ) . '">' . gmdate( get_option( 'date_format' ), $cell_time ) . '<br>' . gmdate( get_option( 'time_format' ), $cell_time ) . '</abbr>';
+											}
 										}
 										echo '<td' . ( $v['hidden'] ? $hidden_attr : '' ) . '><span>' . wp_kses_post( $cell_data ) . '</span></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute, cell passed through wp_kses_post.
 									}
