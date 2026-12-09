@@ -31,6 +31,7 @@
 .qsm-popup.qsm-ui-reset-defaults .qsm-popup__content p { margin: 0; color: var(--qsm-ink-2); font-size: 14px; line-height: 1.55; }
 .qsm-popup.qsm-ui-reset-defaults .qsm-popup__content a { color: var(--qsm-blue); font-weight: 600; }
 #qsm-global-default-popup.qsm-ui-reset-defaults .qsm-popup__footer .qsm-ui-btn { margin: 0; }
+#qsm-global-default-popup.qsm-ui-reset-defaults .qsm-popup__footer .qsm-ui-btn.qsm-ui-foot-left { margin-inline-end: auto; }
 .qsm-ui.qsm-ui-quiz-tabs-nav { margin: 8px 0 20px; }
 /* Core's alert box sits between the header and the tab bar; notices inside keep their own margins. */
 .qsm-ui-quiz-alerts.qsm-alerts { margin-top: 0; }

@@ -403,7 +403,7 @@ function qsm_generate_quiz_options() {
 						</p>
 					</main>
 					<footer class="qsm-popup__footer">
-						<button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+						<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 						<form action="" method="post" class="qsm-ui-inline-form">
 							<?php wp_nonce_field( 'set_global_default_settings', 'set_global_default_settings_nonce' ); ?>
 							<button name="global_setting" class="qsm-ui-btn qsm-ui-btn-primary" type="submit"><?php esc_html_e( 'Continue', 'quiz-master-next' ); ?></button>
