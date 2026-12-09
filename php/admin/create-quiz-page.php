@@ -589,12 +589,17 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		echo '<p class="qsm-ui-caption qsm-cq-name-error" id="qsm-cq-quiz-name-msg" hidden>' . esc_html__( 'Enter a name for your quiz.', 'quiz-master-next' ) . '</p>';
 		echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 
+		// The bundle offer sits in the Add-ons and Theme card headers so it is seen before each list.
+		$bundle_link   = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'bundles', 'new-quiz-steps' );
+		$bundle_action = '<a class="qsm-cq-bundle-link" href="' . esc_url( $bundle_link ) . '" target="_blank" rel="noopener" title="' . esc_attr__( 'The bundle includes every theme and add-on.', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ) . esc_html__( 'Grab the Bundle & Save 90%', 'quiz-master-next' ) . '</a>';
+
 		if ( ! empty( $addon_args ) ) {
 			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 				array(
 					'title'       => __( 'Add-ons', 'quiz-master-next' ),
 					'description' => __( 'Optional. Turn on add-ons to add features to your quiz. Add-ons that suit the quiz type are marked Recommended.', 'quiz-master-next' ),
 					'class'       => 'qsm-cq-addon-card',
+					'actions'     => $bundle_action,
 				)
 			);
 			call_user_func_array( 'qsm_dashboard_display_addons_section', $addon_args );
@@ -602,14 +607,12 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		}
 
 		if ( ! empty( $theme_args ) ) {
-			// The bundle offer sits in the card header so it is seen before the theme list.
-			$bundle_link = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'bundles', 'new-quiz-steps' );
 			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 				array(
 					'title'       => __( 'Theme', 'quiz-master-next' ),
 					'description' => __( 'Pick a free or premium theme. Themes that suit the quiz type are marked Recommended.', 'quiz-master-next' ),
 					'class'       => 'qsm-cq-theme-card',
-					'actions'     => '<a class="qsm-cq-bundle-link" href="' . esc_url( $bundle_link ) . '" target="_blank" rel="noopener" title="' . esc_attr__( 'The bundle includes every theme and add-on.', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ) . esc_html__( 'Grab the Bundle & Save 90%', 'quiz-master-next' ) . '</a>',
+					'actions'     => $bundle_action,
 				)
 			);
 			call_user_func_array( 'qsm_dashboard_display_theme_section', $theme_args );
