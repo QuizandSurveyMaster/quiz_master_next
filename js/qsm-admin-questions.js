@@ -1559,7 +1559,7 @@ var QSM_Quiz_Broadcast_Channel;
                     $('#hint').val(question.get('hint'));
                     $('#image_size-width').val(image_width);
                     $('#image_size-height').val(image_height);
-                    $("#question_type").val(question.get('type'));
+                    $("#question_type").val(question.get('type')).data('qsm-prev-type', question.get('type'));
                     $("#comments").val(question.get('comments'));
                     //Changed checked logic based on new structure for required.
                     $("input#required[value='" + question.get('required') + "']").prop('checked', true);
@@ -2668,6 +2668,12 @@ var QSM_Quiz_Broadcast_Channel;
                 })
                 $(document).on('change', '#question_type', function () {
                     var question_val = $('#question_type').val();
+                    // The last accepted type; focus alone misses programmatic and keyboard changes.
+                    var accepted_question_val = $(this).data('qsm-prev-type');
+                    if (undefined === accepted_question_val || null === accepted_question_val || '' === accepted_question_val) {
+                        accepted_question_val = undefined !== previous_question_val ? previous_question_val : $(this).find('option').first().val();
+                    }
+                    previous_question_val = accepted_question_val;
                     QSMQuestion.question_type_change(previous_question_val, question_val);
                     if (6 == question_val) {
                         var question_description = wp.editor.getContent('question-text');
@@ -2687,6 +2693,8 @@ var QSM_Quiz_Broadcast_Channel;
                             return false;
                         }
                     }
+                    $(this).data('qsm-prev-type', question_val);
+                    previous_question_val = question_val;
                     // show points field only for polar in survey and simple form
                     if (qsmQuestionSettings.form_type != 0) {
                         if (13 == question_val) {
