@@ -2628,7 +2628,7 @@ class QMNQuizManager {
 							$err,
 							$wpdb->last_query
 						);
-						$mlwQuizMasterNext->log_manager->add( 'Error 0002', $log_message, 0, 'error' );
+						$mlwQuizMasterNext->log_manager->add( 'Error 0002', esc_html( $log_message ), 0, 'error' );
 					}
 				}
 			}
@@ -3108,10 +3108,13 @@ class QMNQuizManager {
 			if ( 1 === intval( $qmn_quiz_options->store_responses ) ) {
 				$table_name = $wpdb->prefix . 'mlw_results';
 				if ( isset( $_POST['update_result'] ) && ! empty( $_POST['update_result'] ) ) {
-					$results_id     = sanitize_text_field( wp_unslash( $_POST['update_result'] ) );
+					// A result ID is always a positive integer. Casting here keeps attacker-supplied
+					// markup (e.g. "< div ...>", which strip_tags() ignores and kses later rebuilds
+					// into a live tag) out of the security-alert log below.
+					$results_id     = absint( wp_unslash( $_POST['update_result'] ) );
 
 					$record_exists = $wpdb->get_row( $wpdb->prepare(
-						"SELECT user, user_ip FROM $table_name WHERE result_id = %s",
+						"SELECT user, user_ip FROM $table_name WHERE result_id = %d",
 						$results_id
 					) );
 
@@ -3138,7 +3141,7 @@ class QMNQuizManager {
 
 						$mlwQuizMasterNext->log_manager->add(
 							__( 'Security Alert: Unauthorized attempt - Quiz ID:', 'quiz-master-next' ) . $qmn_array_for_variables['quiz_id'],
-							'<b>Target Result ID:</b> ' . $results_id . '<br/><b>User IP:</b> ' . $qmn_array_for_variables['user_ip'] . '<br/><b>Quiz data:</b> ' . $quiz_submitted_data,
+							'<b>Target Result ID:</b> ' . $results_id . '<br/><b>User IP:</b> ' . esc_html( $qmn_array_for_variables['user_ip'] ) . '<br/><b>Quiz data:</b> ' . $quiz_submitted_data,
 							0,
 							'warning'
 						);
@@ -3165,7 +3168,7 @@ class QMNQuizManager {
 						);
 						if ( false === $results_update ) {
 							$error_details = $wpdb->last_error;
-							$mlwQuizMasterNext->log_manager->add( 'Error 0001', $error_details . ' - ' . $wpdb->last_query, 0, 'error' );
+							$mlwQuizMasterNext->log_manager->add( 'Error 0001', esc_html( $error_details . ' - ' . $wpdb->last_query ), 0, 'error' );
 						} else {
 							if ( 1 == get_option( 'qsm_migration_results_processed' ) && ! empty( $results_array ) && is_array( $results_array ) ) {
 								$results_id_int = intval( $results_id );
@@ -3187,7 +3190,7 @@ class QMNQuizManager {
 
 										$err = ! empty( $wpdb->last_error ) ? $wpdb->last_error : 'Structured insert failed.';
 										if ( isset( $mlwQuizMasterNext ) && isset( $mlwQuizMasterNext->log_manager ) ) {
-											$mlwQuizMasterNext->log_manager->add( 'Error 0002', $err . ' - ' . $wpdb->last_query, 0, 'error' );
+											$mlwQuizMasterNext->log_manager->add( 'Error 0002', esc_html( $err . ' - ' . $wpdb->last_query ), 0, 'error' );
 										}
 									}
 								}
@@ -3215,7 +3218,7 @@ class QMNQuizManager {
 						$error_details       = $wpdb->last_error;
 						$mlwQuizMasterNext->log_manager->add(
 							__( 'Error 0001 submission failed - Quiz ID:', 'quiz-master-next' ) . $qmn_array_for_variables['quiz_id'],
-							'<b>Quiz data:</b> ' . $quiz_submitted_data . ' <br/><b>Quiz answers:</b> ' . maybe_serialize( $results_array ) . '<br><b>Error:</b>' . $error_details . ' - ' . $wpdb->last_query,
+							'<b>Quiz data:</b> ' . $quiz_submitted_data . ' <br/><b>Quiz answers:</b> ' . esc_html( maybe_serialize( $results_array ) ) . '<br><b>Error:</b>' . esc_html( $error_details . ' - ' . $wpdb->last_query ),
 							0,
 							'error',
 							array(
@@ -4448,13 +4451,13 @@ function qsm_printTableRows( $array, $prefix = '' ) {
 	foreach ( $array as $key => $value ) {
 		$table .= '<tr>';
 		if ( is_array( $value ) ) {
-			$table .= '<td>' . $prefix . $key . '</td>';
+			$table .= '<td>' . esc_html( $prefix . $key ) . '</td>';
 			$table .= '<td></td>';
 			$table .= '</tr>';
 			qsm_printTableRows( $value, $prefix . $key . ' - ' );
 		} else {
-			$table .= '<td>' . $prefix . $key . '</td>';
-			$table .= '<td>' . $value . '</td>';
+			$table .= '<td>' . esc_html( $prefix . $key ) . '</td>';
+			$table .= '<td>' . esc_html( is_scalar( $value ) ? (string) $value : '' ) . '</td>';
 			$table .= '</tr>';
 		}
 	}
