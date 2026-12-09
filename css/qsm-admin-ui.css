@@ -366,10 +366,12 @@
 .qsm-ui .qsm-ui-notice .qsm-ui-dismiss { margin: -6px -8px -6px 0; }
 
 /* Toasts (the container is appended to <body> by qsm-admin-ui.js) */
-.qsm-ui-toasts { position: fixed; z-index: 100000; top: 48px; right: 20px; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
+.qsm-ui-toasts { position: fixed; z-index: 100001; top: 48px; right: 20px; display: grid; gap: 10px; width: min(360px, calc(100vw - 32px)); pointer-events: none; }
 .qsm-ui-toasts .qsm-ui-toast { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--qsm-radius-md); background: #172033; color: #fff; font: 13px/1.4 var(--qsm-font); box-shadow: var(--qsm-shadow-pop); animation: qsm-ui-toast-in .22s ease-out; pointer-events: auto; }
 .qsm-ui-toasts .qsm-ui-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: #4ade80; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .qsm-ui-toasts .qsm-ui-toast.is-error .qsm-ui-icon { stroke: #fb7185; }
+.qsm-ui-toasts .qsm-ui-toast.is-warning .qsm-ui-icon { stroke: #fbbf24; }
+.qsm-ui-toasts .qsm-ui-toast.is-info .qsm-ui-icon { stroke: #9db4ff; }
 .qsm-ui-toasts .qsm-ui-toast-action { margin-left: auto; padding: 0; border: 0; background: none; color: #9db4ff; font: 600 13px var(--qsm-font); cursor: pointer; }
 .qsm-ui-toasts .qsm-ui-toast-action:hover { text-decoration: underline; }
 @keyframes qsm-ui-toast-in { from { transform: translateY(-10px); opacity: 0; } }
