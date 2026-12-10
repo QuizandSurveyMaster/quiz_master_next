@@ -1,8 +1,8 @@
 /**
  * Create Quiz page.
  *
- * Two views on one page: "custom" (name, type, grading, theme, additional
- * settings) and "template" (the QSM Installer's demo browser). The dashboard
+ * Two views on one page: "custom" (name, type, add-ons, theme, additional
+ * settings with grading) and "template" (the QSM Installer's demo browser). The dashboard
  * links to each; the view is kept in the URL (?view=) so Back / reload land on it.
  *
  * QSMAdminDashboard keeps the methods the QSM Installer calls
@@ -48,12 +48,12 @@ jQuery(function ($) {
             window.scrollTo(0, 0);
         },
 
-        // Selected type: Quiz / Survey / Form sets form_type (0/1/2); the kind under it (a quizoptions entry)
-        // picks the Recommended add-ons and themes. Grading shows only for quizzes.
+        // Selected quiz type (a quizoptions entry): its "type" sets form_type (survey 1, form 2, otherwise 0)
+        // and its themes/add-ons are marked Recommended. Grading (Additional settings) shows only for quizzes.
         applyQuizType: function () {
             let id = parseInt(jQuery('input[name="qsm_quiz_type"]:checked').val(), 10);
             let box = isNaN(id) ? null : QSMAdminDashboard.getQuizOption(id);
-            let kind = jQuery('input[name="qsm_cq_kind"]:checked').val() || (box ? box.type : 'quiz');
+            let kind = box ? box.type : 'quiz';
             let formType = 0;
             if ('survey' === kind) {
                 formType = 1;
@@ -61,8 +61,7 @@ jQuery(function ($) {
                 formType = 2;
             }
             jQuery('#new-quiz-form input[name="form_type"]').val(formType);
-            jQuery('.qsm-cq-grading').prop('hidden', 0 !== formType);
-            jQuery('.qsm-cq-grading-none').prop('hidden', 0 === formType);
+            jQuery('.qsm-cq-setting-system').prop('hidden', 0 !== formType);
             jQuery('.qsm-dashboard-theme-recommended, .qsm-dashboard-addon-recommended').hide();
             QSMAdminDashboard.showDependentAddons(box);
             QSMAdminDashboard.showRecommendedAddons(box);
@@ -138,13 +137,11 @@ jQuery(function ($) {
                 }
             });
             $parent.append(suggested).append(bundle).append(activated).append(rest);
-            if (!QSMAdminDashboard.addonsExpanded) {
-                $parent.children(':gt(3)').hide();
-            }
-            let hasHidden = $parent.children('.qsm-quiz-addon-steps-card').filter(function () {
-                return 'none' === this.style.display;
-            }).length > 0;
-            jQuery('.qsm-dashboard-see-more-addons').closest('.qsm-dashboard-see-more-types-wrap').toggle(!QSMAdminDashboard.addonsExpanded && hasHidden);
+            // Four until "View more add-ons", then at most twelve; the rest and the bundles are on the pricing page.
+            $parent.children(QSMAdminDashboard.addonsExpanded ? ':gt(11)' : ':gt(3)').hide();
+            let canExpand = !QSMAdminDashboard.addonsExpanded && $items.length > 4;
+            jQuery('.qsm-dashboard-see-more-addons').closest('.qsm-dashboard-see-more-types-wrap').toggle(canExpand);
+            jQuery('.qsm-dashboard-all-addons-wrap').prop('hidden', canExpand);
         },
 
         // Add-on switch: activate (or install, through the QSM Installer) right away.
@@ -298,17 +295,6 @@ jQuery(function ($) {
         QSMAdminDashboard.applyQuizType();
     });
 
-    // Quiz / Survey / Form: show that type's kinds and select its first one.
-    $(document).on('change', 'input[name="qsm_cq_kind"]', function () {
-        let kind = $(this).val();
-        let $groups = $('.qsm-cq-subtypes');
-        $groups.prop('hidden', true);
-        let $group = $groups.filter('[data-qsm-cq-kind="' + kind + '"]').prop('hidden', false);
-        $('input[name="qsm_quiz_type"]').prop('checked', false);
-        $group.find('input[name="qsm_quiz_type"]').first().prop('checked', true);
-        QSMAdminDashboard.applyQuizType();
-    });
-
     $(document).on('input', '#qsm-cq-quiz-name', function () {
         if ($(this).hasClass('is-invalid')) {
             QSMAdminDashboard.validateName();
@@ -358,7 +344,8 @@ jQuery(function ($) {
 
     $(document).on('click', '.qsm-dashboard-see-more-addons', function () {
         QSMAdminDashboard.addonsExpanded = true;
-        $('.qsm-quiz-addon-steps-grid').children('.qsm-quiz-addon-steps-card').show();
+        $('.qsm-quiz-addon-steps-grid').children('.qsm-quiz-addon-steps-card').show().filter(':gt(11)').hide();
         $(this).closest('.qsm-dashboard-see-more-types-wrap').hide();
+        $('.qsm-dashboard-all-addons-wrap').prop('hidden', false);
     });
 });

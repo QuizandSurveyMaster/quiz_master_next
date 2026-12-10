@@ -44,27 +44,14 @@
 
 /* ---- Custom ---- */
 .qsm-cq .qsm-ui-card-body > .qsm-ui-field-label, .qsm-cq .qsm-ui-card-body > div + div { margin-top: 0; }
-.qsm-cq .qsm-cq-name-field, .qsm-cq .qsm-cq-types, .qsm-cq .qsm-cq-grading { margin-bottom: 22px; }
-.qsm-cq .qsm-cq-grading { margin-bottom: 0; }
+.qsm-cq .qsm-cq-name-field { margin-bottom: 22px; }
 .qsm-cq .qsm-cq-name-field .qsm-ui-input { width: 100%; max-width: 560px; }
 .qsm-cq .qsm-cq-name-error { margin: -16px 0 18px; color: var(--qsm-red); }
 .qsm-cq .qsm-ui-field-label { display: block; margin-bottom: 8px; font-weight: 600; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 /* Quiz type: centred tiles, icon on top; the radio becomes a corner check that shows on hover and when picked. */
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card { position: relative; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 20px 14px 16px; border-color: #d5dce7; text-align: center; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:hover { border-color: var(--qsm-blue-border); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 8px 20px rgba(49, 94, 251, .10); }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:has(input:checked) { border-color: var(--qsm-blue); background: #fff; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-.qsm-cq .qsm-cq-types .qsm-ui-rc-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--qsm-blue-soft); transition: background .15s, color .15s; }
-.qsm-cq .qsm-cq-types .qsm-ui-rc-icon .qsm-ui-icon { width: 22px; height: 22px; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:has(input:checked) .qsm-ui-rc-icon { background: var(--qsm-blue); color: #fff; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card strong { font-size: 14px; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card small { margin-top: 4px; line-height: 1.45; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"] { position: absolute; top: 10px; right: 10px; margin: 0; opacity: 0; transition: opacity .15s; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:hover input[type="radio"], .qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"]:checked, .qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"]:focus-visible { opacity: 1; }
 .qsm-cq .qsm-cq-actionbar { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; gap: 12px; padding: 14px 24px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-surface); box-shadow: 0 -8px 24px rgba(28, 43, 75, .06); }
 .qsm-cq .qsm-cq-more-card:not(.is-open) .qsm-ui-card-body { display: none; }
 .qsm-cq .qsm-cq-more-card:not(.is-open) .qsm-ui-card-head { border-bottom: 0; }
-.qsm-cq .qsm-cq-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
 .qsm-cq .qsm-cq-setting .qsm-ui-help { display: block; margin-top: 6px; color: var(--qsm-muted); font-size: 12px; }
 .qsm-cq .qsm-ui-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
@@ -99,7 +86,6 @@
 .qsm-cq .qsm-quiz-steps-card .button-primary:hover { border-color: var(--qsm-blue-dark); background: var(--qsm-blue-dark); color: #fff; }
 .qsm-cq .qsm-quiz-steps-card .button[disabled] { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); opacity: 1; cursor: default; }
 .qsm-cq .qsm-dashboard-see-more-types-wrap { display: flex; justify-content: center; margin-top: 18px; }
-.qsm-cq .qsm-dashboard-see-more-themes.button { min-height: 36px; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font-weight: 600; }
 
 /* ---- Template ---- */
 /* Fallback when the QSM Installer is missing: one choice-style card, centred on the tinted panel. */
@@ -112,7 +98,7 @@
 @media (max-width: 782px) {
 	.qsm-cq { margin-top: 16px; }
 	.qsm-ui.qsm-cq-header .qsm-ui-page-actions .qsm-cq-switch { display: none; }
-	.qsm-ui .qsm-cq-choices, .qsm-cq .qsm-cq-settings-grid { grid-template-columns: 1fr; }
+	.qsm-ui .qsm-cq-choices { grid-template-columns: 1fr; }
 	.qsm-ui .qsm-cq-choices { padding: 14px; gap: 16px; }
 	.qsm-cq .qsm-cq-actionbar { padding: 12px 16px; }
 }
@@ -153,8 +139,8 @@
 .qsm-cq .qsm-dashboard-addon-switch .qsm-create-quiz-tooltip { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 3; display: none; width: 200px; padding: 6px 10px; border-radius: var(--qsm-radius); background: var(--qsm-ink); color: #fff; font-size: 12px; }
 .qsm-cq .qsm-dashboard-addon-switch:hover .qsm-create-quiz-tooltip { display: block; }
 .qsm-cq .qsm-cq-addon-card .qsm-dashboard-see-more-types-wrap { margin: 16px 0 0; }
-.qsm-cq .qsm-dashboard-see-more-addons.button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font: 600 13px/1.2 var(--qsm-font); box-shadow: none; cursor: pointer; }
-.qsm-cq .qsm-dashboard-see-more-addons.button:hover, .qsm-cq .qsm-dashboard-see-more-addons.button:focus { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-cq .qsm-dashboard-see-more-types-wrap .button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font: 600 13px/1.2 var(--qsm-font); box-shadow: none; cursor: pointer; }
+.qsm-cq .qsm-dashboard-see-more-types-wrap .button:hover, .qsm-cq .qsm-dashboard-see-more-types-wrap .button:focus { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 @media (max-width: 1280px) {
 	.qsm-cq .qsm-quiz-addon-steps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -203,48 +189,36 @@
 /* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn):hover { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
-/* Type picker, three columns: what you are creating | its kind | grading (quizzes only). Each column is a list of rows. */
-.qsm-cq .qsm-cq-type-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: #fff; overflow: hidden; }
-.qsm-cq .qsm-cq-col { min-width: 0; padding: 16px; }
-.qsm-cq .qsm-cq-col + .qsm-cq-col { border-left: 1px solid #e6eaf1; }
-.qsm-cq .qsm-cq-col-kinds { background: var(--qsm-bg); }
-.qsm-cq .qsm-cq-col .qsm-ui-field { margin: 0; }
-.qsm-cq .qsm-cq-col .qsm-ui-field-label { display: block; margin-bottom: 10px; }
-.qsm-cq .qsm-cq-subtypes[hidden], .qsm-cq .qsm-cq-col-grading [hidden] { display: none; }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-cards { display: flex; flex-direction: column; gap: 6px; }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card { position: relative; align-items: flex-start; gap: 10px; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid #dde3ec; border-radius: var(--qsm-radius-md); background: #fff; box-shadow: none; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card:hover { border-color: var(--qsm-blue-border); }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card:has(input:checked) { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card input[type="radio"] { flex: none; margin: 2px 0 0; }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card strong { display: block; color: var(--qsm-ink); font-size: 13.5px; line-height: 1.35; }
-.qsm-cq .qsm-cq-col .qsm-ui-radio-card small { display: block; margin-top: 2px; color: var(--qsm-muted); font-size: 12px; line-height: 1.45; }
-/* First column: icon rows, the radio itself hidden (the whole row is the choice). */
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card { align-items: center; padding: 12px; }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-rc-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-rc-icon .qsm-ui-icon { width: 18px; height: 18px; }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card:has(input:checked) { background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 12px rgba(49, 94, 251, .12); }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card:has(input:checked) .qsm-ui-rc-icon { background: var(--qsm-blue); color: #fff; }
-/* Kind and grading: one-line rows, the description in an "i" tooltip. */
-.qsm-cq .qsm-cq-col .qsm-cq-row { align-items: center; padding: 12px 14px; }
-.qsm-cq .qsm-cq-col .qsm-cq-row input[type="radio"] { margin: 0; }
-.qsm-cq .qsm-cq-col .qsm-cq-row strong { flex: 1; min-width: 0; font-weight: 500; }
-.qsm-cq .qsm-cq-col .qsm-cq-row:has(input:checked) strong { color: var(--qsm-blue); font-weight: 600; }
+/* Quiz type: one row of options, title only; the description is behind the "i". */
+.qsm-cq .qsm-cq-types { min-width: 0; margin: 0; padding: 0; border: 0; }
+.qsm-cq .qsm-cq-types .qsm-cq-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.qsm-cq .qsm-cq-row { position: relative; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid #dde3ec; border-radius: var(--qsm-radius-md); background: #fff; box-shadow: none; cursor: pointer; transition: border-color .15s, background .15s; }
+.qsm-cq .qsm-cq-row:hover { border-color: var(--qsm-blue-border); }
+.qsm-cq .qsm-cq-row:has(input:checked) { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
+.qsm-cq .qsm-cq-row input[type="radio"] { flex: none; margin: 0; }
+.qsm-cq .qsm-cq-row strong { flex: 1; min-width: 0; color: var(--qsm-ink); font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+.qsm-cq .qsm-cq-row:has(input:checked) strong { color: var(--qsm-blue); font-weight: 600; }
 .qsm-cq .qsm-cq-tip { position: relative; display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1px solid #cfd6e1; border-radius: 50%; color: var(--qsm-muted); font: 600 11px/1 Georgia, serif; cursor: help; }
 .qsm-cq .qsm-cq-tip:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
 .qsm-cq .qsm-cq-tip::after { content: attr(data-tip); position: absolute; z-index: 50; right: -6px; bottom: calc(100% + 8px); width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
 .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: none; }
-.qsm-cq .qsm-cq-type-cols { overflow: visible; }
-.qsm-cq .qsm-cq-col-kinds { border-radius: var(--qsm-radius-lg) 0 0 var(--qsm-radius-lg); }
-/* Selected type: soft blue, as in the other two columns. */
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card:has(input:checked) { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); box-shadow: none; }
-.qsm-cq .qsm-cq-col-kinds .qsm-ui-radio-card:has(input:checked) .qsm-ui-rc-icon { background: #fff; color: var(--qsm-blue); }
-.qsm-cq .qsm-cq-grading-none p { display: flex; gap: 8px; margin: 0; padding: 12px; border: 1px dashed #dde3ec; border-radius: var(--qsm-radius-md); color: var(--qsm-muted); font-size: 12.5px; line-height: 1.5; }
-.qsm-cq .qsm-cq-grading-none .qsm-ui-icon { flex: none; margin-top: 2px; color: var(--qsm-blue); }
-.qsm-cq .qsm-cq-types-help { margin: 10px 0 0; }
-@media (max-width: 1100px) {
-	.qsm-cq .qsm-cq-type-cols { grid-template-columns: 1fr; }
-	.qsm-cq .qsm-cq-col + .qsm-cq-col { border-top: 1px solid #e6eaf1; border-left: 0; }
-	.qsm-cq .qsm-cq-col-kinds { border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; }
+/* Additional settings: one setting per row, label and help on the left, control on the right. */
+.qsm-cq .qsm-cq-settings-list { display: flex; flex-direction: column; gap: 10px; }
+.qsm-cq .qsm-cq-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-md); background: #fff; }
+.qsm-cq .qsm-cq-setting[hidden], .qsm-cq .qsm-dashboard-see-more-types-wrap[hidden] { display: none; }
+.qsm-cq .qsm-cq-setting-legacy { display: block; }
+.qsm-cq .qsm-cq-setting-text { min-width: 0; }
+.qsm-cq .qsm-cq-setting-label { display: block; color: var(--qsm-ink); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.qsm-cq .qsm-cq-setting-help { margin: 4px 0 0; color: var(--qsm-muted); font-size: 12px; line-height: 1.45; }
+.qsm-cq .qsm-cq-setting-control { flex: none; }
+.qsm-cq .qsm-cq-setting-control .qsm-ui-switch-line { margin: 0; }
+.qsm-cq .qsm-cq-segmented { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.qsm-cq .qsm-cq-segmented label { position: relative; margin: 0; cursor: pointer; }
+.qsm-cq .qsm-cq-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.qsm-cq .qsm-cq-segmented span { display: inline-block; padding: 7px 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; line-height: 1.3; transition: border-color .15s, background .15s; }
+.qsm-cq .qsm-cq-segmented label:hover span { border-color: var(--qsm-blue-border); }
+.qsm-cq .qsm-cq-segmented input:checked + span { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue); font-weight: 600; }
+.qsm-cq .qsm-cq-segmented input:focus-visible + span { box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+@media (max-width: 600px) {
+	.qsm-cq .qsm-cq-setting { flex-wrap: wrap; }
 }
