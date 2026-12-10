@@ -168,9 +168,10 @@
 }
 
 /* ---- Template grid lead cards: Create quiz from scratch and Create quiz with AI (template view) ---- */
-/* Same card as a template; the media is a tinted panel with a big icon instead of a screenshot. */
-.qsm-ui .qsm-tpl-lead-media { display: grid; place-items: center; border-style: dashed; border-color: var(--qsm-blue-border); background: linear-gradient(135deg, var(--qsm-blue-soft), #fff 70%); }
-.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-media { border-color: #d9ccfb; background: linear-gradient(135deg, var(--qsm-purple-bg), #fff 70%); cursor: default; }
+/* Same card as a template; the media is a tinted panel with a big icon instead of a screenshot.
+   .qsm-tpl-card in the selector so these win over the installer's .qsm-tpl-card-media (it loads later). */
+.qsm-ui .qsm-tpl-card .qsm-tpl-lead-media { display: grid; place-items: center; border-style: dashed; border-color: var(--qsm-blue-border); background: linear-gradient(135deg, var(--qsm-blue-soft), #fff 70%); }
+.qsm-ui .qsm-tpl-card.is-ai .qsm-tpl-lead-media { border-color: #d9ccfb; background: linear-gradient(135deg, var(--qsm-purple-bg), #fff 70%); cursor: default; }
 .qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--qsm-blue); color: #fff; box-shadow: 0 8px 20px rgba(49, 94, 251, .25); transition: transform .15s; }
 .qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 26px; height: 26px; }
 .qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-icon { background: var(--qsm-purple); box-shadow: 0 8px 20px rgba(108, 63, 209, .22); }

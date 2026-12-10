@@ -103,15 +103,14 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 
 			$this->posts = empty( $this->posts ) ? array() : $this->posts;
 			$per_page    = 20;
+			$total_items = 0;
 			if ( ! empty( $this->posts ) ) {
 				$current_page       = intval( $this->get_pagenum() ) - 1;
 				$post_start_postion = $per_page * $current_page;
 
-				foreach ( $this->posts as $index => $postID ) {
-
-					if ( $post_start_postion > $index || $index >= ( $post_start_postion + $per_page ) ) {
-						continue;
-					}
+				// Skipped rows (other tab, unreadable) must not count towards the
+				// total or the pagination, so filter first and paginate the rest.
+				foreach ( $this->posts as $postID ) {
 
 					$data = get_post_meta( $postID, $this->meta_key, true );
 					if ( empty( $data ) ) {
@@ -127,6 +126,11 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 						continue;
 					}
 
+					$index = $total_items++;
+					if ( $post_start_postion > $index || $index >= ( $post_start_postion + $per_page ) ) {
+						continue;
+					}
+
 					$data['qmn_array_for_variables']['post_id'] = $postID;
 					$this->table_data[]                         = $data['qmn_array_for_variables'];
 				}
@@ -135,7 +139,7 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 			// pagination.
 			$this->set_pagination_args(
 				array(
-					'total_items' => count( $this->posts ),
+					'total_items' => $total_items,
 					'per_page'    => $per_page,
 				)
 			);
