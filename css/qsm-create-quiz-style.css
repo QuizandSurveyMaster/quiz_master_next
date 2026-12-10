@@ -149,18 +149,17 @@
 	.qsm-cq .qsm-quiz-addon-steps-grid, .qsm-cq .qsm-quiz-theme-steps-container { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---- Template grid lead cards: Create quiz from scratch and Create quiz with AI (template view) ---- */
-/* Same card as a template; the media is a tinted panel with a big icon instead of a screenshot.
+/* ---- Template grid lead card: Create quiz with AI (template view) ---- */
+/* Same card as a template, highlighted: purple frame and glow, a big icon instead of a screenshot.
    .qsm-tpl-card in the selector so these win over the installer's .qsm-tpl-card-media (it loads later). */
-.qsm-ui .qsm-tpl-card .qsm-tpl-lead-media { display: grid; place-items: center; border-style: dashed; border-color: var(--qsm-blue-border); background: linear-gradient(135deg, var(--qsm-blue-soft), #fff 70%); }
-.qsm-ui .qsm-tpl-card.is-ai .qsm-tpl-lead-media { border-color: #d9ccfb; background: linear-gradient(135deg, var(--qsm-purple-bg), #fff 70%); cursor: default; }
-.qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--qsm-blue); color: #fff; box-shadow: 0 8px 20px rgba(49, 94, 251, .25); transition: transform .15s; }
-.qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 26px; height: 26px; }
-.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-icon { background: var(--qsm-purple); box-shadow: 0 8px 20px rgba(108, 63, 209, .22); }
-.qsm-ui .qsm-tpl-lead-card.is-scratch:hover .qsm-tpl-lead-icon { transform: scale(1.06); }
-.qsm-ui .qsm-tpl-lead-card.is-scratch .qsm-tpl-card-actions .qsm-ui-btn-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
-/* Not available yet: no hover lift. */
-.qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: #d5dce7; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transform: none; }
+.qsm-ui .qsm-tpl-lead-card.is-ai { border: 2px solid #b9a2f5; background: linear-gradient(180deg, #faf7ff 0%, #fff 55%); box-shadow: 0 0 0 4px rgba(108, 63, 209, .08), 0 10px 28px rgba(108, 63, 209, .14); }
+.qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: var(--qsm-purple); box-shadow: 0 0 0 4px rgba(108, 63, 209, .12), 0 14px 32px rgba(108, 63, 209, .2); }
+.qsm-ui .qsm-tpl-card .qsm-tpl-lead-media { display: grid; place-items: center; border: 0; background: radial-gradient(circle at 30% 20%, #efe7ff 0%, transparent 55%), linear-gradient(135deg, #7c4dff 0%, #5b2bd6 100%); }
+.qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 60px; height: 60px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 16px; background: rgba(255, 255, 255, .18); color: #fff; box-shadow: 0 10px 24px rgba(40, 10, 110, .35); transition: transform .15s; }
+.qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 28px; height: 28px; }
+.qsm-ui .qsm-tpl-lead-card.is-ai:hover .qsm-tpl-lead-icon { transform: scale(1.06); }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-card-actions .qsm-ui-btn-primary { flex: 1; justify-content: center; border-color: var(--qsm-purple); background: var(--qsm-purple); color: #fff; }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-card-actions .qsm-ui-btn-primary:hover { filter: brightness(.92); }
 .qsm-ui .qsm-tpl-lead-card .qsm-tpl-card-meta { align-items: flex-start; }
 
 /* ---- Phase 1 review (create quiz) ---- */

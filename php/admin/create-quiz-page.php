@@ -701,60 +701,39 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
  * @return void
  */
 function qsm_create_quiz_render_template_lead_cards() {
-	$cards = array(
-		array(
-			'key'    => 'scratch',
-			'icon'   => 'edit',
-			'badge'  => QSM_Admin_UI::badge( __( 'Blank quiz', 'quiz-master-next' ), 'success', false ),
-			'title'  => __( 'Create quiz from scratch', 'quiz-master-next' ),
-			'meta'   => __( 'Name it, pick the quiz type and a theme.', 'quiz-master-next' ),
-			'action' => QSM_Admin_UI::button(
-				__( 'Start from scratch', 'quiz-master-next' ),
-				array(
-					'size'    => 'sm',
-					'variant' => 'primary',
-					'icon'    => 'plus',
-					'attrs'   => array( 'data-qsm-cq-go' => 'custom' ),
-				)
-			),
-		),
-		array(
-			'key'    => 'ai',
-			'icon'   => 'bolt',
-			'badge'  => QSM_Admin_UI::badge( __( 'Coming soon', 'quiz-master-next' ), 'info', false ),
-			'title'  => __( 'Create quiz with AI', 'quiz-master-next' ),
-			'meta'   => __( 'Describe a topic and get a quiz ready to edit.', 'quiz-master-next' ),
-			'action' => QSM_Admin_UI::button(
-				__( 'Coming soon', 'quiz-master-next' ),
-				array(
-					'size'  => 'sm',
-					'icon'  => 'bolt',
-					'attrs' => array( 'disabled' => true ),
-				)
-			),
-		),
-	);
+	// Start from scratch has its own button in the page header, so the grid leads with the AI card only.
+	$upgrade_url = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'templates', 'create_with_ai' );
 	?>
 	<script type="text/html" id="tmpl-qsm-tpl-lead-cards">
-		<?php foreach ( $cards as $card ) { ?>
-			<div class="qsm-tpl-card qsm-tpl-lead-card is-<?php echo esc_attr( $card['key'] ); ?>" role="listitem">
-				<div class="qsm-tpl-card-frame">
-					<?php if ( 'scratch' === $card['key'] ) { ?>
-						<button type="button" class="qsm-tpl-card-media qsm-tpl-lead-media" data-qsm-cq-go="custom" aria-label="<?php echo esc_attr( $card['title'] ); ?>">
-					<?php } else { ?>
-						<span class="qsm-tpl-card-media qsm-tpl-lead-media">
-					<?php } ?>
-						<span class="qsm-tpl-lead-icon"><?php echo QSM_Admin_UI::icon( $card['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
-					<?php echo 'scratch' === $card['key'] ? '</button>' : '</span>'; ?>
-				</div>
-				<div class="qsm-tpl-card-body">
-					<div class="qsm-tpl-card-top"><?php echo $card['badge']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
-					<h3 class="qsm-tpl-card-title"><?php echo esc_html( $card['title'] ); ?></h3>
-					<p class="qsm-tpl-card-meta"><?php echo esc_html( $card['meta'] ); ?></p>
-					<div class="qsm-tpl-card-actions"><?php echo $card['action']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+		<div class="qsm-tpl-card qsm-tpl-lead-card is-ai" role="listitem">
+			<div class="qsm-tpl-card-frame">
+				<a class="qsm-tpl-card-media qsm-tpl-lead-media" href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Create quiz with AI', 'quiz-master-next' ); ?>">
+					<span class="qsm-tpl-lead-icon"><?php echo QSM_Admin_UI::icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+				</a>
+			</div>
+			<div class="qsm-tpl-card-body">
+				<div class="qsm-tpl-card-top"><span class="qsm-ui-badge is-pro no-dot"><?php esc_html_e( 'AI', 'quiz-master-next' ); ?></span></div>
+				<h3 class="qsm-tpl-card-title"><?php esc_html_e( 'Create quiz with AI', 'quiz-master-next' ); ?></h3>
+				<p class="qsm-tpl-card-meta"><?php esc_html_e( 'Describe a topic and get a quiz ready to edit.', 'quiz-master-next' ); ?></p>
+				<div class="qsm-tpl-card-actions">
+					<?php
+					echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+						__( 'Upgrade', 'quiz-master-next' ),
+						array(
+							'size'    => 'sm',
+							'variant' => 'primary',
+							'icon'    => 'bolt',
+							'href'    => $upgrade_url,
+							'attrs'   => array(
+								'target' => '_blank',
+								'rel'    => 'noopener',
+							),
+						)
+					);
+					?>
 				</div>
 			</div>
-		<?php } ?>
+		</div>
 	</script>
 	<?php
 }
