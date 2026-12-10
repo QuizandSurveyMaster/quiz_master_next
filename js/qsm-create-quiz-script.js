@@ -48,14 +48,16 @@ jQuery(function ($) {
             window.scrollTo(0, 0);
         },
 
-        // Selected quiz type: sets form_type, shows grading only for graded types, reorders the themes.
+        // Selected type: Quiz / Survey / Form sets form_type (0/1/2); the kind under it (a quizoptions entry)
+        // picks the Recommended add-ons and themes. Grading shows only for quizzes.
         applyQuizType: function () {
             let id = parseInt(jQuery('input[name="qsm_quiz_type"]:checked').val(), 10);
-            let box = QSMAdminDashboard.getQuizOption(id);
+            let box = isNaN(id) ? null : QSMAdminDashboard.getQuizOption(id);
+            let kind = jQuery('input[name="qsm_cq_kind"]:checked').val() || (box ? box.type : 'quiz');
             let formType = 0;
-            if (box && 'survey' === box.type) {
+            if ('survey' === kind) {
                 formType = 1;
-            } else if (box && 'form' === box.type) {
+            } else if ('form' === kind) {
                 formType = 2;
             }
             jQuery('#new-quiz-form input[name="form_type"]').val(formType);
@@ -292,6 +294,17 @@ jQuery(function ($) {
     });
 
     $(document).on('change', 'input[name="qsm_quiz_type"]', function () {
+        QSMAdminDashboard.applyQuizType();
+    });
+
+    // Quiz / Survey / Form: show that type's kinds and select its first one.
+    $(document).on('change', 'input[name="qsm_cq_kind"]', function () {
+        let kind = $(this).val();
+        let $groups = $('.qsm-cq-subtypes');
+        $groups.prop('hidden', true);
+        let $group = $groups.filter('[data-qsm-cq-kind="' + kind + '"]').prop('hidden', false);
+        $('input[name="qsm_quiz_type"]').prop('checked', false);
+        $group.find('input[name="qsm_quiz_type"]').first().prop('checked', true);
         QSMAdminDashboard.applyQuizType();
     });
 

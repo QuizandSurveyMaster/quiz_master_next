@@ -205,3 +205,18 @@
 /* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn):hover { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+/* Type picker: Quiz / Survey / Form, then the kinds of the selected one in a tinted panel under it. */
+.qsm-cq .qsm-cq-details-card .qsm-cq-kinds .qsm-ui-radio-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qsm-cq .qsm-ui-card-body > .qsm-cq-subtypes { position: relative; margin-top: 16px; padding: 16px 18px 14px; border: 1px solid var(--qsm-blue-border); border-radius: var(--qsm-radius-lg); background: var(--qsm-blue-soft); }
+.qsm-cq .qsm-cq-subtypes[hidden] { display: none; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-field { margin: 0; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card { align-items: flex-start; gap: 10px; min-width: 0; padding: 12px 14px; border-color: #d5dce7; background: #fff; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card:hover { border-color: var(--qsm-blue-border); }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card:has(input:checked) { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card input[type="radio"] { flex: none; margin-top: 2px; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card strong { font-size: 13.5px; }
+.qsm-cq .qsm-cq-subtypes .qsm-ui-radio-card small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.45; }
+@media (max-width: 782px) {
+	.qsm-cq .qsm-cq-details-card .qsm-cq-kinds .qsm-ui-radio-cards, .qsm-cq .qsm-cq-subtypes .qsm-ui-radio-cards { grid-template-columns: 1fr; }
+}

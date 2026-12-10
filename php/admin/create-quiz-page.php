@@ -344,7 +344,7 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 								<?php if ( ! $is_activated && ! $is_installed ) { ?>
 									<p class="qsm-dashboard-addon-status"></p>
 									<a href="<?php echo esc_url($addon_link); ?>" class="button button-primary qsm-quiz-addon-steps-upgrade-btn buy" target="_blank">
-										<?php echo esc_html__('Upgrade Plan', 'quiz-master-next'); ?>
+										<?php echo esc_html__('Upgrade', 'quiz-master-next'); ?>
 									</a>
 								<?php } elseif ( $is_activated || $is_installed ) {
 									$is_woocommerce_activated = 'woocommerce-integration' == $addon_slug && ! is_plugin_active( 'woocommerce/woocommerce.php' ) ? 'qsm-create-quiz-no-activated-tooltip' : ''; ?>
@@ -558,12 +558,37 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		}
 	}
 	$grading_value = isset( $grading['value'] ) && '' !== $grading['value'] ? (string) $grading['value'] : '0';
-	$type_options  = array();
-	foreach ( $quizoptions_boxes as $box ) {
-		$type_options[ $box['id'] ] = array(
+	/*
+	 * Two-step type picker: what you are creating (Quiz, Survey or Form; sets form_type 0/1/2), then the kind
+	 * (data/dashboard.json "quizoptions", grouped by their "type"; drives the Recommended add-ons and themes).
+	 * A new kind only needs a new quizoptions entry.
+	 */
+	$kinds = array(
+		'quiz'   => array(
+			'label'       => __( 'Quiz', 'quiz-master-next' ),
+			'description' => __( 'Graded questions with scores and correct answers.', 'quiz-master-next' ),
+			'icon'        => 'quiz',
+			'sub_label'   => __( 'Kind of quiz', 'quiz-master-next' ),
+		),
+		'survey' => array(
+			'label'       => __( 'Survey', 'quiz-master-next' ),
+			'description' => __( 'Collect opinions and feedback. Not graded.', 'quiz-master-next' ),
+			'icon'        => 'survey',
+			'sub_label'   => __( 'Kind of survey', 'quiz-master-next' ),
+		),
+		'form'   => array(
+			'label'       => __( 'Form', 'quiz-master-next' ),
+			'description' => __( 'Collect details such as contact or sign-up information.', 'quiz-master-next' ),
+			'icon'        => 'form',
+			'sub_label'   => __( 'Kind of form', 'quiz-master-next' ),
+		),
+	);
+	$kind_options = array();
+	foreach ( (array) $quizoptions_boxes as $box ) {
+		$kind = isset( $box['type'], $kinds[ $box['type'] ] ) ? $box['type'] : 'quiz';
+		$kind_options[ $kind ][ $box['id'] ] = array(
 			'label'       => $box['title'],
 			'description' => $box['description'],
-			'icon'        => 'survey' === $box['type'] ? 'survey' : ( 'form' === $box['type'] ? 'form' : 'quiz' ),
 		);
 	}
 	?>
@@ -597,23 +622,43 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 			</div>
 			<div class="qsm-ui-card-body">
 				<?php
-				if ( ! empty( $type_options ) ) {
-					reset( $type_options );
+				echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					array(
+						'label'   => __( 'What are you creating?', 'quiz-master-next' ),
+						'control' => QSM_Admin_UI::radio_cards(
+							array(
+								'name'     => 'qsm_cq_kind',
+								'options'  => $kinds,
+								'selected' => 'quiz',
+								'attrs'    => array( 'class' => 'qsm-cq-kind' ),
+							)
+						),
+						'class'   => 'qsm-cq-types qsm-cq-kinds',
+					)
+				);
+				foreach ( $kinds as $kind => $kind_args ) {
+					if ( empty( $kind_options[ $kind ] ) ) {
+						continue;
+					}
+					$options = $kind_options[ $kind ];
+					reset( $options );
+					echo '<div class="qsm-cq-subtypes" data-qsm-cq-kind="' . esc_attr( $kind ) . '"' . ( 'quiz' === $kind ? '' : ' hidden' ) . '>';
 					echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 						array(
-							'label'   => __( 'Quiz type', 'quiz-master-next' ),
-							'help'    => __( 'Add-ons and themes that suit the type you pick are marked Recommended below.', 'quiz-master-next' ),
+							'label'   => $kind_args['sub_label'],
+							'help'    => __( 'Add-ons and themes that suit it are marked Recommended below.', 'quiz-master-next' ),
 							'control' => QSM_Admin_UI::radio_cards(
 								array(
 									'name'     => 'qsm_quiz_type',
-									'options'  => $type_options,
-									'selected' => key( $type_options ),
+									'options'  => $options,
+									// Only the default kind's first option starts checked: one radio group across all kinds.
+									'selected' => 'quiz' === $kind ? key( $options ) : '',
 									'attrs'    => array( 'class' => 'qsm-cq-type' ),
 								)
 							),
-							'class'   => 'qsm-cq-types',
 						)
 					);
+					echo '</div>';
 				}
 				?>
 				<input type="hidden" name="form_type" value="0">

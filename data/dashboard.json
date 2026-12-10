@@ -2,7 +2,7 @@
   "quizoptions": [
     {
       "id": 1,
-      "title": "Quiz",
+      "title": "Standard quiz",
       "description": "Create an engaging and interactive quiz for your audience.",
       "type": "quiz",
       "themes": [551027, 547794],
@@ -10,7 +10,7 @@
     },
     {
       "id": 2,
-      "title": "Survey",
+      "title": "Standard survey",
       "description": "Gather valuable insights from your audience through surveys.",
       "type": "survey",
       "themes": [300513, 557086],
@@ -28,7 +28,7 @@
       "id": 4,
       "title": "Personality Assessment",
       "description": "Help users discover their personality through an engaging assessment quiz.",
-      "type": "survey",
+      "type": "quiz",
       "themes": [547794, 551029],
       "addons": [609434, 3437]
     },
@@ -39,6 +39,46 @@
       "type": "quiz",
       "themes": [302297, 300513],
       "addons": [609434, 1898]
+    },
+    {
+      "id": 6,
+      "title": "Trivia",
+      "description": "Fun questions with scores and a leaderboard to share.",
+      "type": "quiz",
+      "themes": [551029, 300658],
+      "addons": [609434, 27164]
+    },
+    {
+      "id": 7,
+      "title": "Certification test",
+      "description": "A graded test that awards a certificate to those who pass.",
+      "type": "quiz",
+      "themes": [302297, 551027],
+      "addons": [609434, 8241]
+    },
+    {
+      "id": 8,
+      "title": "Feedback",
+      "description": "Customer, product or event feedback in a few questions.",
+      "type": "survey",
+      "themes": [300513, 557086],
+      "addons": [609434, 83375]
+    },
+    {
+      "id": 9,
+      "title": "Contact form",
+      "description": "Collect names, emails and messages.",
+      "type": "form",
+      "themes": [300513, 302297],
+      "addons": [609434, 1901]
+    },
+    {
+      "id": 10,
+      "title": "Registration form",
+      "description": "Sign-ups for an event, a course or a mailing list.",
+      "type": "form",
+      "themes": [302297, 551027],
+      "addons": [609434, 2809]
     }
   ]
 }
