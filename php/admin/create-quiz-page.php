@@ -559,26 +559,26 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 	}
 	$grading_value = isset( $grading['value'] ) && '' !== $grading['value'] ? (string) $grading['value'] : '0';
 	/*
-	 * Two-step type picker: what you are creating (Quiz, Survey or Form; sets form_type 0/1/2), then the kind
-	 * (data/dashboard.json "quizoptions", grouped by their "type"; drives the Recommended add-ons and themes).
-	 * A new kind only needs a new quizoptions entry.
+	 * Three-column type picker: what you are creating (Quiz, Survey or Form; sets form_type 0/1/2), its kind
+	 * (data/dashboard.json "quizoptions", grouped by their "type"; drives the Recommended add-ons and themes),
+	 * then the grading system. A new kind only needs a new quizoptions entry; each type lists at most three.
 	 */
 	$kinds = array(
 		'quiz'   => array(
 			'label'       => __( 'Quiz', 'quiz-master-next' ),
-			'description' => __( 'Graded questions with scores and correct answers.', 'quiz-master-next' ),
+			'description' => __( 'Graded questions and scores', 'quiz-master-next' ),
 			'icon'        => 'quiz',
 			'sub_label'   => __( 'Kind of quiz', 'quiz-master-next' ),
 		),
 		'survey' => array(
 			'label'       => __( 'Survey', 'quiz-master-next' ),
-			'description' => __( 'Collect opinions and feedback. Not graded.', 'quiz-master-next' ),
+			'description' => __( 'Opinions and feedback', 'quiz-master-next' ),
 			'icon'        => 'survey',
 			'sub_label'   => __( 'Kind of survey', 'quiz-master-next' ),
 		),
 		'form'   => array(
 			'label'       => __( 'Form', 'quiz-master-next' ),
-			'description' => __( 'Collect details such as contact or sign-up information.', 'quiz-master-next' ),
+			'description' => __( 'Contact and registration details', 'quiz-master-next' ),
 			'icon'        => 'form',
 			'sub_label'   => __( 'Kind of form', 'quiz-master-next' ),
 		),
@@ -586,6 +586,9 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 	$kind_options = array();
 	foreach ( (array) $quizoptions_boxes as $box ) {
 		$kind = isset( $box['type'], $kinds[ $box['type'] ] ) ? $box['type'] : 'quiz';
+		if ( isset( $kind_options[ $kind ] ) && count( $kind_options[ $kind ] ) >= 3 ) {
+			continue;
+		}
 		$kind_options[ $kind ][ $box['id'] ] = array(
 			'label'       => $box['title'],
 			'description' => $box['description'],
@@ -653,15 +656,8 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 							echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								array(
 									'label'   => $kind_args['sub_label'],
-									'control' => QSM_Admin_UI::radio_cards(
-										array(
-											'name'     => 'qsm_quiz_type',
-											'options'  => $options,
-											// Only the default kind's first option starts checked: one radio group across all kinds.
-											'selected' => 'quiz' === $kind ? key( $options ) : '',
-											'attrs'    => array( 'class' => 'qsm-cq-type' ),
-										)
-									),
+									// Only the default kind's first option starts checked: one radio group across all kinds.
+									'control' => qsm_create_quiz_radio_rows( 'qsm_quiz_type', $options, 'quiz' === $kind ? key( $options ) : '', 'qsm-cq-type' ),
 								)
 							);
 							echo '</div>';
@@ -674,25 +670,23 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 						echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 							array(
 								'label'   => __( 'Grading system', 'quiz-master-next' ),
-								'control' => QSM_Admin_UI::radio_cards(
+								'control' => qsm_create_quiz_radio_rows(
+									'system',
 									array(
-										'name'     => 'system',
-										'selected' => $grading_value,
-										'options'  => array(
-											'0' => array(
-												'label'       => __( 'Correct / Incorrect', 'quiz-master-next' ),
-												'description' => __( 'Score is the number of right answers.', 'quiz-master-next' ),
-											),
-											'1' => array(
-												'label'       => __( 'Points', 'quiz-master-next' ),
-												'description' => __( 'Each answer is worth points.', 'quiz-master-next' ),
-											),
-											'3' => array(
-												'label'       => __( 'Both', 'quiz-master-next' ),
-												'description' => __( 'Track right answers and points.', 'quiz-master-next' ),
-											),
+										'0' => array(
+											'label'       => __( 'Correct / Incorrect', 'quiz-master-next' ),
+											'description' => __( 'Score is the number of right answers.', 'quiz-master-next' ),
 										),
-									)
+										'1' => array(
+											'label'       => __( 'Points', 'quiz-master-next' ),
+											'description' => __( 'Each answer is worth points.', 'quiz-master-next' ),
+										),
+										'3' => array(
+											'label'       => __( 'Both', 'quiz-master-next' ),
+											'description' => __( 'Track right answers and points.', 'quiz-master-next' ),
+										),
+									),
+									$grading_value
 								),
 								'class'   => 'qsm-cq-grading',
 							)
@@ -971,6 +965,32 @@ function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
 		</div>
 	</div>
 	<?php
+}
+
+/**
+ * One-line radio rows for the type picker: radio, label, and an "i" that shows the description on hover/focus.
+ *
+ * @since 12.0.0
+ * @param string $name     Input name.
+ * @param array  $options  value => array( label, description ).
+ * @param string $selected Checked value ('' for none).
+ * @param string $class    Class on each input.
+ * @return string
+ */
+function qsm_create_quiz_radio_rows( $name, $options, $selected, $class = '' ) {
+	$html = '';
+	foreach ( (array) $options as $value => $option ) {
+		$label = isset( $option['label'] ) ? $option['label'] : '';
+		$desc  = isset( $option['description'] ) ? $option['description'] : '';
+		$html .= '<label class="qsm-ui-radio-card qsm-cq-row">';
+		$html .= '<input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . checked( (string) $value, (string) $selected, false ) . '>';
+		$html .= '<strong>' . esc_html( $label ) . '</strong>';
+		if ( '' !== $desc ) {
+			$html .= '<span class="qsm-cq-tip" tabindex="0" role="img" aria-label="' . esc_attr( $desc ) . '" data-tip="' . esc_attr( $desc ) . '">i</span>';
+		}
+		$html .= '</label>';
+	}
+	return '<div class="qsm-ui-radio-cards qsm-cq-rows">' . $html . '</div>';
 }
 
 /**

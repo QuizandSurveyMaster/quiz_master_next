@@ -36,28 +36,12 @@
       "id": 5,
       "title": "Poll",
       "description": "Run quick opinion polls and view real-time results.",
-      "type": "quiz",
+      "type": "survey",
       "themes": [302297, 300513],
       "addons": [609434, 1898]
     },
     {
       "id": 6,
-      "title": "Trivia",
-      "description": "Fun questions with scores and a leaderboard to share.",
-      "type": "quiz",
-      "themes": [551029, 300658],
-      "addons": [609434, 27164]
-    },
-    {
-      "id": 7,
-      "title": "Certification test",
-      "description": "A graded test that awards a certificate to those who pass.",
-      "type": "quiz",
-      "themes": [302297, 551027],
-      "addons": [609434, 8241]
-    },
-    {
-      "id": 8,
       "title": "Feedback",
       "description": "Customer, product or event feedback in a few questions.",
       "type": "survey",
@@ -65,7 +49,7 @@
       "addons": [609434, 83375]
     },
     {
-      "id": 9,
+      "id": 7,
       "title": "Contact form",
       "description": "Collect names, emails and messages.",
       "type": "form",
@@ -73,7 +57,7 @@
       "addons": [609434, 1901]
     },
     {
-      "id": 10,
+      "id": 8,
       "title": "Registration form",
       "description": "Sign-ups for an event, a course or a mailing list.",
       "type": "form",
