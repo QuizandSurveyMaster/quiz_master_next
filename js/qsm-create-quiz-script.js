@@ -101,10 +101,10 @@ jQuery(function ($) {
             $parent.append(suggested).append(activated).append(rest);
             $parent.prepend($parent.children('.qsm-quiz-steps-default-theme'));
 
-            // Until "See more themes" is clicked show the first four, plus every activated theme.
+            // Until "View more themes" is clicked show the first row (three), plus every activated theme.
             // Track this with a flag: the view can be hidden on load, so :visible is not reliable.
             if (!QSMAdminDashboard.themesExpanded) {
-                $parent.children(':gt(3)').not('.qsm-quiz-theme-activated').hide();
+                $parent.children(':gt(2)').not('.qsm-quiz-theme-activated').hide();
             }
             // Offer "See more" only while some themes are still hidden.
             let hasHidden = $parent.children('.qsm-quiz-steps-card').filter(function () {
@@ -137,9 +137,9 @@ jQuery(function ($) {
                 }
             });
             $parent.append(suggested).append(bundle).append(activated).append(rest);
-            // Four until "View more add-ons", then at most twelve; the rest and the bundles are on the pricing page.
-            $parent.children(QSMAdminDashboard.addonsExpanded ? ':gt(11)' : ':gt(3)').hide();
-            let canExpand = !QSMAdminDashboard.addonsExpanded && $items.length > 4;
+            // One row (three) until "View more add-ons", then at most twelve; the rest and the bundles are on the pricing page.
+            $parent.children(QSMAdminDashboard.addonsExpanded ? ':gt(11)' : ':gt(2)').hide();
+            let canExpand = !QSMAdminDashboard.addonsExpanded && $items.length > 3;
             jQuery('.qsm-dashboard-see-more-addons').closest('.qsm-dashboard-see-more-types-wrap').toggle(canExpand);
             jQuery('.qsm-dashboard-all-addons-wrap').prop('hidden', canExpand);
         },

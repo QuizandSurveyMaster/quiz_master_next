@@ -39,6 +39,14 @@
       "type": "quiz",
       "themes": [302297, 300513],
       "addons": [609434, 1898]
+    },
+    {
+      "id": 6,
+      "title": "Simple Form",
+      "description": "Collect contact details, sign-ups or requests. Not graded.",
+      "type": "form",
+      "themes": [300513, 302297],
+      "addons": [609434, 1901]
     }
   ]
 }

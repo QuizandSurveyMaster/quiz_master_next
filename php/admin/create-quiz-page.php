@@ -1030,7 +1030,6 @@ function qsm_create_quiz_page_callback() {
 		'template' => __( 'Start from a template', 'quiz-master-next' ),
 	);
 	$subtitles = array(
-		'custom'   => __( 'Name it, pick the quiz type, then add the add-ons and theme you need. You can change all of it later.', 'quiz-master-next' ),
 		'template' => __( 'Pick a ready-made quiz or survey, preview it, and import it in one click.', 'quiz-master-next' ),
 	);
 	$theme_args = array();
