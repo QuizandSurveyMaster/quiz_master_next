@@ -559,6 +559,25 @@ function qsmShouldSuppressCreationAlerts() {
                 jQuery('#qsm-quiz-options-system').hide();
             }
         });
+        // Quiz Options tab: grading only applies to quizzes (as in QSM 8.x). Display only: hidden fields keep
+        // their values and are still saved, and nothing on the front end reads this.
+        function qsmToggleQuizGradingOptions() {
+            const $tab = jQuery('.qsm_tab_content');
+            const $type = $tab.find('[name="form_type"]');
+            const $system = $tab.find('fieldset#system');
+            if ( ! $type.length || ! $system.length ) {
+                return;
+            }
+            const type = $type.is(':radio') ? $type.filter(':checked').val() : $type.val();
+            const isQuiz = 0 == ( type || 0 );
+            // Grading System row (with Score round-off): its own row in both the kit and the legacy table layout.
+            const $row = $system.closest('tr').length ? $system.closest('tr') : $system.closest('.qsm-ui-setting-row');
+            $row.toggle( isQuiz );
+            // Only the answer-logic choice: the rest of the Answer Settings row applies to surveys and forms too.
+            $tab.find('fieldset#correct_answer_logic').toggle( isQuiz && 1 != $tab.find('input[name="system"]:checked').val() );
+        }
+        qsmToggleQuizGradingOptions();
+        jQuery(document).on('change', '.qsm_tab_content [name="form_type"], .qsm_tab_content input[name="system"]', qsmToggleQuizGradingOptions);
         $('.qsm_tab_content .qsm-opt-tr select').each(function () {
             var name = $(this).attr('name');
             var value = $(this).val();
