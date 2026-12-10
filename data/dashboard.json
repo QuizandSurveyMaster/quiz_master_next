@@ -2,7 +2,7 @@
   "quizoptions": [
     {
       "id": 1,
-      "title": "Quiz",
+      "title": "Standard Quiz",
       "description": "Create an engaging and interactive quiz for your audience.",
       "type": "quiz",
       "themes": [551027, 547794],
@@ -10,7 +10,7 @@
     },
     {
       "id": 2,
-      "title": "Survey",
+      "title": "Feedback Survey",
       "description": "Gather valuable insights from your audience through surveys.",
       "type": "survey",
       "themes": [300513, 557086],
@@ -42,11 +42,11 @@
     },
     {
       "id": 6,
-      "title": "Simple Form",
-      "description": "Collect contact details, sign-ups or requests. Not graded.",
-      "type": "form",
-      "themes": [300513, 302297],
-      "addons": [609434, 1901]
+      "title": "Trivia",
+      "description": "Fun general-knowledge questions with scores to share.",
+      "type": "quiz",
+      "themes": [551029, 300658],
+      "addons": [609434, 27164]
     }
   ]
 }

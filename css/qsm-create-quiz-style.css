@@ -69,9 +69,9 @@
 .qsm-cq .qsm-quiz-steps-card.qsm-quiz-steps-default-theme-active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), 0 6px 18px rgba(28, 43, 75, .06); }
 /* Selected: a check in the corner of the thumbnail. */
 .qsm-cq .qsm-quiz-steps-card.qsm-quiz-steps-default-theme-active::after { content: ""; position: absolute; top: 16px; right: 16px; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") no-repeat center; box-shadow: 0 2px 6px rgba(49, 94, 251, .35); }
-.qsm-cq .qsm-quiz-steps-image { order: 0; padding: 10px 10px 0; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+.qsm-cq .qsm-quiz-steps-image { order: 0; overflow: hidden; padding: 0; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
 .qsm-cq .qsm-quiz-theme-activated .qsm-quiz-steps-image { cursor: pointer; }
-.qsm-cq .qsm-quiz-steps-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border: 1px solid var(--qsm-line-soft); border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: #fff; transition: transform .25s; }
+.qsm-cq .qsm-quiz-steps-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border: 0; border-radius: 0; background: #fff; transition: transform .25s; }
 .qsm-cq .qsm-quiz-steps-card:hover .qsm-quiz-steps-image img { transform: scale(1.02); }
 /* Recommended moves from over the image to a badge row at the top of the body (jQuery show()/hide() still toggles it). */
 .qsm-cq .qsm-dashboard-theme-recommended { order: 1; display: none; align-self: flex-start; margin: 14px 16px 0; padding: 2px 9px; border: 1px solid var(--qsm-green-line); border-radius: 999px; background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12px; font-weight: 600; line-height: 1.6; }
@@ -182,7 +182,7 @@
 .qsm-cq .qsm-quiz-addon-steps-images { overflow: hidden; min-height: 0; }
 .qsm-cq .qsm-quiz-addon-steps-images.has-banner .qsm-quiz-addon-steps-icon { min-height: 0; object-fit: cover; object-position: center; }
 /* Theme without an image in the catalog. */
-.qsm-cq .qsm-quiz-steps-image-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--qsm-line-soft); border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: linear-gradient(135deg, #fff 0%, var(--qsm-purple-bg) 100%); color: var(--qsm-purple); }
+.qsm-cq .qsm-quiz-steps-image-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 0; border-radius: 0; background: linear-gradient(135deg, #fff 0%, var(--qsm-purple-bg) 100%); color: var(--qsm-purple); }
 .qsm-cq .qsm-quiz-steps-image-empty .qsm-ui-icon { width: 32px; height: 32px; }
 /* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
@@ -199,11 +199,13 @@
 .qsm-cq .qsm-cq-tip { position: relative; display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1px solid #cfd6e1; border-radius: 50%; color: var(--qsm-muted); font: 600 11px/1 Georgia, serif; cursor: help; transition: border-color .15s, color .15s, background .15s; }
 .qsm-cq .qsm-cq-tip:hover, .qsm-cq .qsm-cq-tip:focus-visible { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
 .qsm-cq .qsm-cq-tip:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-/* Tooltip: a dark bubble centred above the "i", with an arrow. */
-.qsm-cq .qsm-cq-tip::before, .qsm-cq .qsm-cq-tip::after { position: absolute; left: 50%; z-index: 50; opacity: 0; pointer-events: none; transform: translate(-50%, 4px); transition: opacity .15s, transform .15s; }
+/* Tooltip: a dark bubble above the "i", right-aligned to it (the "i" sits at the right of each option, so the bubble never runs past the card), with an arrow. */
+.qsm-cq .qsm-cq-tip::before, .qsm-cq .qsm-cq-tip::after { position: absolute; z-index: 50; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.qsm-cq .qsm-cq-tip::after { right: -10px; }
+.qsm-cq .qsm-cq-tip::before { right: 3px; }
 .qsm-cq .qsm-cq-tip::after { content: attr(data-tip); bottom: calc(100% + 10px); width: max-content; max-width: 260px; padding: 9px 12px; border-radius: 8px; background: #172033; box-shadow: 0 8px 24px rgba(16, 24, 40, .22); color: #fff; font: 400 12.5px/1.5 var(--qsm-font); letter-spacing: normal; text-align: left; white-space: normal; }
 .qsm-cq .qsm-cq-tip::before { content: ""; bottom: calc(100% + 4px); border: 6px solid transparent; border-bottom: 0; border-top-color: #172033; }
-.qsm-cq .qsm-cq-tip:hover::before, .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::before, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: translate(-50%, 0); }
+.qsm-cq .qsm-cq-tip:hover::before, .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::before, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: none; }
 /* Additional settings: one setting per row, label and help on the left, control on the right. */
 .qsm-cq .qsm-cq-settings-list { display: flex; flex-direction: column; gap: 10px; }
 .qsm-cq .qsm-cq-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-md); background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
