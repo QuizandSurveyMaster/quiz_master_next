@@ -180,3 +180,28 @@
 /* Not available yet: no hover lift. */
 .qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: #d5dce7; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transform: none; }
 .qsm-ui .qsm-tpl-lead-card .qsm-tpl-card-meta { align-items: flex-start; }
+
+/* ---- Phase 1 review (create quiz) ---- */
+/* Header: the shared admin top bar; the view's description sits under it like on the other QSM pages. */
+.qsm-cq-wrap .qsm-ui.qsm-cq-header { margin-bottom: 0; }
+.qsm-cq-wrap .qsm-ui.qsm-cq-intro { max-width: 1120px; margin: 16px auto 0; }
+.qsm-cq-wrap:has(.qsm-cq[data-qsm-cq-current="template"]) .qsm-cq-intro { max-width: none; }
+.qsm-cq-wrap .qsm-cq-intro[hidden], .qsm-ui.qsm-cq-header .qsm-cq-title[hidden] { display: none; }
+.qsm-cq-wrap .qsm-cq { margin-top: 16px; }
+/* First card: the quiz name is the header, the quiz type right under it. */
+.qsm-cq .qsm-cq-name-head { display: block; padding-top: 20px; padding-bottom: 20px; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-field { margin-bottom: 0; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-field .qsm-ui-input { max-width: none; min-height: 46px; font-size: 16px; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-error { margin: 8px 0 0; }
+.qsm-cq .qsm-cq-details-card .qsm-cq-types { margin-bottom: 0; }
+/* "Recommended" in the Add-ons and Theme descriptions: the same green pill as on the cards. */
+.qsm-cq .qsm-cq-rec-badge { display: inline-block; margin-left: 2px; padding: 0 8px; border: 1px solid var(--qsm-green-line); border-radius: 999px; background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12px; font-weight: 600; line-height: 20px; vertical-align: 1px; }
+/* Add-on images: a fixed 16:9 frame. Square images (FunnelKit) used to grow the frame and the card. */
+.qsm-cq .qsm-quiz-addon-steps-images { overflow: hidden; min-height: 0; }
+.qsm-cq .qsm-quiz-addon-steps-images.has-banner .qsm-quiz-addon-steps-icon { min-height: 0; object-fit: cover; object-position: center; }
+/* Theme without an image in the catalog. */
+.qsm-cq .qsm-quiz-steps-image-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--qsm-line-soft); border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: linear-gradient(135deg, #fff 0%, var(--qsm-purple-bg) 100%); color: var(--qsm-purple); }
+.qsm-cq .qsm-quiz-steps-image-empty .qsm-ui-icon { width: 32px; height: 32px; }
+/* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
+.qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
+.qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn):hover { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
