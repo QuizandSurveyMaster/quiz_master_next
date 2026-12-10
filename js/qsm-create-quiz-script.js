@@ -62,6 +62,7 @@ jQuery(function ($) {
             }
             jQuery('#new-quiz-form input[name="form_type"]').val(formType);
             jQuery('.qsm-cq-grading').prop('hidden', 0 !== formType);
+            jQuery('.qsm-cq-grading-none').prop('hidden', 0 === formType);
             jQuery('.qsm-dashboard-theme-recommended, .qsm-dashboard-addon-recommended').hide();
             QSMAdminDashboard.showDependentAddons(box);
             QSMAdminDashboard.showRecommendedAddons(box);

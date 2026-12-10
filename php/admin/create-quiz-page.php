@@ -621,46 +621,90 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 				?>
 			</div>
 			<div class="qsm-ui-card-body">
-				<?php
-				echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-					array(
-						'label'   => __( 'What are you creating?', 'quiz-master-next' ),
-						'control' => QSM_Admin_UI::radio_cards(
+				<?php // Three columns: what you are creating | its kind | grading (quizzes only). ?>
+				<div class="qsm-cq-type-cols">
+					<div class="qsm-cq-col qsm-cq-col-kinds">
+						<?php
+						echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 							array(
-								'name'     => 'qsm_cq_kind',
-								'options'  => $kinds,
-								'selected' => 'quiz',
-								'attrs'    => array( 'class' => 'qsm-cq-kind' ),
+								'label'   => __( 'What are you creating?', 'quiz-master-next' ),
+								'control' => QSM_Admin_UI::radio_cards(
+									array(
+										'name'     => 'qsm_cq_kind',
+										'options'  => $kinds,
+										'selected' => 'quiz',
+										'attrs'    => array( 'class' => 'qsm-cq-kind' ),
+									)
+								),
+								'class'   => 'qsm-cq-kinds',
 							)
-						),
-						'class'   => 'qsm-cq-types qsm-cq-kinds',
-					)
-				);
-				foreach ( $kinds as $kind => $kind_args ) {
-					if ( empty( $kind_options[ $kind ] ) ) {
-						continue;
-					}
-					$options = $kind_options[ $kind ];
-					reset( $options );
-					echo '<div class="qsm-cq-subtypes" data-qsm-cq-kind="' . esc_attr( $kind ) . '"' . ( 'quiz' === $kind ? '' : ' hidden' ) . '>';
-					echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-						array(
-							'label'   => $kind_args['sub_label'],
-							'help'    => __( 'Add-ons and themes that suit it are marked Recommended below.', 'quiz-master-next' ),
-							'control' => QSM_Admin_UI::radio_cards(
+						);
+						?>
+					</div>
+					<div class="qsm-cq-col qsm-cq-col-subtypes">
+						<?php
+						foreach ( $kinds as $kind => $kind_args ) {
+							if ( empty( $kind_options[ $kind ] ) ) {
+								continue;
+							}
+							$options = $kind_options[ $kind ];
+							reset( $options );
+							echo '<div class="qsm-cq-subtypes" data-qsm-cq-kind="' . esc_attr( $kind ) . '"' . ( 'quiz' === $kind ? '' : ' hidden' ) . '>';
+							echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								array(
-									'name'     => 'qsm_quiz_type',
-									'options'  => $options,
-									// Only the default kind's first option starts checked: one radio group across all kinds.
-									'selected' => 'quiz' === $kind ? key( $options ) : '',
-									'attrs'    => array( 'class' => 'qsm-cq-type' ),
+									'label'   => $kind_args['sub_label'],
+									'control' => QSM_Admin_UI::radio_cards(
+										array(
+											'name'     => 'qsm_quiz_type',
+											'options'  => $options,
+											// Only the default kind's first option starts checked: one radio group across all kinds.
+											'selected' => 'quiz' === $kind ? key( $options ) : '',
+											'attrs'    => array( 'class' => 'qsm-cq-type' ),
+										)
+									),
 								)
-							),
-						)
-					);
-					echo '</div>';
-				}
-				?>
+							);
+							echo '</div>';
+						}
+						?>
+					</div>
+					<div class="qsm-cq-col qsm-cq-col-grading">
+						<?php
+						// Defaults to Correct / Incorrect. Hidden for surveys and forms, which are not graded.
+						echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+							array(
+								'label'   => __( 'Grading system', 'quiz-master-next' ),
+								'control' => QSM_Admin_UI::radio_cards(
+									array(
+										'name'     => 'system',
+										'selected' => $grading_value,
+										'options'  => array(
+											'0' => array(
+												'label'       => __( 'Correct / Incorrect', 'quiz-master-next' ),
+												'description' => __( 'Score is the number of right answers.', 'quiz-master-next' ),
+											),
+											'1' => array(
+												'label'       => __( 'Points', 'quiz-master-next' ),
+												'description' => __( 'Each answer is worth points.', 'quiz-master-next' ),
+											),
+											'3' => array(
+												'label'       => __( 'Both', 'quiz-master-next' ),
+												'description' => __( 'Track right answers and points.', 'quiz-master-next' ),
+											),
+										),
+									)
+								),
+								'class'   => 'qsm-cq-grading',
+							)
+						);
+						?>
+						<div class="qsm-cq-grading-none" hidden>
+							<span class="qsm-ui-field-label"><?php esc_html_e( 'Grading system', 'quiz-master-next' ); ?></span>
+							<p><?php echo QSM_Admin_UI::icon( 'info', 'qsm-ui-icon-sm' ) . esc_html__( 'Surveys and forms are not graded, so there is nothing to set here.', 'quiz-master-next' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></p>
+						</div>
+					</div>
+				</div>
+				<p class="qsm-ui-caption qsm-cq-types-help"><?php esc_html_e( 'Add-ons and themes that suit your choice are marked Recommended below.', 'quiz-master-next' ); ?></p>
 				<input type="hidden" name="form_type" value="0">
 			</div>
 		</div>
@@ -703,7 +747,7 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 			array(
 				'title'       => __( 'Additional settings', 'quiz-master-next' ),
-				'description' => __( 'Optional. Grading system, timer, pagination, login and contact form.', 'quiz-master-next' ),
+				'description' => __( 'Optional. Timer, pagination, login and contact form.', 'quiz-master-next' ),
 				'actions'     => QSM_Admin_UI::toggle(
 					array(
 						'id'         => 'qsm-cq-more-toggle',
@@ -715,36 +759,6 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 				'class'       => 'qsm-cq-more-card',
 			)
 		);
-		// Grading comes first; it defaults to Correct / Incorrect scoring.
-		echo '<div class="qsm-cq-type-grading">';
-		echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-			array(
-				'label'   => __( 'Grading system', 'quiz-master-next' ),
-				'help'    => __( 'Surveys and simple forms are not graded.', 'quiz-master-next' ),
-				'control' => QSM_Admin_UI::radio_cards(
-					array(
-						'name'     => 'system',
-						'selected' => $grading_value,
-						'options'  => array(
-							'0' => array(
-								'label'       => __( 'Correct / Incorrect', 'quiz-master-next' ),
-								'description' => __( 'Score is the number of right answers.', 'quiz-master-next' ),
-							),
-							'1' => array(
-								'label'       => __( 'Points', 'quiz-master-next' ),
-								'description' => __( 'Each answer is worth points.', 'quiz-master-next' ),
-							),
-							'3' => array(
-								'label'       => __( 'Both', 'quiz-master-next' ),
-								'description' => __( 'Track right answers and points.', 'quiz-master-next' ),
-							),
-						),
-					)
-				),
-				'class'   => 'qsm-cq-grading',
-			)
-		);
-		echo '</div>';
 		echo '<div class="qsm-cq-settings-grid">';
 		foreach ( $settings as $setting ) {
 			qsm_create_quiz_render_setting_field( $setting );
