@@ -1607,12 +1607,13 @@ function qsm_admin_upgrade_popup( $args = array(), $type = 'popup' ) {
 }
 
 /**
- * Prints the upsell box for a premium add-on: what it does, then the bundle offer first
- * (every add-on and theme in one license) and buying the single add-on second.
+ * Prints the upsell box for a premium add-on: what it does, then the bundle offer
+ * (every add-on and theme in one license). The single add-on is not sold here, so
+ * buy_btn_text and addon_link are accepted for backward compatibility but unused.
  *
  * Used inside the upgrade popups and, with $type 'page', in place of a locked tab.
  *
- * @param array  $args title, description, list_items, buy_btn_text, upgrade_link, addon_link, doc_link.
+ * @param array  $args title, description, list_items, upgrade_link, doc_link (buy_btn_text, addon_link ignored).
  * @param string $type 'popup' or 'page'.
  */
 function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
@@ -1633,7 +1634,6 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 		<div class="qsm-upsell-head">
 			<span class="qsm-upsell-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4" y="10" width="16" height="11" rx="2.5" fill="currentColor"/></svg></span>
 			<div class="qsm-upsell-heading">
-				<span class="qsm-upsell-eyebrow"><?php esc_html_e( 'Premium add-on', 'quiz-master-next' ); ?></span>
 				<h2 class="qsm-upsell-title"><?php echo esc_html( $args['title'] ); ?></h2>
 				<?php if ( '' !== $args['description'] ) : ?>
 					<p class="qsm-upsell-text"><?php echo esc_html( $args['description'] ); ?></p>
@@ -1653,7 +1653,6 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 		</div>
 		<div class="qsm-upsell-actions qsm-<?php echo esc_attr( $type ); ?>-upgrade-buttons">
 			<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php esc_html_e( 'Get the Bundle & Save 90%', 'quiz-master-next' ); ?></a>
-			<a href="<?php echo esc_url( $args['addon_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn"><?php echo esc_html( $args['buy_btn_text'] ); ?></a>
 		</div>
 		<?php if ( ! empty( $args['doc_link'] ) ) : ?>
 			<div class="qsm-upsell-links qsm-upgrade-buttons-links">

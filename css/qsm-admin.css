@@ -5670,7 +5670,6 @@ body[class*="version-7-"] .qsm-installer-container span.dashicons.dashicons-down
 .qsm-upsell .qsm-upsell-head { display: flex; align-items: flex-start; gap: 14px; }
 .qsm-upsell .qsm-upsell-icon { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6c3fd1, #315efb); color: #fff; }
 .qsm-upsell .qsm-upsell-icon svg { width: 22px; height: 22px; }
-.qsm-upsell .qsm-upsell-eyebrow { display: inline-block; margin: 0 0 2px; color: #6c3fd1; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .qsm-upgrade-box.qsm-upsell h2.qsm-upsell-title { margin: 0; padding: 0; color: #111827; font-size: 18px; font-weight: 700; line-height: 1.35; text-align: left; }
 .qsm-upsell .qsm-upsell-text { margin: 4px 0 0; color: #5b6473; font-size: 13.5px; }
 .qsm-upsell .qsm-upsell-list { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
@@ -5679,7 +5678,8 @@ body[class*="version-7-"] .qsm-installer-container span.dashicons.dashicons-down
 .qsm-upsell .qsm-upsell-bundle { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid #f3d38a; border-radius: 10px; background: linear-gradient(135deg, #fff8e6 0%, #ffefc7 100%); color: #6b4500; }
 .qsm-upsell .qsm-upsell-bundle p { margin: 0; font-size: 13px; }
 .qsm-upsell .qsm-upsell-bundle-star { flex: none; color: #e0a100; font-size: 16px; line-height: 1.2; }
-.qsm-upsell .qsm-upsell-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.qsm-upsell .qsm-upsell-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 0; }
+.qsm-upsell .qsm-upsell-actions .qsm-upsell-btn { flex: 0 1 auto; min-width: 240px; padding: 10px 28px; }
 .qsm-upsell .qsm-upsell-btn { display: inline-flex; flex: 1 1 180px; justify-content: center; align-items: center; box-sizing: border-box; min-height: 40px; padding: 9px 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #1f2937; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, box-shadow .15s; }
 .qsm-upsell .qsm-upsell-btn:hover { border-color: #98a2b3; background: #f9fafb; color: #111827; }
 .qsm-upsell .qsm-upsell-btn-primary { border-color: #315efb; background: #315efb; color: #fff; }

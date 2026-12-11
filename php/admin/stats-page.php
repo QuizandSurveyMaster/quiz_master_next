@@ -247,7 +247,6 @@ function qsm_stats_render_analysis_upsell() {
 		return;
 	}
 	$bundle_link = qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' );
-	$addon_link  = qsm_get_plugin_link( 'downloads/results-analysis', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_buy_addon', 'qsm_plugin_upsell' );
 	$points      = array(
 		__( 'See how people answered every question, with charts per answer', 'quiz-master-next' ),
 		__( 'Compare scores and pass rates across quizzes and date ranges', 'quiz-master-next' ),
@@ -271,7 +270,6 @@ function qsm_stats_render_analysis_upsell() {
 		</div>
 		<div class="qsm-ui-stats-upsell-actions">
 			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Get the Bundle & Save 90%', 'quiz-master-next' ); ?></a>
-			<a class="qsm-ui-btn" href="<?php echo esc_url( $addon_link ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Buy Reporting & Analysis', 'quiz-master-next' ); ?></a>
 			<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in every QSM bundle with all add-ons and premium themes.', 'quiz-master-next' ); ?></span>
 		</div>
 	</div>
