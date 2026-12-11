@@ -71,6 +71,35 @@ class QMNGlobalSettingsPage {
 	 * @since 10.3.5
 	 */
 	public function qsm_default_template_variables_popup() {
+		// The same Template Variables popup as the quiz Emails and Results Pages tabs: close (X) in the header,
+		// search, no footer. The older markup below stays as a fallback when the kit is not available.
+		if ( function_exists( 'qsm_admin_ui_template_variables_popup' ) && class_exists( 'QSM_Admin_UI' ) ) {
+			$variable_list = qsm_text_template_variable_list();
+			$variable_list = qsm_extra_template_and_leaderboard( $variable_list );
+			$variable_list = apply_filters( 'qsm_text_variable_list_default_template', $variable_list );
+			$pro           = array();
+			if ( ! class_exists( 'QSM_Extra_Variables' ) ) {
+				$pro['Extra Template Variables'] = qsm_get_plugin_link( 'extra-template-variables' );
+			}
+			if ( ! class_exists( 'Mlw_Qmn_Al_Widget' ) ) {
+				$pro['Advanced Leaderboard'] = qsm_get_plugin_link( 'downloads/advanced-leaderboard/' );
+			}
+			if ( ! class_exists( 'QSM_Analysis' ) ) {
+				$pro['Analysis'] = qsm_get_plugin_link( 'downloads/results-analysis/' );
+			}
+			if ( ! class_exists( 'QSM_Advanced_Assessment' ) ) {
+				$pro['Advanced Assessment'] = qsm_get_plugin_link( 'downloads/advanced-assessment/' );
+			}
+			echo '<div class="qsm-ui">';
+			qsm_admin_ui_template_variables_popup(
+				$variable_list,
+				$pro,
+				__( 'Use these dynamic variables to personalize your quiz or survey. Simply copy and paste one or more variables into your content templates—they’ll be automatically replaced with real values when a user takes the quiz.', 'quiz-master-next' ),
+				__( 'Always use uppercase when inserting these variables.', 'quiz-master-next' )
+			);
+			echo '</div>';
+			return;
+		}
 		?>
 		<div class="qsm-popup qsm-popup-slide" id="show-all-variable" aria-hidden="false">
 			<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close="">

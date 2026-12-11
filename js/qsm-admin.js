@@ -508,6 +508,10 @@ function qsmShouldSuppressCreationAlerts() {
         jQuery('.qsm-show-all-variable-text').click(function (e) {
             e.preventDefault();
             MicroModal.show('show-all-variable');
+            // Kit popup: start in the search box rather than on the first link (View Documentation).
+            setTimeout(function () {
+                jQuery('#qsm-ui-cp-vars-search-input:visible').trigger('focus');
+            }, 50);
         });
         if ( "" != jQuery('#scheduled_time_end-input').val() ) {
             jQuery('#not_allow_after_expired_time label').css('opacity', '1');
