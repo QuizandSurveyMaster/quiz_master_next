@@ -295,6 +295,7 @@ class MLWQuizMasterNext {
 			include_once 'php/admin/stats-page.php';
 			include_once 'php/admin/create-quiz-page.php';
 			include_once 'php/admin/quizzes-page.php';
+			include_once 'php/admin/question-categories-page.php';
 			include_once 'php/admin/admin-dashboard.php';
 			include_once 'php/admin/quiz-options-page.php';
 			include_once 'php/admin/admin-results-page.php';
@@ -513,8 +514,13 @@ class MLWQuizMasterNext {
 			// Quiz list (New UI): the kit, the shared top bar and the list table styles.
 			if ( 'edit.php' === $hook ) {
 				QSM_Admin_UI::enqueue();
-				wp_enqueue_style( 'qsm_admin_ui_quiz_list_css' );
+				wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
 			}
+		}
+		// Question Categories (New UI): the kit, the shared top bar and the list table and form styles.
+		if ( 'categories' === $screen && class_exists( 'QSM_Admin_UI' ) ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
 		}
 		// dashboard
 		if ( 'toplevel_page_qsm_dashboard' === $hook ) {

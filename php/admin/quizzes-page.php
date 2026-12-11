@@ -62,7 +62,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 		}
 
 		/**
-		 * Scopes the New UI list styles (css/qsm-admin-ui-quiz-list.css) to the quiz list screen.
+		 * Scopes the New UI list styles (css/qsm-admin-ui-wp-list.css) to the quiz list screen.
 		 *
 		 * @since 12.0.0
 		 * @param string $classes Admin body classes.
@@ -70,7 +70,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 		 */
 		public function qsm_quiz_list_body_class( $classes ) {
 			if ( self::is_quiz_list_screen() && class_exists( 'QSM_Admin_UI' ) ) {
-				$classes .= ' qsm-ui-quiz-list';
+				$classes .= ' qsm-ui-wp-list qsm-ui-quiz-list';
 			}
 			return $classes;
 		}

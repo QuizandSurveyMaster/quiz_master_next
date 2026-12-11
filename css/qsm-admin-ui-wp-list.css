@@ -1,0 +1,239 @@
+/**
+ * Quiz list (edit.php?post_type=qsm_quiz), New UI.
+ *
+ * The page stays a WordPress list table, so add-on columns, filters (restrict_manage_posts),
+ * bulk actions and row actions keep working: these rules restyle the table generically and
+ * size only Core's own columns. Everything is scoped to body.qsm-ui-wp-list (added by
+ * QSMQuizList::qsm_quiz_list_body_class()), so no other screen, and no question editor UI,
+ * is affected. Tokens come from qsm-admin-ui.css (body.qsm-ui-wp-list is in its token list).
+ */
+
+/* ---------- Page frame ---------- */
+body.qsm-ui-wp-list #wpbody-content { padding-bottom: 40px; }
+body.qsm-ui-wp-list #wpbody-content > .wrap { margin: 0 20px 0 2px; }
+body.qsm-ui-wp-list .wrap .wp-heading-inline,
+body.qsm-ui-wp-list .wrap .wp-heading-inline + .page-title-action { display: none !important; }
+body.qsm-ui-wp-list .wrap.qsm-quizes-page { margin-bottom: 0; }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-topbar .qsm-ui-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* Buttons add-ons append through qsm_add_quiz_after still look like buttons here. */
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-topbar .qsm-ui-page-actions .add-new-h2,
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-topbar .qsm-ui-page-actions .page-title-action { position: static; top: auto; display: inline-flex; align-items: center; min-height: var(--qsm-control-h); margin: 0; padding: 0 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink); font: 600 13px/1 var(--qsm-font); text-decoration: none; }
+
+/* ---------- Views (All | Mine | Published ...) and search ---------- */
+body.qsm-ui-wp-list .wrap ul.subsubsub { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px; padding: 4px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-lg); background: #fff; font-size: 13px; }
+body.qsm-ui-wp-list .wrap ul.subsubsub li { margin: 0; color: transparent; font-size: 0; }
+body.qsm-ui-wp-list .wrap ul.subsubsub li a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font-size: 13px; font-weight: 600; line-height: 1.4; text-decoration: none; }
+body.qsm-ui-wp-list .wrap ul.subsubsub li a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap ul.subsubsub li a.current { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap ul.subsubsub li a .count { color: var(--qsm-muted); font-weight: 500; }
+body.qsm-ui-wp-list .wrap ul.subsubsub li a.current .count { color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap p.search-box { display: flex; gap: 8px; margin: 6px 0 14px; }
+body.qsm-ui-wp-list .wrap p.search-box input[type="search"] { width: 260px; min-height: var(--qsm-control-h); padding: 0 12px 0 36px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23657188' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px center / 16px no-repeat; box-shadow: none; color: var(--qsm-ink); font-size: 13px; }
+
+/* ---------- Toolbar: bulk actions, filters (Core + add-ons), pagination ---------- */
+body.qsm-ui-wp-list .wrap .tablenav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; height: auto; margin: 0 0 12px; padding: 0; }
+body.qsm-ui-wp-list .wrap .tablenav::after { content: none; }
+body.qsm-ui-wp-list .wrap .tablenav .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; float: none; padding: 0; overflow: visible; }
+body.qsm-ui-wp-list .wrap .tablenav .actions > * { margin: 0; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages { display: flex; align-items: center; gap: 8px; float: none; margin: 0 0 0 auto; color: var(--qsm-muted); }
+body.qsm-ui-wp-list .wrap .tablenav br.clear { display: none; }
+body.qsm-ui-wp-list .wrap .tablenav select,
+body.qsm-ui-wp-list .wrap .tablenav input[type="text"],
+body.qsm-ui-wp-list .wrap .tablenav input[type="search"],
+body.qsm-ui-wp-list .wrap .tablenav input[type="number"] { min-height: var(--qsm-control-h); max-width: 220px; padding: 0 32px 0 12px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-color: #fff; box-shadow: none; color: var(--qsm-ink); font-size: 13px; line-height: 1.4; }
+body.qsm-ui-wp-list .wrap .tablenav input[type="text"],
+body.qsm-ui-wp-list .wrap .tablenav input[type="search"],
+body.qsm-ui-wp-list .wrap .tablenav input[type="number"] { padding-right: 12px; }
+body.qsm-ui-wp-list .wrap .tablenav select:focus,
+body.qsm-ui-wp-list .wrap p.search-box input:focus { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring); outline: none; }
+/* Apply, Filter, Search and add-on buttons: the white kit button. */
+body.qsm-ui-wp-list .wrap .tablenav .button,
+body.qsm-ui-wp-list .wrap p.search-box .button { display: inline-flex; align-items: center; gap: 6px; min-height: var(--qsm-control-h); margin: 0; padding: 0 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink); font: 600 13px/1 var(--qsm-font); }
+body.qsm-ui-wp-list .wrap .tablenav .button:hover,
+body.qsm-ui-wp-list .wrap p.search-box .button:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
+body.qsm-ui-wp-list .wrap .tablenav .button.button-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .button,
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .tablenav-pages-navspan { min-width: 32px; min-height: 32px; justify-content: center; padding: 0 8px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; line-height: 30px; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .tablenav-pages-navspan { color: var(--qsm-input); }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .current-page { width: 44px; min-height: 32px; padding: 0 6px; text-align: center; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .paging-input { display: inline-flex; align-items: center; gap: 6px; margin: 0 2px; }
+body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .tablenav-paging-text { line-height: 1; }
+body.qsm-ui-wp-list .wrap .tablenav.bottom { margin: 12px 0 0; }
+body.qsm-ui-wp-list .wrap .tablenav.bottom .actions:empty { display: none; }
+
+/* ---------- Table ---------- */
+body.qsm-ui-wp-list .wrap table.wp-list-table { overflow: hidden; border: 1px solid #e4e9f1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); border-collapse: separate; border-spacing: 0; }
+body.qsm-ui-wp-list .wrap table.wp-list-table thead th,
+body.qsm-ui-wp-list .wrap table.wp-list-table thead td,
+body.qsm-ui-wp-list .wrap table.wp-list-table tfoot th,
+body.qsm-ui-wp-list .wrap table.wp-list-table tfoot td { padding: 11px 14px; border: 0; background: var(--qsm-surface-2); color: #5c6880; font-size: 11px; font-weight: 700; letter-spacing: .055em; line-height: 1.4; text-transform: uppercase; vertical-align: middle; }
+body.qsm-ui-wp-list .wrap table.wp-list-table thead th,
+body.qsm-ui-wp-list .wrap table.wp-list-table thead td { border-bottom: 1px solid #e4e9f1; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tfoot th,
+body.qsm-ui-wp-list .wrap table.wp-list-table tfoot td { border-top: 1px solid #e4e9f1; }
+body.qsm-ui-wp-list .wrap table.wp-list-table th a,
+body.qsm-ui-wp-list .wrap table.wp-list-table th.sortable a,
+body.qsm-ui-wp-list .wrap table.wp-list-table th.sorted a { display: inline-flex; align-items: center; gap: 4px; padding: 0; color: #5c6880; text-decoration: none; }
+body.qsm-ui-wp-list .wrap table.wp-list-table th a:hover { color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap table.wp-list-table th .sorting-indicators { margin: 0; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody tr,
+body.qsm-ui-wp-list .wrap table.wp-list-table.striped > tbody > :nth-child(odd) { background: #fff; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody tr:hover { background: #fbfcff; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody tr:has(.check-column input:checked) { background: var(--qsm-blue-soft); }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody th,
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody td { padding: 12px 14px; border-bottom: 1px solid var(--qsm-line-soft); color: var(--qsm-ink-2); font-size: 13px; line-height: 21px; vertical-align: top; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody tr:last-child th,
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody tr:last-child td { border-bottom: 0; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .check-column { width: 2.6em; padding-inline: 14px 0; vertical-align: middle; }
+body.qsm-ui-wp-list .wrap table.wp-list-table thead .check-column,
+body.qsm-ui-wp-list .wrap table.wp-list-table tfoot .check-column { padding-top: 11px; padding-bottom: 11px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .check-column input[type="checkbox"] { margin: 0; border-color: var(--qsm-input); border-radius: 4px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tbody .check-column { padding-top: 14px; vertical-align: top; }
+
+/* Title: name, status and the row actions (shown on hover and focus, as in WordPress). */
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title { width: auto; min-width: 220px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title strong { display: block; margin: 0; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title { color: var(--qsm-ink); }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:hover { color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .post-state { display: inline-flex; align-items: center; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #f0f2f6; color: var(--qsm-muted); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+/* Shown on row hover or keyboard focus like WordPress, but faded instead of moved off-screen, so the row height never jumps. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; position: static; left: auto; padding: 4px 0 0; opacity: 0; color: var(--qsm-line); font-size: 12px; transition: opacity .12s; }
+body.qsm-ui-wp-list .wrap table.wp-list-table tr:hover .row-actions,
+body.qsm-ui-wp-list .wrap table.wp-list-table tr:focus-within .row-actions,
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions.visible { opacity: 1; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions > span { color: transparent; font-size: 0; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a,
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { display: inline-block; margin: 0; padding: 2px 6px; border-radius: 6px; color: var(--qsm-ink-2); font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; }
+/* qsm-admin.css sets .qsm-action-link to 14px !important and the delete link to red !important. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { font-size: 12px !important; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+/* Links keep their 6px padding; the row starts 6px to the left so the first one lines up with the title. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { margin-left: -6px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions .delete a,
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link-delete { color: var(--qsm-red); }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link-delete:hover { background: var(--qsm-red-bg); color: var(--qsm-red); }
+
+/* Core columns: sized; add-on columns keep the table's automatic width. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-shortcode { width: 196px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-total_questions,
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-views,
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-participants { width: 96px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-post_modified { width: 150px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table td.column-total_questions,
+body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views { color: var(--qsm-ink); font-variant-numeric: tabular-nums; }
+body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views .row-actions { padding-top: 2px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-quiz-warning-icon { margin-left: 4px; color: var(--qsm-amber); font-size: 16px; line-height: 20px; vertical-align: -2px; }
+
+/* Shortcode: the code chip, copy, and all embed options. */
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc { display: flex; align-items: center; gap: 4px; margin: -3px 0; }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .sc-content { display: none; }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code { overflow: hidden; max-width: 130px; padding: 3px 8px; border: 1px solid var(--qsm-line); border-radius: 6px; background: var(--qsm-surface-2); color: var(--qsm-ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; box-shadow: none; color: var(--qsm-muted); cursor: pointer; text-decoration: none; }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn:hover { border-color: var(--qsm-line); background: #fff; color: var(--qsm-blue); }
+body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
+
+/* Participants: a count that opens the results. */
+body.qsm-ui-wp-list .qsm-ql-count { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; padding: 2px 9px; border-radius: 999px; background: var(--qsm-blue-soft); color: var(--qsm-blue); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+body.qsm-ui-wp-list a.qsm-ql-count:hover { background: var(--qsm-blue); color: #fff; }
+body.qsm-ui-wp-list .qsm-ql-count.is-empty { background: #f0f2f6; color: var(--qsm-muted); }
+
+/* Last modified: date over a muted time. */
+body.qsm-ui-wp-list .qsm-ql-date { display: block; color: var(--qsm-ink); }
+body.qsm-ui-wp-list .qsm-ql-time { display: block; color: var(--qsm-muted); font-size: 12px; }
+
+/* Empty list and "no items" row. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .no-items td { padding: 32px 14px; color: var(--qsm-muted); text-align: center; }
+
+/* ---------- Popups (same ids as before; kit markup in QSMQuizList::qsm_admin_footer_text()) ---------- */
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-popup-form { display: grid; gap: 14px; margin: 0; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-popup-form .qsm-ui-check + .qsm-ui-check { margin-top: 0; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-popup-form .qsm-ui-input { width: 100%; margin-top: 6px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed { display: grid; gap: 16px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-row .qsm-ui-caption { margin: 4px 0 0; color: var(--qsm-muted); font-size: 12px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-field { display: flex; gap: 8px; margin-top: 6px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-field .qsm-ui-input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-field .qsm-ui-btn { flex: none; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #f3dfae; border-radius: var(--qsm-radius); background: var(--qsm-amber-bg); color: #7a5300; font-size: 12.5px; }
+body.qsm-ui-wp-list .qsm-ui-popup .qsm-ql-embed-note .qsm-ui-icon { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--qsm-amber); }
+
+/* ---------- Question Categories (edit-tags.php / term.php) ---------- */
+body.qsm-ui-cat-list #wpbody-content > .wrap:not(.qsm-ui-cat-header) > h1 { display: none; }
+body.qsm-ui-cat-list #wpbody-content > .wrap.qsm-ui-cat-header { margin-bottom: 0; }
+body.qsm-ui-cat-list .wrap #col-container { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+body.qsm-ui-cat-list .wrap #col-container::after { content: none; }
+body.qsm-ui-cat-list .wrap #col-left { float: none; flex: 0 1 360px; width: auto; min-width: 280px; }
+body.qsm-ui-cat-list .wrap #col-right { float: none; flex: 1 1 520px; width: auto; min-width: 0; }
+body.qsm-ui-cat-list .wrap #col-left .col-wrap { padding: 0; }
+body.qsm-ui-cat-list .wrap #col-right .col-wrap { padding: 0; }
+/* Add form and Edit form: one card each. */
+body.qsm-ui-cat-list .wrap .form-wrap,
+body.qsm-ui-cat-list .wrap form#edittag { padding: 20px 22px 22px; border: 1px solid #e4e9f1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+body.qsm-ui-cat-list .wrap form#edittag { max-width: 760px; }
+body.qsm-ui-cat-list .wrap .form-wrap h2 { margin: 0 0 14px; padding: 0 0 12px; border-bottom: 1px solid var(--qsm-line-soft); color: var(--qsm-ink); font-size: 16px; font-weight: 700; }
+body.qsm-ui-cat-list .wrap .form-wrap .form-field { margin: 0 0 16px; padding: 0; }
+body.qsm-ui-cat-list .wrap .form-wrap label,
+body.qsm-ui-cat-list .wrap form#edittag th label { display: block; margin: 0 0 6px; color: var(--qsm-ink); font-size: 13px; font-weight: 600; }
+body.qsm-ui-cat-list .wrap .form-wrap p,
+body.qsm-ui-cat-list .wrap form#edittag p.description { margin: 6px 0 0; color: var(--qsm-muted); font-size: 12px; line-height: 1.5; }
+body.qsm-ui-cat-list .wrap .form-wrap input[type="text"],
+body.qsm-ui-cat-list .wrap .form-wrap input[type="url"],
+body.qsm-ui-cat-list .wrap .form-wrap input[type="number"],
+body.qsm-ui-cat-list .wrap .form-wrap select,
+body.qsm-ui-cat-list .wrap .form-wrap textarea,
+body.qsm-ui-cat-list .wrap form#edittag input[type="text"],
+body.qsm-ui-cat-list .wrap form#edittag input[type="url"],
+body.qsm-ui-cat-list .wrap form#edittag input[type="number"],
+body.qsm-ui-cat-list .wrap form#edittag select,
+body.qsm-ui-cat-list .wrap form#edittag textarea { width: 100%; max-width: 100%; min-height: var(--qsm-control-h); padding: 7px 12px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-color: #fff; box-shadow: none; color: var(--qsm-ink); font-size: 13px; line-height: 1.5; }
+body.qsm-ui-cat-list .wrap .form-wrap select,
+body.qsm-ui-cat-list .wrap form#edittag select { padding-right: 32px; }
+body.qsm-ui-cat-list .wrap .form-wrap textarea,
+body.qsm-ui-cat-list .wrap form#edittag textarea { min-height: 90px; }
+body.qsm-ui-cat-list .wrap .form-wrap :is(input, select, textarea):focus,
+body.qsm-ui-cat-list .wrap form#edittag :is(input, select, textarea):focus { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring); outline: none; }
+/* Add-on fields (e.g. Category Image) keep their own buttons, in the kit look. */
+body.qsm-ui-cat-list .wrap .form-wrap .button:not(.button-primary),
+body.qsm-ui-cat-list .wrap form#edittag .button:not(.button-primary) { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink); font-weight: 600; }
+body.qsm-ui-cat-list .wrap .form-wrap .button-primary,
+body.qsm-ui-cat-list .wrap form#edittag .button-primary { min-height: var(--qsm-control-h); padding: 0 18px; border: 1px solid var(--qsm-blue); border-radius: var(--qsm-radius); background: var(--qsm-blue); box-shadow: none; color: #fff; font-weight: 600; }
+body.qsm-ui-cat-list .wrap .form-wrap .button-primary:hover,
+body.qsm-ui-cat-list .wrap form#edittag .button-primary:hover { border-color: var(--qsm-blue-dark); background: var(--qsm-blue-dark); }
+body.qsm-ui-cat-list .wrap .form-wrap p.submit { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid var(--qsm-line-soft); }
+/* Edit form: WordPress's two-column form table, stacked inside the card. */
+body.qsm-ui-cat-list .wrap form#edittag .form-table { margin: 0; }
+body.qsm-ui-cat-list .wrap form#edittag .form-table th { width: 180px; padding: 14px 16px 14px 0; vertical-align: top; }
+body.qsm-ui-cat-list .wrap form#edittag .form-table td { padding: 10px 0; }
+body.qsm-ui-cat-list .wrap form#edittag .edit-tag-actions { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--qsm-line-soft); }
+body.qsm-ui-cat-list .wrap form#edittag .edit-tag-actions .button-primary { margin: 0; }
+body.qsm-ui-cat-list .wrap form#edittag #delete-link a { color: var(--qsm-red); font-weight: 600; text-decoration: none; }
+/* Category list: name, description and slug. */
+body.qsm-ui-cat-list .wrap table.wp-list-table .column-name { width: 34%; }
+body.qsm-ui-cat-list .wrap table.wp-list-table .column-name .row-title { color: var(--qsm-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+body.qsm-ui-cat-list .wrap table.wp-list-table .column-name .row-title:hover { color: var(--qsm-blue); }
+body.qsm-ui-cat-list .wrap table.wp-list-table td.column-slug { color: var(--qsm-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+body.qsm-ui-cat-list .wrap table.wp-list-table td.column-description { color: var(--qsm-muted); }
+/* Quick Edit row. */
+body.qsm-ui-cat-list .wrap table.wp-list-table tr.inline-edit-row td { padding: 16px; background: var(--qsm-surface-2); }
+body.qsm-ui-cat-list .wrap table.wp-list-table tr.inline-edit-row input[type="text"] { min-height: 34px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); box-shadow: none; }
+body.qsm-ui-cat-list .wrap table.wp-list-table tr.inline-edit-row .button { border-radius: var(--qsm-radius); box-shadow: none; font-weight: 600; }
+body.qsm-ui-cat-list .wrap #ajax-response .notice { margin: 0 0 12px; }
+
+/* ---------- Small screens: WordPress collapses the columns into the title cell. ---------- */
+@media screen and (max-width: 782px) {
+	body.qsm-ui-wp-list #wpbody-content > .wrap { margin-right: 12px; }
+	body.qsm-ui-wp-list .wrap p.search-box { float: none; width: 100%; }
+	body.qsm-ui-wp-list .wrap p.search-box input[type="search"] { flex: 1; width: auto; }
+	body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages { margin: 0; }
+	body.qsm-ui-wp-list .wrap table.wp-list-table .column-title { min-width: 0; }
+	body.qsm-ui-wp-list .wrap table.wp-list-table tbody td { padding-top: 6px; padding-bottom: 6px; }
+	body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { opacity: 1; }
+	body.qsm-ui-cat-list .wrap #col-left, body.qsm-ui-cat-list .wrap #col-right { flex-basis: 100%; }
+	body.qsm-ui-cat-list .wrap form#edittag .form-table th { width: auto; padding-bottom: 0; }
+}
+
+/* ---------- RTL ---------- */
+.rtl.qsm-ui-wp-list #wpbody-content > .wrap { margin: 0 2px 0 20px; }
+.rtl.qsm-ui-wp-list .wrap .tablenav .tablenav-pages { margin: 0 auto 0 0; }
+.rtl.qsm-ui-wp-list .wrap p.search-box input[type="search"] { padding: 0 36px 0 12px; background-position: right 12px center; }
+.rtl.qsm-ui-wp-list .wrap table.wp-list-table .column-title .post-state { margin: 0 4px 0 0; }
