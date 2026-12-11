@@ -1607,6 +1607,65 @@ function qsm_admin_upgrade_popup( $args = array(), $type = 'popup' ) {
 }
 
 /**
+ * Whether the site has an active All Access license: the QSM Installer holds a valid
+ * All Access key whose expiry date (if any) has not passed. Such sites own every add-on
+ * and theme, so bundle offers are not shown to them.
+ *
+ * @since 12.0.0
+ * @return bool
+ */
+function qsm_has_active_all_access() {
+	if ( ! class_exists( 'QSM_Installer' ) || ! method_exists( 'QSM_Installer', 'get_installer_option' ) ) {
+		return false;
+	}
+	$settings = QSM_Installer::get_installer_option();
+	$bundle   = isset( $settings['bundle'] ) ? strtolower( trim( $settings['bundle'] ) ) : '';
+	if ( 'allaccess' !== $bundle ) {
+		// Older installs keep only the product name ("All Access").
+		$name   = isset( $settings['current_bundle'] ) ? strtolower( preg_replace( '/[^A-Za-z]/', '', $settings['current_bundle'] ) ) : '';
+		$bundle = $name;
+	}
+	if ( 'allaccess' !== $bundle || empty( $settings['license_key'] ) || 'valid' !== ( isset( $settings['license_status'] ) ? $settings['license_status'] : '' ) ) {
+		return false;
+	}
+	$expiry = isset( $settings['expiry_date'] ) ? trim( (string) $settings['expiry_date'] ) : '';
+	if ( '' === $expiry || 'lifetime' === strtolower( $expiry ) ) {
+		return true;
+	}
+	$expires_at = strtotime( $expiry );
+	return false === $expires_at || $expires_at >= strtotime( gmdate( 'Y-m-d' ) );
+}
+
+/**
+ * Returns the "Grab the Bundle & Save 90%" link to the pricing page with UTM parameters,
+ * or an empty string when the site already has an active All Access license.
+ *
+ * @since 12.0.0
+ * @param string $source  utm_source, e.g. 'create_quiz' or 'templates'.
+ * @param string $medium  utm_medium, e.g. 'bundles'.
+ * @param string $content utm_content, where the button sits.
+ * @param array  $args    class (CSS class), text (button label), title (tooltip), icon (QSM_Admin_UI icon or '').
+ * @return string Escaped HTML.
+ */
+function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content = '', $args = array() ) {
+	if ( qsm_has_active_all_access() ) {
+		return '';
+	}
+	$args = wp_parse_args(
+		$args,
+		array(
+			'class' => 'qsm-bundle-link',
+			'text'  => __( 'Grab the Bundle & Save 90%', 'quiz-master-next' ),
+			'title' => __( 'The bundle includes every theme and add-on.', 'quiz-master-next' ),
+			'icon'  => 'star',
+		)
+	);
+	$url  = qsm_get_plugin_link( 'pricing', $source, $medium, $content, 'qsm_plugin_upsell' );
+	$icon = ( '' !== $args['icon'] && class_exists( 'QSM_Admin_UI' ) ) ? QSM_Admin_UI::icon( $args['icon'], 'qsm-ui-icon-sm' ) : '';
+	return '<a class="' . esc_attr( $args['class'] ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" title="' . esc_attr( $args['title'] ) . '">' . $icon . esc_html( $args['text'] ) . '</a>';
+}
+
+/**
  * Prints the upsell box for a premium add-on: what it does, then the bundle offer
  * (every add-on and theme in one license). The single add-on is not sold here, so
  * buy_btn_text and addon_link are accepted for backward compatibility but unused.

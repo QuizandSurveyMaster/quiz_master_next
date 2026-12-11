@@ -615,10 +615,9 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		<?php
 
 		// The bundle offer sits in the Add-ons and Theme card headers so it is seen before each list.
-		$bundle_link   = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'bundles', 'new-quiz-steps' );
 		// "Recommended" in the card descriptions looks like the badge on the cards it refers to.
 		$recommended_badge = '<span class="qsm-cq-rec-badge">' . esc_html__( 'Recommended', 'quiz-master-next' ) . '</span>';
-		$bundle_action = '<a class="qsm-cq-bundle-link" href="' . esc_url( $bundle_link ) . '" target="_blank" rel="noopener" title="' . esc_attr__( 'The bundle includes every theme and add-on.', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ) . esc_html__( 'Grab the Bundle & Save 90%', 'quiz-master-next' ) . '</a>';
+		$bundle_action = qsm_get_bundle_button( 'create_quiz', 'bundles', 'new-quiz-steps', array( 'class' => 'qsm-cq-bundle-link' ) );
 
 		if ( ! empty( $addon_args ) ) {
 			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
