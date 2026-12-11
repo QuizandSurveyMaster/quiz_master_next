@@ -338,6 +338,7 @@ function qsm_stats_render_analysis_upsell() {
 	if ( class_exists( 'QSM_Analysis' ) ) {
 		return;
 	}
+	$owned = function_exists( 'qsm_has_active_all_access' ) && qsm_has_active_all_access();
 	$bundle_link = qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' );
 	$entry_bundle = function_exists( 'qsm_get_addon_entry_bundle' ) ? qsm_get_addon_entry_bundle( 'Reporting and Analysis' ) : '';
 	if ( '' !== $entry_bundle ) {
@@ -369,12 +370,18 @@ function qsm_stats_render_analysis_upsell() {
 			</div>
 		</div>
 		<div class="qsm-ui-stats-upsell-actions">
+			<?php if ( $owned ) : ?>
+				<?php // All Access already includes the add-on. ?>
+				<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( qsm_get_addon_install_url() ); ?>"><?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Install the add-on', 'quiz-master-next' ); ?></a>
+				<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in your All Access license.', 'quiz-master-next' ); ?></span>
+			<?php else : ?>
 			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $bundle_text ); ?></a>
 			<?php if ( '' !== $entry_bundle ) : ?>
 				<?php /* translators: %s: bundle name, e.g. "Basic Bundle". */ ?>
 				<span class="qsm-ui-stats-upsell-note"><?php echo esc_html( sprintf( __( 'Included in the %s and higher, with more add-ons and premium themes.', 'quiz-master-next' ), $entry_bundle ) ); ?></span>
 			<?php else : ?>
 				<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in QSM bundles with more add-ons and premium themes.', 'quiz-master-next' ); ?></span>
+			<?php endif; ?>
 			<?php endif; ?>
 		</div>
 	</div>

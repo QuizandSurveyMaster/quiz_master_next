@@ -1705,6 +1705,21 @@ function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content =
 }
 
 /**
+ * Where an All Access holder installs a missing add-on: the QSM Installer's Extensions page
+ * when the installer is active and the user can install plugins, otherwise the account
+ * downloads on quizandsurveymaster.com.
+ *
+ * @since 12.0.0
+ * @return string
+ */
+function qsm_get_addon_install_url() {
+	if ( class_exists( 'QSM_Installer' ) && current_user_can( 'activate_plugins' ) ) {
+		return admin_url( 'admin.php?page=qsm_addons' );
+	}
+	return qsm_get_utm_link( 'https://quizandsurveymaster.com/account', 'qsm', 'upgrade-box', 'install_addon' );
+}
+
+/**
  * The cheapest QSM bundle that includes an add-on or theme, read from the bundle tags of the
  * add-on and theme lists shipped in data/parsing_script.json.
  *
@@ -1773,6 +1788,8 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 	} else {
 		$bundle_btn = __( 'Get the Bundle & Save 90%', 'quiz-master-next' );
 	}
+	// All Access already includes every add-on: point to installing it instead of selling a bundle.
+	$owned = function_exists( 'qsm_has_active_all_access' ) && qsm_has_active_all_access();
 	$check    = '<svg class="qsm-upsell-tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" fill="currentColor"/></svg>';
 	?>
 	<div class="qsm-upgrade-box qsm-upsell qsm-upsell-<?php echo esc_attr( $type ); ?>">
@@ -1794,7 +1811,9 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 		<?php endif; ?>
 		<div class="qsm-upsell-bundle">
 			<span class="qsm-upsell-bundle-star" aria-hidden="true">&#9733;</span>
-			<?php if ( 'All Access' === $bundle ) : ?>
+			<?php if ( $owned ) : ?>
+				<p><strong><?php esc_html_e( 'Included in your All Access license.', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Install and activate the add-on to use it here.', 'quiz-master-next' ); ?></p>
+			<?php elseif ( 'All Access' === $bundle ) : ?>
 				<p><strong><?php esc_html_e( 'Included in the All Access bundle.', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Get every add-on and premium theme with one license and save up to 90%.', 'quiz-master-next' ); ?></p>
 			<?php elseif ( '' !== $bundle ) : ?>
 				<?php /* translators: %s: bundle name, e.g. "Plus Bundle". */ ?>
@@ -1804,12 +1823,18 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 			<?php endif; ?>
 		</div>
 		<div class="qsm-upsell-actions qsm-<?php echo esc_attr( $type ); ?>-upgrade-buttons">
-			<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php echo esc_html( $bundle_btn ); ?></a>
+			<?php if ( $owned ) : ?>
+				<a href="<?php echo esc_url( qsm_get_addon_install_url() ); ?>" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_install_addon"><?php esc_html_e( 'Install the add-on', 'quiz-master-next' ); ?></a>
+			<?php else : ?>
+				<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php echo esc_html( $bundle_btn ); ?></a>
+			<?php endif; ?>
 		</div>
 		<?php if ( ! empty( $args['doc_link'] ) ) : ?>
 			<div class="qsm-upsell-links qsm-upgrade-buttons-links">
 				<a href="<?php echo esc_url( $args['doc_link'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'How it works', 'quiz-master-next' ); ?></a>
-				<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Compare plans', 'quiz-master-next' ); ?></a>
+				<?php if ( ! $owned ) : ?>
+					<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Compare plans', 'quiz-master-next' ); ?></a>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 	</div>

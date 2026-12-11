@@ -209,6 +209,10 @@
    lined up with the answer rows. CSS only, because Advance Question adds its own buttons inside .new-answer-button. */
 .qsm-ui .questionElements .qsm-ui-new-answer-wrap { margin-inline: 0; }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer { display: flex; justify-content: center; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; height: auto; min-height: 0; padding: 12px 14px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius); background: none; box-shadow: none; color: var(--qsm-blue); font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+/* The AI add-on puts "Answers with AI" beside it in the flex row: the add button takes the rest of the line. */
+.qsm-ui .qsm-wrap-add-new-answer { align-items: stretch; gap: 10px; }
+.qsm-ui .qsm-wrap-add-new-answer > .new-answer-button { flex: 1 1 auto; min-width: 0; }
+.qsm-ui .qsm-wrap-add-new-answer > :not(.new-answer-button) { flex: none; align-self: center; }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:focus { box-shadow: none; outline: none; }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
