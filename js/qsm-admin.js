@@ -1593,6 +1593,12 @@ jQuery(document).ready(function () {
             }
         });
 
+        // New UI list: WordPress prints " — " before the status; the status is a badge here, so drop the dash.
+        if ($('body').hasClass('qsm-ui-quiz-list')) {
+            $('#the-list .column-title strong').contents().filter(function () {
+                return 3 === this.nodeType && /^\s*[—–-]\s*$/.test(this.nodeValue) && $(this).next('.post-state').length;
+            }).remove();
+        }
         $('#show_import_export_popup').on('click', function (event) {
             event.preventDefault();
             MicroModal.show('modal-export-import');

@@ -47,6 +47,32 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			add_filter( 'handle_bulk_actions-edit-qsm_quiz', array( $this, 'qsm_quiz_bulk_action_handler' ), 10, 3 );
 			add_action( 'manage_posts_extra_tablenav', array( $this, 'qsm_manage_posts_extra_tablenav' ), 99, 1 );
 			add_action( 'admin_footer', array( $this, 'qsm_admin_footer_text' ) );
+			add_filter( 'admin_body_class', array( $this, 'qsm_quiz_list_body_class' ) );
+		}
+
+		/**
+		 * Whether the current screen is the quiz list (edit.php?post_type=qsm_quiz).
+		 *
+		 * @since 12.0.0
+		 * @return bool
+		 */
+		public static function is_quiz_list_screen() {
+			global $pagenow;
+			return 'edit.php' === $pagenow && isset( $_GET['post_type'] ) && 'qsm_quiz' === $_GET['post_type']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- screen check only.
+		}
+
+		/**
+		 * Scopes the New UI list styles (css/qsm-admin-ui-quiz-list.css) to the quiz list screen.
+		 *
+		 * @since 12.0.0
+		 * @param string $classes Admin body classes.
+		 * @return string
+		 */
+		public function qsm_quiz_list_body_class( $classes ) {
+			if ( self::is_quiz_list_screen() && class_exists( 'QSM_Admin_UI' ) ) {
+				$classes .= ' qsm-ui-quiz-list';
+			}
+			return $classes;
 		}
 
 		/**
@@ -76,7 +102,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			unset( $columns['comments'] );
 			unset( $columns['date'] );
 			$columns['shortcode']        = __( 'Shortcode', 'quiz-master-next' );
-			$columns['total_questions']  = __( 'No. of Questions', 'quiz-master-next' );
+			$columns['total_questions']  = class_exists( 'QSM_Admin_UI' ) ? __( 'Questions', 'quiz-master-next' ) : __( 'No. of Questions', 'quiz-master-next' );
 			$columns['views']            = __( 'Views', 'quiz-master-next' );
 			$columns['participants']     = __( 'Participants', 'quiz-master-next' );
 			$columns['post_modified']        = "<a href='" . $sort_link . "'>" . __( 'Last Modified', 'quiz-master-next')  . "</a>";
@@ -93,13 +119,22 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			$quiz_id = get_post_meta( $post_id, 'quiz_id', true );
 			switch ( $column ) {
 				case 'shortcode':
-					$shortcode_links = '<a href="#" class="qsm-list-shortcode-view"><span class="dashicons dashicons-welcome-view-site"></span></a>';
-					$shortcode_links .= '<div class="sc-content sc-embed">[qsm quiz=' . $quiz_id . ']</div>';
-					$shortcode_links .= '<div class="sc-content sc-link">[qsm_link id=' . $quiz_id . ']' . __( 'Click here', 'quiz-master-next' ) . '[/qsm_link]</div>';
-					echo wp_kses_post( $shortcode_links );
+					// The .sc-content siblings feed the Shortcode popup (qsm-admin.js); the chip and its copy button are the New UI.
 					$embed_url   = esc_url( QSM_Embed::get_embed_url( $quiz_id ) );
 					$iframe_code = '<iframe src="' . $embed_url . '" width="100%" height="600" frameborder="0"></iframe>';
+					$has_kit     = class_exists( 'QSM_Admin_UI' );
+					echo '<div class="qsm-ui qsm-ql-sc">';
+					if ( $has_kit ) {
+						echo '<code class="qsm-ui-code qsm-ql-sc-code" id="qsm-ql-sc-' . esc_attr( $quiz_id ) . '">[qsm quiz=' . esc_html( $quiz_id ) . ']</code>';
+						echo '<button type="button" class="qsm-ql-icon-btn" data-qsm-ui-copy="#qsm-ql-sc-' . esc_attr( $quiz_id ) . '" title="' . esc_attr__( 'Copy shortcode', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'Copy shortcode', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+						echo '<a href="#" class="qsm-list-shortcode-view qsm-ql-icon-btn" title="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'more', 'qsm-ui-icon-sm' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					} else {
+						echo '<a href="#" class="qsm-list-shortcode-view"><span class="dashicons dashicons-welcome-view-site"></span></a>';
+					}
+					echo '<div class="sc-content sc-embed">[qsm quiz=' . esc_html( $quiz_id ) . ']</div>';
+					echo '<div class="sc-content sc-link">[qsm_link id=' . esc_html( $quiz_id ) . ']' . esc_html__( 'Click here', 'quiz-master-next' ) . '[/qsm_link]</div>';
 					echo '<div class="sc-content sc-embed-iframe">' . esc_html( $iframe_code ) . '</div>';
+					echo '</div>';
 					break;
 
 				case 'total_questions':
@@ -142,6 +177,15 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 
 				case 'participants':
 					$quiz_results_count  = $wpdb->get_var( "SELECT COUNT(result_id) FROM `{$wpdb->prefix}mlw_results` WHERE `deleted`= 0 AND `quiz_id`= '{$quiz_id}'" );
+					if ( class_exists( 'QSM_Admin_UI' ) ) {
+						// A count that opens the quiz's results (plain text when there are none).
+						if ( (int) $quiz_results_count > 0 && current_user_can( 'view_qsm_quiz_result' ) ) {
+							echo '<a class="qsm-ql-count" href="' . esc_url( admin_url( 'admin.php?page=mlw_quiz_results&quiz_id=' . absint( $quiz_id ) ) ) . '" title="' . esc_attr__( 'View results', 'quiz-master-next' ) . '">' . esc_html( number_format_i18n( (int) $quiz_results_count ) ) . '</a>';
+						} else {
+							echo '<span class="qsm-ql-count is-empty">' . esc_html( number_format_i18n( (int) $quiz_results_count ) ) . '</span>';
+						}
+						break;
+					}
 					$participants        = '<span class="column-comments">';
 					$participants        .= '<span class="post-com-count post-com-count-approved">';
 					$participants        .= '<span class="comment-count-approved" aria-hidden="true">' . $quiz_results_count . '</span>';
@@ -154,6 +198,10 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 				case 'post_modified':
 					$activity_date   = get_the_modified_date( get_option( 'date_format' ),$post_id );
 					$activity_time   = get_the_modified_date( 'h:i:s A', $post_id );
+					if ( class_exists( 'QSM_Admin_UI' ) ) {
+						echo '<span class="qsm-ql-date">' . esc_html( $activity_date ) . '</span><span class="qsm-ql-time">' . esc_html( get_the_modified_date( get_option( 'time_format' ), $post_id ) ) . '</span>';
+						break;
+					}
 					echo wp_kses_post( '<abbr title="' . $activity_date . ' ' . $activity_time . '">' . $activity_date . '<br/> ' . $activity_time . '</abbr>' );
 					break;
 				default:
@@ -311,6 +359,10 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			if ( 'top' != $which ) {
 				return;
 			}
+			// New UI: Import & Export is in the page header.
+			if ( class_exists( 'QSM_Admin_UI' ) ) {
+				return;
+			}
 			if ( 'edit.php' == $pagenow && isset( $_GET['post_type'] ) && 'qsm_quiz' == $_GET['post_type'] ) {
 				if ( class_exists( 'QSM_Export_Import' ) ) {
 					?><a class="button button-primary" href="<?php echo esc_url( admin_url() . 'admin.php?page=qmn_addons&tab=export-and-import' ); ?>" style="position: relative;top: 0px;" target="_blank" rel="noopener"><?php esc_html_e( 'Import & Export', 'quiz-master-next' ); ?></a><?php
@@ -331,13 +383,41 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			if ( 'edit.php' == $pagenow && isset( $_GET['post_type'] ) && 'qsm_quiz' == $_GET['post_type'] ) {
 				?>
 				<div class="wrap qsm-quizes-page">
-					<h1>
-						<?php esc_html_e( 'Quizzes & Surveys', 'quiz-master-next' );
-						if ( current_user_can( 'create_qsm_quizzes' ) ) {
-							$add_button = '<a href="' . esc_url(admin_url('admin.php?page=qsm_create_quiz_page')) . '" class="add-new-h2">' . esc_html__('Add New', 'quiz-master-next') . '</a>';
+					<?php
+					if ( class_exists( 'QSM_Admin_UI' ) && function_exists( 'qsm_admin_render_page_topbar' ) ) {
+						$actions = '';
+						if ( class_exists( 'QSM_Export_Import' ) ) {
+							$actions .= QSM_Admin_UI::button( __( 'Import & Export', 'quiz-master-next' ), array( 'icon' => 'download', 'href' => admin_url( 'admin.php?page=qmn_addons&tab=export-and-import' ), 'attrs' => array( 'target' => '_blank', 'rel' => 'noopener' ) ) );
+						} else {
+							// qsm-admin.js opens the Export & Import offer from this id.
+							$actions .= QSM_Admin_UI::button( __( 'Import & Export', 'quiz-master-next' ), array( 'icon' => 'download', 'href' => '#', 'attrs' => array( 'id' => 'show_import_export_popup' ) ) );
 						}
-						echo apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' ); ?>
-					</h1>
+						if ( current_user_can( 'create_qsm_quizzes' ) ) {
+							$add_button = QSM_Admin_UI::button( __( 'Create quiz', 'quiz-master-next' ), array( 'icon' => 'plus', 'variant' => 'primary', 'href' => admin_url( 'admin.php?page=qsm_create_quiz_page' ), 'class' => 'qsm-ql-create' ) );
+						}
+						/** This filter is documented below (Legacy header). Add-ons append their own buttons here. */
+						$actions .= apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' );
+						qsm_admin_render_page_topbar(
+							array(
+								'title'    => __( 'Quizzes & Surveys', 'quiz-master-next' ),
+								'subtitle' => __( 'Create, edit and share your quizzes and surveys.', 'quiz-master-next' ),
+								'actions'  => $actions,
+								'campaign' => 'quiz_list',
+								'class'    => 'qsm-ql-topbar',
+							)
+						);
+					} else {
+						?>
+							<h1>
+								<?php esc_html_e( 'Quizzes & Surveys', 'quiz-master-next' );
+								if ( current_user_can( 'create_qsm_quizzes' ) ) {
+									$add_button = '<a href="' . esc_url(admin_url('admin.php?page=qsm_create_quiz_page')) . '" class="add-new-h2">' . esc_html__('Add New', 'quiz-master-next') . '</a>';
+								}
+								echo apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' ); ?>
+							</h1>
+						<?php
+					}
+					?>
 					<?php
 					if ( version_compare( PHP_VERSION, '5.4.0', '<' ) ) {
 						?>
@@ -372,6 +452,111 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			global $mlwQuizMasterNext;
 			if ( isset( $_REQUEST['post_type'] ) && 'qsm_quiz' == $_REQUEST['post_type'] ) {
 				?>
+				<?php if ( class_exists( 'QSM_Admin_UI' ) ) : ?>
+				<?php // New UI popups: same ids, forms and field names as before (qsm-admin.js opens and submits them). ?>
+				<!-- Popup for resetting stats -->
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-1" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-1-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<div class="qsm-ui-confirm-head">
+									<div class="qsm-ui-modal-icon is-warning"><?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+									<h2 class="qsm-popup__title" id="modal-1-title"><?php esc_html_e( 'Reset stats for this quiz?', 'quiz-master-next' ); ?></h2>
+								</div>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text" id="modal-1-content">
+								<p><?php esc_html_e( 'Views and times taken for this quiz go back to 0. This cannot be undone.', 'quiz-master-next' ); ?></p>
+								<form action="" method="post" id="reset_quiz_form">
+									<?php wp_nonce_field( 'qsm_reset_stats', 'qsm_reset_stats_nonce' ); ?>
+									<input type="hidden" id="reset_quiz_id" name="reset_quiz_id" value="0" />
+								</form>
+							</main>
+							<footer class="qsm-popup__footer">
+								<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+								<button type="button" id="reset-stats-button" class="qsm-ui-btn qsm-ui-btn-danger"><?php esc_html_e( 'Reset stats', 'quiz-master-next' ); ?></button>
+							</footer>
+						</dialog>
+					</div>
+				</div>
+				<!-- Popup for duplicate quiz -->
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-4" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-4-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<h2 class="qsm-popup__title" id="modal-4-title"><?php esc_html_e( 'Duplicate quiz', 'quiz-master-next' ); ?></h2>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text" id="modal-4-content">
+								<form action="" method="post" id="duplicate-quiz-form" class="qsm-ql-popup-form">
+									<div>
+										<label class="qsm-ui-field-label" for="duplicate_new_quiz_name"><?php esc_html_e( 'Name of the new quiz or survey', 'quiz-master-next' ); ?></label>
+										<input type="text" class="qsm-ui-input" id="duplicate_new_quiz_name" name="duplicate_new_quiz_name" />
+									</div>
+									<label class="qsm-ui-check"><input type="checkbox" name="duplicate_questions" id="duplicate_questions" /><span><?php esc_html_e( 'Duplicate the questions too', 'quiz-master-next' ); ?></span></label>
+									<input type="hidden" id="duplicate_quiz_id" name="duplicate_quiz_id" />
+									<?php wp_nonce_field( 'qsm_duplicate_quiz', 'qsm_duplicate_quiz_nonce' ); ?>
+								</form>
+							</main>
+							<footer class="qsm-popup__footer">
+								<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+								<button type="button" id="duplicate-quiz-button" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Duplicate', 'quiz-master-next' ); ?></button>
+							</footer>
+						</dialog>
+					</div>
+				</div>
+				<!-- Popup for delete quiz -->
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-5" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-5-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<div class="qsm-ui-confirm-head">
+									<div class="qsm-ui-modal-icon is-danger"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+									<h2 class="qsm-popup__title" id="modal-5-title"><?php esc_html_e( 'Delete this quiz or survey?', 'quiz-master-next' ); ?></h2>
+								</div>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text" id="modal-5-content">
+								<form action="" method="post" id="delete-quiz-form" class="qsm-ql-popup-form">
+									<label class="qsm-ui-check"><input type="checkbox" value="1" name="qsm_delete_question_from_qb" /><span><?php esc_html_e( 'Also delete its questions from the Question Bank', 'quiz-master-next' ); ?></span></label>
+									<label class="qsm-ui-check"><input type="checkbox" name="qsm_delete_from_db" value="1" /><span><?php esc_html_e( 'Also delete its data from the database', 'quiz-master-next' ); ?></span></label>
+									<?php wp_nonce_field( 'qsm_delete_quiz', 'qsm_delete_quiz_nonce' ); ?>
+									<input type="hidden" id="delete_quiz_id" name="delete_quiz_id" value="" />
+									<input type="hidden" id="delete_quiz_name" name="delete_quiz_name" value="" />
+								</form>
+							</main>
+							<footer class="qsm-popup__footer">
+								<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+								<button type="button" id="delete-quiz-button" class="qsm-ui-btn qsm-ui-btn-danger"><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button>
+							</footer>
+						</dialog>
+					</div>
+				</div>
+				<!-- Popup for bulk delete quiz -->
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="modal-bulk-delete" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-bulk-delete-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<div class="qsm-ui-confirm-head">
+									<div class="qsm-ui-modal-icon is-danger"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+									<h2 class="qsm-popup__title" id="modal-bulk-delete-title"><?php esc_html_e( 'Delete the selected quizzes and surveys?', 'quiz-master-next' ); ?></h2>
+								</div>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text">
+								<form action="" method="post" id="bult-delete-quiz-form" class="qsm-ql-popup-form">
+									<label class="qsm-ui-check"><input type="checkbox" name="qsm_delete_question_from_qb" /><span><?php esc_html_e( 'Also delete their questions from the Question Bank', 'quiz-master-next' ); ?></span></label>
+									<label class="qsm-ui-check"><input type="checkbox" name="qsm_delete_from_db" /><span><?php esc_html_e( 'Also delete their data from the database', 'quiz-master-next' ); ?></span></label>
+								</form>
+							</main>
+							<footer class="qsm-popup__footer">
+								<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+								<button type="button" id="bulk-delete-quiz-button" class="qsm-ui-btn qsm-ui-btn-danger"><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button>
+							</footer>
+						</dialog>
+					</div>
+				</div>
+				<?php else : ?>
 				<!-- Popup for resetting stats -->
 				<div class="qsm-popup qsm-popup-slide" id="modal-1" aria-hidden="true">
 					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
@@ -485,6 +670,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 						</div>
 					</div>
 				</div>
+				<?php endif; ?>
 				<!-- Popup for export import upsell -->
 				<?php
 				if ( ! class_exists( 'QSM_Export_Import' ) ) {
@@ -508,6 +694,42 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 					qsm_admin_upgrade_popup($qsm_pop_up_arguments);
 				}
 				?>
+				<?php if ( class_exists( 'QSM_Admin_UI' ) ) : ?>
+				<!-- Popup for the shortcodes: the three inputs keep their ids (qsm-admin.js fills them); copy uses the kit. -->
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup qsm-popup-nonce-alert" id="modal-6" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="modal-6-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<h2 class="qsm-popup__title" id="modal-6-title"><?php esc_html_e( 'Embed this quiz', 'quiz-master-next' ); ?></h2>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text qsm-ql-embed">
+								<?php
+								$embed_rows = array(
+									'sc-shortcode-model-text'      => array( __( 'Shortcode', 'quiz-master-next' ), __( 'Paste into a page or post to show the quiz.', 'quiz-master-next' ) ),
+									'sc-shortcode-model-text-link' => array( __( 'Link shortcode', 'quiz-master-next' ), __( 'Shows a link that opens the quiz.', 'quiz-master-next' ) ),
+									'sc-embed-iframe-text'         => array( __( 'Embed iframe', 'quiz-master-next' ), __( 'For sites outside WordPress.', 'quiz-master-next' ) ),
+								);
+								foreach ( $embed_rows as $field_id => $row ) :
+									?>
+									<div class="qsm-ql-embed-row">
+										<label class="qsm-ui-field-label" for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $row[0] ); ?></label>
+										<div class="qsm-ql-embed-field">
+											<input type="text" value="" id="<?php echo esc_attr( $field_id ); ?>" class="qsm-ui-input sc-shortcode-input" readonly>
+											<button type="button" class="qsm-ui-btn" data-qsm-ui-copy="#<?php echo esc_attr( $field_id ); ?>"><?php echo QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Copy', 'quiz-master-next' ); ?></button>
+										</div>
+										<p class="qsm-ui-caption"><?php echo esc_html( $row[1] ); ?></p>
+									</div>
+								<?php endforeach; ?>
+								<div class="qsm-ql-embed-note">
+									<?php echo QSM_Admin_UI::icon( 'alert' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+									<span><?php esc_html_e( 'Using a cache plugin? Exclude the page that shows the quiz from the cache, or submissions can fail with a nonce validation error.', 'quiz-master-next' ); ?></span>
+								</div>
+							</main>
+						</dialog>
+					</div>
+				</div>
+				<?php else : ?>
 				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-popup-nonce-alert" id="modal-6" aria-hidden="true">
 					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
 						<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-1-title">
@@ -545,6 +767,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 					</div>
 				</div>
 
+				<?php endif; ?>
 				<!-- Templates -->
 				<script type="text/template" id="tmpl-no-quiz">
 					<div class="qsm-no-quiz-wrapper">

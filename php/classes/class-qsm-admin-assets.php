@@ -170,6 +170,10 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_templates_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_templates_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-templates.css', array( 'qsm_admin_ui_css' ), $version );
 		}
+		// The quiz list (edit.php?post_type=qsm_quiz): WordPress list table, restyled under body.qsm-ui-quiz-list.
+		if ( ! wp_style_is( 'qsm_admin_ui_quiz_list_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_quiz_list_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-quiz-list.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		}
 		if ( ! wp_style_is( 'qsm_admin_ui_admin_pages_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_admin_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-admin-pages.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_templates_css' ), $version );
 		}

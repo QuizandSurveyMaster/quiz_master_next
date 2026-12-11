@@ -20,7 +20,7 @@
  *   not touched.
  * - Light theme only (X-03).
  */
-.qsm-ui, .qsm-ui-popup, .qsm-ui-select2, .qsm-ui-toasts {
+.qsm-ui, .qsm-ui-popup, .qsm-ui-select2, .qsm-ui-toasts, body.qsm-ui-quiz-list {
 	--qsm-ink: #172033;
 	--qsm-ink-2: #34415a;
 	--qsm-muted: #657188;

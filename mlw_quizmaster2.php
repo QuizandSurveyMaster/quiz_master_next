@@ -510,6 +510,11 @@ class MLWQuizMasterNext {
 			wp_enqueue_style( 'qsm_admin_dashboard_css', QSM_PLUGIN_CSS_URL . '/admin-dashboard.css', array(), qsm_create_quiz_asset_version( 'css/admin-dashboard.css' ) );
 			wp_style_add_data( 'qsm_admin_dashboard_css', 'rtl', 'replace' );
 			wp_enqueue_style( 'qsm_ui_css', QSM_PLUGIN_CSS_URL . '/jquery-ui.min.css', array(), '1.13.0' );
+			// Quiz list (New UI): the kit, the shared top bar and the list table styles.
+			if ( 'edit.php' === $hook ) {
+				QSM_Admin_UI::enqueue();
+				wp_enqueue_style( 'qsm_admin_ui_quiz_list_css' );
+			}
 		}
 		// dashboard
 		if ( 'toplevel_page_qsm_dashboard' === $hook ) {
