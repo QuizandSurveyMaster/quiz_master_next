@@ -382,7 +382,9 @@ class QSM_Front_Assets {
 			'/\\\\begin\s*\{/',                  // \begin{equation}.
 			'/\[\/?latex/i',                     // [latex] shortcode.
 			'/(?:<|&lt;)math[\s>&]/i',           // MathML.
-			'/(?<![\\\\$])\$(?=\S)[^$\n]{1,300}(?<=\S)(?<!\\\\)\$/', // Inline $x^2$.
+			// Inline $...$: any unescaped pair, as MathJax itself matches it. "$5 and $10" counts too,
+			// because MathJax would typeset it; detection must not skip what MathJax would render.
+			'/(?<![\\\\$])\$(?!\$)[^$]+?(?<!\\\\)\$/',
 		);
 		foreach ( $patterns as $pattern ) {
 			if ( preg_match( $pattern, $text ) ) {
