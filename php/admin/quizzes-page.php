@@ -490,6 +490,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 				if ( ! class_exists( 'QSM_Export_Import' ) ) {
 					$qsm_pop_up_arguments = array(
 						"id"           => 'modal-export-import',
+						"addon"        => 'Export & Import',
 						"title"        => __( 'Easily Export Quiz Data', 'quiz-master-next' ),
 						"description"  => __( 'Move quizzes effortlessly with the Export & Import Addon.', 'quiz-master-next' ),
 						"chart_image"  => plugins_url('', __DIR__) . '/images/export_import_chart.png',

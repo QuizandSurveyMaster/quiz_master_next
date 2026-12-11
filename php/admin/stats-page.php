@@ -247,6 +247,14 @@ function qsm_stats_render_analysis_upsell() {
 		return;
 	}
 	$bundle_link = qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' );
+	$entry_bundle = function_exists( 'qsm_get_addon_entry_bundle' ) ? qsm_get_addon_entry_bundle( 'Reporting and Analysis' ) : '';
+	if ( '' !== $entry_bundle ) {
+		$bundle_link = add_query_arg( 'utm_term', sanitize_title( $entry_bundle ), $bundle_link );
+		/* translators: %s: bundle name, e.g. "Basic Bundle". */
+		$bundle_text = sprintf( __( 'Get the %s & Save 90%%', 'quiz-master-next' ), $entry_bundle );
+	} else {
+		$bundle_text = __( 'Get the Bundle & Save 90%', 'quiz-master-next' );
+	}
 	$points      = array(
 		__( 'See how people answered every question, with charts per answer', 'quiz-master-next' ),
 		__( 'Compare scores and pass rates across quizzes and date ranges', 'quiz-master-next' ),
@@ -269,8 +277,13 @@ function qsm_stats_render_analysis_upsell() {
 			</div>
 		</div>
 		<div class="qsm-ui-stats-upsell-actions">
-			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Get the Bundle & Save 90%', 'quiz-master-next' ); ?></a>
-			<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in every QSM bundle with all add-ons and premium themes.', 'quiz-master-next' ); ?></span>
+			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $bundle_text ); ?></a>
+			<?php if ( '' !== $entry_bundle ) : ?>
+				<?php /* translators: %s: bundle name, e.g. "Basic Bundle". */ ?>
+				<span class="qsm-ui-stats-upsell-note"><?php echo esc_html( sprintf( __( 'Included in the %s and higher, with more add-ons and premium themes.', 'quiz-master-next' ), $entry_bundle ) ); ?></span>
+			<?php else : ?>
+				<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in QSM bundles with more add-ons and premium themes.', 'quiz-master-next' ); ?></span>
+			<?php endif; ?>
 		</div>
 	</div>
 	<?php

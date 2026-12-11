@@ -284,6 +284,7 @@ function qsm_options_styling_tab_content() {
 	if ( ! class_exists( 'QSM_Ultimate' ) ) {
 		$ultimate_args = array(
 			"id"           => 'qsm-ultimate',
+			"addon"        => 'Ultimate',
 			"title"        => __( 'Go Beyond Standard Quizzes', 'quiz-master-next' ),
 			"description"  => __( 'Take full control over quiz customization and User Experience with QSM Ultimate Add-On.', 'quiz-master-next' ),
 			"chart_image"  => plugins_url( '', __DIR__ ) . '/images/Ultimate.png',

@@ -1568,6 +1568,7 @@ function qsm_sanitize_rec_array( $array, $textarea = false ) {
 function qsm_advance_question_type_upgrade_popup() {
 	$qsm_pop_up_arguments = array(
 		"id"           => 'modal-advanced-question-type',
+		"addon"        => 'Advanced Question Types',
 		"title"        => __('Go Beyond Standard Questions', 'quiz-master-next'),
 		"description"  => __('Make your quizzes more engaging with the Advanced Question Types Addon.', 'quiz-master-next'),
 		"chart_image"  => plugins_url('', __DIR__) . '/images/advanced_question_type.png',
@@ -1666,13 +1667,46 @@ function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content =
 }
 
 /**
+ * The cheapest QSM bundle that includes an add-on, read from the bundle tags of the add-on list
+ * shipped in data/parsing_script.json.
+ *
+ * @since 12.0.0
+ * @param string $addon_name Add-on name as listed in parsing_script.json, e.g. 'Webhooks'.
+ * @return string Bundle name ('Basic Bundle', 'Plus Bundle', 'Pro Bundle' or 'All Access'), or '' when unknown.
+ */
+function qsm_get_addon_entry_bundle( $addon_name ) {
+	static $addons = null;
+	if ( '' === trim( (string) $addon_name ) ) {
+		return '';
+	}
+	if ( null === $addons ) {
+		$data   = qsm_get_parsing_script_data();
+		$addons = ( is_array( $data ) && ! empty( $data['all_addons'] ) && is_array( $data['all_addons'] ) ) ? $data['all_addons'] : array();
+	}
+	$tiers = array( 'Basic Bundle', 'Plus Bundle', 'Pro Bundle', 'All Access' );
+	foreach ( $addons as $addon ) {
+		if ( ! isset( $addon['name'] ) || 0 !== strcasecmp( trim( $addon['name'] ), trim( $addon_name ) ) || empty( $addon['tags'] ) || ! is_array( $addon['tags'] ) ) {
+			continue;
+		}
+		$tags = wp_list_pluck( $addon['tags'], 'name' );
+		foreach ( $tiers as $tier ) {
+			if ( in_array( $tier, $tags, true ) ) {
+				return $tier;
+			}
+		}
+	}
+	return '';
+}
+
+/**
  * Prints the upsell box for a premium add-on: what it does, then the bundle offer
  * (every add-on and theme in one license). The single add-on is not sold here, so
  * buy_btn_text and addon_link are accepted for backward compatibility but unused.
  *
  * Used inside the upgrade popups and, with $type 'page', in place of a locked tab.
  *
- * @param array  $args title, description, list_items, upgrade_link, doc_link (buy_btn_text, addon_link ignored).
+ * @param array  $args title, description, list_items, upgrade_link, doc_link, addon (add-on name in parsing_script.json,
+ *                     used to name the cheapest bundle that includes it). buy_btn_text and addon_link are ignored.
  * @param string $type 'popup' or 'page'.
  */
 function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
@@ -1685,8 +1719,18 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 		'doc_link'     => qsm_get_plugin_link( 'docs/add-ons', 'qsm', 'upgrade-box', 'read_documentation', 'qsm_plugin_upsell' ),
 		'upgrade_link' => qsm_get_plugin_link( 'pricing', 'qsm', 'upgrade-box', 'upgrade', 'qsm_plugin_upsell' ),
 		'addon_link'   => qsm_get_plugin_link( 'addons', 'qsm', 'upgrade-box', 'buy_addon', 'qsm_plugin_upsell' ),
+		'addon'        => '',
 	);
 	$args     = wp_parse_args( $args, $defaults );
+	$bundle   = qsm_get_addon_entry_bundle( $args['addon'] );
+	if ( '' !== $bundle ) {
+		// Lets the pricing page and analytics see which bundle the upsell pointed at.
+		$args['upgrade_link'] = add_query_arg( 'utm_term', sanitize_title( $bundle ), $args['upgrade_link'] );
+		/* translators: %s: bundle name, e.g. "Pro Bundle" or "All Access". */
+		$bundle_btn = sprintf( __( 'Get the %s & Save 90%%', 'quiz-master-next' ), $bundle );
+	} else {
+		$bundle_btn = __( 'Get the Bundle & Save 90%', 'quiz-master-next' );
+	}
 	$check    = '<svg class="qsm-upsell-tick" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0z" fill="currentColor"/></svg>';
 	?>
 	<div class="qsm-upgrade-box qsm-upsell qsm-upsell-<?php echo esc_attr( $type ); ?>">
@@ -1708,10 +1752,17 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 		<?php endif; ?>
 		<div class="qsm-upsell-bundle">
 			<span class="qsm-upsell-bundle-star" aria-hidden="true">&#9733;</span>
-			<p><strong><?php esc_html_e( 'Included in every QSM bundle.', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Get all add-ons and premium themes with one license and save up to 90%.', 'quiz-master-next' ); ?></p>
+			<?php if ( 'All Access' === $bundle ) : ?>
+				<p><strong><?php esc_html_e( 'Included in the All Access bundle.', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Get every add-on and premium theme with one license and save up to 90%.', 'quiz-master-next' ); ?></p>
+			<?php elseif ( '' !== $bundle ) : ?>
+				<?php /* translators: %s: bundle name, e.g. "Plus Bundle". */ ?>
+				<p><strong><?php echo esc_html( sprintf( __( 'Included in the %s and higher.', 'quiz-master-next' ), $bundle ) ); ?></strong> <?php esc_html_e( 'One license unlocks every add-on in the bundle plus premium themes. Save up to 90%.', 'quiz-master-next' ); ?></p>
+			<?php else : ?>
+				<p><strong><?php esc_html_e( 'Included in QSM bundles.', 'quiz-master-next' ); ?></strong> <?php esc_html_e( 'Get add-ons and premium themes with one license and save up to 90%.', 'quiz-master-next' ); ?></p>
+			<?php endif; ?>
 		</div>
 		<div class="qsm-upsell-actions qsm-<?php echo esc_attr( $type ); ?>-upgrade-buttons">
-			<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php esc_html_e( 'Get the Bundle & Save 90%', 'quiz-master-next' ); ?></a>
+			<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php echo esc_html( $bundle_btn ); ?></a>
 		</div>
 		<?php if ( ! empty( $args['doc_link'] ) ) : ?>
 			<div class="qsm-upsell-links qsm-upgrade-buttons-links">
@@ -1962,6 +2013,7 @@ function qsm_advanced_assessment_quiz_page_content() {
 		<?php
 			$args = array(
 				"id"           => 'advanced-assessment',
+				"addon"        => 'Advanced Assessment',
 				"title"        => __( 'Advanced Assessment, Smarter Results', 'quiz-master-next' ),
 				"description"  => __( 'Unlock Personalized Quiz Experiences with the Advanced Assessment Addon.', 'quiz-master-next' ),
 				"chart_image"  => plugins_url( '', __DIR__ ) . '/images/advance-assessment-chart.png',
@@ -2028,6 +2080,7 @@ function qsm_extra_shortcode_popup_window_button( $quiz_id, $categories ) {
 	if ( ! class_exists('QSM_Extra_Shortcodes') ) {
 		$qsm_pop_up_arguments = array(
 			"id"           => 'modal-extra-shortcodes',
+			"addon"        => 'Extra Shortcodes',
 			"title"        => __('Unlock More Customization with Extra Shortcodes', 'quiz-master-next'),
 			"description"  => __('Enhance quiz display and functionality with the Extra Shortcodes Addon.', 'quiz-master-next'),
 			"chart_image"  => plugins_url('', __DIR__) . '/images/extra-shortcodes.png',
@@ -2055,6 +2108,7 @@ function qsm_webhooks_popup_window_section() {
 	if ( ! class_exists('QSM_Webhooks') ) {
 		$args = array(
 			"id"           => 'modal-qsm-webhooks',
+			"addon"        => 'Webhooks',
 			"title"        => __( 'Automate Your Workflow with QSM Webhooks', 'quiz-master-next' ),
 			"description"  => __( 'Enhance your quizzes with seamless integrations using the QSM Webhooks Addon.', 'quiz-master-next' ),
 			"chart_image"  => plugins_url( '', __DIR__ ) . '/images/proctor_quiz_chart.png',

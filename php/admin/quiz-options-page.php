@@ -432,6 +432,7 @@ function qsm_generate_quiz_options() {
 		if ( ! class_exists('QSM_Advanced_Assessment') ) {
 			$qsm_pop_up_arguments = array(
 				"id"           => 'modal-advanced-assessment',
+				"addon"        => 'Advanced Assessment',
 				"title"        => __('Advanced Assessment, Smarter Results', 'quiz-master-next'),
 				"description"  => __('Unlock Personalized Quiz Experiences with the Advanced Assessment Addon.', 'quiz-master-next'),
 				"chart_image"  => plugins_url('', __DIR__) . '/images/advance-assessment-chart.png',
