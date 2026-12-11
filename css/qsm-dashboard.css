@@ -105,6 +105,17 @@
 .qsm-ui .qsm-db-changelog-list li { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 13px 24px; border-bottom: 1px solid var(--qsm-line-soft); color: var(--qsm-ink-2); font-size: 13px; line-height: 1.5; }
 .qsm-ui .qsm-db-changelog-list li:last-child { border-bottom: 0; }
 .qsm-ui .qsm-db-changelog-list .qsm-ui-badge { flex: none; min-width: 84px; justify-content: center; font-size: 11px; }
+/* Type colours carried over from the 11.x dashboard changelog: tint + matching dot. */
+.qsm-ui .qsm-db-changelog-list li[class*="is-"] .qsm-ui-badge { border-color: transparent; }
+.qsm-ui .qsm-db-changelog-list li[class*="is-"] .qsm-ui-badge::before { opacity: 1; }
+.qsm-ui .qsm-db-changelog-list li.is-feature .qsm-ui-badge { background: #d1fae5; color: #065f46; }
+.qsm-ui .qsm-db-changelog-list li.is-feature .qsm-ui-badge::before { background: #34d399; }
+.qsm-ui .qsm-db-changelog-list li.is-enhancement .qsm-ui-badge { background: #fef3c7; color: #92400e; }
+.qsm-ui .qsm-db-changelog-list li.is-enhancement .qsm-ui-badge::before { background: #fbbf24; }
+.qsm-ui .qsm-db-changelog-list :is(li.is-bug, li.is-fix, li.is-hotfix) .qsm-ui-badge { background: #fce7f3; color: #92400e; }
+.qsm-ui .qsm-db-changelog-list :is(li.is-bug, li.is-fix, li.is-hotfix) .qsm-ui-badge::before { background: #9d174d; }
+.qsm-ui .qsm-db-changelog-list li.is-security .qsm-ui-badge { background: #c0c0ff; color: #0f0fea; }
+.qsm-ui .qsm-db-changelog-list li.is-patch .qsm-ui-badge { background: #d5fdff; color: #1e616a; }
 
 /* ---- Community ---- */
 .qsm-ui .qsm-db-community .is-github .qsm-db-link-icon { background: var(--qsm-surface-2); color: var(--qsm-ink); }

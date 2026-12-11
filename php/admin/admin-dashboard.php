@@ -270,9 +270,9 @@ function qsm_dashboard_display_change_log_section() {
 				}
 				$type_key = strtolower( $cl_type );
 				?>
-				<li>
+				<li class="<?php echo esc_attr( '' !== $type_key ? 'is-' . sanitize_html_class( $type_key ) : '' ); ?>">
 					<?php if ( '' !== $cl_type ) { ?>
-						<?php echo QSM_Admin_UI::badge( $cl_type, isset( $badge_types[ $type_key ] ) ? $badge_types[ $type_key ] : '', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+						<?php echo QSM_Admin_UI::badge( $cl_type, isset( $badge_types[ $type_key ] ) ? $badge_types[ $type_key ] : '', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 					<?php } ?>
 					<span><?php echo wp_kses_post( $cl_str ); ?></span>
 				</li>
