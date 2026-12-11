@@ -197,12 +197,12 @@
 /* Answer row buttons (tmpl-single-answer, also Advance Question's rows): quiet icon buttons instead of the red and blue
    circles, colored on hover. Same links and classes, so the click handlers and add-ons work as today; the template is
    shared with the Question Bank page, which keeps the old look. Remove shows the trash glyph. */
-.qsm-ui #answers .answers-single > .qsm-ui-answer-actions { width: auto; min-width: 0; padding: 0; gap: 4px; align-self: center; margin-inline-end: 10px; }
-.qsm-ui #answers .qsm-ui-answer-btn { display: inline-grid; place-items: center; width: 32px; max-width: none; height: 32px; padding: 0; border-radius: var(--qsm-radius); background: transparent; color: var(--qsm-muted); text-decoration: none; box-shadow: none; transition: background-color .15s, color .15s; }
+.qsm-ui #answers .answers-single > .qsm-ui-answer-actions { width: auto; min-width: 0; padding: 0; gap: 6px; align-self: center; margin-inline-end: 10px; }
+.qsm-ui #answers .qsm-ui-answer-btn { display: inline-grid; place-items: center; box-sizing: border-box; width: 40px; max-width: none; height: 40px; padding: 0; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-muted); text-decoration: none; box-shadow: none; transition: background-color .15s, border-color .15s, color .15s; }
 .qsm-ui #answers .qsm-ui-answer-btn .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
 .qsm-ui #answers .qsm-ui-answer-del .dashicons::before { content: "\f182"; }
-.qsm-ui #answers .qsm-ui-answer-del:hover { background: var(--qsm-red-bg); color: var(--qsm-red); }
-.qsm-ui #answers .qsm-ui-answer-add:hover { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-ui #answers .qsm-ui-answer-del:hover { border-color: var(--qsm-red); background: var(--qsm-red-bg); color: var(--qsm-red); }
+.qsm-ui #answers .qsm-ui-answer-add:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui #answers .qsm-ui-answer-btn:focus { outline: none; box-shadow: none; }
 .qsm-ui #answers .qsm-ui-answer-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
 /* "Add Answer!" (#new-answer-button, shown when a question has no answers): a dashed add button like "Add page",

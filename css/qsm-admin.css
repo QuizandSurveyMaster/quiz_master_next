@@ -5601,11 +5601,11 @@ input.qsm-select-all-deleted-question, .qsm-select-all-deleted-result {
 	margin: 15px 0;
 }
 
-button#qsm-question-bank-create span.dashicons.dashicons-plus-alt2, button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
+button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
     line-height: 1.4;
 }
 
-body[class*="version-7-"] button#qsm-question-bank-create span.dashicons.dashicons-plus-alt2, body[class*="version-7-"] button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
+body[class*="version-7-"] button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
     line-height: 1.9;
 }
 
@@ -5655,8 +5655,7 @@ body[class*="version-7-"] .qsm-installer-container span.dashicons.dashicons-down
 .qsm-question-bank-editor .answers-single .qsm-add-answer-button .dashicons-plus::before {
 	line-height: 1.7;
 }
-.qsm-bulk-question-import .dashicons-cloud-upload:before,
-.qsm-question-bank-create .dashicons-plus-alt2:before {
+.qsm-bulk-question-import .dashicons-cloud-upload:before {
     position: relative;
 }
 .qsm-bulk-question-import {
