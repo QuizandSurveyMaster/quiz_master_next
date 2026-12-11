@@ -44,29 +44,14 @@
 
 /* ---- Custom ---- */
 .qsm-cq .qsm-ui-card-body > .qsm-ui-field-label, .qsm-cq .qsm-ui-card-body > div + div { margin-top: 0; }
-.qsm-cq .qsm-cq-name-field, .qsm-cq .qsm-cq-types, .qsm-cq .qsm-cq-grading { margin-bottom: 22px; }
-.qsm-cq .qsm-cq-grading { margin-bottom: 0; }
-/* Quiz type and grading sit at the top of Additional settings, above the other settings. */
-.qsm-cq .qsm-cq-type-grading { margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-cq .qsm-cq-name-field { margin-bottom: 22px; }
 .qsm-cq .qsm-cq-name-field .qsm-ui-input { width: 100%; max-width: 560px; }
 .qsm-cq .qsm-cq-name-error { margin: -16px 0 18px; color: var(--qsm-red); }
 .qsm-cq .qsm-ui-field-label { display: block; margin-bottom: 8px; font-weight: 600; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 /* Quiz type: centred tiles, icon on top; the radio becomes a corner check that shows on hover and when picked. */
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card { position: relative; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 20px 14px 16px; border-color: #d5dce7; text-align: center; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:hover { border-color: var(--qsm-blue-border); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 8px 20px rgba(49, 94, 251, .10); }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:has(input:checked) { border-color: var(--qsm-blue); background: #fff; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-.qsm-cq .qsm-cq-types .qsm-ui-rc-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--qsm-blue-soft); transition: background .15s, color .15s; }
-.qsm-cq .qsm-cq-types .qsm-ui-rc-icon .qsm-ui-icon { width: 22px; height: 22px; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:has(input:checked) .qsm-ui-rc-icon { background: var(--qsm-blue); color: #fff; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card strong { font-size: 14px; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card small { margin-top: 4px; line-height: 1.45; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"] { position: absolute; top: 10px; right: 10px; margin: 0; opacity: 0; transition: opacity .15s; }
-.qsm-cq .qsm-cq-types .qsm-ui-radio-card:hover input[type="radio"], .qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"]:checked, .qsm-cq .qsm-cq-types .qsm-ui-radio-card input[type="radio"]:focus-visible { opacity: 1; }
 .qsm-cq .qsm-cq-actionbar { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; gap: 12px; padding: 14px 24px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-surface); box-shadow: 0 -8px 24px rgba(28, 43, 75, .06); }
 .qsm-cq .qsm-cq-more-card:not(.is-open) .qsm-ui-card-body { display: none; }
 .qsm-cq .qsm-cq-more-card:not(.is-open) .qsm-ui-card-head { border-bottom: 0; }
-.qsm-cq .qsm-cq-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
 .qsm-cq .qsm-cq-setting .qsm-ui-help { display: block; margin-top: 6px; color: var(--qsm-muted); font-size: 12px; }
 .qsm-cq .qsm-ui-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
@@ -78,15 +63,15 @@
 .qsm-cq .qsm-cq-bundle-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #f3d38a; border-radius: 999px; background: linear-gradient(135deg, #fff8e6 0%, #ffefc7 100%); color: #8a5a00; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgba(138, 90, 0, .08); transition: box-shadow .15s, transform .15s; }
 .qsm-cq .qsm-cq-bundle-link .qsm-ui-icon { color: #e0a100; fill: #f5b301; }
 .qsm-cq .qsm-cq-bundle-link:hover, .qsm-cq .qsm-cq-bundle-link:focus { color: #6b4500; box-shadow: 0 4px 12px rgba(224, 161, 0, .25); transform: translateY(-1px); }
-.qsm-cq .qsm-quiz-theme-steps-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 20px; padding: 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-bg); }
+.qsm-cq .qsm-quiz-theme-steps-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-bg); }
 .qsm-cq .qsm-quiz-steps-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d5dce7; border-radius: var(--qsm-radius-lg); background: var(--qsm-surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transition: border-color .15s, box-shadow .15s, transform .15s; }
 .qsm-cq .qsm-quiz-steps-card:hover { border-color: var(--qsm-blue-border); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 16px 36px rgba(49, 94, 251, .14); transform: translateY(-2px); }
 .qsm-cq .qsm-quiz-steps-card.qsm-quiz-steps-default-theme-active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), 0 6px 18px rgba(28, 43, 75, .06); }
 /* Selected: a check in the corner of the thumbnail. */
 .qsm-cq .qsm-quiz-steps-card.qsm-quiz-steps-default-theme-active::after { content: ""; position: absolute; top: 16px; right: 16px; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") no-repeat center; box-shadow: 0 2px 6px rgba(49, 94, 251, .35); }
-.qsm-cq .qsm-quiz-steps-image { order: 0; padding: 10px 10px 0; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+.qsm-cq .qsm-quiz-steps-image { order: 0; overflow: hidden; padding: 0; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
 .qsm-cq .qsm-quiz-theme-activated .qsm-quiz-steps-image { cursor: pointer; }
-.qsm-cq .qsm-quiz-steps-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border: 1px solid var(--qsm-line-soft); border-bottom: 0; border-radius: var(--qsm-radius-md) var(--qsm-radius-md) 0 0; background: #fff; transition: transform .25s; }
+.qsm-cq .qsm-quiz-steps-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; border: 0; border-radius: 0; background: #fff; transition: transform .25s; }
 .qsm-cq .qsm-quiz-steps-card:hover .qsm-quiz-steps-image img { transform: scale(1.02); }
 /* Recommended moves from over the image to a badge row at the top of the body (jQuery show()/hide() still toggles it). */
 .qsm-cq .qsm-dashboard-theme-recommended { order: 1; display: none; align-self: flex-start; margin: 14px 16px 0; padding: 2px 9px; border: 1px solid var(--qsm-green-line); border-radius: 999px; background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12px; font-weight: 600; line-height: 1.6; }
@@ -101,7 +86,6 @@
 .qsm-cq .qsm-quiz-steps-card .button-primary:hover { border-color: var(--qsm-blue-dark); background: var(--qsm-blue-dark); color: #fff; }
 .qsm-cq .qsm-quiz-steps-card .button[disabled] { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); opacity: 1; cursor: default; }
 .qsm-cq .qsm-dashboard-see-more-types-wrap { display: flex; justify-content: center; margin-top: 18px; }
-.qsm-cq .qsm-dashboard-see-more-themes.button { min-height: 36px; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font-weight: 600; }
 
 /* ---- Template ---- */
 /* Fallback when the QSM Installer is missing: one choice-style card, centred on the tinted panel. */
@@ -114,7 +98,7 @@
 @media (max-width: 782px) {
 	.qsm-cq { margin-top: 16px; }
 	.qsm-ui.qsm-cq-header .qsm-ui-page-actions .qsm-cq-switch { display: none; }
-	.qsm-ui .qsm-cq-choices, .qsm-cq .qsm-cq-settings-grid { grid-template-columns: 1fr; }
+	.qsm-ui .qsm-cq-choices { grid-template-columns: 1fr; }
 	.qsm-ui .qsm-cq-choices { padding: 14px; gap: 16px; }
 	.qsm-cq .qsm-cq-actionbar { padding: 12px 16px; }
 }
@@ -126,7 +110,7 @@
 /* Add-ons, in the same card style as the themes. Markup from qsm_dashboard_display_addons_section() and the
    QSM Installer's qsm_create_quiz_addon_option_buttons hook. */
 .qsm-cq .qsm-cq-addon-card .qsm-dashboard-page-header { display: none; }
-.qsm-cq .qsm-quiz-addon-steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-bg); }
+.qsm-cq .qsm-quiz-addon-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: var(--qsm-bg); }
 .qsm-cq .qsm-quiz-addon-steps-card { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 1px solid #d5dce7; border-radius: var(--qsm-radius-lg); background: var(--qsm-surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transition: border-color .15s, box-shadow .15s; }
 .qsm-cq .qsm-quiz-addon-steps-card:hover { border-color: var(--qsm-blue-border); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 12px 28px rgba(49, 94, 251, .12); }
 .qsm-cq .qsm-quiz-addon-steps-card.qsm-quiz-addon-activated { border-color: var(--qsm-green-line); }
@@ -155,28 +139,94 @@
 .qsm-cq .qsm-dashboard-addon-switch .qsm-create-quiz-tooltip { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 3; display: none; width: 200px; padding: 6px 10px; border-radius: var(--qsm-radius); background: var(--qsm-ink); color: #fff; font-size: 12px; }
 .qsm-cq .qsm-dashboard-addon-switch:hover .qsm-create-quiz-tooltip { display: block; }
 .qsm-cq .qsm-cq-addon-card .qsm-dashboard-see-more-types-wrap { margin: 16px 0 0; }
-.qsm-cq .qsm-dashboard-see-more-addons.button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font: 600 13px/1.2 var(--qsm-font); box-shadow: none; cursor: pointer; }
-.qsm-cq .qsm-dashboard-see-more-addons.button:hover, .qsm-cq .qsm-dashboard-see-more-addons.button:focus { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
-@media (max-width: 1280px) {
-	.qsm-cq .qsm-quiz-addon-steps-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+.qsm-cq .qsm-dashboard-see-more-types-wrap .button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 6px 16px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font: 600 13px/1.2 var(--qsm-font); box-shadow: none; cursor: pointer; }
+.qsm-cq .qsm-dashboard-see-more-types-wrap .button:hover, .qsm-cq .qsm-dashboard-see-more-types-wrap .button:focus { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+/* Add-ons and themes: the same grid, three per row. */
 @media (max-width: 960px) {
-	.qsm-cq .qsm-quiz-addon-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.qsm-cq .qsm-quiz-addon-steps-grid, .qsm-cq .qsm-quiz-theme-steps-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-	.qsm-cq .qsm-quiz-addon-steps-grid { grid-template-columns: minmax(0, 1fr); }
+	.qsm-cq .qsm-quiz-addon-steps-grid, .qsm-cq .qsm-quiz-theme-steps-container { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---- Template grid lead cards: Create quiz from scratch and Create quiz with AI (template view) ---- */
-/* Same card as a template; the media is a tinted panel with a big icon instead of a screenshot.
+/* ---- Template grid lead card: Create quiz with AI (template view) ---- */
+/* Same card as a template, highlighted: purple frame and glow, a big icon instead of a screenshot.
    .qsm-tpl-card in the selector so these win over the installer's .qsm-tpl-card-media (it loads later). */
-.qsm-ui .qsm-tpl-card .qsm-tpl-lead-media { display: grid; place-items: center; border-style: dashed; border-color: var(--qsm-blue-border); background: linear-gradient(135deg, var(--qsm-blue-soft), #fff 70%); }
-.qsm-ui .qsm-tpl-card.is-ai .qsm-tpl-lead-media { border-color: #d9ccfb; background: linear-gradient(135deg, var(--qsm-purple-bg), #fff 70%); cursor: default; }
-.qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 14px; background: var(--qsm-blue); color: #fff; box-shadow: 0 8px 20px rgba(49, 94, 251, .25); transition: transform .15s; }
-.qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 26px; height: 26px; }
-.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-lead-icon { background: var(--qsm-purple); box-shadow: 0 8px 20px rgba(108, 63, 209, .22); }
-.qsm-ui .qsm-tpl-lead-card.is-scratch:hover .qsm-tpl-lead-icon { transform: scale(1.06); }
-.qsm-ui .qsm-tpl-lead-card.is-scratch .qsm-tpl-card-actions .qsm-ui-btn-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
-/* Not available yet: no hover lift. */
-.qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: #d5dce7; box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 6px 18px rgba(28, 43, 75, .06); transform: none; }
+.qsm-ui .qsm-tpl-lead-card.is-ai { border: 2px solid #b9a2f5; background: linear-gradient(180deg, #faf7ff 0%, #fff 55%); box-shadow: 0 0 0 4px rgba(108, 63, 209, .08), 0 10px 28px rgba(108, 63, 209, .14); }
+.qsm-ui .qsm-tpl-lead-card.is-ai:hover { border-color: var(--qsm-purple); box-shadow: 0 0 0 4px rgba(108, 63, 209, .12), 0 14px 32px rgba(108, 63, 209, .2); }
+.qsm-ui .qsm-tpl-card .qsm-tpl-lead-media { display: grid; place-items: center; border: 0; background: radial-gradient(circle at 30% 20%, #efe7ff 0%, transparent 55%), linear-gradient(135deg, #7c4dff 0%, #5b2bd6 100%); }
+.qsm-ui .qsm-tpl-lead-icon { display: grid; place-items: center; width: 60px; height: 60px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 16px; background: rgba(255, 255, 255, .18); color: #fff; box-shadow: 0 10px 24px rgba(40, 10, 110, .35); transition: transform .15s; }
+.qsm-ui .qsm-tpl-lead-icon .qsm-ui-icon { width: 28px; height: 28px; }
+.qsm-ui .qsm-tpl-lead-card.is-ai:hover .qsm-tpl-lead-icon { transform: scale(1.06); }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-card-actions .qsm-ui-btn-primary { flex: 1; justify-content: center; border-color: var(--qsm-purple); background: var(--qsm-purple); color: #fff; }
+.qsm-ui .qsm-tpl-lead-card.is-ai .qsm-tpl-card-actions .qsm-ui-btn-primary:hover { filter: brightness(.92); }
 .qsm-ui .qsm-tpl-lead-card .qsm-tpl-card-meta { align-items: flex-start; }
+
+/* ---- Phase 1 review (create quiz) ---- */
+/* Header: the shared admin top bar; the view's description sits under it like on the other QSM pages. */
+.qsm-cq-wrap .qsm-ui.qsm-cq-header { margin-bottom: 0; }
+.qsm-cq-wrap .qsm-ui.qsm-cq-intro { max-width: 1120px; margin: 16px auto 0; }
+.qsm-cq-wrap:has(.qsm-cq[data-qsm-cq-current="template"]) .qsm-cq-intro { max-width: none; }
+.qsm-cq-wrap .qsm-cq-intro[hidden], .qsm-ui.qsm-cq-header .qsm-cq-title[hidden] { display: none; }
+.qsm-cq-wrap .qsm-cq { margin-top: 16px; }
+/* First card: the quiz name is the header, the quiz type right under it. */
+.qsm-cq .qsm-cq-name-head { display: block; padding-top: 20px; padding-bottom: 20px; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-field { margin-bottom: 0; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-field .qsm-ui-input { max-width: none; min-height: 46px; font-size: 16px; }
+.qsm-cq .qsm-cq-name-head .qsm-cq-name-error { margin: 8px 0 0; }
+.qsm-cq .qsm-cq-details-card .qsm-cq-types { margin-bottom: 0; }
+/* "Recommended" in the Add-ons and Theme descriptions: the same green pill as on the cards. */
+.qsm-cq .qsm-cq-rec-badge { display: inline-block; margin-left: 2px; padding: 0 8px; border: 1px solid var(--qsm-green-line); border-radius: 999px; background: var(--qsm-green-bg); color: var(--qsm-green); font-size: 12px; font-weight: 600; line-height: 20px; vertical-align: 1px; }
+/* Add-on images: a fixed 16:9 frame. Square images (FunnelKit) used to grow the frame and the card. */
+.qsm-cq .qsm-quiz-addon-steps-images { overflow: hidden; min-height: 0; }
+.qsm-cq .qsm-quiz-addon-steps-images.has-banner .qsm-quiz-addon-steps-icon { min-height: 0; object-fit: cover; object-position: center; }
+/* Theme without an image in the catalog. */
+.qsm-cq .qsm-quiz-steps-image-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 0; border-radius: 0; background: linear-gradient(135deg, #fff 0%, var(--qsm-purple-bg) 100%); color: var(--qsm-purple); }
+.qsm-cq .qsm-quiz-steps-image-empty .qsm-ui-icon { width: 32px; height: 32px; }
+/* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
+.qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
+.qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn):hover { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+/* Quiz type: one row of options, title only; the description is behind the "i". */
+.qsm-cq .qsm-cq-types { min-width: 0; margin: 0; padding: 0; border: 0; }
+.qsm-cq .qsm-cq-types .qsm-cq-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.qsm-cq .qsm-cq-row { position: relative; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid #dde3ec; border-radius: var(--qsm-radius-md); background: #fff; box-shadow: none; cursor: pointer; transition: border-color .15s, background .15s; }
+.qsm-cq .qsm-cq-row:hover { border-color: var(--qsm-blue-border); }
+.qsm-cq .qsm-cq-row:has(input:checked) { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
+.qsm-cq .qsm-cq-row input[type="radio"] { flex: none; margin: 0; }
+.qsm-cq .qsm-cq-row strong { flex: 1; min-width: 0; color: var(--qsm-ink); font-size: 13.5px; font-weight: 500; line-height: 1.35; }
+.qsm-cq .qsm-cq-row:has(input:checked) strong { color: var(--qsm-blue); font-weight: 600; }
+.qsm-cq .qsm-cq-tip { position: relative; display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1px solid #cfd6e1; border-radius: 50%; color: var(--qsm-muted); font: 600 11px/1 Georgia, serif; cursor: help; transition: border-color .15s, color .15s, background .15s; }
+.qsm-cq .qsm-cq-tip:hover, .qsm-cq .qsm-cq-tip:focus-visible { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+.qsm-cq .qsm-cq-tip:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+/* Tooltip: a dark bubble above the "i", right-aligned to it (the "i" sits at the right of each option, so the bubble never runs past the card), with an arrow. */
+.qsm-cq .qsm-cq-tip::before, .qsm-cq .qsm-cq-tip::after { position: absolute; z-index: 50; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.qsm-cq .qsm-cq-tip::after { right: -10px; }
+.qsm-cq .qsm-cq-tip::before { right: 3px; }
+.qsm-cq .qsm-cq-tip::after { content: attr(data-tip); bottom: calc(100% + 10px); width: max-content; max-width: 260px; padding: 9px 12px; border-radius: 8px; background: #172033; box-shadow: 0 8px 24px rgba(16, 24, 40, .22); color: #fff; font: 400 12.5px/1.5 var(--qsm-font); letter-spacing: normal; text-align: left; white-space: normal; }
+.qsm-cq .qsm-cq-tip::before { content: ""; bottom: calc(100% + 4px); border: 6px solid transparent; border-bottom: 0; border-top-color: #172033; }
+.qsm-cq .qsm-cq-tip:hover::before, .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::before, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: none; }
+/* Additional settings: one setting per row, label and help on the left, control on the right. */
+.qsm-cq .qsm-cq-settings-list { display: flex; flex-direction: column; gap: 10px; }
+.qsm-cq .qsm-cq-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-md); background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+.qsm-cq .qsm-cq-setting:hover { border-color: var(--qsm-blue-border); background: #fbfcff; box-shadow: 0 2px 8px rgba(16, 24, 40, .05); }
+.qsm-cq .qsm-cq-setting[hidden], .qsm-cq .qsm-dashboard-see-more-types-wrap[hidden] { display: none; }
+.qsm-cq .qsm-cq-setting-legacy { display: block; }
+.qsm-cq .qsm-cq-setting-text { min-width: 0; }
+.qsm-cq .qsm-cq-setting-label { display: block; color: var(--qsm-ink); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.qsm-cq .qsm-cq-setting-help { margin: 4px 0 0; color: var(--qsm-muted); font-size: 12px; line-height: 1.45; }
+.qsm-cq .qsm-cq-setting-control { flex: none; }
+.qsm-cq .qsm-cq-setting-control .qsm-ui-switch-line { margin: 0; }
+.qsm-cq .qsm-cq-segmented { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.qsm-cq .qsm-cq-segmented label { position: relative; margin: 0; cursor: pointer; }
+.qsm-cq .qsm-cq-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.qsm-cq .qsm-cq-segmented span { display: inline-block; padding: 7px 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-ink-2); font-size: 13px; font-weight: 500; line-height: 1.3; transition: border-color .15s, background .15s; }
+.qsm-cq .qsm-cq-segmented label:hover span { border-color: var(--qsm-blue-border); }
+.qsm-cq .qsm-cq-segmented input:checked + span { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue); font-weight: 600; }
+.qsm-cq .qsm-cq-segmented input:focus-visible + span { box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+@media (max-width: 960px) {
+	.qsm-cq .qsm-cq-types .qsm-cq-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+	.qsm-cq .qsm-cq-setting { flex-wrap: wrap; }
+	.qsm-cq .qsm-cq-types .qsm-cq-rows { grid-template-columns: minmax(0, 1fr); }
+}

@@ -508,6 +508,10 @@ function qsmShouldSuppressCreationAlerts() {
         jQuery('.qsm-show-all-variable-text').click(function (e) {
             e.preventDefault();
             MicroModal.show('show-all-variable');
+            // Kit popup: start in the search box rather than on the first link (View Documentation).
+            setTimeout(function () {
+                jQuery('#qsm-ui-cp-vars-search-input:visible').trigger('focus');
+            }, 50);
         });
         if ( "" != jQuery('#scheduled_time_end-input').val() ) {
             jQuery('#not_allow_after_expired_time label').css('opacity', '1');
@@ -559,6 +563,25 @@ function qsmShouldSuppressCreationAlerts() {
                 jQuery('#qsm-quiz-options-system').hide();
             }
         });
+        // Quiz Options tab: grading only applies to quizzes (as in QSM 8.x). Display only: hidden fields keep
+        // their values and are still saved, and nothing on the front end reads this.
+        function qsmToggleQuizGradingOptions() {
+            const $tab = jQuery('.qsm_tab_content');
+            const $type = $tab.find('[name="form_type"]');
+            const $system = $tab.find('fieldset#system');
+            if ( ! $type.length || ! $system.length ) {
+                return;
+            }
+            const type = $type.is(':radio') ? $type.filter(':checked').val() : $type.val();
+            const isQuiz = 0 == ( type || 0 );
+            // Grading System row (with Score round-off): its own row in both the kit and the legacy table layout.
+            const $row = $system.closest('tr').length ? $system.closest('tr') : $system.closest('.qsm-ui-setting-row');
+            $row.toggle( isQuiz );
+            // Only the answer-logic choice: the rest of the Answer Settings row applies to surveys and forms too.
+            $tab.find('fieldset#correct_answer_logic').toggle( isQuiz && 1 != $tab.find('input[name="system"]:checked').val() );
+        }
+        qsmToggleQuizGradingOptions();
+        jQuery(document).on('change', '.qsm_tab_content [name="form_type"], .qsm_tab_content input[name="system"]', qsmToggleQuizGradingOptions);
         $('.qsm_tab_content .qsm-opt-tr select').each(function () {
             var name = $(this).attr('name');
             var value = $(this).val();
@@ -1570,6 +1593,12 @@ jQuery(document).ready(function () {
             }
         });
 
+        // New UI list: WordPress prints " — " before the status; the status is a badge here, so drop the dash.
+        if ($('body').hasClass('qsm-ui-quiz-list')) {
+            $('#the-list .column-title strong').contents().filter(function () {
+                return 3 === this.nodeType && /^\s*[—–-]\s*$/.test(this.nodeValue) && $(this).next('.post-state').length;
+            }).remove();
+        }
         $('#show_import_export_popup').on('click', function (event) {
             event.preventDefault();
             MicroModal.show('modal-export-import');
@@ -3946,5 +3975,26 @@ jQuery(document).ready(function() {
     jQuery(document).on('input', '.question-title', function() {
         this.style.height = 'auto';
         this.style.height = (this.scrollHeight) + 'px';
+    });
+});
+
+/* Template Variables popup (#show-all-variable): live search over the variable cards. */
+jQuery(function ($) {
+    $(document).on('input', '#qsm-ui-cp-vars-search-input', function () {
+        const term = $.trim($(this).val()).toLowerCase();
+        const $popup = $(this).closest('#show-all-variable');
+        let shown = 0;
+        $popup.find('.qsm-ui-cp-var').each(function () {
+            const match = !term || $(this).text().toLowerCase().indexOf(term) !== -1;
+            $(this).prop('hidden', !match);
+            if (match) { shown++; }
+        });
+        $popup.find('.qsm-ui-cp-vars-grid').each(function () {
+            const group = $(this).attr('data-qsm-vars-group');
+            const empty = !$(this).children('.qsm-ui-cp-var:not([hidden])').length;
+            $(this).prop('hidden', empty);
+            $popup.find('.qsm-ui-cp-vars-group-head[data-qsm-vars-group="' + group + '"]').prop('hidden', empty);
+        });
+        $popup.find('.qsm-ui-cp-vars-none').prop('hidden', shown > 0);
     });
 });

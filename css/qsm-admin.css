@@ -5601,11 +5601,11 @@ input.qsm-select-all-deleted-question, .qsm-select-all-deleted-result {
 	margin: 15px 0;
 }
 
-button#qsm-question-bank-create span.dashicons.dashicons-plus-alt2, button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
+button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
     line-height: 1.4;
 }
 
-body[class*="version-7-"] button#qsm-question-bank-create span.dashicons.dashicons-plus-alt2, body[class*="version-7-"] button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
+body[class*="version-7-"] button#qsm-bulk-question-import .dashicons.dashicons-cloud-upload {
     line-height: 1.9;
 }
 
@@ -5655,10 +5655,43 @@ body[class*="version-7-"] .qsm-installer-container span.dashicons.dashicons-down
 .qsm-question-bank-editor .answers-single .qsm-add-answer-button .dashicons-plus::before {
 	line-height: 1.7;
 }
-.qsm-bulk-question-import .dashicons-cloud-upload:before,
-.qsm-question-bank-create .dashicons-plus-alt2:before {
+.qsm-bulk-question-import .dashicons-cloud-upload:before {
     position: relative;
 }
 .qsm-bulk-question-import {
 	width: 150px;
+}
+/* ---- Premium add-on upsell box (qsm_admin_upgrade_content()): popups and locked tabs ---- */
+.qsm-upgrade-page-content.qsm-upsell-page { max-width: 560px; min-height: 0; margin: 24px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.qsm-upgrade-box.qsm-upsell { display: block; box-sizing: border-box; width: 100%; max-width: none; padding: 24px; border: 1px solid #e3e8f4; border-radius: 14px; background: #fff; color: #1f2937; font-size: 14px; line-height: 1.5; text-align: left; }
+.qsm-upgrade-box.qsm-upsell-page { box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06); }
+.qsm-upgrade-box.qsm-upsell-popup { padding: 28px 28px 22px; border: 0; border-radius: 0; }
+.qsm-upsell .qsm-upsell-head { display: flex; align-items: flex-start; gap: 14px; }
+.qsm-upsell .qsm-upsell-icon { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6c3fd1, #315efb); color: #fff; }
+.qsm-upsell .qsm-upsell-icon svg { width: 22px; height: 22px; }
+.qsm-upgrade-box.qsm-upsell h2.qsm-upsell-title { margin: 0; padding: 0; color: #111827; font-size: 18px; font-weight: 700; line-height: 1.35; text-align: left; }
+.qsm-upsell .qsm-upsell-text { margin: 4px 0 0; color: #5b6473; font-size: 13.5px; }
+.qsm-upsell .qsm-upsell-list { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.qsm-upsell .qsm-upsell-list li { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: #374151; }
+.qsm-upsell .qsm-upsell-tick { flex: none; width: 18px; height: 18px; margin-top: 1px; padding: 2px; border-radius: 50%; background: #e7f6ee; color: #12805c; box-sizing: border-box; }
+.qsm-upsell .qsm-upsell-bundle { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid #f3d38a; border-radius: 10px; background: linear-gradient(135deg, #fff8e6 0%, #ffefc7 100%); color: #6b4500; }
+.qsm-upsell .qsm-upsell-bundle p { margin: 0; font-size: 13px; }
+.qsm-upsell .qsm-upsell-bundle-star { flex: none; color: #e0a100; font-size: 16px; line-height: 1.2; }
+.qsm-upsell .qsm-upsell-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 0; }
+.qsm-upsell .qsm-upsell-actions .qsm-upsell-btn { flex: 0 1 auto; min-width: 240px; padding: 10px 28px; }
+.qsm-upsell .qsm-upsell-btn { display: inline-flex; flex: 1 1 180px; justify-content: center; align-items: center; box-sizing: border-box; min-height: 40px; padding: 9px 16px; border: 1px solid #d0d5dd; border-radius: 8px; background: #fff; color: #1f2937; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+.qsm-upsell .qsm-upsell-btn:hover { border-color: #98a2b3; background: #f9fafb; color: #111827; }
+.qsm-upsell .qsm-upsell-btn-primary { border-color: #315efb; background: #315efb; color: #fff; }
+.qsm-upsell .qsm-upsell-btn-primary:hover { border-color: #2449d8; background: #2449d8; color: #fff; }
+.qsm-upsell .qsm-upsell-btn:focus { outline: none; box-shadow: 0 0 0 3px rgba(49, 94, 251, .3); }
+.qsm-upsell .qsm-upsell-links { display: flex; justify-content: center; gap: 20px; margin: 14px 0 0; padding: 0; border: 0; background: none; }
+.qsm-upsell .qsm-upsell-links a { margin: 0; color: #5b6473; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.qsm-upsell .qsm-upsell-links a:hover { color: #315efb; }
+.qsm-updated-upgrade-popup .qsm-popup__container { position: relative; min-width: 0; width: 520px; max-width: calc(100vw - 32px); padding: 0; border-radius: 14px; }
+.qsm-updated-upgrade-popup .qsm-popup__container .qsm-popup__content { margin: 0; padding: 0; }
+.qsm-updated-upgrade-popup .qsm-popup__close.qsm-upsell-close { position: absolute; top: 12px; right: 12px; z-index: 1; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; color: #5b6473; }
+.qsm-updated-upgrade-popup .qsm-popup__close.qsm-upsell-close:before { content: "\2715"; font-size: 15px; line-height: 1; }
+.qsm-updated-upgrade-popup .qsm-popup__close.qsm-upsell-close:hover { background: #f2f4f7; color: #111827; }
+@media (max-width: 600px) {
+	.qsm-upgrade-box.qsm-upsell, .qsm-upgrade-box.qsm-upsell-popup { padding: 20px 16px; }
 }

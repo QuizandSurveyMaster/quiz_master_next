@@ -38,7 +38,6 @@
 		editorReady: false,
 		saveSuccessPatched: false,
 		modelRequests: {},
-		isCreating: false,
 		bulkState: {
 			file: null,
 			isOpen: false,
@@ -73,7 +72,6 @@
 			this.$chips = $('#qsm-question-bank-chips');
 			this.$shown = $('#qsm-question-bank-shown');
 			this.$selectAll = $('#qsm-question-bank-select-all');
-			this.$createButton = $('#qsm-question-bank-create');
 			this.$bulkImportButton = $('#qsm-bulk-question-import');
 			this.$bulkModal = $('#qsm-bulk-upload-modal');
 			this.$bulkForm = $('#qsm-bulk-upload-form');
@@ -204,16 +202,6 @@
 			// Kit rows: the question text opens the editor too.
 			this.$list.on('click', '.qsm-ui-q-row .question-content-text', (event) => {
 				$(event.currentTarget).closest('.question').find('.edit-question-button').first().trigger('click');
-			});
-
-			this.$createButton.on('click', (event) => {
-				event.preventDefault();
-				this.closeActiveEditorPopups();
-				this.handleCreateQuestion(true);
-                QSMAdmin.displayAlert(qsm_admin_messages.creating_question, 'info');
-				if ( this.bulkState.isOpen ) {
-					this.toggleBulkPanel(false);
-				}
 			});
 		},
 
@@ -466,7 +454,8 @@
 				return;
 			}
 			$node.attr('data-quiz-name', quizName);
-			$('<span class="qsm-ui-qb-quiz"></span>').text(quizName).prependTo($node.find('.qsm-ui-q-meta').first());
+			// Three lines: title, quiz name (muted italic), then ID, type and categories.
+			$('<div class="qsm-ui-qb-quiz qsm-ui-qbp-quiz-line"></div>').text(quizName).insertBefore($node.find('.qsm-ui-q-meta').first());
 		},
 
 		renderShown() {
@@ -684,53 +673,6 @@
 				});
 		},
 
-		handleCreateQuestion(useModal = false) {
-			if (!this.editorReady || !window.QSMQuestion || !QSMQuestion.questions) {
-				this.showNotice(pageData?.i18n?.loading || 'Preparing editor…', 'info');
-				return;
-			}
-			if (this.isCreating) {
-				return;
-			}
-			this.isCreating = true;
-			const attributes = {
-				quizID: window.qsmQuestionSettings?.quizID || 0,
-				page: 0,
-			};
-			QSMQuestion.questions.create(attributes, {
-				wait: true,
-				headers: {
-					'X-WP-Nonce': window.qsmQuestionSettings?.nonce || pageData.nonce,
-				},
-				success: (model) => {
-					this.isCreating = false;
-					const $card = this.upsertQuestionCard(model, { prepend: true });
-					const $trigger = useModal ? null : ($card ? $card.find('.edit-question-button').first() : null);
-					this.ensureQuestionModel(model.id)
-						.then((freshModel) => {
-							this.openModelInPopup(freshModel, $trigger, useModal);
-						})
-						.catch(() => {
-							this.openModelInPopup(model, $trigger, useModal);
-						});
-				},
-				error: (error) => {
-					this.isCreating = false;
-					this.showNotice(pageData?.i18n?.error || 'Unable to create question.', 'error');
-					if (
-						window.QSMAdmin &&
-						typeof QSMAdmin.displayError === 'function' &&
-						error &&
-						(typeof error.errorThrown !== 'undefined' || typeof error.statusText !== 'undefined')
-					) {
-						QSMAdmin.displayError(error);
-					} else {
-						console.error(error);
-					}
-				},
-			});
-		},
-
 		ensureQuestionModel(questionId) {
 			if (!questionId) {
 				return Promise.reject('invalid-question-id');
@@ -795,30 +737,6 @@
 				return;
 			}
 			QSMQuestion.openEditPopup(model.id, $button, useModal);
-		},
-
-		upsertQuestionCard(model, { prepend = false } = {}) {
-			if (!this.template || !model) {
-				return null;
-			}
-			const templateData = this.rowData({
-				id: model.id,
-				type: model.get('type') || '',
-				question: this.getModelQuestionText(model),
-				category: model.get('category') || '',
-				multicategories: model.get('multicategories'),
-			});
-			const $node = $(this.template(templateData)).addClass('qsm-question-bank-item');
-			if (prepend) {
-				this.$list.prepend($node);
-			} else {
-				this.$list.append($node);
-			}
-			return $node;
-		},
-
-		getModelQuestionText(model) {
-			return model.get('question_title') || model.get('name') || pageData.i18n.questionPlaceholder;
 		},
 
 		showNotice(message, type = 'info') {

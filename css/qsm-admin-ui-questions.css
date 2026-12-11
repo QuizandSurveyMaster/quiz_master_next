@@ -197,18 +197,22 @@
 /* Answer row buttons (tmpl-single-answer, also Advance Question's rows): quiet icon buttons instead of the red and blue
    circles, colored on hover. Same links and classes, so the click handlers and add-ons work as today; the template is
    shared with the Question Bank page, which keeps the old look. Remove shows the trash glyph. */
-.qsm-ui #answers .answers-single > .qsm-ui-answer-actions { width: auto; min-width: 0; padding: 0; gap: 4px; align-self: center; margin-inline-end: 10px; }
-.qsm-ui #answers .qsm-ui-answer-btn { display: inline-grid; place-items: center; width: 32px; max-width: none; height: 32px; padding: 0; border-radius: var(--qsm-radius); background: transparent; color: var(--qsm-muted); text-decoration: none; box-shadow: none; transition: background-color .15s, color .15s; }
+.qsm-ui #answers .answers-single > .qsm-ui-answer-actions { width: auto; min-width: 0; padding: 0; gap: 6px; align-self: center; margin-inline-end: 10px; }
+.qsm-ui #answers .qsm-ui-answer-btn { display: inline-grid; place-items: center; box-sizing: border-box; width: 40px; max-width: none; height: 40px; padding: 0; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; color: var(--qsm-muted); text-decoration: none; box-shadow: none; transition: background-color .15s, border-color .15s, color .15s; }
 .qsm-ui #answers .qsm-ui-answer-btn .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
 .qsm-ui #answers .qsm-ui-answer-del .dashicons::before { content: "\f182"; }
-.qsm-ui #answers .qsm-ui-answer-del:hover { background: var(--qsm-red-bg); color: var(--qsm-red); }
-.qsm-ui #answers .qsm-ui-answer-add:hover { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-ui #answers .qsm-ui-answer-del:hover { border-color: var(--qsm-red); background: var(--qsm-red-bg); color: var(--qsm-red); }
+.qsm-ui #answers .qsm-ui-answer-add:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui #answers .qsm-ui-answer-btn:focus { outline: none; box-shadow: none; }
 .qsm-ui #answers .qsm-ui-answer-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
 /* "Add Answer!" (#new-answer-button, shown when a question has no answers): a dashed add button like "Add page",
    lined up with the answer rows. CSS only, because Advance Question adds its own buttons inside .new-answer-button. */
 .qsm-ui .questionElements .qsm-ui-new-answer-wrap { margin-inline: 0; }
-.qsm-ui a#new-answer-button.qsm-ui-new-answer { display: inline-flex; align-items: center; gap: 6px; height: auto; min-height: 0; padding: 8px 14px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius); background: none; box-shadow: none; color: var(--qsm-blue); font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+.qsm-ui a#new-answer-button.qsm-ui-new-answer { display: flex; justify-content: center; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; height: auto; min-height: 0; padding: 12px 14px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius); background: none; box-shadow: none; color: var(--qsm-blue); font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+/* The AI add-on puts "Answers with AI" beside it in the flex row: the add button takes the rest of the line. */
+.qsm-ui .qsm-wrap-add-new-answer { align-items: stretch; gap: 10px; }
+.qsm-ui .qsm-wrap-add-new-answer > .new-answer-button { flex: 1 1 auto; min-width: 0; }
+.qsm-ui .qsm-wrap-add-new-answer > :not(.new-answer-button) { flex: none; align-self: center; }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:hover { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:focus { box-shadow: none; outline: none; }
 .qsm-ui a#new-answer-button.qsm-ui-new-answer:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
@@ -244,7 +248,7 @@
  * Same micromodal #modal-2; qsm-admin-question.css styles it by id, so some rules repeat #modal-2.
  */
 /* Fixed height, so the popup does not grow and shrink as the list reloads while you type. */
-#modal-2.qsm-ui-popup .qsm-popup__container { width: min(1080px, calc(100vw - 32px)); min-width: 0; height: min(760px, 90vh); max-height: 90vh; display: flex; flex-direction: column; }
+#modal-2.qsm-ui-popup .qsm-popup__container { width: min(1080px, calc(100vw - 32px)); max-width: none; min-width: 0; height: min(760px, 90vh); max-height: 90vh; display: flex; flex-direction: column; }
 #modal-2.qsm-ui-popup .qsm-popup__header { flex: none; align-items: center; }
 #modal-2.qsm-ui-popup .qsm-popup__header .qsm-popup__title { line-height: 36px; }
 /* On a short window the body scrolls as a whole, so the list never spills over the footer. */
@@ -256,11 +260,12 @@
 /* qsm-admin-question.css makes .qsm-select-all-label a block, which stacks the box over its text. */
 #modal-2.qsm-ui-popup .qsm-ui-qb-meta .qsm-ui-check { display: inline-flex; position: static; top: auto; min-width: 0; margin: 0; align-items: center; gap: 8px; color: var(--qsm-ink); }
 #modal-2.qsm-ui-popup .qsm-ui-qb-meta .qsm-ui-check input[type="checkbox"] { margin: 0; }
-/* Icon-only filters toggle, the same height as the search box; the count sits on its corner. */
-#modal-2.qsm-ui-popup .qsm-ui-qb-filter-btn { position: relative; flex: none; width: var(--qsm-control-h); min-height: var(--qsm-control-h); padding: 0; justify-content: center; }
-#modal-2.qsm-ui-popup .qsm-ui-qb-filter-btn[aria-expanded="true"] { border-color: var(--qsm-blue-border); background: var(--qsm-blue-soft); color: var(--qsm-blue); }
-#modal-2.qsm-ui-popup .qsm-ui-qb-filter-btn .qsm-ui-filter-count { position: absolute; top: -6px; right: -6px; }
-#modal-2.qsm-ui-popup .qsm-ui-qb-filter-btn .qsm-ui-filter-count[hidden] { display: none; }
+/* Filters in one row, like the Question Bank page; wraps on narrow screens. */
+#modal-2.qsm-ui-popup .qsm-ui-qb-toolbar { flex-wrap: wrap; gap: 10px; }
+#modal-2.qsm-ui-popup .qsm-ui-qb-toolbar .qsm-ui-input-icon { flex: 1 1 200px; min-width: 160px; }
+#modal-2.qsm-ui-popup .qsm-ui-qb-toolbar .qsm-ui-select { flex: 0 1 170px; width: auto; min-width: 120px; max-width: 200px; }
+#modal-2.qsm-ui-popup .qsm-ui-qb-filter-actions { display: flex; flex: none; gap: 4px; }
+#modal-2.qsm-ui-popup .qsm-ui-qb-filter-actions .qsm-ui-btn-quiet { padding-inline: 10px; }
 #modal-2.qsm-ui-popup #question-bank.qsm-ui-qb-list { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; width: auto; padding: 0; gap: 6px; max-height: none; flex: 1 1 auto; min-height: 120px; overflow-y: auto; }
 #modal-2.qsm-ui-popup .qsm-popup__footer.qsm-question-bank-footer { display: flex; }
 .qsm-ui .qsm-ui-qb-row { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 12px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; }

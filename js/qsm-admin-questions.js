@@ -1574,13 +1574,15 @@ var QSM_Quiz_Broadcast_Channel;
                     if (0 !== question.get('category').length) {
                         $(".category-radio").val([question.get('category')]);
                     }
-                    //Append feature image
+                    //Append feature image (or clear the previous question's one, so it is not saved onto this question)
+                    var button = $('.qsm-feature-image-upl');
                     if (get_featureImageSrc) {
-                        var button = $('.qsm-feature-image-upl');
                         button.empty().append($('<img>', { src: get_featureImageSrc, style: 'width:150px' }));
                         button.next('.qsm-feature-image-rmv').show();
                         button.next().next('.qsm-feature-image-id').val(get_featureImageID);
                         button.next().next().next('.qsm-feature-image-src').val(get_featureImageSrc);
+                    } else {
+                        qsmResetFeatureImageButton(button);
                     }
                     //Append extra settings
                     var all_setting = question.get('settings');
@@ -2527,34 +2529,13 @@ var QSM_Quiz_Broadcast_Channel;
                 $(document).on('change', '#question-bank .qsm-question-checkbox', function () {
                     QSMQuestion.syncBankFooter();
                 });
-                // Kit bank popup (O-01): the filters panel holds the same three selects.
-                $(document).on('click', '.qsm-ui-qb-filters-toggle', function () {
-                    const $panel = $('#qsm-question-bank-search');
-                    const open = $panel.prop('hidden') || $panel.hasClass('is-closing');
-                    $('.qsm-ui-qb-toolbar .qsm-ui-qb-filters-toggle').attr('aria-expanded', open ? 'true' : 'false');
-                    // Slide like the inline editor. The panel has no inline style of its own: drop what jQuery leaves.
-                    $panel.stop(true).removeClass('is-closing').removeAttr('style');
-                    if (open) {
-                        $panel.prop('hidden', false);
-                        const height = $panel.outerHeight();
-                        $panel.hide().slideDown(QSMQuestion.slideSpeed(height), function () {
-                            $panel.removeAttr('style');
-                        });
-                    } else {
-                        $panel.addClass('is-closing').slideUp(QSMQuestion.slideSpeed($panel.outerHeight()), function () {
-                            $panel.removeClass('is-closing').prop('hidden', true).removeAttr('style');
-                        });
-                    }
-                });
-                // The selects only take effect on Apply filters, which also closes the panel.
+                // Kit bank popup (O-01): the three selects sit in the toolbar and take effect on Apply filters.
                 $(document).on('click', '.qsm-ui-qb-apply', function () {
                     QSMQuestion.loadQuestionBank('change');
-                    if (!$('#qsm-question-bank-search').prop('hidden')) {
-                        $('.qsm-ui-qb-toolbar .qsm-ui-qb-filters-toggle').trigger('click');
-                    }
                 });
                 $(document).on('click', '.qsm-ui-qb-clear', function () {
                     $('#question-bank-cat, #question-bank-quiz, #question-bank-type').val('');
+                    $('#question-bank-search-input').val('');
                     QSMQuestion.loadQuestionBank('change');
                 });
                 // Search as you type (Enter still submits the form); clearing the box brings the full list back.
@@ -2751,6 +2732,14 @@ var QSM_Quiz_Broadcast_Channel;
                 });
 
                 //Open file upload on feature image
+                // The Upload Image button's own markup (icon + label), restored when the image is removed.
+                var qsmFeatureImageUplHtml = $('.qsm-feature-image-upl').first().html();
+                window.qsmResetFeatureImageButton = function (button) {
+                    button.html(qsmFeatureImageUplHtml || qsm_admin_messages.upload_img);
+                    button.next('.qsm-feature-image-rmv').hide();
+                    button.next().next('.qsm-feature-image-id').val('');
+                    button.next().next().next('.qsm-feature-image-src').val('');
+                };
                 $('body').on('click', '.qsm-feature-image-upl', function (e) {
                     e.preventDefault();
                     var button = $(this),
@@ -2777,9 +2766,7 @@ var QSM_Quiz_Broadcast_Channel;
                 $('body').on('click', '.qsm-feature-image-rmv', function (e) {
                     e.preventDefault();
                     var button = $(this);
-                    button.next().val(''); // emptying the hidden field
-                    button.next().next().val(''); // emptying the hidden field
-                    button.hide().prev().html(qsm_admin_messages.upload_img);
+                    qsmResetFeatureImageButton(button.prev('.qsm-feature-image-upl'));
                 });
 
             });

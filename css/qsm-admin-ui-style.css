@@ -44,7 +44,7 @@
 .qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-actions { background: none; }
 
 /* Featured image: preview on the left, URL and buttons on the right. */
-.qsm-ui .qsm-ui-st-featured { display: grid; grid-template-columns: minmax(200px, 320px) minmax(0, 1fr); align-items: start; }
+.qsm-ui .qsm-ui-st-featured { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); align-items: start; max-width: 820px; }
 .qsm-ui .qsm-ui-st-featured-preview { padding: 20px; border-right: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
 .qsm-ui .qsm-ui-st-featured-preview .qsm-ui-st-featured-img { display: block; width: 100%; max-width: none; height: auto; max-height: 240px; border-radius: var(--qsm-radius); object-fit: contain; background: #fff; }
 .qsm-ui .qsm-ui-st-featured-body { padding: 20px 24px; }

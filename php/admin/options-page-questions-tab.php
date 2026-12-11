@@ -447,38 +447,29 @@ function qsm_options_questions_tab_content() {
 					<?php do_action( 'qsm-question-categories-setting' ); ?>
 					<input type="hidden" name="add-question-bank-page" id="add-question-bank-page" value="">
 					<div class="qsm-question-bank-filters qsm-ui-qb-head">
+						<?php // One row like the Question Bank page: search, the three selects, Apply filters and Reset. The list reloads on Apply. ?>
 						<div class="qsm-ui-qb-toolbar">
 							<form action="" method="post" id="question-bank-search-form" class="qsm-ui-input-icon">
 								<?php echo QSM_Admin_UI::icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 								<input type="search" class="qsm-ui-input" name="search" value="" id="question-bank-search-input" placeholder="<?php esc_attr_e( 'Search questions', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Search questions', 'quiz-master-next' ); ?>">
 							</form>
-							<button type="button" class="qsm-ui-btn qsm-ui-qb-filters-toggle qsm-ui-qb-filter-btn" aria-expanded="false" aria-controls="qsm-question-bank-search" aria-label="<?php esc_attr_e( 'Filters', 'quiz-master-next' ); ?>" title="<?php esc_attr_e( 'Filters', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'filter' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><span class="qsm-ui-filter-count" hidden>0</span></button>
-							<button type="button" class="qsm-ui-btn qsm-ui-btn-primary qsm-ui-qb-apply"><?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?></button>
-						</div>
-						<?php // Same three selects; the list reloads when Apply filters is clicked. ?>
-						<div class="qsm-question-bank-search qsm-ui-qb-filters" id="qsm-question-bank-search" hidden>
-							<div>
-								<label class="qsm-ui-field-label" for="question-bank-cat"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></label>
-								<select class="qsm-ui-select" name="question-bank-cat" id="question-bank-cat">
-									<option value=""><?php esc_html_e( 'All Categories', 'quiz-master-next' ); ?></option>
-								</select>
-							</div>
-							<div>
-								<label class="qsm-ui-field-label" for="question-bank-quiz"><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></label>
-								<select class="qsm-ui-select" name="question-bank-quiz" id="question-bank-quiz">
-									<option value=""><?php esc_html_e( 'All Quiz', 'quiz-master-next' ); ?></option>
-									<?php
+							<label class="screen-reader-text" for="question-bank-quiz"><?php esc_html_e( 'Quiz', 'quiz-master-next' ); ?></label>
+							<select class="qsm-ui-select" name="question-bank-quiz" id="question-bank-quiz">
+								<option value=""><?php esc_html_e( 'All quizzes', 'quiz-master-next' ); ?></option>
+								<?php
 									foreach ( $quiz_data as $quiz ) {
 										echo '<option value="' . esc_attr( $quiz->quiz_id ) . '">' . esc_html( $quiz->quiz_name ) . '</option>';
 									}
-									?>
-								</select>
-							</div>
-							<div>
-								<label class="qsm-ui-field-label" for="question-bank-type"><?php esc_html_e( 'Question type', 'quiz-master-next' ); ?></label>
-								<select class="qsm-ui-select" name="question-bank-type" id="question-bank-type">
-									<option value=""><?php esc_html_e( 'All Question Types', 'quiz-master-next' ); ?></option>
-									<?php
+								?>
+							</select>
+							<label class="screen-reader-text" for="question-bank-cat"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></label>
+							<select class="qsm-ui-select" name="question-bank-cat" id="question-bank-cat">
+								<option value=""><?php esc_html_e( 'All categories', 'quiz-master-next' ); ?></option>
+							</select>
+							<label class="screen-reader-text" for="question-bank-type"><?php esc_html_e( 'Question type', 'quiz-master-next' ); ?></label>
+							<select class="qsm-ui-select" name="question-bank-type" id="question-bank-type">
+								<option value=""><?php esc_html_e( 'All question types', 'quiz-master-next' ); ?></option>
+								<?php
 									if ( ! empty( $question_types ) ) {
 										foreach ( $question_types as $type ) {
 											$slug = isset( $type['slug'] ) ? esc_attr( $type['slug'] ) : '';
@@ -486,12 +477,11 @@ function qsm_options_questions_tab_content() {
 											echo '<option value="' . esc_attr( $slug ) . '">' . esc_html( $name ) . '</option>';
 										}
 									}
-									?>
-								</select>
-							</div>
-							<div class="qsm-ui-qb-filters-foot">
-								<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet qsm-ui-qb-clear"><?php esc_html_e( 'Clear filters', 'quiz-master-next' ); ?></button>
-								<button type="button" class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-primary qsm-ui-qb-apply"><?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?></button>
+								?>
+							</select>
+							<div class="qsm-ui-qb-filter-actions">
+								<button type="button" class="qsm-ui-btn qsm-ui-qb-apply"><?php echo QSM_Admin_UI::icon( 'filter', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?></button>
+								<button type="button" class="qsm-ui-btn qsm-ui-btn-quiet qsm-ui-qb-clear"><?php esc_html_e( 'Reset', 'quiz-master-next' ); ?></button>
 							</div>
 						</div>
 						<div class="qsm-question-bank-select qsm-ui-qb-meta">
@@ -1676,7 +1666,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 									</div>
 									<div class="qsm-wrap-add-new-answer">
 										<div class="new-answer-button qsm-ui-new-answer-wrap">
-											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add Answer!', 'quiz-master-next' ); ?></a>
+											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add answer', 'quiz-master-next' ); ?></a>
 										</div>
 										<?php do_action( 'qsm_question_editor_button_section_after' ); ?>
 									</div>

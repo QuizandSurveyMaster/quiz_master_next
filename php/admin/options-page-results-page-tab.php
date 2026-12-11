@@ -306,8 +306,8 @@ function qsm_options_results_tab_template(){
 						<div class="qsm-result-page-then-box-styles-wrap qsm-ui-cp-then-wrap">
 							<div class="qsm-result-page-template-options qsm-result-page-then-box-styles qsm-ui-cp-start" >
 								<div class="qsm-result-page-template-buttons qsm-ui-cp-start-buttons">
-									<button class="qsm-ui-btn qsm-ui-btn-primary qsm-start-with-template" ><?php esc_html_e( 'Start With a Template', 'quiz-master-next' );?></button>
-									<button class="qsm-ui-btn qsm-start-with-canvas"><?php esc_html_e( 'Default Template', 'quiz-master-next' );?></button>
+									<button type="button" class="qsm-ui-cp-start-choice qsm-start-with-template is-primary"><span class="qsm-ui-cp-start-icon"><?php echo QSM_Admin_UI::icon( 'palette' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span><span class="qsm-ui-cp-start-label"><strong><?php esc_html_e( 'Start With a Template', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Pick a ready-made design from the template library.', 'quiz-master-next' ); ?></span></span></button>
+									<button type="button" class="qsm-ui-cp-start-choice qsm-start-with-canvas"><span class="qsm-ui-cp-start-icon"><?php echo QSM_Admin_UI::icon( 'edit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span><span class="qsm-ui-cp-start-label"><strong><?php esc_html_e( 'Default Template', 'quiz-master-next' ); ?></strong><span><?php esc_html_e( 'Start from the standard layout and edit it.', 'quiz-master-next' ); ?></span></span></button>
 								</div>
 								<div class="qsm-result-page-template-learn-more qsm-ui-cp-start-more">
 									<p><a href="<?php echo esc_url( qsm_get_plugin_link('docs/advanced-topics/template-library', 'quiz-options-result-page') );?>" target="_blank" rel="noopener"><?php esc_html_e( "Learn More About Templates", 'quiz-master-next' ); ?></a></p>
