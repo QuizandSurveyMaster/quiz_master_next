@@ -229,7 +229,8 @@ function qsm_rest_get_bank_questions( WP_REST_Request $request ) {
 				'%' . $wpdb->esc_like( $search ) . '%'
 			);
 		}
-		if ( ! empty( $que_type ) ) {
+		// '0' is Multiple Choice, so only an empty string means "any type".
+		if ( '' !== $que_type ) {
 			$search_sql .= $wpdb->prepare( " AND question_type_new = %s", $que_type );
 		}
 
