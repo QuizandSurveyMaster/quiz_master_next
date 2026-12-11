@@ -54,6 +54,22 @@
 .qsm-ui .qsm-ui-stats-tile-note.is-up { color: #12805c; font-weight: 600; }
 .qsm-ui .qsm-ui-stats-tile-note.is-down { color: var(--qsm-red); font-weight: 600; }
 /* Reporting & Analysis offer under the chart (add-on not active). */
+/* Top quizzes (last 30 days). */
+.qsm-ui .qsm-ui-stats-perf { margin-top: 18px; }
+.qsm-ui .qsm-ui-stats-perf .qsm-ui-card-head { align-items: center; flex-wrap: wrap; }
+.qsm-ui .qsm-ui-stats-perf .qsm-ui-table-wrap { border-width: 1px 0 0; border-radius: 0; }
+.qsm-ui .qsm-ui-stats-perf .qsm-ui-table { min-width: 560px; }
+.qsm-ui .qsm-ui-stats-perf .qsm-ui-table th:first-child, .qsm-ui .qsm-ui-stats-perf .qsm-ui-table td:first-child { padding-inline-start: 24px; }
+.qsm-ui .qsm-ui-stats-perf .qsm-ui-table th:last-child, .qsm-ui .qsm-ui-stats-perf .qsm-ui-table td:last-child { padding-inline-end: 24px; }
+.qsm-ui .qsm-ui-stats-perf .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-ui-stats-perf .is-actions { text-align: right; white-space: nowrap; }
+.qsm-ui .qsm-ui-stats-perf-name a { color: var(--qsm-ink); font-weight: 600; text-decoration: none; }
+.qsm-ui .qsm-ui-stats-perf-name a:hover { color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-stats-perf-muted { color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-ui-stats-perf-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 12px 24px; border-top: 1px solid var(--qsm-line-soft); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); background: #f8f5ff; color: var(--qsm-ink-2); font-size: 13px; }
+.qsm-ui .qsm-ui-stats-perf-foot .qsm-ui-icon { color: #6c3fd1; }
+.qsm-ui .qsm-ui-stats-perf-foot a { color: #6c3fd1; font-weight: 600; text-decoration: none; }
+.qsm-ui .qsm-ui-stats-perf-foot a:hover { text-decoration: underline; }
 .qsm-ui .qsm-ui-stats-upsell { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 32px; margin-top: 18px; padding: 22px 24px; border-color: #d9ccf6; background: linear-gradient(135deg, #f8f5ff 0%, #f1f5ff 100%); }
 .qsm-ui .qsm-ui-stats-upsell-main { display: flex; flex: 1 1 420px; align-items: flex-start; gap: 16px; }
 .qsm-ui .qsm-ui-stats-upsell-icon { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6c3fd1, #315efb); color: #fff; }
@@ -312,6 +328,7 @@
  * that are still written with left / right.
  */
 .rtl .qsm-ui .qsm-ui-table th, .rtl .qsm-ui .qsm-ui-kv th { text-align: right; }
+.rtl .qsm-ui .qsm-ui-stats-perf .is-num, .rtl .qsm-ui .qsm-ui-stats-perf .is-actions { text-align: left; }
 .rtl .qsm-ui .qsm-ui-table .qsm-ui-num, .rtl .qsm-ui .qsm-ui-table .qsm-ui-col-actions { text-align: left; }
 .rtl .qsm-ui .qsm-ui-table .qsm-ui-col-check { padding-right: 14px; padding-left: 0; }
 .rtl .qsm-ui .qsm-ui-select { padding-right: 12px; padding-left: 36px; background-position: left 13px center; }

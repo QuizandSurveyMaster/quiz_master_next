@@ -138,6 +138,7 @@ function qmn_stats_overview_content() {
 		</div>
 	</div>
 	<?php
+	qsm_stats_render_quiz_performance();
 	qsm_stats_render_analysis_upsell();
 }
 
@@ -237,6 +238,97 @@ function qsm_stats_render_summary() {
 }
 
 /**
+ * Prints the busiest quizzes of the last 30 days: submissions, average score and last
+ * submission, with a link to each quiz's results. The footer points to Reporting & Analysis
+ * for the per-question view (the add-on page when active, the offer below when not).
+ *
+ * @since 12.0.0
+ * @return void
+ */
+function qsm_stats_render_quiz_performance() {
+	global $wpdb;
+	$results  = $wpdb->prefix . 'mlw_results';
+	$since_30 = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
+	// Average score only counts graded attempts (correct / correct-and-points systems with questions to grade).
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT quiz_id, COUNT(*) AS taken, MAX(time_taken_real) AS last_taken, AVG( CASE WHEN quiz_system IN (0, 3) AND total > 0 THEN correct_score END ) AS avg_score FROM {$results} WHERE deleted = 0 AND time_taken_real >= %s GROUP BY quiz_id ORDER BY taken DESC LIMIT 5", $since_30 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name only.
+	if ( empty( $rows ) ) {
+		return;
+	}
+	$names = array();
+	$ids   = array_map( 'absint', wp_list_pluck( $rows, 'quiz_id' ) );
+	foreach ( $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE quiz_id IN (" . implode( ',', $ids ) . ')' ) as $quiz ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids are absint().
+		$names[ (int) $quiz->quiz_id ] = $quiz->quiz_name;
+	}
+	$has_analysis = class_exists( 'QSM_Analysis' );
+	?>
+	<div class="qsm-ui-card qsm-ui-stats-perf qsm-ui-text">
+		<div class="qsm-ui-card-head">
+			<div>
+				<h3 class="qsm-ui-h3"><?php esc_html_e( 'Top quizzes and surveys', 'quiz-master-next' ); ?></h3>
+				<p><?php esc_html_e( 'The most taken in the last 30 days.', 'quiz-master-next' ); ?></p>
+			</div>
+			<?php if ( $has_analysis && current_user_can( 'manage_options' ) ) : ?>
+				<a class="qsm-ui-btn qsm-ui-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=qsm_analysis' ) ); ?>"><?php echo QSM_Admin_UI::icon( 'chart', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Open Reporting & Analysis', 'quiz-master-next' ); ?></a>
+			<?php endif; ?>
+		</div>
+		<div class="qsm-ui-table-wrap">
+			<table class="qsm-ui-table">
+				<thead>
+					<tr>
+						<th scope="col"><?php esc_html_e( 'Quiz / survey', 'quiz-master-next' ); ?></th>
+						<th scope="col" class="is-num"><?php esc_html_e( 'Submissions', 'quiz-master-next' ); ?></th>
+						<th scope="col" class="is-num"><?php esc_html_e( 'Avg. score', 'quiz-master-next' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Last submission', 'quiz-master-next' ); ?></th>
+						<th scope="col"><span class="qsm-ui-sr"><?php esc_html_e( 'Actions', 'quiz-master-next' ); ?></span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+					foreach ( $rows as $row ) :
+						$quiz_id = (int) $row->quiz_id;
+						$name    = isset( $names[ $quiz_id ] ) && '' !== $names[ $quiz_id ] ? $names[ $quiz_id ] : '#' . $quiz_id;
+						$last    = strtotime( $row->last_taken );
+						?>
+						<tr>
+							<td class="qsm-ui-stats-perf-name">
+								<?php if ( isset( $names[ $quiz_id ] ) ) : ?>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . $quiz_id ) ); ?>"><?php echo esc_html( $name ); ?></a>
+								<?php else : ?>
+									<?php echo esc_html( $name ); ?>
+								<?php endif; ?>
+							</td>
+							<td class="is-num"><?php echo esc_html( number_format_i18n( (int) $row->taken ) ); ?></td>
+							<td class="is-num">
+								<?php if ( null === $row->avg_score ) : ?>
+									<span class="qsm-ui-stats-perf-muted" title="<?php esc_attr_e( 'Not graded', 'quiz-master-next' ); ?>">—</span>
+								<?php else : ?>
+									<?php echo esc_html( number_format_i18n( (float) $row->avg_score, 0 ) . '%' ); ?>
+								<?php endif; ?>
+							</td>
+							<td class="qsm-ui-stats-perf-muted">
+								<?php
+								/* translators: %s: human-readable time difference, e.g. "2 hours". */
+								echo esc_html( $last ? sprintf( __( '%s ago', 'quiz-master-next' ), human_time_diff( $last, current_time( 'timestamp' ) ) ) : '—' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- time_taken_real is stored in site time.
+								?>
+							</td>
+							<td class="is-actions"><a class="qsm-ui-btn qsm-ui-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=mlw_quiz_results&quiz_id=' . $quiz_id ) ); ?>"><?php esc_html_e( 'Results', 'quiz-master-next' ); ?></a></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<?php if ( ! $has_analysis ) : ?>
+			<p class="qsm-ui-stats-perf-foot">
+				<?php echo QSM_Admin_UI::icon( 'chart', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+				<span><?php esc_html_e( 'Want to know which questions people get wrong and where they drop off?', 'quiz-master-next' ); ?></span>
+				<a href="#qsm-stats-upsell"><?php esc_html_e( 'See Reporting & Analysis', 'quiz-master-next' ); ?></a>
+			</p>
+		<?php endif; ?>
+	</div>
+	<?php
+}
+
+/**
  * Prints the Reporting & Analysis add-on offer under the chart when the add-on is not active.
  *
  * @since 12.0.0
@@ -262,7 +354,7 @@ function qsm_stats_render_analysis_upsell() {
 		__( 'Export reports to share with your team', 'quiz-master-next' ),
 	);
 	?>
-	<div class="qsm-ui-card qsm-ui-stats-upsell qsm-ui-text">
+	<div class="qsm-ui-card qsm-ui-stats-upsell qsm-ui-text" id="qsm-stats-upsell">
 		<div class="qsm-ui-stats-upsell-main">
 			<span class="qsm-ui-stats-upsell-icon"><?php echo QSM_Admin_UI::icon( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
 			<div>
