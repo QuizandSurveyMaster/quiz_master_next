@@ -539,7 +539,7 @@ function qsm_dashboard_recent_taken_quiz() {
 	echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 		array(
 			'title'       => __( 'Recent activity', 'quiz-master-next' ),
-			'description' => __( 'The latest quiz and survey submissions.', 'quiz-master-next' ),
+			'description' => __( 'The two latest quiz and survey submissions.', 'quiz-master-next' ),
 			'actions'     => QSM_Admin_UI::button(
 				/* translators: %s: total number of results. */
 				sprintf( __( 'See all results (%s)', 'quiz-master-next' ), number_format_i18n( $total_results ) ),
@@ -552,7 +552,7 @@ function qsm_dashboard_recent_taken_quiz() {
 			'class'       => 'qsm-db-card qsm-db-activity',
 		)
 	);
-	$results = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mlw_results WHERE deleted=0 ORDER BY result_id DESC LIMIT 5", ARRAY_A );
+	$results = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mlw_results WHERE deleted=0 ORDER BY result_id DESC LIMIT 2", ARRAY_A );
 	?>
 	<div class="qsm-db-activity-head" aria-hidden="true">
 		<span><?php esc_html_e( 'Participant', 'quiz-master-next' ); ?></span>
@@ -727,36 +727,31 @@ function qsm_generate_dashboard_page() {
 			qsm_display_fullscreen_error();
 		}
 		?>
-		<div class="qsm-db-grid">
-			<div class="qsm-db-main">
-				<?php
-				echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-					array(
-						'title'       => __( 'Create a quiz or survey', 'quiz-master-next' ),
-						'description' => __( 'Start from scratch, or import a ready-made quiz or survey in one click.', 'quiz-master-next' ),
-						'actions'     => QSM_Admin_UI::badge( __( 'New: Templates', 'quiz-master-next' ), 'info', false ),
-						'class'       => 'qsm-db-card qsm-db-create',
-					)
-				);
-				qsm_create_quiz_render_choice_cards();
-				qsm_check_plugins_compatibility();
-				echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
+		<?php // One centred column: create, discover (themes, add-ons), then latest results and help. ?>
+		<div class="qsm-db-main">
+			<?php
+			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				array(
+					'title'       => __( 'Create a quiz or survey', 'quiz-master-next' ),
+					'description' => __( 'Start from scratch, or import a ready-made quiz or survey in one click.', 'quiz-master-next' ),
+					'actions'     => QSM_Admin_UI::badge( __( 'New: Templates', 'quiz-master-next' ), 'info', false ),
+					'class'       => 'qsm-db-card qsm-db-create',
+				)
+			);
+			qsm_create_quiz_render_choice_cards();
+			qsm_check_plugins_compatibility();
+			echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup.
 
-				qsm_dashboard_recent_taken_quiz();
-				if ( $qsm_admin_dd ) {
-					$all_addons = isset( $qsm_admin_dd['all_addons'] ) ? $qsm_admin_dd['all_addons'] : array();
-					qsm_dashboard_display_popular_theme_section( isset( $qsm_admin_dd['themes'] ) ? $qsm_admin_dd['themes'] : array(), $all_addons );
-					qsm_dashboard_display_popular_addon_section( isset( $qsm_admin_dd['popular_products'] ) ? $qsm_admin_dd['popular_products'] : array(), $all_addons );
-				}
-				?>
-			</div>
-			<aside class="qsm-db-side">
-				<?php
-				qsm_dashboard_display_need_help_section();
-				qsm_dashboard_display_change_log_section();
-				qsm_dashboard_display_community_section();
-				?>
-			</aside>
+			if ( $qsm_admin_dd ) {
+				$all_addons = isset( $qsm_admin_dd['all_addons'] ) ? $qsm_admin_dd['all_addons'] : array();
+				qsm_dashboard_display_popular_theme_section( isset( $qsm_admin_dd['themes'] ) ? $qsm_admin_dd['themes'] : array(), $all_addons );
+				qsm_dashboard_display_popular_addon_section( isset( $qsm_admin_dd['popular_products'] ) ? $qsm_admin_dd['popular_products'] : array(), $all_addons );
+			}
+			qsm_dashboard_recent_taken_quiz();
+			qsm_dashboard_display_need_help_section();
+			qsm_dashboard_display_change_log_section();
+			qsm_dashboard_display_community_section();
+			?>
 		</div>
 	</div>
 </div>

@@ -11,10 +11,9 @@
 .qsm-ui.qsm-db-header .qsm-db-header-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font-size: 13px; font-weight: 600; text-decoration: none; }
 .qsm-ui.qsm-db-header .qsm-db-header-links a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
 
-/* ---- Page: fluid width (no fixed 610px column), two columns on wide screens ---- */
-.qsm-db { max-width: 1440px; margin: 24px auto 40px; }
-.qsm-db-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 24px; align-items: start; }
-.qsm-db-main, .qsm-db-side { display: grid; gap: 20px; min-width: 0; }
+/* ---- Page: one centred column, the same 20px gap between every card ---- */
+.qsm-db { max-width: 940px; margin: 24px auto 40px; }
+.qsm-db-main { display: grid; gap: 20px; min-width: 0; }
 .qsm-ui .qsm-db-card { margin: 0; }
 .qsm-ui .qsm-db-card .qsm-ui-card-head { align-items: center; }
 
@@ -113,7 +112,7 @@
 .qsm-ui .qsm-db-community .is-roadmap .qsm-db-link-icon { background: var(--qsm-purple-bg); color: var(--qsm-purple); }
 
 /* ---- Responsive ---- */
-/* Recent activity sits in the main column, so it follows its own width, not the viewport's. */
+/* Recent activity follows its card's width, not the viewport's. */
 @container (max-width: 860px) {
 	.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1.3fr) minmax(110px, 1fr) minmax(100px, .9fr) auto; }
 	.qsm-ui .qsm-db-activity-head > :nth-child(4), .qsm-ui .qsm-db-activity-time { display: none; }
@@ -122,10 +121,6 @@
 	.qsm-ui .qsm-db-activity-head { display: none; }
 	.qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: 16px; }
 	.qsm-ui .qsm-db-activity-quiz, .qsm-ui .qsm-db-activity-date { display: none; }
-}
-@media (max-width: 1200px) {
-	.qsm-db-grid { grid-template-columns: minmax(0, 1fr); }
-	.qsm-db-side { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 }
 @media (max-width: 782px) {
 	.qsm-db { margin-top: 16px; }
