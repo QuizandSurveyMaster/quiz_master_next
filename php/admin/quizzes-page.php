@@ -359,10 +359,6 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			if ( 'top' != $which ) {
 				return;
 			}
-			// New UI: Import & Export is in the page header.
-			if ( class_exists( 'QSM_Admin_UI' ) ) {
-				return;
-			}
 			if ( 'edit.php' == $pagenow && isset( $_GET['post_type'] ) && 'qsm_quiz' == $_GET['post_type'] ) {
 				if ( class_exists( 'QSM_Export_Import' ) ) {
 					?><a class="button button-primary" href="<?php echo esc_url( admin_url() . 'admin.php?page=qmn_addons&tab=export-and-import' ); ?>" style="position: relative;top: 0px;" target="_blank" rel="noopener"><?php esc_html_e( 'Import & Export', 'quiz-master-next' ); ?></a><?php
@@ -383,41 +379,13 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			if ( 'edit.php' == $pagenow && isset( $_GET['post_type'] ) && 'qsm_quiz' == $_GET['post_type'] ) {
 				?>
 				<div class="wrap qsm-quizes-page">
-					<?php
-					if ( class_exists( 'QSM_Admin_UI' ) && function_exists( 'qsm_admin_render_page_topbar' ) ) {
-						$actions = '';
-						if ( class_exists( 'QSM_Export_Import' ) ) {
-							$actions .= QSM_Admin_UI::button( __( 'Import & Export', 'quiz-master-next' ), array( 'icon' => 'download', 'href' => admin_url( 'admin.php?page=qmn_addons&tab=export-and-import' ), 'attrs' => array( 'target' => '_blank', 'rel' => 'noopener' ) ) );
-						} else {
-							// qsm-admin.js opens the Export & Import offer from this id.
-							$actions .= QSM_Admin_UI::button( __( 'Import & Export', 'quiz-master-next' ), array( 'icon' => 'download', 'href' => '#', 'attrs' => array( 'id' => 'show_import_export_popup' ) ) );
-						}
+					<h1>
+						<?php esc_html_e( 'Quizzes & Surveys', 'quiz-master-next' );
 						if ( current_user_can( 'create_qsm_quizzes' ) ) {
-							$add_button = QSM_Admin_UI::button( __( 'Create quiz', 'quiz-master-next' ), array( 'icon' => 'plus', 'variant' => 'primary', 'href' => admin_url( 'admin.php?page=qsm_create_quiz_page' ), 'class' => 'qsm-ql-create' ) );
+							$add_button = '<a href="' . esc_url(admin_url('admin.php?page=qsm_create_quiz_page')) . '" class="add-new-h2">' . esc_html__('Add New', 'quiz-master-next') . '</a>';
 						}
-						/** This filter is documented below (Legacy header). Add-ons append their own buttons here. */
-						$actions .= apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' );
-						qsm_admin_render_page_topbar(
-							array(
-								'title'    => __( 'Quizzes & Surveys', 'quiz-master-next' ),
-								'subtitle' => __( 'Create, edit and share your quizzes and surveys.', 'quiz-master-next' ),
-								'actions'  => $actions,
-								'campaign' => 'quiz_list',
-								'class'    => 'qsm-ql-topbar',
-							)
-						);
-					} else {
-						?>
-							<h1>
-								<?php esc_html_e( 'Quizzes & Surveys', 'quiz-master-next' );
-								if ( current_user_can( 'create_qsm_quizzes' ) ) {
-									$add_button = '<a href="' . esc_url(admin_url('admin.php?page=qsm_create_quiz_page')) . '" class="add-new-h2">' . esc_html__('Add New', 'quiz-master-next') . '</a>';
-								}
-								echo apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' ); ?>
-							</h1>
-						<?php
-					}
-					?>
+						echo apply_filters( 'qsm_add_quiz_after', ! empty( $add_button ) ? $add_button : '' ); ?>
+					</h1>
 					<?php
 					if ( version_compare( PHP_VERSION, '5.4.0', '<' ) ) {
 						?>
