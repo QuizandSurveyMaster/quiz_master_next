@@ -455,9 +455,50 @@
 
 	// Menus.
 	// No stopPropagation in this file: Core and add-on "click outside" handlers on document must still fire.
+	// Menus marked .qsm-ui-menu-hover also open on hover (mouse only); click still works, keyboard unchanged.
+	// The pointer type comes from the last pointer move, so a touch tap (emulated mouseenter) never opens on hover.
+	var canHover = false;
+	var hoverTimer = null;
+	document.addEventListener( 'pointermove', function ( e ) {
+		canHover = 'mouse' === e.pointerType;
+	}, { passive: true } );
+	document.addEventListener( 'pointerdown', function ( e ) {
+		canHover = 'mouse' === e.pointerType;
+	}, { passive: true } );
+	$doc.on( 'mouseenter', ROOT + ' .qsm-ui-menu-hover', function () {
+		if ( ! canHover ) {
+			return;
+		}
+		clearTimeout( hoverTimer );
+		var $menu = $( this ).find( '.qsm-ui-menu' ).first();
+		if ( $menu.prop( 'hidden' ) ) {
+			closeMenus( $menu );
+			$menu.prop( 'hidden', false );
+			$( this ).find( '[data-qsm-ui-menu]' ).first().attr( 'aria-expanded', 'true' );
+		}
+	} );
+	$doc.on( 'mouseleave', ROOT + ' .qsm-ui-menu-hover', function () {
+		var $wrap = $( this );
+		if ( ! canHover ) {
+			return;
+		}
+		clearTimeout( hoverTimer );
+		// A short delay lets the pointer cross the gap between the button and the menu.
+		hoverTimer = setTimeout( function () {
+			if ( $wrap.find( '.qsm-ui-menu :focus' ).length ) { // Keyboard use inside the menu keeps it open.
+				return;
+			}
+			$wrap.find( '.qsm-ui-menu' ).prop( 'hidden', true );
+			$wrap.find( '[data-qsm-ui-menu]' ).attr( 'aria-expanded', 'false' );
+		}, 200 );
+	} );
 	$doc.on( 'click', ROOT + ' [data-qsm-ui-menu]', function () {
 		var $menu = $( this ).closest( '.qsm-ui-menu-wrap' ).find( '.qsm-ui-menu' ).first();
 		var open = $menu.prop( 'hidden' );
+		// Already opened by hover: a click keeps it open instead of toggling it shut.
+		if ( canHover && ! open && $( this ).closest( '.qsm-ui-menu-hover' ).length && $( this ).is( ':hover' ) ) {
+			return;
+		}
 		closeMenus( $menu );
 		$menu.prop( 'hidden', ! open );
 		$( this ).attr( 'aria-expanded', open ? 'true' : 'false' );

@@ -138,7 +138,7 @@ function qsm_generate_quiz_options() {
 							);
 						}
 						?>
-						<?php // Settings, Import & Export and Help as one group of icon buttons. ?>
+						<?php // Settings and Help as one group of icon buttons (Import & Export sits at the end of the info bar). ?>
 						<div class="qsm-ui-quiz-frame-tools">
 						<?php
 						if ( $edit_link ) {
@@ -150,22 +150,6 @@ function qsm_generate_quiz_options() {
 									'href'      => $edit_link,
 									'class'     => 'qsm-btn-quiz-edit',
 									'attrs'     => array( 'title' => __( 'Settings', 'quiz-master-next' ) ),
-								)
-							);
-						}
-						if ( $quiz_id && class_exists( 'QSM_Export_Import' ) ) {
-							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-								__( 'Import & Export', 'quiz-master-next' ),
-								array(
-									'icon'      => 'download',
-									'icon_only' => true,
-									'href'      => admin_url() . 'admin.php?page=qmn_addons&tab=export-and-import',
-									'class'     => 'qsm-import-export-btn',
-									'attrs'     => array(
-										'title'  => __( 'Import & Export', 'quiz-master-next' ),
-										'target' => '_blank',
-										'rel'    => 'noopener',
-									),
 								)
 							);
 						}
@@ -247,6 +231,23 @@ function qsm_generate_quiz_options() {
 							);
 							?>
 						</span>
+						<?php
+						if ( class_exists( 'QSM_Export_Import' ) ) {
+							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+								__( 'Import & Export', 'quiz-master-next' ),
+								array(
+									'icon'  => 'download',
+									'size'  => 'sm',
+									'href'  => admin_url() . 'admin.php?page=qmn_addons&tab=export-and-import',
+									'class' => 'qsm-import-export-btn qsm-ui-quiz-frame-bar-end',
+									'attrs' => array(
+										'target' => '_blank',
+										'rel'    => 'noopener',
+									),
+								)
+							);
+						}
+						?>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -311,7 +312,7 @@ function qsm_generate_quiz_options() {
 						}
 						if ( ! empty( $addon_tabs ) ) {
 							?>
-							<div class="qsm-ui-menu-wrap qsm-ui-addon-tabs">
+							<div class="qsm-ui-menu-wrap qsm-ui-menu-hover qsm-ui-addon-tabs">
 								<button type="button" class="qsm-ui-tab qsm-ui-addon-tabs-toggle<?php echo $addon_found ? ' is-current' : ''; ?>" data-qsm-ui-menu aria-haspopup="true" aria-expanded="false" aria-controls="qsm-ui-addon-tabs-menu">
 									<?php echo QSM_Admin_UI::icon( 'bolt', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 									<?php esc_html_e( 'Add-ons', 'quiz-master-next' ); ?>
