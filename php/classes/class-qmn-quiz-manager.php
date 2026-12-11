@@ -678,11 +678,7 @@ class QMNQuizManager {
 				wp_enqueue_script( 'jquery-ui-tooltip' );
 				wp_enqueue_script( 'qsm_quiz', QSM_PLUGIN_JS_URL . '/qsm-quiz.js', array( 'wp-util', 'underscore', 'jquery', 'backbone', 'jquery-ui-tooltip' ), $mlwQuizMasterNext->version, false );
 				wp_enqueue_script( 'qsm_common', QSM_PLUGIN_JS_URL . '/qsm-common.js', array(), $mlwQuizMasterNext->version, true );
-				$disable_mathjax = isset( $qmn_quiz_options->disable_mathjax ) ? $qmn_quiz_options->disable_mathjax : '';
-				if ( 1 != $disable_mathjax ) {
-					wp_enqueue_script( 'math_jax', $this->mathjax_url, false, $this->mathjax_version, true );
-					wp_add_inline_script( 'math_jax', self::$default_MathJax_script, 'before' );
-				}
+				QSM_Front_Assets::maybe_enqueue_mathjax( $qmn_quiz_options, $this->mathjax_url, $this->mathjax_version, self::$default_MathJax_script );
 
 				// Hand the TOKEN on, not the primary key: the inner shortcode has to be able to
 				// tell a validated share link from a guessed id.
@@ -721,11 +717,9 @@ class QMNQuizManager {
 				}
 			}
 			$saved_quiz_theme = $mlwQuizMasterNext->theme_settings->get_active_quiz_theme_path( $quiz );
-			$folder_name      = QSM_THEME_PATH . $saved_quiz_theme . '/';
-			if ( file_exists( $folder_name . 'functions.php' ) ) {
-				include_once $folder_name . 'functions.php';
-			}
-			do_action( 'qsm_enqueue_script_style', $qmn_quiz_options );
+			QSM_Front_Assets::load_theme_functions( $saved_quiz_theme );
+			QSM_Front_Assets::do_quiz_theme_action( $qmn_quiz_options, $saved_quiz_theme );
+			QSM_Front_Assets::enqueue_for_quiz( $qmn_quiz_options );
 
 			// Starts to prepare variable array for filters.
 			$qmn_array_for_variables = array(
@@ -795,7 +789,7 @@ class QMNQuizManager {
 				'highlight_correct_answer'           => isset( $qmn_quiz_options->highlight_correct_answer ) ? $qmn_quiz_options->highlight_correct_answer : 1,
 				'end_quiz_if_wrong'                  => isset( $qmn_quiz_options->end_quiz_if_wrong ) ? $qmn_quiz_options->end_quiz_if_wrong : 0,
 				'form_disable_autofill'              => isset( $qmn_quiz_options->form_disable_autofill ) ? $qmn_quiz_options->form_disable_autofill : '',
-				'disable_mathjax'                    => isset( $qmn_quiz_options->disable_mathjax ) ? $qmn_quiz_options->disable_mathjax : '',
+				'disable_mathjax'                    => QSM_Front_Assets::js_disable_mathjax( $qmn_quiz_options ),
 				'enable_quick_correct_answer_info'   => isset( $qmn_quiz_options->enable_quick_correct_answer_info ) ? $qmn_quiz_options->enable_quick_correct_answer_info : 0,
 				'quick_result_correct_answer_text'   => $correct_answer_text,
 				'quick_result_wrong_answer_text'     => $wrong_answer_text,
@@ -1016,8 +1010,14 @@ class QMNQuizManager {
 				wp_enqueue_style( 'dashicons' );
 				wp_enqueue_style( 'qsm_primary_css', plugins_url( '../../templates/qmn_primary.css', __FILE__ ), array(), $mlwQuizMasterNext->version );
 
-				wp_enqueue_script( 'math_jax', $this->mathjax_url, false, $this->mathjax_version, true );
-				wp_add_inline_script( 'math_jax', self::$default_MathJax_script, 'before' );
+				$result_quiz_options = QSM_Front_Assets::get_quiz_options( $result_data['quiz_id'] );
+				if ( $result_quiz_options ) {
+					QSM_Front_Assets::maybe_enqueue_mathjax( $result_quiz_options, $this->mathjax_url, $this->mathjax_version, self::$default_MathJax_script );
+				} else {
+					// Quiz no longer exists: nothing to detect from, so keep loading MathJax.
+					wp_enqueue_script( 'math_jax', $this->mathjax_url, false, $this->mathjax_version, true );
+					wp_add_inline_script( 'math_jax', self::$default_MathJax_script, 'before' );
+				}
 				// ---------------------------------------------------------------
 				// Detect new format (quiz_results empty)
 				// ---------------------------------------------------------------
@@ -1564,11 +1564,7 @@ class QMNQuizManager {
 			)
 		);
 
-		$disable_mathjax = isset( $options->disable_mathjax ) ? $options->disable_mathjax : '';
-		if ( 1 != $disable_mathjax ) {
-			wp_enqueue_script( 'math_jax', $this->mathjax_url, array(), $this->mathjax_version, true );
-			wp_add_inline_script( 'math_jax', self::$default_MathJax_script, 'before' );
-		}
+		QSM_Front_Assets::maybe_enqueue_mathjax( $options, $this->mathjax_url, $this->mathjax_version, self::$default_MathJax_script );
 		global $qmn_total_questions, $qmn_all_questions_count;
 		$qmn_total_questions = $qmn_all_questions_count = 0;
 		global $mlw_qmn_section_count;
