@@ -136,7 +136,31 @@ class QSM_Front_Assets {
 	 * @return bool
 	 */
 	public static function page_has_quiz() {
-		return self::load_everywhere() || ! empty( self::get_page_quiz_ids() );
+		return self::load_everywhere() || ! empty( self::get_page_quiz_ids() ) || self::page_has_result_shortcode();
+	}
+
+	/**
+	 * Whether the current page's content has a [qsm_result] shortcode (styled by the quiz assets).
+	 *
+	 * @return bool
+	 */
+	public static function page_has_result_shortcode() {
+		$post = is_singular() ? get_queried_object() : null;
+		return $post instanceof WP_Post && false !== strpos( (string) $post->post_content, '[qsm_result' );
+	}
+
+	/**
+	 * Whether the current singular page's own content contains math.
+	 *
+	 * @return bool
+	 */
+	public static function page_content_has_math() {
+		static $has_math = null;
+		if ( null === $has_math ) {
+			$post     = ( did_action( 'wp' ) && is_singular() ) ? get_queried_object() : null;
+			$has_math = $post instanceof WP_Post && self::text_has_math( (string) $post->post_content );
+		}
+		return $has_math;
 	}
 
 	/**
@@ -179,6 +203,9 @@ class QSM_Front_Assets {
 		 * @since 11.4.0
 		 * @param int    $quiz_id      Quiz ID.
 		 * @param object $quiz_options Quiz options. `quiz_settings` is the serialized settings array.
+		 *                             In the head pass these are the stored options; filters such as
+		 *                             `qsm_quiz_option_before` have not run yet, and the action does
+		 *                             not fire again at render for the same quiz.
 		 */
 		do_action( 'qsm_enqueue_quiz_assets', $quiz_id, $quiz_options );
 	}
@@ -230,7 +257,9 @@ class QSM_Front_Assets {
 		}
 		$quiz_id = isset( $quiz_options->quiz_id ) ? intval( $quiz_options->quiz_id ) : 0;
 		if ( ! isset( self::$mathjax_cache[ $quiz_id ] ) ) {
-			self::$mathjax_cache[ $quiz_id ] = self::quiz_has_math( $quiz_options );
+			// The page's own content counts too: MathJax typesets the whole document, and before this
+			// change any page with a quiz loaded it, so TeX in the post body next to a quiz rendered.
+			self::$mathjax_cache[ $quiz_id ] = self::page_content_has_math() || self::quiz_has_math( $quiz_options );
 		}
 		/**
 		 * Filters whether MathJax loads for a quiz. Return true to always load it.
@@ -373,7 +402,7 @@ class QSM_Front_Assets {
 		if ( ! is_string( $text ) || '' === $text ) {
 			return false;
 		}
-		if ( false === strpos( $text, '\\' ) && false === strpos( $text, '$' ) && false === stripos( $text, 'latex' ) && false === stripos( $text, '<math' ) && false === stripos( $text, '&lt;math' ) ) {
+		if ( false === strpos( $text, '\\' ) && false === strpos( $text, '$' ) && false === strpos( $text, '`' ) && false === stripos( $text, 'latex' ) && false === stripos( $text, '<math' ) && false === stripos( $text, '&lt;math' ) ) {
 			return false;
 		}
 		$patterns = array(
@@ -382,6 +411,7 @@ class QSM_Front_Assets {
 			'/\\\\begin\s*\{/',                  // \begin{equation}.
 			'/\[\/?latex/i',                     // [latex] shortcode.
 			'/(?:<|&lt;)math[\s>&]/i',           // MathML.
+			'/`[^`\n]+`/',                       // AsciiMath (the new renderer's MathJax 2 config parses it).
 			// Inline $...$: any unescaped pair, as MathJax itself matches it. "$5 and $10" counts too,
 			// because MathJax would typeset it; detection must not skip what MathJax would render.
 			'/(?<![\\\\$])\$(?!\$)[^$]+?(?<!\\\\)\$/',
