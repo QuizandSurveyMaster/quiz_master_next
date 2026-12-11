@@ -1574,13 +1574,15 @@ var QSM_Quiz_Broadcast_Channel;
                     if (0 !== question.get('category').length) {
                         $(".category-radio").val([question.get('category')]);
                     }
-                    //Append feature image
+                    //Append feature image (or clear the previous question's one, so it is not saved onto this question)
+                    var button = $('.qsm-feature-image-upl');
                     if (get_featureImageSrc) {
-                        var button = $('.qsm-feature-image-upl');
                         button.empty().append($('<img>', { src: get_featureImageSrc, style: 'width:150px' }));
                         button.next('.qsm-feature-image-rmv').show();
                         button.next().next('.qsm-feature-image-id').val(get_featureImageID);
                         button.next().next().next('.qsm-feature-image-src').val(get_featureImageSrc);
+                    } else {
+                        qsmResetFeatureImageButton(button);
                     }
                     //Append extra settings
                     var all_setting = question.get('settings');
@@ -2751,6 +2753,14 @@ var QSM_Quiz_Broadcast_Channel;
                 });
 
                 //Open file upload on feature image
+                // The Upload Image button's own markup (icon + label), restored when the image is removed.
+                var qsmFeatureImageUplHtml = $('.qsm-feature-image-upl').first().html();
+                window.qsmResetFeatureImageButton = function (button) {
+                    button.html(qsmFeatureImageUplHtml || qsm_admin_messages.upload_img);
+                    button.next('.qsm-feature-image-rmv').hide();
+                    button.next().next('.qsm-feature-image-id').val('');
+                    button.next().next().next('.qsm-feature-image-src').val('');
+                };
                 $('body').on('click', '.qsm-feature-image-upl', function (e) {
                     e.preventDefault();
                     var button = $(this),
@@ -2777,9 +2787,7 @@ var QSM_Quiz_Broadcast_Channel;
                 $('body').on('click', '.qsm-feature-image-rmv', function (e) {
                     e.preventDefault();
                     var button = $(this);
-                    button.next().val(''); // emptying the hidden field
-                    button.next().next().val(''); // emptying the hidden field
-                    button.hide().prev().html(qsm_admin_messages.upload_img);
+                    qsmResetFeatureImageButton(button.prev('.qsm-feature-image-upl'));
                 });
 
             });

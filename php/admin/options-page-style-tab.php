@@ -31,6 +31,29 @@ add_action( 'init', 'qsm_settings_style_tab', 5 );
  * @return void
  * @since 6.0.2
  */
+/**
+ * Whether the Style tab shows the Legacy sub-tab. Sites first installed on QSM 12 or later
+ * never had the old styles, so it is hidden there unless the quiz already uses one (an
+ * imported or duplicated quiz). The panel markup stays either way: it holds the
+ * save_quiz_theme field the CSS form posts.
+ *
+ * @since 12.0.0
+ * @param string $theme_selected The quiz's theme_selected value.
+ * @return bool
+ */
+function qsm_show_legacy_style_tab( $theme_selected = '' ) {
+	$original = (string) get_option( 'qmn_original_version', '' );
+	$show     = '' === $original || version_compare( $original, '12.0.0', '<' ) || ! in_array( (string) $theme_selected, array( '', 'primary' ), true );
+	/**
+	 * Filters whether the Legacy sub-tab is shown on the Style tab.
+	 *
+	 * @since 12.0.0
+	 * @param bool   $show           Whether to show it.
+	 * @param string $theme_selected The quiz's theme_selected value.
+	 */
+	return (bool) apply_filters( 'qsm_show_legacy_style_tab', $show, $theme_selected );
+}
+
 function qsm_options_styling_tab_content() {
 	global $wpdb;
 	global $mlwQuizMasterNext;
@@ -83,9 +106,11 @@ function qsm_options_styling_tab_content() {
 			<li role="presentation">
 				<a href="javascript:void(0)" data-id="custom_css" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-custom_css" aria-controls="custom_css" aria-selected="false" tabindex="-1"><?php esc_html_e( 'CSS', 'quiz-master-next' ); ?></a>
 			</li>
+			<?php if ( qsm_show_legacy_style_tab( isset( $mlw_quiz_options->theme_selected ) ? $mlw_quiz_options->theme_selected : '' ) ) { ?>
 			<li role="presentation">
 				<a href="javascript:void(0)" data-id="legacy" class="quiz_style_tab qsm-ui-tab" role="tab" id="qsm-st-tab-legacy" aria-controls="legacy" aria-selected="false" tabindex="-1"><?php esc_html_e( 'Legacy', 'quiz-master-next' ); ?></a>
 			</li>
+			<?php } ?>
 		</ul>
 	</div>
 	<?php

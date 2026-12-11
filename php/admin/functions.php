@@ -1440,6 +1440,42 @@ function qsm_get_installed_theme( $saved_quiz_theme, $wizard_theme_list = '', $c
 	}
 }
 
+/**
+ * Badge and buy link for a theme that is not installed: paid themes are sold through the
+ * bundles, so the badge names the cheapest bundle that includes the theme and the link goes
+ * to the bundle pricing. All Access holders already own every theme, so they get the
+ * theme's download page instead.
+ *
+ * @since 12.0.0
+ * @param string $theme_name Theme name as listed in parsing_script.json, e.g. 'Fortune'.
+ * @param string $theme_url  The theme's own page (UTM already added).
+ * @param bool   $is_paid    Whether the theme is a paid theme.
+ * @return array { badge, text, url }
+ */
+function qsm_get_theme_bundle_cta( $theme_name, $theme_url, $is_paid ) {
+	if ( ! $is_paid ) {
+		return array(
+			'badge' => '',
+			'text'  => __( 'Download', 'quiz-master-next' ),
+			'url'   => $theme_url,
+		);
+	}
+	$bundle = qsm_get_addon_entry_bundle( $theme_name );
+	if ( function_exists( 'qsm_has_active_all_access' ) && qsm_has_active_all_access() ) {
+		return array(
+			'badge' => '' !== $bundle ? $bundle : __( 'Paid', 'quiz-master-next' ),
+			'text'  => __( 'Download', 'quiz-master-next' ),
+			'url'   => $theme_url,
+		);
+	}
+	return array(
+		'badge' => '' !== $bundle ? $bundle : __( 'Paid', 'quiz-master-next' ),
+		/* translators: %s: bundle name, e.g. All Access. */
+		'text'  => '' !== $bundle ? sprintf( __( 'Get %s', 'quiz-master-next' ), $bundle ) : __( 'Buy Now', 'quiz-master-next' ),
+		'url'   => add_query_arg( 'utm_term', sanitize_title( '' !== $bundle ? $bundle : 'bundles' ), qsm_get_plugin_link( 'pricing', 'style_tab', 'themes', 'theme_' . sanitize_title( $theme_name ), 'qsm_plugin_upsell' ) ),
+	);
+}
+
 function qsm_get_default_wizard_themes() {
 	global $mlwQuizMasterNext;
 	global $themes_data;
@@ -1483,16 +1519,18 @@ function qsm_get_default_wizard_themes() {
 			$theme_screenshot    = $theme['img'];
 			$theme_url           = qsm_get_utm_link( $theme['link'], 'new_quiz', 'themes', 'quizsurvey_buy_' . sanitize_title( $theme_name ) );
 			$theme_demo          = qsm_get_utm_link( $theme['demo'], 'new_quiz', 'themes', 'quizsurvey_preview_' . sanitize_title( $theme_name ) );
+			$is_paid_theme       = in_array( $theme_name, $pro_themes, true );
+			$theme_cta           = qsm_get_theme_bundle_cta( $theme_name, $theme_url, $is_paid_theme );
 			?>
 			<div class="theme-wrapper theme market-theme">
 				<div class="theme-screenshot" id="qsm-theme-screenshot">
-					<?php if ( in_array( $theme_name, $pro_themes, true ) ) { ?>
-						<span class="qsm-badge"><?php esc_html_e( 'Paid', 'quiz-master-next' ); ?></span>
+					<?php if ( $is_paid_theme ) { ?>
+						<span class="qsm-badge"><?php echo esc_html( $theme_cta['badge'] ); ?></span>
 					<?php } ?>
 					<img alt="" src="<?php echo esc_url( $theme_screenshot ); ?>" />
 					<div class="market-theme-url">
 						<a class="button button-primary" target="_blank" rel="noopener" href="<?php echo esc_url( $theme_demo ); ?>"><?php esc_html_e( 'Live Preview', 'quiz-master-next' ); ?></a>
-						<a class="button qsm-theme-buynow-btn" target="_blank" rel="noopener" href="<?php echo esc_url( $theme_url ); ?>"><?php echo in_array( $theme_name, $pro_themes, true ) ? esc_html__( 'Buy Now', 'quiz-master-next' ) : esc_html__( 'Download', 'quiz-master-next' ); ?>
+						<a class="button qsm-theme-buynow-btn" target="_blank" rel="noopener" href="<?php echo esc_url( $theme_cta['url'] ); ?>"><?php echo esc_html( $theme_cta['text'] ); ?>
 						</a>
 					</div>
 				</div>
@@ -1667,8 +1705,8 @@ function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content =
 }
 
 /**
- * The cheapest QSM bundle that includes an add-on, read from the bundle tags of the add-on list
- * shipped in data/parsing_script.json.
+ * The cheapest QSM bundle that includes an add-on or theme, read from the bundle tags of the
+ * add-on and theme lists shipped in data/parsing_script.json.
  *
  * @since 12.0.0
  * @param string $addon_name Add-on name as listed in parsing_script.json, e.g. 'Webhooks'.
@@ -1682,6 +1720,10 @@ function qsm_get_addon_entry_bundle( $addon_name ) {
 	if ( null === $addons ) {
 		$data   = qsm_get_parsing_script_data();
 		$addons = ( is_array( $data ) && ! empty( $data['all_addons'] ) && is_array( $data['all_addons'] ) ) ? $data['all_addons'] : array();
+		// Themes carry the same bundle tags; they are matched by name like add-ons.
+		if ( is_array( $data ) && ! empty( $data['themes'] ) && is_array( $data['themes'] ) ) {
+			$addons = array_merge( $addons, $data['themes'] );
+		}
 	}
 	$tiers = array( 'Basic Bundle', 'Plus Bundle', 'Pro Bundle', 'All Access' );
 	foreach ( $addons as $addon ) {
