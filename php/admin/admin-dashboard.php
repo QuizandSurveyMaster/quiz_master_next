@@ -154,7 +154,6 @@ function qsm_check_plugins_compatibility() {
 			'icon'  => 'settings',
 			'tag'   => __( 'Required', 'quiz-master-next' ),
 			'tone'  => 'warning',
-			'main'  => true,
 			'group' => __( 'Database', 'quiz-master-next' ),
 			'title' => __( 'Run the QSM 11 migration', 'quiz-master-next' ),
 			'meta'  => __( 'One-time step. Older QSM versions can’t read results saved after it', 'quiz-master-next' ),
@@ -202,7 +201,6 @@ function qsm_check_plugins_compatibility() {
 						$item['cta'],
 						array(
 							'size'    => 'sm',
-							'variant' => ! empty( $item['main'] ) ? 'primary' : '',
 							'href'    => $item['url'],
 							'attrs'   => $item['blank'] ? array( 'target' => '_blank', 'rel' => 'noopener' ) : array(),
 						)

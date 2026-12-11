@@ -12,7 +12,7 @@
 .qsm-ui.qsm-db-header .qsm-db-header-links a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
 
 /* ---- Page: one centred column, the same 20px gap between every card ---- */
-.qsm-db { max-width: 940px; margin: 24px auto 40px; }
+.qsm-db { max-width: 780px; margin: 24px auto 40px; }
 .qsm-db-main { display: grid; gap: 20px; min-width: 0; }
 .qsm-ui .qsm-db-card { margin: 0; }
 .qsm-ui .qsm-db-card .qsm-ui-card-head { align-items: center; }
@@ -78,9 +78,9 @@
 .qsm-ui .qsm-db-themes .qsm-ui-card-body, .qsm-ui .qsm-db-addons .qsm-ui-card-body { padding: 16px 20px 20px; }
 .qsm-ui .qsm-db-tile { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d5dce7; border-radius: var(--qsm-radius-md); background: var(--qsm-surface); color: var(--qsm-ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .qsm-ui .qsm-db-tile:hover, .qsm-ui .qsm-db-tile:focus { border-color: var(--qsm-blue-border); color: var(--qsm-ink); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 12px 28px rgba(49, 94, 251, .12); }
-/* The whole image, never cropped: banners are 16:9; anything else is letterboxed on the tint. */
+/* Fill the 16:9 frame: theme shots are a hair narrower than 16:9 (810x458), so contain left white side bars. */
 .qsm-ui .qsm-db-tile-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-db-tile-image img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .25s; }
+.qsm-ui .qsm-db-tile-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .qsm-ui .qsm-db-tile:hover .qsm-db-tile-image img { transform: scale(1.02); }
 .qsm-ui .qsm-db-tile-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
 .qsm-ui .qsm-db-tile-meta strong { overflow: hidden; min-width: 0; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
