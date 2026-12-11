@@ -318,6 +318,7 @@ class MLWQuizMasterNext {
 		include_once 'php/classes/class-qsm-results-pages.php';
 		include_once 'php/classes/class-qsm-emails.php';
 		include_once 'php/classes/class-qmn-quiz-manager.php';
+		include_once 'php/classes/class-qsm-front-assets.php';
 
 		// Load new rendering system files
 		include_once 'renderer/frontend/template-loader.php';

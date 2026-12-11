@@ -820,8 +820,7 @@ class QSM_New_Pagination_Renderer {
 				)
 			);
 			// Enqueue MathJax if not disabled
-			$disable_mathjax = isset( $this->options->disable_mathjax ) ? $this->options->disable_mathjax : '';
-			if ( 1 != $disable_mathjax ) {
+			if ( QSM_Front_Assets::quiz_needs_mathjax( $this->options ) ) {
 				$mathjax_url = '//cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-MML-AM_CHTML';
 				wp_enqueue_script( 'math_jax', $mathjax_url, array(), '2.7.5', true );
 				$default_MathJax_script = "if (typeof MathJax !== 'undefined') {\n\t\t\t\t\tMathJax.Hub.Config({\n\t\t\t\t\t\ttex2jax: {inlineMath: [['\\$','\\$'], ['\\\\(','\\\\)']]}\n\t\t\t\t\t});\n\t\t\t\t}";
@@ -1831,7 +1830,7 @@ class QSM_New_Pagination_Renderer {
 			'highlight_correct_answer'           => $this->quiz_options->highlight_correct_answer ?? 1,
 			'end_quiz_if_wrong'                  => $this->quiz_options->end_quiz_if_wrong ?? 0,
 			'form_disable_autofill'              => $this->quiz_options->form_disable_autofill ?? 0,
-			'disable_mathjax'                    => $this->quiz_options->disable_mathjax ?? 0,
+			'disable_mathjax'                    => QSM_Front_Assets::js_disable_mathjax( $this->options ),
 			'enable_quick_correct_answer_info'   => $this->quiz_options->enable_quick_correct_answer_info ?? 0,
 			'not_allow_after_expired_time'       => $this->quiz_options->not_allow_after_expired_time ?? 0,
 			'prevent_reload'                     => $this->quiz_options->prevent_reload ?? 0,

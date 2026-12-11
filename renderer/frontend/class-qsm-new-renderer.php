@@ -74,7 +74,7 @@ class QSM_New_Renderer {
 	 * Initialize hooks
 	 */
 	private function init_hooks() {
-		// Always enqueue scripts when new rendering is enabled
+		// Enqueue in the head only on pages that render a quiz; render_quiz_shortcode() covers the rest.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		
 		$qmn_global_settings    = (array) get_option( 'qmn-settings' );
@@ -99,6 +99,18 @@ class QSM_New_Renderer {
 		if ( ! $mlwQuizMasterNext->pluginHelper->qsm_is_new_render_enabled() ) {
 			return;
 		}
+		if ( ! QSM_Front_Assets::page_has_quiz() ) {
+			return;
+		}
+		$this->enqueue_front_assets();
+	}
+
+	/**
+	 * Enqueue the core quiz scripts and styles. Runs in the head for pages known to contain a
+	 * quiz, and again when a quiz renders (widgets, popups, page builders); repeats are no-ops.
+	 */
+	public function enqueue_front_assets() {
+		global $mlwQuizMasterNext;
 		// Enqueue required scripts
 		wp_enqueue_script( 'json2' );
 		wp_enqueue_script( 'jquery' );
@@ -236,13 +248,7 @@ class QSM_New_Renderer {
 		);
 		
 		if ( ! empty( $result ) && isset( $result['result_id'] ) ) {
-			$disable_mathjax = isset( $this->quiz_options->disable_mathjax ) ? $this->quiz_options->disable_mathjax : '';
-			
-			if ( 1 != $disable_mathjax ) {
-				wp_enqueue_script( 'math_jax', $this->mathjax_url, false, $this->mathjax_version, true );
-				wp_add_inline_script( 'math_jax', self::$default_MathJax_script, 'before' );
-			}
-
+			// [qsm_result] enqueues MathJax itself when the result's quiz contains math.
 			// Hand the TOKEN on, not the primary key: the inner shortcode has to be able to
 			// tell a validated share link from a guessed id.
 			$return_display = do_shortcode( '[qsm_result unique_id="' . esc_attr( $result_unique_id ) . '"]' );
@@ -275,8 +281,7 @@ class QSM_New_Renderer {
 		
 		$quiz_id = intval( $shortcode_args['quiz'] );
 		
-		wp_register_style( 'qmn_quiz_common_style', QSM_PLUGIN_URL . 'renderer/assets/css/qsm-common.css', array(), $mlwQuizMasterNext->version );
-		wp_enqueue_style( 'qmn_quiz_common_style' );
+		$this->enqueue_front_assets();
 
 		// Check if quiz is setup properly (matching legacy flow)
 		$has_proper_quiz = $mlwQuizMasterNext->pluginHelper->has_proper_quiz( $quiz_id );
@@ -336,13 +341,11 @@ class QSM_New_Renderer {
 
 		// Load theme functions if exists
 		$saved_quiz_theme = $mlwQuizMasterNext->theme_settings->get_active_quiz_theme_path( $quiz_id );
-		$folder_name = QSM_THEME_PATH . $saved_quiz_theme . '/';
-		if ( file_exists( $folder_name . 'functions.php' ) ) {
-			include_once $folder_name . 'functions.php';
-		}
-		
-		// Hook for enqueueing additional scripts/styles
-		do_action( 'qsm_enqueue_script_style', $qmn_quiz_options );
+		QSM_Front_Assets::load_theme_functions( $saved_quiz_theme );
+
+		// Hook for enqueueing additional scripts/styles (only this quiz's theme callbacks run).
+		QSM_Front_Assets::do_quiz_theme_action( $qmn_quiz_options, $saved_quiz_theme );
+		QSM_Front_Assets::enqueue_for_quiz( $qmn_quiz_options );
 		
 		// Prepare quiz data array
 		$qmn_array_for_variables = array(
