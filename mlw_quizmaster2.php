@@ -327,6 +327,7 @@ class MLWQuizMasterNext {
 		include_once 'php/adverts-generate.php';
 		include_once 'php/question-types.php';
 		include_once 'php/default-templates.php';
+		include_once 'php/class-qsm-share-image.php';
 		include_once 'php/shortcodes.php';
 
 		include_once 'php/classes/class-qmn-alert-manager.php';

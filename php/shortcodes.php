@@ -256,6 +256,20 @@ function qsm_generate_fb_header_metadata() {
 			if ( ! empty($get_fb_sharing_image) && filter_var($get_fb_sharing_image, FILTER_VALIDATE_URL) ) {
 				$default_fb_image = esc_url($get_fb_sharing_image);
 			}
+			// Optional: draw the shared message on an image and use it as og:image.
+			$generated_image = '';
+			if ( $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'share_image_enabled', 0 ) && class_exists( 'QSM_Share_Image' ) ) {
+				$image_message   = '' !== trim( wp_strip_all_tags( $sharing ) ) ? $sharing : $results_data->quiz_name;
+				$generated_image = QSM_Share_Image::get_url(
+					$results_data->unique_id,
+					$image_message,
+					$results_data->quiz_name,
+					$mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'share_image_color', '' )
+				);
+				if ( $generated_image ) {
+					$default_fb_image = $generated_image;
+				}
+			}
 			$post      = $wp_query->get_queried_object();
 			$pagename  = ( $post && isset( $post->post_title ) ) ? $post->post_title : $results_data->quiz_name;
 			$result_id = sanitize_text_field( wp_unslash( $_GET['result_id'] ) );
@@ -268,6 +282,13 @@ function qsm_generate_fb_header_metadata() {
 			<meta property="og:title" content="<?php echo esc_attr( $pagename ); ?>" />
 			<meta property="og:description" content="<?php echo esc_attr( $sharing ); ?>" />
 			<meta property="og:image" content="<?php echo esc_url( $default_fb_image ); ?>" />
+			<?php if ( $generated_image ) : ?>
+			<meta property="og:image:width" content="<?php echo esc_attr( QSM_Share_Image::WIDTH ); ?>" />
+			<meta property="og:image:height" content="<?php echo esc_attr( QSM_Share_Image::HEIGHT ); ?>" />
+			<meta property="og:image:type" content="image/png" />
+			<meta property="og:image:alt" content="<?php echo esc_attr( QSM_Share_Image::plain_text( $sharing ) ); ?>" />
+			<meta name="twitter:card" content="summary_large_image" />
+			<?php endif; ?>
 			<meta property="fb:app_id" content="<?php echo esc_attr( $facebook_app_id ); ?>" />
 			<?php
 		}

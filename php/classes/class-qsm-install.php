@@ -784,6 +784,22 @@ class QSM_Install {
 					'button_label' => __( 'Select Logo', 'quiz-master-next' ),
 					'suffix_text'  => '<label class="qsm-font-light"><i>' . __( "This logo will be used for Facebook sharing. If left blank, QSM's logo will appear.", 'quiz-master-next' ) . '</i></label>',
 				),
+				'share_image_enabled'   => array(
+					'type'    => 'checkbox',
+					'options' => array(
+						array(
+							'label' => __( 'Show the shared result as an image on Facebook.', 'quiz-master-next' ) . ' <i class="qsm-font-light">(' . __( 'The "Facebook Sharing Text" with the respondent\'s result is drawn on an image that is used instead of the logo above. Needs the PHP GD extension.', 'quiz-master-next' ) . ')</i>',
+							'value' => 1,
+						),
+					),
+					'default' => 0,
+				),
+				'share_image_color'     => array(
+					'type'        => 'text',
+					'prefix_text' => '<label class="qsm-mb-1"><strong>' . __( 'Shared result image background colour', 'quiz-master-next' ) . '</strong></label>',
+					'default'     => '#007cba',
+					'suffix_text' => '<label class="qsm-font-light"><i>' . __( 'Hex colour, for example #007cba. The text colour is chosen automatically.', 'quiz-master-next' ) . '</i></label>',
+				),
 				'ajax_show_correct'     => array(
 					'type'    => 'checkbox',
 					'options' => array(
