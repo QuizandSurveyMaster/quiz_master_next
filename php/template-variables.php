@@ -523,7 +523,7 @@ if ( ! function_exists( 'qsm_fill_blank_is_correct_response' ) ) {
  */
 function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 	global $wpdb, $mlwQuizMasterNext;
-	$page_link = qsm_get_post_id_from_quiz_id( $mlw_quiz_array['quiz_id'] );
+	$page_link = qsm_get_share_base_url( $mlw_quiz_array['quiz_id'] );
 
 	if ( false !== strpos( $content, '%FACEBOOK_SHARE%' ) ) {
 		$settings        = (array) get_option( 'qmn-settings' );
@@ -531,8 +531,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		if ( isset( $settings['facebook_app_id'] ) ) {
 			$facebook_app_id = esc_js( $settings['facebook_app_id'] );
 		}
-		$url            = qsm_get_post_id_from_quiz_id( $mlw_quiz_array['quiz_id'] );
-		$page_link      = $url . '?result_id=' . '%FB_RESULT_ID%';
+		$page_link      = qsm_append_result_id( qsm_get_share_base_url( $mlw_quiz_array['quiz_id'] ), '%FB_RESULT_ID%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', 'facebook_sharing_text', '%QUIZ_NAME%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_facebook_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );

@@ -815,8 +815,7 @@ if (typeof window.qsmCheckMR !== 'function') {
                     let social_id = jQuery(this).attr('data-id');
                     let url = '';
                     if (network == 'facebook') {
-                        url = "https://www.facebook.com/dialog/feed?" + "display=popup&" + "app_id=" + social_id +
-                            "&" + "link=" + encodeURIComponent(share_url) + "&" + "name=" + social_text;
+                        url = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(share_url || window.location.href.split('#')[0]);
                     }
                     if (network == 'twitter') {
                         url = "https://twitter.com/intent/tweet?text=" + social_text;

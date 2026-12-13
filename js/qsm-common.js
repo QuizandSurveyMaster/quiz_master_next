@@ -263,11 +263,17 @@ function qmnSocialShare(network, mlw_qmn_social_text, mlw_qmn_title, facebook_id
 	let sTop = window.screen.height / 2 - (218);
 	let sLeft = window.screen.width / 2 - (313);
 	let sqShareOptions = "height=400,width=580,toolbar=0,status=0,location=0,menubar=0,directories=0,scrollbars=0,top=" + sTop + ",left=" + sLeft;
+	// Fall back to the current page when the server could not work out a share URL.
+	if (!share_url) {
+		share_url = window.location.href.split('#')[0];
+	}
 	let pageUrlEncoded = encodeURIComponent(share_url);
 	let url = '';
 	if (network == 'facebook') {
-		url = "https://www.facebook.com/dialog/share?" + "app_id=" + facebook_id + "&display=popup" +
-			"&hashtag=" + encodeURIComponent(mlw_qmn_social_text) + "&href=" + pageUrlEncoded;
+		// Facebook takes the preview text and image from the Open Graph tags of the shared URL
+		// (the "quote" and long "hashtag" values are ignored / break the dialog) and the sharer
+		// URL does not depend on the plugin author's Facebook app.
+		url = "https://www.facebook.com/sharer/sharer.php?u=" + pageUrlEncoded;
 	}
 	if (network === 'linkedin') {
 		url = "https://www.linkedin.com/sharing/share-offsite/?text=" + encodeURIComponent(mlw_qmn_social_text) + "&url=" + pageUrlEncoded;
