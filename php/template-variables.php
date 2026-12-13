@@ -1814,6 +1814,13 @@ function qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $qmn_question
 
 function qsm_get_question_maximum_points( $question = array() ) {
 	$question_max_point = 0;
+	// Non-graded types (Text/HTML Section, Opt-in, ...) never carry points.
+	if ( ! empty( $question ) && isset( $question['question_type_new'] ) ) {
+		global $mlwQuizMasterNext;
+		if ( ! $mlwQuizMasterNext->pluginHelper->is_question_type_graded( $question['question_type_new'] ) ) {
+			return 0;
+		}
+	}
 	if ( ! empty( $question ) && isset( $question['answers'] ) ) {
 		$answer_points = array( 0 );
 		foreach ( $question['answers'] as $ans ) {
