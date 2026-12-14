@@ -652,6 +652,9 @@
 .qsm-ui .qsm-ui-help-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--qsm-ink-2); font: 500 14px/1.4 var(--qsm-font); text-decoration: none; }
 .qsm-ui .qsm-ui-help-item:hover, .qsm-ui .qsm-ui-help-item:focus { background: var(--qsm-surface-2); color: var(--qsm-blue); box-shadow: none; }
 .qsm-ui .qsm-ui-help-item .dashicons { color: var(--qsm-muted); }
+/* Doc links use the kit's file icon (svg.qsm-ui-help-icon); Support keeps its image. */
+.qsm-ui .qsm-ui-help-item svg.qsm-ui-help-icon { flex: none; width: 20px; height: 20px; color: var(--qsm-muted); }
+.qsm-ui .qsm-ui-help-item:hover svg.qsm-ui-help-icon, .qsm-ui .qsm-ui-help-item:focus svg.qsm-ui-help-icon { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-help-arrow { margin-left: auto; color: var(--qsm-muted); transform: rotate(-90deg); }
 .qsm-ui .qsm-ui-help-item:hover .qsm-ui-help-arrow, .qsm-ui .qsm-ui-help-item:focus .qsm-ui-help-arrow { color: var(--qsm-blue); }
 /* Admin page top bar (qsm_admin_render_page_topbar()): QSM logo | title, version badge; buttons and Help on the right. */

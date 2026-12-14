@@ -11,6 +11,18 @@
 /* ---------- Page frame ---------- */
 body.qsm-ui-wp-list #wpbody-content { padding-bottom: 40px; }
 body.qsm-ui-wp-list #wpbody-content > .wrap { margin: 0 20px 0 2px; }
+/* Quiz list heading: WordPress's markup (Add New and any add-on buttons from qsm_add_quiz_after) in the kit's button style. */
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; padding: 9px 0 4px; color: var(--qsm-ink); font: 600 23px/1.3 var(--qsm-font); }
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2,
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.page-title-action,
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.button { position: static; top: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/1 var(--qsm-font); text-decoration: none; text-shadow: none; }
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2:hover,
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.page-title-action:hover,
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.button:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
+/* Add New is the page's main action. */
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2:first-of-type { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2:first-of-type:hover { border-color: var(--qsm-blue-dark); background: var(--qsm-blue-dark); color: #fff; }
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; box-shadow: none; }
 
 /* ---------- Views (All | Mine | Published ...) and search ---------- */
 body.qsm-ui-wp-list .wrap ul.subsubsub { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 14px; padding: 4px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-lg); background: #fff; font-size: 13px; }
@@ -45,6 +57,11 @@ body.qsm-ui-wp-list .wrap p.search-box .button { display: inline-flex; align-ite
 body.qsm-ui-wp-list .wrap .tablenav .button:hover,
 body.qsm-ui-wp-list .wrap p.search-box .button:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
 body.qsm-ui-wp-list .wrap .tablenav .button.button-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+/* Import & Export (tablenav): white kit button. The offer link (#show_import_export_popup) and the add-on link both carry inline sizing. */
+body.qsm-ui-quiz-list .wrap .tablenav a#show_import_export_popup,
+body.qsm-ui-quiz-list .wrap .tablenav a.button.button-primary[href*="export-and-import"] { position: static !important; top: auto !important; display: inline-flex; align-items: center; min-height: var(--qsm-control-h) !important; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/1 var(--qsm-font) !important; text-decoration: none; text-shadow: none; }
+body.qsm-ui-quiz-list .wrap .tablenav a#show_import_export_popup:hover,
+body.qsm-ui-quiz-list .wrap .tablenav a.button.button-primary[href*="export-and-import"]:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
 body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
 body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .button,
 body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .tablenav-pages-navspan { min-width: 32px; min-height: 32px; justify-content: center; padding: 0 8px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; line-height: 30px; }
