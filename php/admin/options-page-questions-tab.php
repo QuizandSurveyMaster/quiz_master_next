@@ -1667,7 +1667,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 									<div class="answers" id="answers">
 
 									</div>
-									<div class="qsm-wrap-add-new-answer">
+									<div class="qsm-wrap-add-new-answer qsm-ui-add-answer-row">
 										<div class="new-answer-button qsm-ui-new-answer-wrap">
 											<a href="javascript:void(0)" class="button-secondary qsm-ui-new-answer" id="new-answer-button"><span class="dashicons dashicons-plus"></span> <?php esc_html_e( 'Add answer', 'quiz-master-next' ); ?></a>
 										</div>

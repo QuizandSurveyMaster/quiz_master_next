@@ -393,9 +393,9 @@
 .qsm-ui-tooltip { position: fixed; z-index: 100001; top: 0; left: 0; width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; overflow-wrap: break-word; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
 .qsm-ui-tooltip.is-below { transform: translateY(-4px); }
 .qsm-ui-tooltip.is-visible { opacity: 1; transform: none; }
-/* Older field tooltips (dashicon "?" with a nested .qsm-tooltips) on New UI screens: the same bubble look. */
-.qsm-ui .qsm-tooltips-icon .qsm-tooltips { width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; }
-.qsm-ui .qsm-tooltips-icon .qsm-tooltips::before { content: none; }
+/* Older field tooltips (dashicon "?" with a nested .qsm-tooltips) that Core prints, marked qsm-ui-tip-bubble: the same bubble look. Add-on tooltips keep theirs. */
+.qsm-ui .qsm-tooltips-icon .qsm-tooltips.qsm-ui-tip-bubble { width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; }
+.qsm-ui .qsm-tooltips-icon .qsm-tooltips.qsm-ui-tip-bubble::before { content: none; }
 
 /* ---- Dropdown menu ---- */
 .qsm-ui .qsm-ui-menu-wrap { position: relative; display: inline-block; }

@@ -501,6 +501,12 @@ class QSM_Admin_Assets {
 		}
 		wp_enqueue_style( 'qsm_admin_global_css' );
 		wp_add_inline_style( 'qsm_admin_global_css', '.qsm-popup-slide,.qsm-d-none{display:none}.qsm-popup-slide.is-open{display:block!important}' );
+		// The QSM quiz block reads the MicroModal global when a question's type changes (blocks/src/question/edit.js).
+		// Before the admin assets were limited to QSM screens it was loaded on every admin page; keep it in the block editor.
+		$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $current_screen && method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() ) {
+			wp_enqueue_script( 'qsm_micromodal_block_editor', QSM_PLUGIN_JS_URL . '/micromodal.min.js', array(), QSM_ADMIN_UI_VERSION, true );
+		}
 		if (is_user_logged_in() && current_user_can( 'manage_options' ) && ! get_option( 'qsm_multiple_category_enabled' ) ) {
 			wp_enqueue_script( 'qsm_admin_notices_js' );
 			wp_localize_script(

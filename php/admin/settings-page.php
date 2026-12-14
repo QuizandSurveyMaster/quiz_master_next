@@ -144,7 +144,7 @@ class QMNGlobalSettingsPage {
 												<span class='button click-to-copy'><?php esc_html_e( 'Click to Copy', 'quiz-master-next' ); ?></span>
 												<span class="temp-var-seperator">
 													<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-														<span class="qsm-tooltips"><?php echo esc_attr( $variable ); ?></span>
+														<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo esc_attr( $variable ); ?></span>
 														</span>
 													</span>
 											<?php } ?>
@@ -1597,7 +1597,7 @@ class QMNGlobalSettingsPage {
 				<span class="qsm-opt-tr">
 					<span id="qsm-question-per-category-label"><?php esc_html_e( 'Limit number of questions per category', 'quiz-master-next'); ?></span>
 					<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-						<span class="qsm-tooltips">
+						<span class="qsm-tooltips qsm-ui-tip-bubble">
 							<?php esc_html_e( 'Show only limited number of category questions from your quiz.You also need to set Limit Number of questions.', 'quiz-master-next'); ?>
 						</span>
 					</span>

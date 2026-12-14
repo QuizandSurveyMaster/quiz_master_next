@@ -353,7 +353,7 @@ function qsm_display_question_option( $key, $single_option ) {
 	$document_text   = '';
 	if ( isset( $single_option['tooltip'] ) && '' !== $single_option['tooltip'] ) {
 		$tooltip .= '<span class="dashicons dashicons-editor-help qsm-tooltips-icon">';
-		$tooltip .= '<span class="qsm-tooltips">' . esc_html( $single_option['tooltip'] ) . '</span>';
+		$tooltip .= '<span class="qsm-tooltips qsm-ui-tip-bubble">' . esc_html( $single_option['tooltip'] ) . '</span>';
 		$tooltip .= '</span>';
 	}
 	if ( isset( $single_option['documentation_link'] ) && '' !== $single_option['documentation_link'] ) {
@@ -549,7 +549,7 @@ function qsm_generate_question_option( $key, $single_option ) {
 	$tooltip = '';
 	if ( isset( $single_option['tooltip'] ) && '' !== $single_option['tooltip'] ) {
 		$tooltip .= '<span class="dashicons dashicons-editor-help qsm-tooltips-icon qsm-ui-qe-opt-tip">';
-		$tooltip .= '<span class="qsm-tooltips">' . esc_html( $single_option['tooltip'] ) . '</span>';
+		$tooltip .= '<span class="qsm-tooltips qsm-ui-tip-bubble">' . esc_html( $single_option['tooltip'] ) . '</span>';
 		$tooltip .= '</span>';
 	}
 	?>
@@ -1858,7 +1858,7 @@ function qsm_quiz_theme_settings( $type, $label, $name, $value, $default_value, 
 			<label for="form_type"><?php echo esc_attr( $label ); ?></label>
 			<?php if ( isset( $options['helper_text'] ) && '' !== $options['helper_text'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php esc_html( $options['helper_text'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php esc_html( $options['helper_text'] ); ?></span>
 				</span>
 			<?php } ?>
 		</th>

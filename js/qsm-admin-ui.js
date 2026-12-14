@@ -671,21 +671,20 @@
 			$tip.removeClass( 'is-visible' );
 		}
 	}
-	var TIP_SEL = ROOT + ' [data-qsm-ui-tip], ' + ROOT + ' [title]';
-	$doc.on( 'mouseenter focusin', TIP_SEL, function ( e ) {
-		if ( $( this ).is( TIP_SKIP ) ) {
+	$doc.on( 'mouseenter focusin', ROOT + ' [data-qsm-ui-tip], ' + ROOT + ' [title]', function ( e ) {
+		// The innermost element with a tip wins (checked here instead of stopping the event, so other handlers still run).
+		if ( $( this ).is( TIP_SKIP ) || $( e.target ).closest( '[data-qsm-ui-tip], [title]' ).get( 0 ) !== this ) {
 			return;
 		}
-		e.stopPropagation(); // The innermost element with a tip wins.
 		showTip( this );
 	} );
-	$doc.on( 'mouseleave focusout', TIP_SEL, function () {
+	$doc.on( 'mouseleave focusout', ROOT + ' [data-qsm-ui-tip], ' + ROOT + ' [title]', function () {
 		if ( tipFor === this ) {
 			hideTip();
 		}
 	} );
 	// Text that changes while shown (e.g. "Copied!"): $( el ).attr( 'data-qsm-ui-tip', text ).trigger( 'qsm-ui-tip' ).
-	$doc.on( 'qsm-ui-tip', TIP_SEL, function () {
+	$doc.on( 'qsm-ui-tip', ROOT + ' [data-qsm-ui-tip]', function () {
 		// Still under the pointer counts too: copying focuses a hidden field, which ends the element's focus.
 		if ( tipFor === this || $( this ).is( ':hover' ) ) {
 			showTip( this );

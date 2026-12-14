@@ -325,7 +325,8 @@ function qsm_generate_quiz_tools() {
 		return;
 	}
 	// Check the active tab
-	$active_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'qsm_tools_page_audit_trail';
+	// An empty tab (?tab=) opens the Audit Trail, as before.
+	$active_tab = ! empty( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'qsm_tools_page_audit_trail';
 	global $mlwQuizMasterNext;
 	$tools_tabs = array(
 		'qsm_tools_page_audit_trail'       => array(

@@ -508,7 +508,7 @@ class QSM_Fields {
 				<label><?php echo wp_kses_post( $fields['label'] ); ?></label>
 				<?php if ( isset( $fields['tooltip'] ) && '' !== $fields['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $fields['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $fields['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -629,7 +629,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -656,7 +656,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -678,7 +678,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -759,7 +759,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -798,7 +798,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -831,7 +831,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -871,7 +871,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -1015,7 +1015,7 @@ class QSM_Fields {
 				<a href="javascript:void(0)" id="<?php echo esc_attr( $field['id'] ); ?>"><?php echo esc_attr( $field['label'] ); ?></a>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -1074,7 +1074,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $checkbox_field['id'] ); ?>"><?php echo wp_kses_post( $checkbox_field['label'] ); ?></label>
 				<?php if ( isset( $checkbox_field['tooltip'] ) && '' !== $checkbox_field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $checkbox_field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $checkbox_field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>
@@ -1136,7 +1136,7 @@ class QSM_Fields {
 				<label for="<?php echo esc_attr( $field['id'] ); ?>"><?php echo wp_kses_post( $field['label'] ); ?></label>
 				<?php if ( isset( $field['tooltip'] ) && '' !== $field['tooltip'] ) { ?>
 				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
+					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php echo wp_kses_post( $field['tooltip'] ); ?></span>
 				</span>
 				<?php } ?>
 			</th>

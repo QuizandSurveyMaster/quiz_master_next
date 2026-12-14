@@ -129,6 +129,14 @@ function qsm_results_list_query_args( $overrides = array() ) {
 	if ( ! empty( $_GET['qmn_order_by'] ) && 'default' !== $_GET['qmn_order_by'] ) {
 		$args['qmn_order_by'] = sanitize_key( wp_unslash( $_GET['qmn_order_by'] ) );
 	}
+	// Any other parameter on the URL (an add-on's own filter) is kept, as the old pager did by copying $_GET.
+	foreach ( $_GET as $key => $value ) {
+		$key = sanitize_key( $key );
+		if ( isset( $args[ $key ] ) || ! is_scalar( $value ) || in_array( $key, array( 'goto', 'qsm_results_page', 'quiz_id', 'qsm_search_phrase', 'qmn_order_by' ), true ) ) {
+			continue;
+		}
+		$args[ $key ] = sanitize_text_field( wp_unslash( $value ) );
+	}
 	// phpcs:enable
 	foreach ( $overrides as $key => $value ) {
 		if ( null === $value ) {
@@ -500,8 +508,9 @@ function qsm_results_overview_tab_content() {
 	}
 
 	// Filters, sorting and pagination.
-	// Users who cannot edit others' quizzes only get quizzes that have results (the ones the list already shows).
-	$quiz_list_where = current_user_can( 'edit_others_qsm_quizzes' ) ? '' : " AND quiz_id IN ( SELECT DISTINCT quiz_id FROM {$wpdb->prefix}mlw_results WHERE deleted = 0 )";
+	// Users who cannot edit others' quizzes only get quizzes with results they can see: the same qsm_results_delete_clause
+	// the list itself uses, so an add-on that narrows the list (e.g. to the user's own quizzes) narrows this too.
+	$quiz_list_where = current_user_can( 'edit_others_qsm_quizzes' ) ? '' : " AND quiz_id IN ( SELECT DISTINCT quiz_id FROM {$wpdb->prefix}mlw_results WHERE {$delete} )";
 	$quiz_list       = $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE deleted = 0{$quiz_list_where} ORDER BY quiz_name ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- no user input.
 	$active_filters  = ( '' !== $qsm_search_phrase ? 1 : 0 ) + ( $quiz_id > 0 ? 1 : 0 );
 	$qmn_order_by    = 'time_taken_real' === $order_by ? 'default' : $order_by;
