@@ -455,9 +455,50 @@
 
 	// Menus.
 	// No stopPropagation in this file: Core and add-on "click outside" handlers on document must still fire.
+	// Menus marked .qsm-ui-menu-hover also open on hover (mouse only); click still works, keyboard unchanged.
+	// The pointer type comes from the last pointer move, so a touch tap (emulated mouseenter) never opens on hover.
+	var canHover = false;
+	var hoverTimer = null;
+	document.addEventListener( 'pointermove', function ( e ) {
+		canHover = 'mouse' === e.pointerType;
+	}, { passive: true } );
+	document.addEventListener( 'pointerdown', function ( e ) {
+		canHover = 'mouse' === e.pointerType;
+	}, { passive: true } );
+	$doc.on( 'mouseenter', ROOT + ' .qsm-ui-menu-hover', function () {
+		if ( ! canHover ) {
+			return;
+		}
+		clearTimeout( hoverTimer );
+		var $menu = $( this ).find( '.qsm-ui-menu' ).first();
+		if ( $menu.prop( 'hidden' ) ) {
+			closeMenus( $menu );
+			$menu.prop( 'hidden', false );
+			$( this ).find( '[data-qsm-ui-menu]' ).first().attr( 'aria-expanded', 'true' );
+		}
+	} );
+	$doc.on( 'mouseleave', ROOT + ' .qsm-ui-menu-hover', function () {
+		var $wrap = $( this );
+		if ( ! canHover ) {
+			return;
+		}
+		clearTimeout( hoverTimer );
+		// A short delay lets the pointer cross the gap between the button and the menu.
+		hoverTimer = setTimeout( function () {
+			if ( $wrap.find( '.qsm-ui-menu :focus' ).length ) { // Keyboard use inside the menu keeps it open.
+				return;
+			}
+			$wrap.find( '.qsm-ui-menu' ).prop( 'hidden', true );
+			$wrap.find( '[data-qsm-ui-menu]' ).attr( 'aria-expanded', 'false' );
+		}, 200 );
+	} );
 	$doc.on( 'click', ROOT + ' [data-qsm-ui-menu]', function () {
 		var $menu = $( this ).closest( '.qsm-ui-menu-wrap' ).find( '.qsm-ui-menu' ).first();
 		var open = $menu.prop( 'hidden' );
+		// Already opened by hover: a click keeps it open instead of toggling it shut.
+		if ( canHover && ! open && $( this ).closest( '.qsm-ui-menu-hover' ).length && $( this ).is( ':hover' ) ) {
+			return;
+		}
 		closeMenus( $menu );
 		$menu.prop( 'hidden', ! open );
 		$( this ).attr( 'aria-expanded', open ? 'true' : 'false' );
@@ -578,6 +619,84 @@
 		opts.placeholder = $.trim( ( opts.placeholder || '' ) + ' qsm-ui-sort-placeholder' );
 		return $list.sortable( opts );
 	}
+
+	// Tooltip (O-05) for any element in a .qsm-ui wrapper: data-qsm-ui-tip="Text". A plain title on an
+	// element there gets the same tooltip (moved to data-qsm-ui-tip on first hover, so markup rendered
+	// later by templates is covered and the browser's own tooltip does not show as well). One bubble
+	// lives on <body>, so a card's overflow never clips it; it flips below near the top of the window.
+	var TIP_SKIP = 'input, textarea, select, option, iframe, .qsm-ui-tip';
+	var $tip = null;
+	var tipFor = null;
+	function tipText( el ) {
+		var $el = $( el );
+		if ( ! $el.attr( 'data-qsm-ui-tip' ) && $el.attr( 'title' ) && ! $el.is( TIP_SKIP ) ) {
+			$el.attr( 'data-qsm-ui-tip', $el.attr( 'title' ) ).removeAttr( 'title' );
+			if ( ! $el.attr( 'aria-label' ) && ! $.trim( $el.text() ) ) {
+				$el.attr( 'aria-label', $el.attr( 'data-qsm-ui-tip' ) );
+			}
+		}
+		return $el.attr( 'data-qsm-ui-tip' ) || '';
+	}
+	function placeTip() {
+		if ( ! tipFor || ! $tip ) {
+			return;
+		}
+		var r = tipFor.getBoundingClientRect();
+		var w = $tip.outerWidth();
+		var h = $tip.outerHeight();
+		var top = r.top - h - 8;
+		var below = top < 40; // The WordPress toolbar covers the top 32px.
+		if ( below ) {
+			top = r.bottom + 8;
+		}
+		var left = Math.max( 8, Math.min( r.left + r.width / 2 - w / 2, window.innerWidth - w - 8 ) );
+		$tip.toggleClass( 'is-below', below ).css( { top: top, left: left } );
+	}
+	function showTip( el ) {
+		var text = tipText( el );
+		if ( ! text ) {
+			return;
+		}
+		if ( ! $tip ) {
+			$tip = $( '<div class="qsm-ui-tooltip" role="tooltip" aria-hidden="true"></div>' ).appendTo( document.body );
+		}
+		tipFor = el;
+		$tip.text( text ).removeClass( 'is-visible' );
+		placeTip();
+		$tip.addClass( 'is-visible' );
+	}
+	function hideTip() {
+		tipFor = null;
+		if ( $tip ) {
+			$tip.removeClass( 'is-visible' );
+		}
+	}
+	var TIP_SEL = ROOT + ' [data-qsm-ui-tip], ' + ROOT + ' [title]';
+	$doc.on( 'mouseenter focusin', TIP_SEL, function ( e ) {
+		if ( $( this ).is( TIP_SKIP ) ) {
+			return;
+		}
+		e.stopPropagation(); // The innermost element with a tip wins.
+		showTip( this );
+	} );
+	$doc.on( 'mouseleave focusout', TIP_SEL, function () {
+		if ( tipFor === this ) {
+			hideTip();
+		}
+	} );
+	// Text that changes while shown (e.g. "Copied!"): $( el ).attr( 'data-qsm-ui-tip', text ).trigger( 'qsm-ui-tip' ).
+	$doc.on( 'qsm-ui-tip', TIP_SEL, function () {
+		// Still under the pointer counts too: copying focuses a hidden field, which ends the element's focus.
+		if ( tipFor === this || $( this ).is( ':hover' ) ) {
+			showTip( this );
+		}
+	} );
+	$doc.on( 'mousedown', function ( e ) {
+		if ( tipFor && ! $( e.target ).closest( tipFor ).length ) {
+			hideTip();
+		}
+	} );
+	$( window ).on( 'scroll resize', hideTip );
 
 	window.QSMAdminUI = {
 		version: settings.version || '',

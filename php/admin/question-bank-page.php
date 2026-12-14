@@ -170,7 +170,7 @@ function qsm_render_question_bank_page() {
 				array(
 					'title'    => __( 'Question Bank', 'quiz-master-next' ),
 					'subtitle' => __( 'Add, browse, search, and filter questions across all of your quizzes without leaving the dashboard.', 'quiz-master-next' ),
-					// Same ids and classes as before: qsm-question-bank.js binds to them.
+					// Same ids and classes as before: qsm-question-bank.js binds to them. Questions are added from a quiz's Questions tab, so there is no Add button here.
 					'actions'  => QSM_Admin_UI::button(
 						__( 'Bulk Upload', 'quiz-master-next' ),
 						array(
@@ -178,15 +178,6 @@ function qsm_render_question_bank_page() {
 							'icon'  => 'upload',
 							'class' => 'qsm-bulk-question-import',
 							'attrs' => array( 'id' => 'qsm-bulk-question-import' ),
-						)
-					) . QSM_Admin_UI::button(
-						__( 'Add Single Question', 'quiz-master-next' ),
-						array(
-							'size'    => 'sm',
-							'variant' => 'primary',
-							'icon'    => 'plus',
-							'class'   => 'qsm-question-bank-create',
-							'attrs'   => array( 'id' => 'qsm-question-bank-create' ),
 						)
 					),
 					'campaign' => 'question_bank',
@@ -228,7 +219,7 @@ function qsm_render_question_bank_page() {
 					<?php endforeach; ?>
 				</select>
 				<div class="qsm-filter-actions qsm-ui-qbp-filter-actions">
-					<button type="submit" class="qsm-ui-btn qsm-ui-btn-primary">
+					<button type="submit" class="qsm-ui-btn">
 						<?php echo QSM_Admin_UI::icon( 'filter', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 						<?php esc_html_e( 'Apply filters', 'quiz-master-next' ); ?>
 					</button>

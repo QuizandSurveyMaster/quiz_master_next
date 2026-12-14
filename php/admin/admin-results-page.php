@@ -871,6 +871,7 @@ function qsm_results_overview_tab_content() {
 	if ( ! class_exists( 'QSM_Proctoring_Quiz' ) ) {
 		$qsm_pop_up_arguments = array(
 			"id"           => 'modal-proctor-quiz',
+			"addon"        => 'Quiz Proctor',
 			"title"        => __('Secure Your Quizzes with Proctoring', 'quiz-master-next'),
 			"description"  => __('Monitor and prevent cheating with the Quiz Proctor Addon.', 'quiz-master-next'),
 			"chart_image"  => plugins_url('', __DIR__) . '/images/proctor_quiz_chart.png',
@@ -894,6 +895,7 @@ function qsm_results_overview_tab_content() {
 function qsm_export_results_tabs_content() {
 	$args = array(
 		"id"           => 'export-results',
+		"addon"        => 'Export Results',
 		"title"        => __( 'Effortlessly Export Quiz Data', 'quiz-master-next' ),
 		"description"  => __( 'Manage quiz results with the Export Results Addon.', 'quiz-master-next' ),
 		"chart_image"  => plugins_url( '', __DIR__ ) . '/images/export_results.png',
@@ -914,6 +916,7 @@ function qsm_export_results_tabs_content() {
 function qsm_reporting_analysis_tabs_content() {
 	$args = array(
 		"id"           => 'reporting-analysis',
+		"addon"        => 'Reporting and Analysis',
 		"title"        => __( 'Gain Powerful Insights with In-Depth Reports', 'quiz-master-next' ),
 		"description"  => __( 'Analyze performance trends with the Reporting & Analysis Addon.', 'quiz-master-next' ),
 		"chart_image"  => plugins_url( '', __DIR__ ) . '/images/report_analysis_chart.png',
@@ -935,6 +938,7 @@ function qsm_reporting_analysis_tabs_content() {
 function qsm_proctor_quiz_tabs_content() {
 	$args = array(
 		"id"           => 'proctoring-quiz',
+		"addon"        => 'Quiz Proctor',
 		"title"        => __('Secure Your Quizzes with Proctoring', 'quiz-master-next'),
 		"description"  => __('Monitor and prevent cheating with the Quiz Proctor Addon.', 'quiz-master-next'),
 		"chart_image"  => plugins_url( '', __DIR__ ) . '/images/proctor_quiz_chart.png',

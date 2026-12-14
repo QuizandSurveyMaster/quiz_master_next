@@ -90,8 +90,19 @@
 .qsm-ui .qsm-ui-cp-when .qsm-ui-cp-add-cond:hover { background: var(--qsm-blue-soft); }
 
 /* "Then": first-run choice between a template and the default content. */
-.qsm-ui .qsm-ui-cp-then .qsm-ui-cp-start { display: block; min-height: 0; margin: 0; padding: 22px 20px; border: 1.5px dashed var(--qsm-input); border-radius: var(--qsm-radius-md); background: var(--qsm-surface-2); text-align: center; }
-.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-buttons { display: flex; justify-content: center; gap: 10px; padding: 0; }
+.qsm-ui .qsm-ui-cp-then .qsm-ui-cp-start { display: block; min-height: 0; margin: 0; padding: 18px; border: 1px solid var(--qsm-blue-border); border-radius: var(--qsm-radius-md); background: linear-gradient(135deg, #f5f8ff 0%, #f8f5ff 100%); text-align: center; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 0; }
+/* Two choice cards: icon, title and a line of help; the template one is the highlighted default. */
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 14px 16px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); color: var(--qsm-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice:hover { border-color: var(--qsm-blue); box-shadow: 0 4px 14px rgba(49, 94, 251, .14); transform: translateY(-1px); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice.is-primary { border-color: var(--qsm-blue-border); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-icon { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--qsm-surface-2); color: var(--qsm-ink-2); }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-choice.is-primary .qsm-ui-cp-start-icon { background: var(--qsm-blue); color: #fff; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-icon .qsm-ui-icon { width: 20px; height: 20px; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label strong { color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-cp-start .qsm-ui-cp-start-label span { color: var(--qsm-muted); font-size: 12.5px; line-height: 1.4; }
 .qsm-ui .qsm-ui-cp-start-more p { margin: 12px 0 0; font-size: 13px; font-style: normal; }
 
 /* "Then": sections (fields, editor, add-on settings) divided by lines. */
@@ -125,38 +136,6 @@
 .qsm-ui .qsm-ui-cp-savebar .qsm-ui-cp-savebar-buttons { gap: 10px; }
 .qsm-ui .qsm-ui-cp-savebar .qsm-ui-btn { margin: 0; }
 
-/* Template variables popup (F-24): grouped rows of variable + description; click copies, as before. */
-#show-all-variable.qsm-ui-cp-vars .qsm-popup__container.qsm-ui-cp-vars-box { min-width: 0; max-width: none; }
-#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-head { display: block; padding: 18px 22px 16px; }
-#show-all-variable.qsm-ui-cp-vars .qsm-popup__title.qsm-ui-cp-vars-title { margin: 0 0 6px; }
-/* qsm-admin.css colours this popup's header by id. */
-#show-all-variable.qsm-ui-cp-vars .qsm-popup__header.qsm-ui-cp-vars-head { border-bottom-color: var(--qsm-line-soft); }
-#show-all-variable.qsm-ui-cp-vars .qsm-popup__header .qsm-popup__title.qsm-ui-cp-vars-title { color: var(--qsm-ink); }
-.qsm-ui-popup .qsm-ui-cp-vars-desc { display: block; color: var(--qsm-muted); font-size: 13px; line-height: 1.5; }
-.qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--qsm-blue); font-weight: 600; text-decoration: none; }
-.qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc:hover { text-decoration: underline; }
-.qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc:focus { box-shadow: none; outline: 0; }
-.qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 2px; }
-.qsm-ui-popup .qsm-ui-cp-vars-group-head .qsm-ui-badge.qsm-ui-cp-pro { top: 0; text-decoration: none; }
-.qsm-ui-popup .qsm-ui-cp-vars-group-head .qsm-ui-badge.qsm-ui-cp-pro:hover { filter: brightness(1.1); }
-#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-body { max-height: 60vh; margin: 0; padding: 8px 22px 18px; overflow: auto; }
-.qsm-ui-popup .qsm-ui-cp-vars-group-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; }
-.qsm-ui-popup .qsm-ui-cp-vars-group-head .qsm-ui-cp-vars-group { margin: 0; color: var(--qsm-muted); font-size: 11px; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
-.qsm-ui-popup .qsm-ui-cp-vars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-cp-var { display: block; margin: 0; border: 0; }
-/* qsm-admin.css paints the whole wrap on hover (dashed, light blue), which showed under shorter cards; the card itself highlights instead. */
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-cp-var:hover { border: 0; background: none; }
-#show-all-variable-content .popup-template-span-wrap.qsm-ui-cp-var > .qsm-ui-cp-var-item { height: 100%; }
-/* "Copied" state (qsm-admin.js swaps the card content for a tick + text for a second). */
-.qsm-ui-popup .qsm-ui-cp-var-item .popup-copied-des { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; color: var(--qsm-green); font-size: 13px; font-weight: 600; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item { position: relative; display: block; box-sizing: border-box; width: 100% !important; min-height: 52px; padding: 8px 32px 8px 10px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; text-align: left; cursor: pointer; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item:hover, #show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item:focus-visible { border-color: #b9c8f5; background: var(--qsm-blue-soft); outline: 0; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item.is-pro { cursor: help; }
-.qsm-ui-popup .qsm-ui-cp-var-item .qsm-ui-cp-var-code { display: block; padding: 0; background: none; color: var(--qsm-blue); font: 600 12px/1.5 var(--qsm-mono); word-break: break-all; }
-.qsm-ui-popup .qsm-ui-cp-var-item .qsm-ui-cp-var-desc { display: block; color: var(--qsm-muted); font-size: 12px; line-height: 1.4; }
-.qsm-ui-popup .qsm-ui-cp-var-item .qsm-ui-cp-var-copy { position: absolute; top: 10px; right: 10px; color: var(--qsm-muted); opacity: 0; transition: opacity .15s; }
-.qsm-ui-popup .qsm-ui-cp-var-item:hover .qsm-ui-cp-var-copy, .qsm-ui-popup .qsm-ui-cp-var-item:focus-visible .qsm-ui-cp-var-copy { opacity: 1; }
-#show-all-variable.qsm-ui-cp-vars .qsm-ui-cp-vars-foot { display: flex; justify-content: flex-end; padding: 14px 22px; border-top: 1px solid var(--qsm-line-soft); }
 
 /* Delete confirm (O-02): also opens over the template library popup (deleting a saved template), so it stacks above it. */
 .qsm-ui-popup.qsm-ui-cp-confirm .qsm-popup__overlay { z-index: 100001; }
@@ -182,9 +161,6 @@
 .rtl .qsm-ui .qsm-ui-cp-body .qsm-ui-cp-when { border-right: 0; border-left: 1px solid var(--qsm-line-soft); }
 @media screen and (max-width: 759px) { .rtl .qsm-ui .qsm-ui-cp-body .qsm-ui-cp-when { border-left: 0; } }
 .rtl .qsm-ui .qsm-ui-cp-cond .qsm-ui-cp-cond-del { margin-left: 0; margin-right: auto; }
-.rtl .qsm-ui-popup .qsm-ui-cp-vars-desc .qsm-ui-cp-vars-doc { margin-left: 0; margin-right: 4px; }
-.rtl .qsm-ui-popup .qsm-ui-cp-var-item .qsm-ui-cp-var-copy { right: auto; left: 10px; }
-#show-all-variable-content span.qsm-text-template-span.qsm-ui-cp-var-item:dir(rtl) { padding: 8px 10px 8px 32px; text-align: right; }
 
 /* ---- qsm-admin.css rules that outrank the kit on these tabs ----
  * They still style the old markup (and add-ons that keep it), so the kit wins here with more specific selectors.
@@ -194,4 +170,5 @@
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card input.qsm-ui-input[type="email"],
 .qsm-ui .qsm-ui-cp-list .qsm-ui-cp-card select.qsm-ui-select { padding-top: 0; padding-bottom: 0; border-radius: var(--qsm-radius); }
 /* "Start with a template" box: qsm-admin.css draws a solid divider under it. */
-.qsm-ui .qsm-ui-cp-card .qsm-ui-cp-then .qsm-ui-cp-start { border-bottom: 1.5px dashed var(--qsm-input); }
+.qsm-ui .qsm-ui-cp-card .qsm-ui-cp-then .qsm-ui-cp-start { border-bottom: 1px solid var(--qsm-blue-border); }
+

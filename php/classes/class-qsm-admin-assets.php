@@ -170,6 +170,10 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_templates_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_templates_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-templates.css', array( 'qsm_admin_ui_css' ), $version );
 		}
+		// The quiz list and Question Categories: WordPress list tables, restyled under body.qsm-ui-wp-list.
+		if ( ! wp_style_is( 'qsm_admin_ui_wp_list_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_wp_list_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-wp-list.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+		}
 		if ( ! wp_style_is( 'qsm_admin_ui_admin_pages_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_admin_pages_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-admin-pages.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_templates_css' ), $version );
 		}
@@ -490,7 +494,14 @@ class QSM_Admin_Assets {
 	 * @return void
 	 */
 	public static function enqueue_global() {
-		if ( is_user_logged_in() && current_user_can( 'manage_options' ) && ! get_option( 'qsm_multiple_category_enabled' ) ) {
+		// qsm-admin.css only loads on QSM screens, but add-ons (e.g. Certificate) print their popups on every
+		// admin page through admin_footer. Keep those hidden until opened, as qsm-admin.css did when it loaded everywhere.
+		if ( ! wp_style_is( 'qsm_admin_global_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_global_css', false, array(), QSM_ADMIN_UI_VERSION );
+		}
+		wp_enqueue_style( 'qsm_admin_global_css' );
+		wp_add_inline_style( 'qsm_admin_global_css', '.qsm-popup-slide,.qsm-d-none{display:none}.qsm-popup-slide.is-open{display:block!important}' );
+		if (is_user_logged_in() && current_user_can( 'manage_options' ) && ! get_option( 'qsm_multiple_category_enabled' ) ) {
 			wp_enqueue_script( 'qsm_admin_notices_js' );
 			wp_localize_script(
 				'qsm_admin_notices_js',
@@ -503,6 +514,50 @@ class QSM_Admin_Assets {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Whether the QSM notice styles have been printed on this page.
+	 *
+	 * @var bool
+	 */
+	private static $notice_styles_printed = false;
+
+	/**
+	 * Prints the styles for QSM's own admin notices (usage tracking, review request) once per page.
+	 *
+	 * The notices show on any admin screen, where the kit is not loaded, so the rules are small,
+	 * self-contained and scoped to .qsm-notice.
+	 *
+	 * @since 12.0.0
+	 * @return void
+	 */
+	public static function print_notice_styles() {
+		if ( self::$notice_styles_printed ) {
+			return;
+		}
+		self::$notice_styles_printed = true;
+		?>
+		<style id="qsm-notice-css">
+		.notice.qsm-notice{display:flex;align-items:flex-start;gap:16px;margin:16px 0;padding:18px 20px;border:1px solid #dfe4ee;border-left:4px solid #315efb;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05);color:#2b3445;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+		.notice.qsm-notice .qsm-notice__logo{flex:none;width:40px;height:40px;border-radius:10px}
+		.notice.qsm-notice .qsm-notice__body{flex:1;min-width:0}
+		.notice.qsm-notice .qsm-notice__title{margin:0 0 4px;padding:0;color:#131a29;font-size:15px;font-weight:600;line-height:1.4}
+		.notice.qsm-notice p{margin:0 0 4px;padding:0;font-size:14px;color:#4a5568}
+		.notice.qsm-notice .qsm-notice__sign{margin-top:6px;color:#6b7690;font-style:italic}
+		.notice.qsm-notice .qsm-notice__actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+		.notice.qsm-notice .qsm-notice__btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid #d5dbe6;border-radius:8px;background:#fff;box-shadow:none;color:#2b3445;font-size:13px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer}
+		.notice.qsm-notice .qsm-notice__btn:hover{border-color:#c4cddb;background:#f7f9fc;color:#131a29}
+		.notice.qsm-notice .qsm-notice__btn:focus{outline:3px solid rgba(49,94,251,.25);outline-offset:1px;box-shadow:none}
+		.notice.qsm-notice .qsm-notice__btn.is-primary{border-color:#315efb;background:#315efb;color:#fff}
+		.notice.qsm-notice .qsm-notice__btn.is-primary:hover{border-color:#2347d6;background:#2347d6;color:#fff}
+		.notice.qsm-notice .qsm-notice__btn.is-quiet{border-color:transparent;background:transparent;color:#4a5568}
+		.notice.qsm-notice .qsm-notice__btn.is-quiet:hover{background:#eef1f6;color:#131a29}
+		.notice.qsm-notice .qsm-notice__link{margin-left:4px;color:#315efb;font-size:13px;font-weight:500;text-decoration:none}
+		.notice.qsm-notice .qsm-notice__link:hover{text-decoration:underline}
+		@media (max-width:600px){.notice.qsm-notice{flex-direction:column;gap:10px}}
+		</style>
+		<?php
 	}
 
 	/**

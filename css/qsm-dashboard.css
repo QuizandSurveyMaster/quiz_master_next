@@ -11,10 +11,9 @@
 .qsm-ui.qsm-db-header .qsm-db-header-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font-size: 13px; font-weight: 600; text-decoration: none; }
 .qsm-ui.qsm-db-header .qsm-db-header-links a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
 
-/* ---- Page: fluid width (no fixed 610px column), two columns on wide screens ---- */
-.qsm-db { max-width: 1440px; margin: 24px auto 40px; }
-.qsm-db-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 24px; align-items: start; }
-.qsm-db-main, .qsm-db-side { display: grid; gap: 20px; min-width: 0; }
+/* ---- Page: one centred column, the same 20px gap between every card ---- */
+.qsm-db { max-width: 780px; margin: 24px auto 40px; }
+.qsm-db-main { display: grid; gap: 20px; min-width: 0; }
 .qsm-ui .qsm-db-card { margin: 0; }
 .qsm-ui .qsm-db-card .qsm-ui-card-head { align-items: center; }
 
@@ -79,9 +78,9 @@
 .qsm-ui .qsm-db-themes .qsm-ui-card-body, .qsm-ui .qsm-db-addons .qsm-ui-card-body { padding: 16px 20px 20px; }
 .qsm-ui .qsm-db-tile { display: flex; flex-direction: column; overflow: hidden; border: 1px solid #d5dce7; border-radius: var(--qsm-radius-md); background: var(--qsm-surface); color: var(--qsm-ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .qsm-ui .qsm-db-tile:hover, .qsm-ui .qsm-db-tile:focus { border-color: var(--qsm-blue-border); color: var(--qsm-ink); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 12px 28px rgba(49, 94, 251, .12); }
-/* The whole image, never cropped: banners are 16:9; anything else is letterboxed on the tint. */
+/* Fill the 16:9 frame: theme shots are a hair narrower than 16:9 (810x458), so contain left white side bars. */
 .qsm-ui .qsm-db-tile-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-db-tile-image img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform .25s; }
+.qsm-ui .qsm-db-tile-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .qsm-ui .qsm-db-tile:hover .qsm-db-tile-image img { transform: scale(1.02); }
 .qsm-ui .qsm-db-tile-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; }
 .qsm-ui .qsm-db-tile-meta strong { overflow: hidden; min-width: 0; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
@@ -106,6 +105,17 @@
 .qsm-ui .qsm-db-changelog-list li { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 13px 24px; border-bottom: 1px solid var(--qsm-line-soft); color: var(--qsm-ink-2); font-size: 13px; line-height: 1.5; }
 .qsm-ui .qsm-db-changelog-list li:last-child { border-bottom: 0; }
 .qsm-ui .qsm-db-changelog-list .qsm-ui-badge { flex: none; min-width: 84px; justify-content: center; font-size: 11px; }
+/* Type colours carried over from the 11.x dashboard changelog: tint + matching dot. */
+.qsm-ui .qsm-db-changelog-list li[class*="is-"] .qsm-ui-badge { border-color: transparent; }
+.qsm-ui .qsm-db-changelog-list li[class*="is-"] .qsm-ui-badge::before { opacity: 1; }
+.qsm-ui .qsm-db-changelog-list li.is-feature .qsm-ui-badge { background: #d1fae5; color: #065f46; }
+.qsm-ui .qsm-db-changelog-list li.is-feature .qsm-ui-badge::before { background: #34d399; }
+.qsm-ui .qsm-db-changelog-list li.is-enhancement .qsm-ui-badge { background: #fef3c7; color: #92400e; }
+.qsm-ui .qsm-db-changelog-list li.is-enhancement .qsm-ui-badge::before { background: #fbbf24; }
+.qsm-ui .qsm-db-changelog-list :is(li.is-bug, li.is-fix, li.is-hotfix) .qsm-ui-badge { background: #fce7f3; color: #92400e; }
+.qsm-ui .qsm-db-changelog-list :is(li.is-bug, li.is-fix, li.is-hotfix) .qsm-ui-badge::before { background: #9d174d; }
+.qsm-ui .qsm-db-changelog-list li.is-security .qsm-ui-badge { background: #c0c0ff; color: #0f0fea; }
+.qsm-ui .qsm-db-changelog-list li.is-patch .qsm-ui-badge { background: #d5fdff; color: #1e616a; }
 
 /* ---- Community ---- */
 .qsm-ui .qsm-db-community .is-github .qsm-db-link-icon { background: var(--qsm-surface-2); color: var(--qsm-ink); }
@@ -113,7 +123,7 @@
 .qsm-ui .qsm-db-community .is-roadmap .qsm-db-link-icon { background: var(--qsm-purple-bg); color: var(--qsm-purple); }
 
 /* ---- Responsive ---- */
-/* Recent activity sits in the main column, so it follows its own width, not the viewport's. */
+/* Recent activity follows its card's width, not the viewport's. */
 @container (max-width: 860px) {
 	.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1.3fr) minmax(110px, 1fr) minmax(100px, .9fr) auto; }
 	.qsm-ui .qsm-db-activity-head > :nth-child(4), .qsm-ui .qsm-db-activity-time { display: none; }
@@ -122,10 +132,6 @@
 	.qsm-ui .qsm-db-activity-head { display: none; }
 	.qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: 16px; }
 	.qsm-ui .qsm-db-activity-quiz, .qsm-ui .qsm-db-activity-date { display: none; }
-}
-@media (max-width: 1200px) {
-	.qsm-db-grid { grid-template-columns: minmax(0, 1fr); }
-	.qsm-db-side { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 }
 @media (max-width: 782px) {
 	.qsm-db { margin-top: 16px; }
