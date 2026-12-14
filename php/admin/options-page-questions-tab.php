@@ -1339,8 +1339,12 @@ function qsm_load_all_quiz_questions_ajax() {
 		wp_send_json_error( __( 'You do not have permission to view questions.', 'quiz-master-next' ) );
 	}
 
+	// Limit the list to questions from quizzes the current user may edit.
+	// Users with edit_others_qsm_quizzes get the unfiltered list.
+	$access_sql = qsm_quiz_access_sql( 'quiz_id' );
+
 	// Loads questions.
-	$questions = $wpdb->get_results( "SELECT question_id, question_name FROM {$wpdb->prefix}mlw_questions WHERE deleted = '0' ORDER BY question_id DESC" );
+	$questions = $wpdb->get_results( "SELECT question_id, question_name FROM {$wpdb->prefix}mlw_questions WHERE deleted = '0'{$access_sql} ORDER BY question_id DESC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $access_sql is built from intval()ed ids in qsm_quiz_access_sql()
 
 	// Creates question array.
 	$question_json = array();
