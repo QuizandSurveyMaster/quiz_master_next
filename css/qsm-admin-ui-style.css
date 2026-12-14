@@ -31,17 +31,20 @@
 /* Theme cards (F-13): a responsive grid of selectable cards; the active theme has the blue ring. */
 .qsm-ui .themes.qsm-ui-st-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; padding: 0; }
 .qsm-ui .themes.qsm-ui-st-themes::after { content: none; }
-.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper { position: relative; float: none; width: auto; margin: 0; overflow: hidden; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow); transition: border-color .15s, box-shadow .15s, transform .15s; }
-.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper:hover { border-color: var(--qsm-blue-border); box-shadow: 0 16px 36px rgba(28, 43, 75, .1); }
-.qsm-ui .qsm-ui-st-themes > .theme.theme-wrapper.active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), var(--qsm-shadow); }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-screenshot { border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-id-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 0 14px; background: #fff; }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-name { position: static; float: none; display: flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: 14px 0; overflow: hidden; border: 0; background: none; box-shadow: none; color: var(--qsm-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-name { background: none; color: #2b55e6; }
+/* The available themes arrive inside a .themes-container that qsm-admin.js unwraps after load; until then it would
+   sit in a single grid cell (the cramped layout seen on a slow load), so it never takes part in the layout. */
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .themes-container { display: contents; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper { position: relative; float: none; width: auto; margin: 0; overflow: hidden; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper:hover { border-color: var(--qsm-blue-border); box-shadow: 0 16px 36px rgba(28, 43, 75, .1); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper.active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), var(--qsm-shadow); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-screenshot { border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-id-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 0 14px; background: #fff; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-name { position: static; float: none; display: flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: 14px 0; overflow: hidden; border: 0; background: none; box-shadow: none; color: var(--qsm-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-name { background: none; color: #2b55e6; }
 /* Check mark on the active theme's name. */
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-name::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper .theme-actions { position: static; display: flex; flex: none; gap: 6px; height: auto; padding: 0; border: 0; background: none; opacity: 1; transform: none; }
-.qsm-ui .qsm-ui-st-themes > .theme-wrapper.active .theme-actions { background: none; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-name::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-actions { position: static; display: flex; flex: none; gap: 6px; height: auto; padding: 0; border: 0; background: none; opacity: 1; transform: none; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-actions { background: none; }
 
 /* Featured image: preview on the left, URL and buttons on the right. */
 .qsm-ui .qsm-ui-st-featured { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); align-items: start; max-width: 820px; }

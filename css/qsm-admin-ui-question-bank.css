@@ -83,4 +83,5 @@
 }
 
 /* Row line 2: the quiz the question belongs to, muted and italic (line 3 is ID, type and categories). */
-.qsm-ui .qsm-ui-qb-quiz.qsm-ui-qbp-quiz-line { display: block; max-width: 100%; margin: 3px 0 0; padding: 0; border: 0; background: none; color: var(--qsm-muted); font-size: 12.5px; font-style: italic; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Its own line under the title, as the quiz chip (same as the Question Bank popup). */
+.qsm-ui .qsm-ui-qb-quiz.qsm-ui-qbp-quiz-line { display: block; width: fit-content; max-width: 100%; margin: 5px 0 0; }

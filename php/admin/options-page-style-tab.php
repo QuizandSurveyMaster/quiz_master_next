@@ -32,18 +32,17 @@ add_action( 'init', 'qsm_settings_style_tab', 5 );
  * @since 6.0.2
  */
 /**
- * Whether the Style tab shows the Legacy sub-tab. Sites first installed on QSM 12 or later
- * never had the old styles, so it is hidden there unless the quiz already uses one (an
- * imported or duplicated quiz). The panel markup stays either way: it holds the
- * save_quiz_theme field the CSS form posts.
+ * Whether the Style tab shows the Legacy sub-tab. From QSM 12 the old styles are hidden,
+ * unless the quiz already uses one other than the default Primary (so that quiz can still
+ * switch between them). The panel markup stays either way: it holds the save_quiz_theme
+ * field the CSS form posts. Add-ons can bring the tab back with the qsm_show_legacy_style_tab filter.
  *
  * @since 12.0.0
  * @param string $theme_selected The quiz's theme_selected value.
  * @return bool
  */
 function qsm_show_legacy_style_tab( $theme_selected = '' ) {
-	$original = (string) get_option( 'qmn_original_version', '' );
-	$show     = '' === $original || version_compare( $original, '12.0.0', '<' ) || ! in_array( (string) $theme_selected, array( '', 'primary' ), true );
+	$show = ! in_array( strtolower( (string) $theme_selected ), array( '', 'primary', 'default' ), true );
 	/**
 	 * Filters whether the Legacy sub-tab is shown on the Style tab.
 	 *

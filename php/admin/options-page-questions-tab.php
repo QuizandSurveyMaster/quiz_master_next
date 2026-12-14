@@ -1434,12 +1434,15 @@ function qsm_options_questions_tab_template() {
 			</div>
 			<div class="qsm-ui-grow">
 				<strong>{{data.question}}</strong>
+				<?php // Same three lines as the Question Bank page: title, quiz, then type and categories (no ID here). ?>
+				<# if ( data.quiz_name ) { #><div class="qsm-ui-qb-quiz-line"><span class="qsm-ui-qb-quiz"><span class="screen-reader-text"><?php esc_html_e( 'Quiz:', 'quiz-master-next' ); ?></span>{{data.quiz_name}}</span></div><# } #>
+				<# if ( data.typeName || ( data.categories && data.categories.length ) ) { #>
 				<div class="qsm-ui-q-meta">
-					<# if ( data.quiz_name ) { #><span class="qsm-ui-qb-quiz"><span class="screen-reader-text"><?php esc_html_e( 'Quiz:', 'quiz-master-next' ); ?></span>{{data.quiz_name}}</span><# } #>
+					<# if ( data.typeName ) { #><span class="qsm-ui-type-tag">{{data.typeName}}</span><# } #>
 					<# _.each( data.categories, function( category ) { #><span class="qsm-ui-cat-chip">{{category}}</span><# } ); #>
 				</div>
+				<# } #>
 			</div>
-			<# if ( data.typeName ) { #><span class="qsm-ui-type-tag">{{data.typeName}}</span><# } #>
 			<div class="qsm-ui-row">
 				<a href="javascript:void(0)" class="import-button qsm-ui-btn qsm-ui-btn-sm" data-question-id="{{data.id}}"><?php esc_html_e( 'Add', 'quiz-master-next' ); ?></a>
 				<a href="javascript:void(0)" data-questions="{{data.linked_question}}" class="link-question qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet" data-question-id="{{data.id}}"><?php esc_html_e( 'Link', 'quiz-master-next' ); ?></a>
