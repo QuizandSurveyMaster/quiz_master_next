@@ -1605,11 +1605,11 @@ jQuery(document).ready(function () {
             var $chip = $(this);
             var text = $chip.attr('data-qsm-ql-copy');
             var done = function () {
-                var tip = $chip.data('qsmTip') || $chip.attr('data-tip');
-                $chip.data('qsmTip', tip).attr('data-tip', $chip.attr('data-tip-done')).addClass('is-copied');
+                var tip = $chip.data('qsmTip') || $chip.attr('data-qsm-ui-tip');
+                $chip.data('qsmTip', tip).attr('data-qsm-ui-tip', $chip.attr('data-tip-done')).addClass('is-copied').trigger('qsm-ui-tip');
                 clearTimeout($chip.data('qsmTimer'));
                 $chip.data('qsmTimer', setTimeout(function () {
-                    $chip.attr('data-tip', tip).removeClass('is-copied');
+                    $chip.attr('data-qsm-ui-tip', tip).removeClass('is-copied').trigger('qsm-ui-tip');
                 }, 1600));
             };
             var fallback = function () {

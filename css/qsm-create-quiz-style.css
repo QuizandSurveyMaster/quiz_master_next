@@ -198,12 +198,12 @@
 .qsm-cq .qsm-cq-tip { position: relative; display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1px solid #cfd6e1; border-radius: 50%; color: var(--qsm-muted); font: 600 11px/1 Georgia, serif; cursor: help; transition: border-color .15s, color .15s, background .15s; }
 .qsm-cq .qsm-cq-tip:hover, .qsm-cq .qsm-cq-tip:focus-visible { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
 .qsm-cq .qsm-cq-tip:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-/* Tooltip: a dark bubble above the "i", right-aligned to it (the "i" sits at the right of each option, so the bubble never runs past the card), with an arrow. */
+/* Tooltip: the kit's O-05 bubble above the "i", right-aligned to it (the "i" sits at the right of each option, so the bubble never runs past the card). */
 .qsm-cq .qsm-cq-tip::before, .qsm-cq .qsm-cq-tip::after { position: absolute; z-index: 50; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
 .qsm-cq .qsm-cq-tip::after { right: -10px; }
 .qsm-cq .qsm-cq-tip::before { right: 3px; }
-.qsm-cq .qsm-cq-tip::after { content: attr(data-tip); bottom: calc(100% + 10px); width: max-content; max-width: 260px; padding: 9px 12px; border-radius: 8px; background: #172033; box-shadow: 0 8px 24px rgba(16, 24, 40, .22); color: #fff; font: 400 12.5px/1.5 var(--qsm-font); letter-spacing: normal; text-align: left; white-space: normal; }
-.qsm-cq .qsm-cq-tip::before { content: ""; bottom: calc(100% + 4px); border: 6px solid transparent; border-bottom: 0; border-top-color: #172033; }
+.qsm-cq .qsm-cq-tip::after { content: attr(data-tip); bottom: calc(100% + 8px); width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; }
+.qsm-cq .qsm-cq-tip::before { content: none; }
 .qsm-cq .qsm-cq-tip:hover::before, .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::before, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: none; }
 /* Additional settings: one setting per row, label and help on the left, control on the right. */
 .qsm-cq .qsm-cq-settings-list { display: flex; flex-direction: column; gap: 10px; }

@@ -137,7 +137,7 @@ body.qsm-ui-wp-list .wrap table.wp-list-table td.column-total_questions,
 body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views { color: var(--qsm-ink); font-variant-numeric: tabular-nums; }
 body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views .row-actions { padding-top: 2px; }
 body.qsm-ui-wp-list .wrap table.wp-list-table svg.qsm-quiz-warning-icon { width: 16px; height: 16px; margin-left: 6px; color: var(--qsm-amber); vertical-align: -3px; cursor: help; }
-body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-ql-warning { display: inline-flex; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-ql-warning, body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-ql-warning-tip { display: inline-flex; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-quiz-warning-icon { margin-left: 4px; color: var(--qsm-amber); font-size: 16px; line-height: 20px; vertical-align: -2px; }
 
 /* Shortcode: the click-to-copy chip and all embed options. */
@@ -148,11 +148,7 @@ body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-text { overflow: hidden; text-o
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code:hover { border-color: #b9c6ff; background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); }
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code.is-copied { border-color: var(--qsm-green-line); background: var(--qsm-green-bg); color: var(--qsm-green); }
-/* Tooltip: "Click to copy", then "Copied!" (data-tip is swapped by qsm-admin.js). */
-body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 5; padding: 4px 8px; border-radius: 6px; background: #131a29; color: #fff; font: 600 11px/1.3 var(--qsm-font); white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(-50%, 2px); transition: opacity .12s, transform .12s; }
-body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code:hover::after,
-body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code:focus-visible::after,
-body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-sc-code.is-copied::after { opacity: 1; transform: translate(-50%, 0); }
+/* Its tooltip ("Click to copy", then "Copied!") is the kit tooltip (data-qsm-ui-tip). */
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; box-shadow: none; color: var(--qsm-muted); cursor: pointer; text-decoration: none; }
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn:hover { border-color: var(--qsm-line); background: #fff; color: var(--qsm-blue); }
 body.qsm-ui-wp-list .qsm-ui.qsm-ql-sc .qsm-ql-icon-btn:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 0; }

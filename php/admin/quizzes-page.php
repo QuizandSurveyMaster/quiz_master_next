@@ -126,7 +126,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 					echo '<div class="qsm-ui qsm-ql-sc">';
 					if ( $has_kit ) {
 						// The chip copies the shortcode on click (qsm-admin.js); the tooltip says so and turns into "Copied!" for a moment.
-						echo '<button type="button" class="qsm-ql-sc-code" data-qsm-ql-copy="' . esc_attr( '[qsm quiz=' . $quiz_id . ']' ) . '" data-tip="' . esc_attr__( 'Click to copy', 'quiz-master-next' ) . '" data-tip-done="' . esc_attr__( 'Copied!', 'quiz-master-next' ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: the quiz shortcode */ __( 'Copy shortcode %s', 'quiz-master-next' ), '[qsm quiz=' . $quiz_id . ']' ) ) . '"><span class="qsm-ql-sc-text">[qsm quiz=' . esc_html( $quiz_id ) . ']</span></button>';
+						echo '<button type="button" class="qsm-ql-sc-code" data-qsm-ql-copy="' . esc_attr( '[qsm quiz=' . $quiz_id . ']' ) . '" data-qsm-ui-tip="' . esc_attr__( 'Click to copy', 'quiz-master-next' ) . '" data-tip-done="' . esc_attr__( 'Copied!', 'quiz-master-next' ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: the quiz shortcode */ __( 'Copy shortcode %s', 'quiz-master-next' ), '[qsm quiz=' . $quiz_id . ']' ) ) . '"><span class="qsm-ql-sc-text">[qsm quiz=' . esc_html( $quiz_id ) . ']</span></button>';
 						echo '<a href="#" class="qsm-list-shortcode-view qsm-ql-icon-btn" title="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'more', 'qsm-ui-icon-sm' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 					} else {
 						echo '<a href="#" class="qsm-list-shortcode-view"><span class="dashicons dashicons-welcome-view-site"></span></a>';
@@ -163,7 +163,7 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 						if ( ! empty( array_intersect( $invalid_types, $q_types ) ) ) {
 							if ( class_exists( 'QSM_Admin_UI' ) ) {
 								$warning = __( 'Some questions use a question type whose add-on is not active. Activate the add-on to show them in the quiz.', 'quiz-master-next' );
-								echo '<span class="qsm-ui qsm-ql-warning" title="' . esc_attr( $warning ) . '" aria-label="' . esc_attr( $warning ) . '" role="img">' . QSM_Admin_UI::icon( 'alert', 'qsm-quiz-warning-icon' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+								echo '<span class="qsm-ui qsm-ql-warning"><span class="qsm-ql-warning-tip" tabindex="0" role="img" data-qsm-ui-tip="' . esc_attr( $warning ) . '" aria-label="' . esc_attr( $warning ) . '">' . QSM_Admin_UI::icon( 'alert', 'qsm-quiz-warning-icon' ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 							} else {
 								echo '<span class="dashicons dashicons-warning qsm-quiz-warning-icon"></span>';
 							}
