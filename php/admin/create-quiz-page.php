@@ -838,7 +838,7 @@ function qsm_admin_help_menu_version() {
 function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
 	$doc_icon   = QSM_Admin_UI::icon( 'file', 'qsm-ui-help-icon' );
 	$help_links = array(
-		array( __( 'Get support', 'quiz-master-next' ), qsm_get_plugin_link( 'contact-support', $campaign, 'help_box', $campaign . '_support' ), '<img class="qsm-help-tab-icon qsm-ui-help-icon" alt="" src="' . esc_url( QSM_PLUGIN_URL . 'assets/Support.svg' ) . '">' ),
+		array( __( 'Get support', 'quiz-master-next' ), qsm_get_plugin_link( 'contact-support', $campaign, 'help_box', $campaign . '_support' ), QSM_Admin_UI::icon( 'mail', 'qsm-ui-help-icon' ) ),
 		array( __( 'Getting Started', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/about-quiz-survey-master/quick-start', $campaign, 'help_box', 'getting_started' ), $doc_icon ),
 		array( __( 'Creating Quizzes', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys', $campaign, 'help_box', $campaign . '_docs' ), $doc_icon ),
 		array( __( 'QSM Themes', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/qsm-themes', $campaign, 'help_box', $campaign . '_themes' ), $doc_icon ),

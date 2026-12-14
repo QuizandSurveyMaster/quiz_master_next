@@ -161,7 +161,12 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 							$invalid_types[] = 18;
 						}
 						if ( ! empty( array_intersect( $invalid_types, $q_types ) ) ) {
-							echo '<span class="dashicons dashicons-warning qsm-quiz-warning-icon"></span>';
+							if ( class_exists( 'QSM_Admin_UI' ) ) {
+								$warning = __( 'Some questions use a question type whose add-on is not active. Activate the add-on to show them in the quiz.', 'quiz-master-next' );
+								echo '<span class="qsm-ui qsm-ql-warning" title="' . esc_attr( $warning ) . '" aria-label="' . esc_attr( $warning ) . '" role="img">' . QSM_Admin_UI::icon( 'alert', 'qsm-quiz-warning-icon' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+							} else {
+								echo '<span class="dashicons dashicons-warning qsm-quiz-warning-icon"></span>';
+							}
 						}
 					}
 					break;

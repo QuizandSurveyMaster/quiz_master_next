@@ -15,7 +15,7 @@ body.qsm-ui-wp-list #wpbody-content > .wrap { margin: 0 20px 0 2px; }
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; padding: 9px 0 4px; color: var(--qsm-ink); font: 600 23px/1.3 var(--qsm-font); }
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2,
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.page-title-action,
-body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.button { position: static; top: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/1 var(--qsm-font); text-decoration: none; text-shadow: none; }
+body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.button { position: static; top: auto; display: inline-block; box-sizing: border-box; height: 36px; min-height: 0; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/34px var(--qsm-font); vertical-align: middle; text-decoration: none; text-shadow: none; }
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.add-new-h2:hover,
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.page-title-action:hover,
 body.qsm-ui-quiz-list .wrap.qsm-quizes-page > h1 a.button:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
@@ -59,7 +59,7 @@ body.qsm-ui-wp-list .wrap p.search-box .button:hover { border-color: #c4cddb; ba
 body.qsm-ui-wp-list .wrap .tablenav .button.button-primary { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
 /* Import & Export (tablenav): white kit button. The offer link (#show_import_export_popup) and the add-on link both carry inline sizing. */
 body.qsm-ui-quiz-list .wrap .tablenav a#show_import_export_popup,
-body.qsm-ui-quiz-list .wrap .tablenav a.button.button-primary[href*="export-and-import"] { position: static !important; top: auto !important; display: inline-flex; align-items: center; min-height: var(--qsm-control-h) !important; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/1 var(--qsm-font) !important; text-decoration: none; text-shadow: none; }
+body.qsm-ui-quiz-list .wrap .tablenav a.button.button-primary[href*="export-and-import"] { position: static !important; top: auto !important; display: inline-block; box-sizing: border-box; height: var(--qsm-control-h); min-height: 0 !important; margin: 0; padding: 0 14px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/calc(var(--qsm-control-h) - 2px) var(--qsm-font) !important; text-decoration: none; text-shadow: none; }
 body.qsm-ui-quiz-list .wrap .tablenav a#show_import_export_popup:hover,
 body.qsm-ui-quiz-list .wrap .tablenav a.button.button-primary[href*="export-and-import"]:hover { border-color: #c4cddb; background: var(--qsm-surface-2); color: var(--qsm-ink); }
 body.qsm-ui-wp-list .wrap .tablenav .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
@@ -105,7 +105,8 @@ body.qsm-ui-wp-list .wrap table.wp-list-table tbody .check-column { padding-top:
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title { width: auto; min-width: 220px; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title strong { display: block; margin: 0; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title { color: var(--qsm-ink); }
-body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:hover { color: var(--qsm-blue); }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:hover,
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:focus { color: var(--qsm-blue-dark); }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .post-state { display: inline-flex; align-items: center; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #f0f2f6; color: var(--qsm-muted); font-size: 11px; font-weight: 600; vertical-align: 2px; }
 /* Shown on row hover or keyboard focus like WordPress, but faded instead of moved off-screen, so the row height never jumps. */
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; position: static; left: auto; padding: 4px 0 0; opacity: 0; color: var(--qsm-line); font-size: 12px; transition: opacity .12s; }
@@ -117,8 +118,8 @@ body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a,
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { display: inline-block; margin: 0; padding: 2px 6px; border-radius: 6px; color: var(--qsm-blue); font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; }
 /* qsm-admin.css sets .qsm-action-link to 14px !important and the delete link to red !important. */
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { font-size: 12px !important; }
-/* Actions are links (blue), so they read as clickable next to the dark title. */
-body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a:hover { background: var(--qsm-blue-soft); color: var(--qsm-blue-dark); text-decoration: underline; text-underline-offset: 2px; }
+/* Actions are links (blue), so they read as clickable next to the dark title; the title takes the same colour on hover. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue-dark); }
 /* Links keep their 6px padding; the row starts 6px to the left so the first one lines up with the title. */
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { margin-left: -6px; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions .delete a,
@@ -134,6 +135,8 @@ body.qsm-ui-wp-list .wrap table.wp-list-table .column-post_modified { width: 150
 body.qsm-ui-wp-list .wrap table.wp-list-table td.column-total_questions,
 body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views { color: var(--qsm-ink); font-variant-numeric: tabular-nums; }
 body.qsm-ui-wp-list .wrap table.wp-list-table td.column-views .row-actions { padding-top: 2px; }
+body.qsm-ui-wp-list .wrap table.wp-list-table svg.qsm-quiz-warning-icon { width: 16px; height: 16px; margin-left: 6px; color: var(--qsm-amber); vertical-align: -3px; cursor: help; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-ql-warning { display: inline-flex; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .qsm-quiz-warning-icon { margin-left: 4px; color: var(--qsm-amber); font-size: 16px; line-height: 20px; vertical-align: -2px; }
 
 /* Shortcode: the click-to-copy chip and all embed options. */
