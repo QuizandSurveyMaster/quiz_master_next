@@ -1296,7 +1296,7 @@ class QSM_New_Pagination_Renderer {
 						$qmn_total_questions += 1;
 					}
 					?>
-					<div class="quiz_section qsm-question-wrapper qsm-question-wrapper-<?php echo esc_attr( $question_id ); ?> question-section-id-<?php echo esc_attr( $question_id ); ?> question-type-<?php echo esc_attr( $question['question_type_new'] ); ?>" data-qid="<?php echo esc_attr( $question_id ); ?>">
+					<div class="quiz_section qsm-question-wrapper qsm-question-wrapper-<?php echo esc_attr( $question_id ); ?> question-section-id-<?php echo esc_attr( $question_id ); ?> question-type-<?php echo esc_attr( $question['question_type_new'] ); ?> <?php echo esc_attr( apply_filters( 'qsm_question_wrapper_classes', '', $question_id, $question ) ); ?>" data-qid="<?php echo esc_attr( $question_id ); ?>">
 						<?php if ( $is_graded && 1 === intval( $this->quiz_options->question_numbering ) ) { ?>
 						<span class='mlw_qmn_question_number'><?php echo esc_html( $qmn_total_questions ); ?>.&nbsp;</span>
 						<?php } ?>
