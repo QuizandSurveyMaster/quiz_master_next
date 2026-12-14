@@ -100,6 +100,12 @@
 .qsm-ui .qsm-ui-page-block.ui-sortable-helper { box-shadow: var(--qsm-shadow-pop); }
 .qsm-ui .qsm-ui-board-bar .qsm-ui-board-clear { margin-inline-start: auto; border-color: transparent; background: none; color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-board-bar .qsm-ui-board-clear:hover { background: var(--qsm-blue-ring); }
+/* Questions tab bulk bar: count on the left; Move, then a divider and the Delete buttons, on the right; a divider and Clear last (same as the Question Bank page). */
+.qsm-ui .qsm-admin-bulk-actions > .qsm-ui-board-bar > .qsm-ui-board-count + * { margin-inline-start: auto; }
+.qsm-ui .qsm-admin-bulk-actions > .qsm-ui-board-bar > .qsm-ui-menu-wrap + .qsm-ui-btn,
+.qsm-ui .qsm-admin-bulk-actions > .qsm-ui-board-bar > .qsm-ui-board-clear { position: relative; margin-inline-start: 9px; }
+.qsm-ui .qsm-admin-bulk-actions > .qsm-ui-board-bar > .qsm-ui-menu-wrap + .qsm-ui-btn::before,
+.qsm-ui .qsm-admin-bulk-actions > .qsm-ui-board-bar > .qsm-ui-board-clear::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: -10px; width: 1px; background: var(--qsm-blue-border); }
 .qsm-ui .qsm-ui-add-dashed.new-page-button { margin-top: 14px; }
 
 /* ---------- Questions tab editor (P-06) ----------
