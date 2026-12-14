@@ -119,14 +119,14 @@ if ( ! class_exists( 'QSMQuizList' ) ) {
 			$quiz_id = get_post_meta( $post_id, 'quiz_id', true );
 			switch ( $column ) {
 				case 'shortcode':
-					// The .sc-content siblings feed the Shortcode popup (qsm-admin.js); the chip and its copy button are the New UI.
+					// The .sc-content siblings feed the Shortcode popup (qsm-admin.js); the click-to-copy chip and the embed options button are the New UI.
 					$embed_url   = esc_url( QSM_Embed::get_embed_url( $quiz_id ) );
 					$iframe_code = '<iframe src="' . $embed_url . '" width="100%" height="600" frameborder="0"></iframe>';
 					$has_kit     = class_exists( 'QSM_Admin_UI' );
 					echo '<div class="qsm-ui qsm-ql-sc">';
 					if ( $has_kit ) {
-						echo '<code class="qsm-ui-code qsm-ql-sc-code" id="qsm-ql-sc-' . esc_attr( $quiz_id ) . '">[qsm quiz=' . esc_html( $quiz_id ) . ']</code>';
-						echo '<button type="button" class="qsm-ql-icon-btn" data-qsm-ui-copy="#qsm-ql-sc-' . esc_attr( $quiz_id ) . '" title="' . esc_attr__( 'Copy shortcode', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'Copy shortcode', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'copy', 'qsm-ui-icon-sm' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+						// The chip copies the shortcode on click (qsm-admin.js); the tooltip says so and turns into "Copied!" for a moment.
+						echo '<button type="button" class="qsm-ql-sc-code" data-qsm-ql-copy="' . esc_attr( '[qsm quiz=' . $quiz_id . ']' ) . '" data-tip="' . esc_attr__( 'Click to copy', 'quiz-master-next' ) . '" data-tip-done="' . esc_attr__( 'Copied!', 'quiz-master-next' ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: the quiz shortcode */ __( 'Copy shortcode %s', 'quiz-master-next' ), '[qsm quiz=' . $quiz_id . ']' ) ) . '"><span class="qsm-ql-sc-text">[qsm quiz=' . esc_html( $quiz_id ) . ']</span></button>';
 						echo '<a href="#" class="qsm-list-shortcode-view qsm-ql-icon-btn" title="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'All embed options', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'more', 'qsm-ui-icon-sm' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 					} else {
 						echo '<a href="#" class="qsm-list-shortcode-view"><span class="dashicons dashicons-welcome-view-site"></span></a>';

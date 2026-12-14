@@ -594,7 +594,7 @@
 
 /* WP colour picker (F-21): only pickers Core wraps in .qsm-ui-color, so an add-on's picker printed inside a wrapper is unchanged. The picker panel stays WordPress's own. */
 .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result.button { min-height: var(--qsm-control-h); margin: 0; padding-left: 42px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-position: 6px center; box-shadow: none; }
-.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { height: calc(var(--qsm-control-h) - 2px); padding: 0 10px; border-left: 1px solid var(--qsm-line); border-radius: 0 var(--qsm-radius) var(--qsm-radius) 0; background: #fff; color: var(--qsm-ink-2); font: 13px/calc(var(--qsm-control-h) - 2px) var(--qsm-mono); }
+.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { height: calc(var(--qsm-control-h) - 2px); padding: 0 10px; border-left: 1px solid var(--qsm-line); border-radius: 0 calc(var(--qsm-radius) - 1px) calc(var(--qsm-radius) - 1px) 0; background: #fff; color: var(--qsm-ink-2); font: 13px/calc(var(--qsm-control-h) - 2px) var(--qsm-mono); }
 .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result:focus { outline: 3px solid var(--qsm-blue-ring); border-color: #809aff; }
 
 /* wp_editor / TinyMCE frame (F-24): wrap the editor in .qsm-ui-editor; content and saving are untouched. */
@@ -633,8 +633,10 @@
 .qsm-ui .qsm-ui-quiz-frame-tools { display: inline-flex; align-items: stretch; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: var(--qsm-surface); }
 .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu > .qsm-ui-btn { width: 36px; min-height: calc(var(--qsm-control-h-sm) - 2px); border: 0; border-radius: 0; color: var(--qsm-ink-2); }
 .qsm-ui .qsm-ui-quiz-frame-tools > :is(.qsm-ui-btn, .qsm-ui-help-menu) + :is(.qsm-ui-btn, .qsm-ui-help-menu) { border-left: 1px solid var(--qsm-line); }
-.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn:first-child, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:first-child > .qsm-ui-btn { border-radius: var(--qsm-radius) 0 0 var(--qsm-radius); }
-.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:last-child > .qsm-ui-btn { border-radius: 0 var(--qsm-radius) var(--qsm-radius) 0; }
+/* Inner corners are 1px tighter than the group's, so a hover background stays inside its border. */
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn:first-child, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:first-child > .qsm-ui-btn { border-radius: calc(var(--qsm-radius) - 1px) 0 0 calc(var(--qsm-radius) - 1px); }
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn:last-child, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:last-child > .qsm-ui-btn { border-radius: 0 calc(var(--qsm-radius) - 1px) calc(var(--qsm-radius) - 1px) 0; }
+.qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-btn:only-child, .qsm-ui .qsm-ui-quiz-frame-tools > .qsm-ui-help-menu:only-child > .qsm-ui-btn { border-radius: calc(var(--qsm-radius) - 1px); }
 .qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-help-toggle { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-quiz-frame-tools .qsm-ui-btn:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
 .qsm-ui.qsm-ui-quiz-frame-header .qsm-ui-page-header { margin: 0; }
@@ -649,6 +651,8 @@
 .qsm-ui .qsm-ui-help-list.qsm-help-tab-dropdown-list { display: none; top: calc(100% + 6px); right: 0; min-width: 300px; padding: 0 0 6px; overflow: hidden; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-md); box-shadow: var(--qsm-shadow-pop); transform: none; transition: none; z-index: 100; }
 .qsm-ui .qsm-ui-help-list.qsm-help-tab-dropdown-list.opened { display: block; }
 .qsm-ui .qsm-ui-help-title { margin: 0 0 6px; padding: 14px 16px 12px; border-bottom: 1px solid var(--qsm-line-soft); background: none; color: var(--qsm-muted); font: 700 11px/1.4 var(--qsm-font); letter-spacing: .055em; text-transform: uppercase; }
+.qsm-ui .qsm-ui-help-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qsm-ui .qsm-ui-help-title .qsm-ui-help-version { flex: none; letter-spacing: 0; text-transform: none; }
 .qsm-ui .qsm-ui-help-item { display: flex; align-items: center; gap: 10px; padding: 12px 16px; color: var(--qsm-ink-2); font: 500 14px/1.4 var(--qsm-font); text-decoration: none; }
 .qsm-ui .qsm-ui-help-item:hover, .qsm-ui .qsm-ui-help-item:focus { background: var(--qsm-surface-2); color: var(--qsm-blue); box-shadow: none; }
 .qsm-ui .qsm-ui-help-item .dashicons { color: var(--qsm-muted); }

@@ -3079,7 +3079,6 @@ function qsm_admin_render_page_topbar( $args = array() ) {
 					<span class="qsm-ui-topbar-crumb" aria-hidden="true">/</span>
 				<?php } ?>
 				<h1 class="qsm-ui-h2 qsm-ui-topbar-title"<?php echo $args['title_id'] ? ' id="' . esc_attr( $args['title_id'] ) . '"' : ''; ?>><?php echo esc_html( $args['title'] ); ?></h1>
-				<?php echo QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 			</div>
 			<div class="qsm-ui-page-actions">
 				<?php if ( $args['links'] ) { ?>

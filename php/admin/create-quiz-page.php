@@ -813,6 +813,21 @@ function qsm_create_quiz_asset_version( $file ) {
 }
 
 /**
+ * The plugin version for the Help menu's heading (it used to sit next to the page title).
+ *
+ * @since 12.0.0
+ * @return string Badge HTML, escaped by QSM_Admin_UI.
+ */
+function qsm_admin_help_menu_version() {
+	global $mlwQuizMasterNext;
+	if ( empty( $mlwQuizMasterNext->version ) || ! class_exists( 'QSM_Admin_UI' ) ) {
+		return '';
+	}
+	/* translators: %s: QSM plugin version. */
+	return '<span class="qsm-ui-help-version" title="' . esc_attr( sprintf( __( 'Quiz and Survey Master version %s', 'quiz-master-next' ), $mlwQuizMasterNext->version ) ) . '">' . QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ) . '</span>';
+}
+
+/**
  * Help menu for the page headers (Create Quiz, Dashboard): the "i" button and the
  * Useful Resources list, same links and icons as the quiz edit page.
  *
@@ -846,7 +861,7 @@ function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
 		);
 		?>
 		<div class="qsm-help-tab-dropdown-list qsm-ui-help-list">
-			<h3 class="qsm-ui-help-title"><?php esc_html_e( 'Useful Resources', 'quiz-master-next' ); ?></h3>
+			<h3 class="qsm-ui-help-title"><span><?php esc_html_e( 'Useful Resources', 'quiz-master-next' ); ?></span><?php echo qsm_admin_help_menu_version(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></h3>
 			<?php foreach ( $help_links as $link ) { ?>
 				<a href="<?php echo esc_url( $link[1] ); ?>" rel="noopener" target="_blank" class="qsm-help-tab-item qsm-ui-help-item"><?php echo $link[2]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, URL escaped above. ?> <?php echo esc_html( $link[0] ); ?><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-help-arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
 			<?php } ?>
@@ -904,7 +919,6 @@ function qsm_create_quiz_render_header( $view, $titles, $subtitles = array() ) {
 				<?php foreach ( $titles as $key => $title ) { ?>
 					<h1 class="qsm-ui-h2 qsm-ui-topbar-title qsm-cq-title" data-qsm-cq-title="<?php echo esc_attr( $key ); ?>"<?php echo $key === $view ? '' : ' hidden'; ?>><?php echo esc_html( $title ); ?></h1>
 				<?php } ?>
-				<?php echo QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 			</div>
 			<div class="qsm-ui-page-actions">
 				<?php

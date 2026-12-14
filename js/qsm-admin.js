@@ -1599,6 +1599,35 @@ jQuery(document).ready(function () {
                 return 3 === this.nodeType && /^\s*[—–-]\s*$/.test(this.nodeValue) && $(this).next('.post-state').length;
             }).remove();
         }
+        // New UI list: click the shortcode chip to copy it; its tooltip reads "Copied!" for a moment.
+        $(document).on('click', 'body.qsm-ui-quiz-list .qsm-ql-sc-code[data-qsm-ql-copy]', function (event) {
+            event.preventDefault();
+            var $chip = $(this);
+            var text = $chip.attr('data-qsm-ql-copy');
+            var done = function () {
+                var tip = $chip.data('qsmTip') || $chip.attr('data-tip');
+                $chip.data('qsmTip', tip).attr('data-tip', $chip.attr('data-tip-done')).addClass('is-copied');
+                clearTimeout($chip.data('qsmTimer'));
+                $chip.data('qsmTimer', setTimeout(function () {
+                    $chip.attr('data-tip', tip).removeClass('is-copied');
+                }, 1600));
+            };
+            var fallback = function () {
+                var $tmp = $('<textarea readonly>').val(text).css({ position: 'fixed', top: '-1000px' }).appendTo('body');
+                $tmp.get(0).select();
+                try {
+                    if (document.execCommand('copy')) {
+                        done();
+                    }
+                } catch (e) {}
+                $tmp.remove();
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(done, fallback);
+            } else {
+                fallback();
+            }
+        });
         $('#show_import_export_popup').on('click', function (event) {
             event.preventDefault();
             MicroModal.show('modal-export-import');
