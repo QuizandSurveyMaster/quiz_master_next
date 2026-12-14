@@ -104,9 +104,10 @@ body.qsm-ui-wp-list .wrap table.wp-list-table tbody .check-column { padding-top:
 /* Title: name, status and the row actions (shown on hover and focus, as in WordPress). */
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title { width: auto; min-width: 220px; }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title strong { display: block; margin: 0; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
-body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title { color: var(--qsm-ink); }
+/* Titles are links: dark blue on load, brighter blue on hover. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title { color: var(--qsm-blue-dark); }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:hover,
-body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:focus { color: var(--qsm-blue-dark); }
+body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:focus { color: var(--qsm-blue); }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .post-state { display: inline-flex; align-items: center; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #f0f2f6; color: var(--qsm-muted); font-size: 11px; font-weight: 600; vertical-align: 2px; }
 /* Shown on row hover or keyboard focus like WordPress, but faded instead of moved off-screen, so the row height never jumps. */
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; position: static; left: auto; padding: 4px 0 0; opacity: 0; color: var(--qsm-line); font-size: 12px; transition: opacity .12s; }
@@ -230,7 +231,7 @@ body.qsm-ui-cat-list .wrap form#edittag .edit-tag-actions .button-primary { marg
 body.qsm-ui-cat-list .wrap form#edittag #delete-link a { color: var(--qsm-red); font-weight: 600; text-decoration: none; }
 /* Category list: name, description and slug. */
 body.qsm-ui-cat-list .wrap table.wp-list-table .column-name { width: 34%; }
-body.qsm-ui-cat-list .wrap table.wp-list-table .column-name .row-title { color: var(--qsm-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+body.qsm-ui-cat-list .wrap table.wp-list-table .column-name .row-title { color: var(--qsm-blue-dark); font-size: 14px; font-weight: 600; text-decoration: none; }
 body.qsm-ui-cat-list .wrap table.wp-list-table .column-name .row-title:hover { color: var(--qsm-blue); }
 body.qsm-ui-cat-list .wrap table.wp-list-table td.column-slug { color: var(--qsm-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 body.qsm-ui-cat-list .wrap table.wp-list-table td.column-description { color: var(--qsm-muted); }

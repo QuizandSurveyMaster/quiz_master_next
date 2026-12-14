@@ -12,6 +12,10 @@
 .qsm-ui .qsm-ui-board-bar .qsm-ui-btn { min-height: 32px; padding: 5px 10px; font-size: 13px; }
 .qsm-ui .qsm-ui-board-bar .qsm-ui-board-clear { margin-inline-start: auto; border-color: transparent; background: none; color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-board-bar .qsm-ui-board-clear:hover { background: var(--qsm-blue-ring); }
+/* Count on the left; Delete buttons on the right, then a divider and Clear (same as the Questions tab and Question Bank). */
+.qsm-ui .qsm-ui-board-bar[data-qsm-results-bulkbar] > .qsm-ui-board-count + .qsm-ui-btn { margin-inline-start: auto; }
+.qsm-ui .qsm-ui-board-bar[data-qsm-results-bulkbar] > .qsm-ui-board-clear { position: relative; margin-inline-start: 9px; }
+.qsm-ui .qsm-ui-board-bar[data-qsm-results-bulkbar] > .qsm-ui-board-clear::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: -10px; width: 1px; background: var(--qsm-blue-border); }
 .qsm-ui .qsm-ui-filter-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--qsm-blue); color: #fff; font-size: 11px; }
 
 /* ---- Results list (CU-14ypaj0p5kk) ---- */

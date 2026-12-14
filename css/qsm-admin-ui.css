@@ -432,6 +432,9 @@
 .qsm-ui .qsm-ui-table th[aria-sort="descending"] .qsm-ui-sort::after { content: "↓"; opacity: 1; color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cell-title { font-weight: 600; color: var(--qsm-ink); text-decoration: none; }
 .qsm-ui .qsm-ui-cell-title:hover { color: var(--qsm-blue); }
+/* A title that links somewhere (Results list, Audit Trail) reads as a link on load. */
+.qsm-ui a.qsm-ui-cell-title { color: var(--qsm-blue-dark); }
+.qsm-ui a.qsm-ui-cell-title:hover, .qsm-ui a.qsm-ui-cell-title:focus { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cell-sub { display: block; font-size: 12px; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-row-actions { display: flex; gap: 10px; margin-top: 3px; font-size: 12px; opacity: 0; transition: opacity .12s; }
 .qsm-ui .qsm-ui-table tr:hover .qsm-ui-row-actions, .qsm-ui .qsm-ui-table tr:focus-within .qsm-ui-row-actions { opacity: 1; }
