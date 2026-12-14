@@ -642,6 +642,13 @@
 			return;
 		}
 		var r = tipFor.getBoundingClientRect();
+		// Inside a transformed dialog, position: fixed is relative to the dialog, not the window.
+		var host = $tip.parent().get( 0 );
+		var shift = { top: 0, left: 0 };
+		if ( host && host !== document.body && 'none' !== window.getComputedStyle( host ).transform ) {
+			var hr = host.getBoundingClientRect();
+			shift = { top: hr.top, left: hr.left };
+		}
 		var w = $tip.outerWidth();
 		var h = $tip.outerHeight();
 		var top = r.top - h - 8;
@@ -650,7 +657,7 @@
 			top = r.bottom + 8;
 		}
 		var left = Math.max( 8, Math.min( r.left + r.width / 2 - w / 2, window.innerWidth - w - 8 ) );
-		$tip.toggleClass( 'is-below', below ).css( { top: top, left: left } );
+		$tip.toggleClass( 'is-below', below ).css( { top: top - shift.top, left: left - shift.left } );
 	}
 	function showTip( el ) {
 		var text = tipText( el );
@@ -661,6 +668,19 @@
 			$tip = $( '<div class="qsm-ui-tooltip" role="tooltip" aria-hidden="true"></div>' ).appendTo( document.body );
 		}
 		tipFor = el;
+		// A modal <dialog> is drawn in the browser's top layer, above anything on <body>: put the bubble inside it.
+		var modal = el.closest ? el.closest( 'dialog' ) : null;
+		var host = document.body;
+		if ( modal && modal.open ) {
+			try {
+				host = modal.matches( ':modal' ) ? modal : document.body;
+			} catch ( err ) {
+				host = document.body;
+			}
+		}
+		if ( $tip.parent().get( 0 ) !== host ) {
+			$tip.appendTo( host );
+		}
 		$tip.text( text ).removeClass( 'is-visible' );
 		placeTip();
 		$tip.addClass( 'is-visible' );
@@ -675,6 +695,14 @@
 		// The innermost element with a tip wins (checked here instead of stopping the event, so other handlers still run).
 		if ( $( this ).is( TIP_SKIP ) || $( e.target ).closest( '[data-qsm-ui-tip], [title]' ).get( 0 ) !== this ) {
 			return;
+		}
+		// On focus, only for keyboard focus: a dialog that focuses its first link on open should not pop a tooltip.
+		if ( 'focusin' === e.type ) {
+			try {
+				if ( ! this.matches( ':focus-visible' ) ) {
+					return;
+				}
+			} catch ( err ) {}
 		}
 		showTip( this );
 	} );
