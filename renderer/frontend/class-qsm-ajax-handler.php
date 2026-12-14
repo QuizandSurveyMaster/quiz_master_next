@@ -213,6 +213,7 @@ class QSM_Ajax_Handler {
 
 			?>
 			<div class="quiz_section qsm-question-wrapper qsm-question-wrapper-<?php echo esc_attr( $question_id ); ?> question-section-id-<?php echo esc_attr( $question_id ); ?> question-type-<?php echo esc_attr( $question['question_type_new'] ); ?>" data-qid="<?php echo esc_attr( $question_id ); ?>">
+				<?php ob_start(); ?>
 				<?php if ( $is_graded && isset( $quiz_options_settings->question_numbering ) && 1 === intval( $quiz_options_settings->question_numbering ) ) { ?>
 				<span class='mlw_qmn_question_number'><?php echo esc_html( $current_question_number ); ?>.&nbsp;</span>
 				<?php } ?>
@@ -261,6 +262,9 @@ class QSM_Ajax_Handler {
 				}
 
 				do_action( 'qsm_after_question', $question );
+
+				// Allows themes and add-ons to restructure the markup of a question.
+				echo apply_filters( 'qsm_question_content', ob_get_clean(), $question_id, $question, $quiz_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered markup is built from already-escaped question output.
 				?>
 			</div>
 			<?php
