@@ -445,6 +445,9 @@
 .qsm-ui .qsm-ui-bulkbar .qsm-ui-btn { min-height: 32px; padding: 5px 11px; font-size: 13px; background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); color: #fff; }
 .qsm-ui .qsm-ui-bulkbar .qsm-ui-btn:hover { background: rgba(255,255,255,.18); }
 .qsm-ui .qsm-ui-bulkbar .qsm-ui-btn.is-danger { background: var(--qsm-red); border-color: var(--qsm-red); }
+/* Delete buttons in the selection bars (Questions tab, Question Bank, Results): red outline, like danger-ghost. */
+.qsm-ui .qsm-ui-btn.is-danger, .qsm-ui .qsm-ui-board-bar .qsm-ui-btn.is-danger { border-color: var(--qsm-red-line); background: #fff; color: var(--qsm-red); }
+.qsm-ui .qsm-ui-btn.is-danger:hover, .qsm-ui .qsm-ui-board-bar .qsm-ui-btn.is-danger:hover { border-color: var(--qsm-red); background: var(--qsm-red-bg); color: var(--qsm-red); }
 .qsm-ui .qsm-ui-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--qsm-muted); }
 .qsm-ui .qsm-ui-pages { display: flex; gap: 4px; }
 .qsm-ui .qsm-ui-pages button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-sm); background: #fff; color: var(--qsm-ink-2); font: 600 13px var(--qsm-font); cursor: pointer; }
