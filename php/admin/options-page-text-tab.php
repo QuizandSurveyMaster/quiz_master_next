@@ -238,6 +238,26 @@ function mlw_options_text_tab_content() {
  */
 function qsm_get_question_text_message() {
 	global $mlwQuizMasterNext;
+	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'qsm_get_text_message_nonce' ) ) {
+		echo wp_json_encode( array(
+			'success' => false,
+			'message' => __( 'Nonce verification failed.', 'quiz-master-next' ),
+		) );
+		exit;
+	}
+	// Only the quiz's owner (or a user who may edit others' quizzes) can read
+	// its stored text, the same rule qsm_update_text_message() applies.
+	$quiz_id = isset( $_POST['quiz_id'] ) ? intval( $_POST['quiz_id'] ) : 0;
+	if ( ! function_exists( 'qsm_current_user_can_edit_quiz' ) || ! qsm_current_user_can_edit_quiz( $quiz_id ) ) {
+		echo wp_json_encode( array(
+			'success' => false,
+			'message' => __( 'You are not allowed to edit this quiz.', 'quiz-master-next' ),
+		) );
+		exit;
+	}
+	// Load settings for the quiz that was just authorized, not whatever
+	// quiz_id the request superglobals resolved to at boot.
+	$mlwQuizMasterNext->pluginHelper->prepare_quiz( $quiz_id );
 	$text_id = isset( $_POST['text_id'] ) ? sanitize_text_field( wp_unslash( $_POST['text_id'] ) ) : '';
 	if ( '' === $text_id ) {
 		echo wp_json_encode( array(

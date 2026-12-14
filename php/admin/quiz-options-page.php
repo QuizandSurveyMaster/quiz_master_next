@@ -42,7 +42,10 @@ function qsm_generate_quiz_options() {
 		$quiz_name = $wpdb->get_var( $wpdb->prepare( "SELECT quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE quiz_id=%d LIMIT 1", $quiz_id ) );
 		$mlwQuizMasterNext->pluginHelper->prepare_quiz( $quiz_id );
 	}
-	wp_localize_script( 'qsm_admin_js', 'qsmTextTabObject', array( 'quiz_id' => $quiz_id ) );
+	wp_localize_script( 'qsm_admin_js', 'qsmTextTabObject', array(
+		'quiz_id' => $quiz_id,
+		'nonce'   => wp_create_nonce( 'qsm_get_text_message_nonce' ),
+	) );
 	// Edit Quiz Name.
 	if ( isset( $_POST['qsm_edit_name_quiz_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['qsm_edit_name_quiz_nonce'] ) ), 'qsm_edit_name_quiz' ) ) {
 		$quiz_name = isset( $_POST['edit_quiz_name'] ) ? sanitize_text_field( wp_unslash( $_POST['edit_quiz_name'] ) ) : '';
