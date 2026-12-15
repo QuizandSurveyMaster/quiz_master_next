@@ -136,8 +136,42 @@ class QSM_Theme_Settings {
 	 */
 	public function get_active_themes() {
 		global $wpdb;
-		$query          = "SELECT id, theme, theme_name FROM {$wpdb->prefix}$this->themes_table WHERE theme_active = 1";
-		return $results = $wpdb->get_results( $query, ARRAY_A );
+		$query   = "SELECT id, theme, theme_name FROM {$wpdb->prefix}$this->themes_table WHERE theme_active = 1";
+		$results = $wpdb->get_results( $query, ARRAY_A );
+		if ( empty( $results ) ) {
+			return $results;
+		}
+		// theme_active is only cleared by the theme's deactivation hook, which can be skipped
+		// (e.g. deactivated while QSM was inactive). Loading such a theme's functions.php fatals.
+		$active_plugin_dirs = $this->get_active_plugin_dirs();
+		return array_values(
+			array_filter(
+				$results,
+				function ( $theme ) use ( $active_plugin_dirs ) {
+					return isset( $active_plugin_dirs[ $theme['theme'] ] );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Folder names of all active plugins (site and network). QSM themes are plugins.
+	 *
+	 * @return array folder name => true
+	 */
+	private function get_active_plugin_dirs() {
+		$plugins = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$plugins = array_merge( $plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+		$dirs = array();
+		foreach ( $plugins as $plugin ) {
+			$dir = dirname( (string) $plugin );
+			if ( '.' !== $dir ) {
+				$dirs[ $dir ] = true;
+			}
+		}
+		return $dirs;
 	}
 
 	/**
