@@ -4,7 +4,7 @@ Tags: quiz, survey, quiz maker, survey maker, exam
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 11.3.4
+Stable tag: 11.3.5
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,9 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 18. Database and submission records
 
 == Changelog ==
+
+= 11.3.5 (December 15, 2026) =
+* Security: Fixed QSM AJAX authorization to prevent Contributors from accessing other authors' quiz questions.
 
 = 11.3.4 (December 7, 2026) =
 * Feature: Added a new filter to let add-ons access answer data for in-browser answer checks.
