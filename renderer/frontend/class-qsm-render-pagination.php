@@ -1722,7 +1722,9 @@ class QSM_New_Pagination_Renderer {
 		
 		// Payment ID (if present in GET parameters)
 		if ( isset( $_GET['payment_id'] ) && '' !== $_GET['payment_id'] ) {
-			$payment_id = sanitize_text_field( wp_unslash( $_GET['payment_id'] ) );
+			// Security: keep only token characters so the value cannot carry a shortcode into
+			// the block output that core later passes through do_shortcode().
+			$payment_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_GET['payment_id'] ) ) );
 			$output .= '<input type="hidden" name="main_payment_id" value="' . esc_attr( $payment_id ) . '" />';
 		}
 		

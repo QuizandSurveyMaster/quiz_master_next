@@ -1645,7 +1645,11 @@ class QMNQuizManager {
 						<?php
 					}
 					if ( isset( $_GET['payment_id'] ) && '' !== $_GET['payment_id'] ) {
-						$payment_id = sanitize_text_field( wp_unslash( $_GET['payment_id'] ) );
+						// Security: this field is printed inside the quiz block output, which core passes
+						// through do_shortcode() (including inside HTML attributes), so a value such as
+						// "[audio src=...]" would run as a shortcode for any visitor. Payment IDs are
+						// md5 hex tokens, so keep only token characters.
+						$payment_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_GET['payment_id'] ) ) );
 						?>
 						<input type="hidden" name="main_payment_id" value="<?php echo esc_attr( $payment_id ); ?>" />
 						<?php
