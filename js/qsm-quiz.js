@@ -1619,7 +1619,7 @@ jQuery(function () {
 						if (displayData.message) {
 							$this.append(`<div class="qsm-inline-correct-info">${qsm_check_shortcode(displayData.message)}</div>`);
 						}
-						if (1 != qmn_quiz_data[quizID].disable_mathjax) MathJax.typesetPromise();
+						if (1 != qmn_quiz_data[quizID].disable_mathjax && typeof MathJax !== 'undefined' && MathJax.typesetPromise) MathJax.typesetPromise();
 						jQuery('.qsm-spinner-loader').remove();
 					} else {
 						qsm_show_inline_result(quizID, question_id, sendValue, $this, 'input', $i_this, $this.find('.qmn_fill_blank').index($i_this));
@@ -1952,7 +1952,7 @@ function qsm_show_inline_result(quizID, question_id, value, $this, answer_type, 
 		$this.append('<div class="quick-question-res-p qsm-incorrect-answer-info">' + qmn_quiz_data[quizID].quick_result_wrong_answer_text + '</div>')
 		$this.append('<div class="qsm-inline-correct-info">' + qsm_check_shortcode(data.message) + '</div>');
 	}
-	if (1 != qmn_quiz_data[quizID].disable_mathjax) {
+	if (1 != qmn_quiz_data[quizID].disable_mathjax && typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
 		MathJax.typesetPromise();
 	}
 	jQuery('.qsm-spinner-loader').remove();
@@ -2021,7 +2021,7 @@ function qsm_submit_quiz_if_answer_wrong(question_id, value, $this, $quizForm, a
 		$quizForm.closest('.qmn_quiz_container').find('[class*="Required"]').removeClass();
 		$quizForm.closest('.qmn_quiz_container').find('.qsm-submit-btn').trigger('click');
 	}
-	if (1 != qmn_quiz_data[quiz_id].disable_mathjax) {
+	if (1 != qmn_quiz_data[quiz_id].disable_mathjax && typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
 		MathJax.typesetPromise();
 	}
 }
