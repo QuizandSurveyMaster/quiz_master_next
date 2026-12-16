@@ -34,11 +34,17 @@
 .qsm-ui .qsm-ui-cf-list:empty { min-height: 0; border-top: 0; }
 .qsm-ui .qsm-ui-cf-row { position: relative; min-height: 0; margin: 0; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--qsm-line-soft); background: #fff; transition: background-color .25s, opacity .25s; }
 .qsm-ui .qsm-ui-cf-row:last-child { border-bottom: 0; border-radius: 0 0 var(--qsm-radius-md) var(--qsm-radius-md); }
-.qsm-ui .qsm-ui-cf-row:hover { background: #fbfcff; }
+.qsm-ui .qsm-ui-cf-row:hover { background: var(--qsm-blue-soft); box-shadow: inset 3px 0 0 var(--qsm-blue); }
+.rtl .qsm-ui .qsm-ui-cf-row:hover { box-shadow: inset -3px 0 0 var(--qsm-blue); }
 .qsm-ui .qsm-ui-cf-row.new { background: var(--qsm-blue-soft); }
 .qsm-ui .qsm-ui-cf-row.deleting { background: var(--qsm-red-bg); opacity: .5; }
-.qsm-ui .qsm-ui-cf-row.disabled-field { background: var(--qsm-surface-2); }
-.qsm-ui .qsm-ui-cf-row.disabled-field .qsm-ui-cf-cell:not(.qsm-ui-cf-switch-cell):not(.qsm-ui-cf-actions) { opacity: .55; }
+/* Switched-off field: grey row, so it never reads like the blue hover. The label stays editable, so it keeps full
+   contrast; only the type and the drag handle are toned down. */
+.qsm-ui .qsm-ui-cf-row.disabled-field { background: var(--qsm-bg); }
+.qsm-ui .qsm-ui-cf-row.disabled-field:hover { background: #eef1f6; }
+/* Default fields: the type is fixed (select is disabled) but must stay readable; only the label is editable. */
+.qsm-ui .qsm-ui-cf-cell .type-control[disabled] { background-color: var(--qsm-bg); color: var(--qsm-ink-2); border-color: var(--qsm-line); -webkit-text-fill-color: var(--qsm-ink-2); opacity: 1; }
+.qsm-ui .qsm-ui-cf-row.disabled-field .qsm-ui-cf-handle-cell, .qsm-ui .qsm-ui-cf-row.disabled-field .type-control { opacity: .7; }
 .qsm-ui .qsm-ui-cf-row.hidden-field { display: none; }
 .qsm-ui .qsm-ui-cf-row.ui-sortable-helper { border: 1px solid var(--qsm-blue); border-radius: var(--qsm-radius); }
 .qsm-ui .qsm-ui-cf-list .qsm-ui-sort-placeholder { min-height: 52px; margin: 4px; }
