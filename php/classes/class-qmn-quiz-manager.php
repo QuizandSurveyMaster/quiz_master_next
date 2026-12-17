@@ -3556,11 +3556,14 @@ class QMNQuizManager {
 				}
 			}
 		} else {
-			// Cycle through each page in quiz.
-			foreach ( $questions as $question ) {
+			// Cycle through each question that appeared to the user, in the order it was
+			// served, so the answer review (%QUESTIONS_ANSWERS%, results page, emails)
+			// lists and numbers questions the way the taker saw them. Looping over the
+			// question bank first stored them in bank order instead.
+			foreach ( $question_list as $question_id ) {
 
-				// Cycle through each question that appeared to the user.
-				foreach ( $question_list as $question_id ) {
+				// Find that question in the quiz.
+				foreach ( $questions as $question ) {
 
 					// When the questions are the same...
 					if ( $question['question_id'] == $question_id ) {
