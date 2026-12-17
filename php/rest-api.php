@@ -139,8 +139,8 @@ function qsm_register_rest_routes() {
 			array(
 				'methods'             => 'GET',
 				'callback'            => 'qsm_get_result_of_quiz',
-				'permission_callback' => function () {
-					return current_user_can( 'edit_qsm_quizzes' );
+				'permission_callback' => function ( WP_REST_Request $request ) {
+					return current_user_can( 'edit_qsm_quizzes' ) && qsm_current_user_can_edit_quiz( $request['id'] );
 				},
 			)
 		);
@@ -441,7 +441,17 @@ function qsm_get_result_of_quiz( WP_REST_Request $request ) {
  */
 function qsm_get_basic_info_quiz( WP_REST_Request $request ) {
 	global $mlwQuizMasterNext;
-	$quizzes = $mlwQuizMasterNext->pluginHelper->get_quizzes();
+	// Same scoping as the admin listings: users who cannot edit others'
+	// quizzes only see their own.
+	$where = '';
+	if ( ! current_user_can( 'edit_others_qsm_quizzes' ) ) {
+		$quiz_ids = qsm_get_editable_quiz_ids();
+		if ( empty( $quiz_ids ) ) {
+			return rest_ensure_response( 'No quiz found.' );
+		}
+		$where = 'quiz_id IN (' . implode( ',', array_map( 'intval', $quiz_ids ) ) . ')';
+	}
+	$quizzes = $mlwQuizMasterNext->pluginHelper->get_quizzes( false, 'quiz_id', 'DESC', array(), '', '', '', $where );
 	if ( $quizzes ) {
 		$quiz_data = array();
 		foreach ( $quizzes as $quiz ) {
@@ -1347,7 +1357,10 @@ function qsm_filter_questions_by_quiz_access( $questions ) {
  */
 function qsm_get_quizzes_list() {
 	global $wpdb;
-	$quizzes         = $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE deleted='0'" );
+	// Only list quizzes the current user may edit; unchanged for users who
+	// may edit others' quizzes (the fragment is empty for them).
+	$access_sql      = qsm_quiz_access_sql( 'quiz_id' );
+	$quizzes         = $wpdb->get_results( "SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes WHERE deleted='0'{$access_sql}" );
 	$qsm_quiz_list[] = array(
 		'label' => __( 'Select the quiz', 'quiz-master-next' ),
 		'value' => '',
