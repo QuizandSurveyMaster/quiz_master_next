@@ -1231,7 +1231,10 @@ if (typeof window.qsmCheckMR !== 'function') {
                 let showStartButton = (isFirstPage && quizData.hasFirstPage);
                 
                 let $featureImage = quizData.quizContainer.find('.qsm-quiz-default-feature-image');
-                if (showStartButton) {
+                // A single-page quiz shows its welcome content inline (.qsm-inline-begin), so keep
+                // the featured image with it, as on the welcome page.
+                let hasInlineBegin = isFirstPage && quizData.quizContainer.find('.qsm-inline-begin').length > 0;
+                if (showStartButton || hasInlineBegin) {
                     $featureImage.show();
                 } else {
                     $featureImage.hide();
