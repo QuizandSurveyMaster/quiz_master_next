@@ -1498,6 +1498,23 @@ function qsm_edit_quiz_admin_option() {
 add_action( 'admin_bar_menu', 'qsm_edit_quiz_admin_option', 999 );
 
 /**
+ * Makes already-escaped HTML safe to print inside an Underscore (wp.template) template.
+ *
+ * esc_attr()/esc_html() already encode "<", so "<# #>" cannot appear; this also encodes
+ * the braces of "{{ }}" / "{{{ }}}", which the template would otherwise evaluate.
+ *
+ * Loaded on every request (not only in wp-admin), because the front-end
+ * pagination template (QMNQuizManager::display_pages()) uses it too.
+ *
+ * @since 11.3.4
+ * @param string $html Escaped HTML.
+ * @return string
+ */
+function qsm_escape_for_underscore_template( $html ) {
+	return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), $html );
+}
+
+/**
  * Add inline QSM template
  *
  * @return void

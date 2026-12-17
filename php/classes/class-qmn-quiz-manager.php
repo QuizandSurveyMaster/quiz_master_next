@@ -1645,7 +1645,11 @@ class QMNQuizManager {
 						<?php
 					}
 					if ( isset( $_GET['payment_id'] ) && '' !== $_GET['payment_id'] ) {
-						$payment_id = sanitize_text_field( wp_unslash( $_GET['payment_id'] ) );
+						// Security: this field is printed inside the quiz block output, which core passes
+						// through do_shortcode() (including inside HTML attributes), so a value such as
+						// "[audio src=...]" would run as a shortcode for any visitor. Payment IDs are
+						// md5 hex tokens, so keep only token characters.
+						$payment_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_GET['payment_id'] ) ) );
 						?>
 						<input type="hidden" name="main_payment_id" value="<?php echo esc_attr( $payment_id ); ?>" />
 						<?php
@@ -1945,17 +1949,22 @@ class QMNQuizManager {
 			/**
 		 * quiz display page templates
 		 *
+		 * The button labels are stored quiz text that a quiz author (by default any
+		 * Contributor) controls, and this markup is compiled by wp.template() in
+		 * js/qsm-quiz.js, which evaluates "{{ }}" as JavaScript. Encode the braces
+		 * after escaping so a label is always printed as text.
+		 *
 		 * @since 7.3.5
 		 */
 		$start_button_text = ! empty( $options->start_quiz_survey_text ) ? $options->start_quiz_survey_text : $options->next_button_text;
 		$tmpl_pagination   = '<div class="qsm-pagination qmn_pagination border margin-bottom">
-			<a class="qsm-btn qsm-previous qmn_btn mlw_qmn_quiz_link mlw_previous" href="javascript:void(0)">' . esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->previous_button_text, "quiz_previous_button_text-{$options->quiz_id}" ) ) . '</a>
+			<a class="qsm-btn qsm-previous qmn_btn mlw_qmn_quiz_link mlw_previous" href="javascript:void(0)">' . qsm_escape_for_underscore_template( esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->previous_button_text, "quiz_previous_button_text-{$options->quiz_id}" ) ) ) . '</a>
 			<span class="qmn_page_message"></span>
 			<div class="qmn_page_counter_message"></div>
 			<div class="qsm-progress-bar" style="display:none;"><div class="progressbar-text"></div></div>
-			<a class="qsm-btn qsm-next qmn_btn mlw_qmn_quiz_link mlw_next mlw_custom_start" href="javascript:void(0)">' . esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $start_button_text, "quiz_next_button_text-{$options->quiz_id}" ) ) . '</a>
-			<a class="qsm-btn qsm-next qmn_btn mlw_qmn_quiz_link mlw_next mlw_custom_next" href="javascript:void(0)">' . esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->next_button_text, "quiz_next_button_text-{$options->quiz_id}" ) ) . '</a>
-			<input type="submit" class="qsm-btn qsm-submit-btn qmn_btn" value="' . esc_attr( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->submit_button_text, "quiz_submit_button_text-{$options->quiz_id}" ) ) . '" />
+			<a class="qsm-btn qsm-next qmn_btn mlw_qmn_quiz_link mlw_next mlw_custom_start" href="javascript:void(0)">' . qsm_escape_for_underscore_template( esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $start_button_text, "quiz_next_button_text-{$options->quiz_id}" ) ) ) . '</a>
+			<a class="qsm-btn qsm-next qmn_btn mlw_qmn_quiz_link mlw_next mlw_custom_next" href="javascript:void(0)">' . qsm_escape_for_underscore_template( esc_html( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->next_button_text, "quiz_next_button_text-{$options->quiz_id}" ) ) ) . '</a>
+			<input type="submit" class="qsm-btn qsm-submit-btn qmn_btn" value="' . qsm_escape_for_underscore_template( esc_attr( $mlwQuizMasterNext->pluginHelper->qsm_language_support( $options->submit_button_text, "quiz_submit_button_text-{$options->quiz_id}" ) ) ) . '" />
 		</div>';
 		qsm_add_inline_tmpl( 'qsm_quiz', 'tmpl-qsm-pagination-' . esc_attr( $options->quiz_id ), $tmpl_pagination );
 		?>
@@ -3547,11 +3556,14 @@ class QMNQuizManager {
 				}
 			}
 		} else {
-			// Cycle through each page in quiz.
-			foreach ( $questions as $question ) {
+			// Cycle through each question that appeared to the user, in the order it was
+			// served, so the answer review (%QUESTIONS_ANSWERS%, results page, emails)
+			// lists and numbers questions the way the taker saw them. Looping over the
+			// question bank first stored them in bank order instead.
+			foreach ( $question_list as $question_id ) {
 
-				// Cycle through each question that appeared to the user.
-				foreach ( $question_list as $question_id ) {
+				// Find that question in the quiz.
+				foreach ( $questions as $question ) {
 
 					// When the questions are the same...
 					if ( $question['question_id'] == $question_id ) {
@@ -4235,7 +4247,8 @@ function qsm_scheduled_timeframe_check( $display, $options, $variable_data ) {
 		$qmn_allowed_visit = false;
 		$message           = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->scheduled_timeframe_text, ENT_QUOTES ), "quiz_scheduled_timeframe_text-{$options->quiz_id}" );
 		$message           = apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $message ), $variable_data );
-		$display          .= str_replace( "\n", '<br>', $message );
+		// Filter the final message: template variables are expanded after qsm_language_support()'s kses pass.
+		$display          .= wp_kses_post( str_replace( "\n", '<br>', $message ) );
 	}
 	return $display;
 }

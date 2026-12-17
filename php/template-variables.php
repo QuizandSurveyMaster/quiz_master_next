@@ -760,7 +760,10 @@ function mlw_qmn_variable_correct_score( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_quiz_name( $content, $mlw_quiz_array ) {
-	$content = str_replace( '%QUIZ_NAME%', ( isset( $mlw_quiz_array['quiz_name'] ) ? $mlw_quiz_array['quiz_name'] : '' ), $content );
+	// The quiz name is user-editable (Contributor+) and is inserted after the template text was kses-filtered,
+	// so escape it for the HTML context it lands in. esc_html() does not double-encode names stored HTML-encoded.
+	$quiz_name = isset( $mlw_quiz_array['quiz_name'] ) ? esc_html( $mlw_quiz_array['quiz_name'] ) : '';
+	$content   = str_replace( '%QUIZ_NAME%', $quiz_name, $content );
 	return $content;
 }
 

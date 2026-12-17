@@ -1569,20 +1569,6 @@ function qsm_condition_category_options( $categories ) {
 	}
 }
 
-/**
- * Makes already-escaped HTML safe to print inside an Underscore (wp.template) template.
- *
- * esc_attr()/esc_html() already encode "<", so "<# #>" cannot appear; this also encodes
- * the braces of "{{ }}" / "{{{ }}}", which the template would otherwise evaluate.
- *
- * @since 11.3.4
- * @param string $html Escaped HTML.
- * @return string
- */
-function qsm_escape_for_underscore_template( $html ) {
-	return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), $html );
-}
-
 function qsm_extra_shortcode_popup_window_button( $quiz_id, $categories ) {
 	if ( ! class_exists('QSM_Extra_Shortcodes') ) {
 		$qsm_pop_up_arguments = array(
