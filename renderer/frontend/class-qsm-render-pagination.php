@@ -120,6 +120,20 @@ class QSM_New_Pagination_Renderer {
 	private $registered_hooks = array();
 
 	/**
+	 * Cached result of is_single_page_layout() (null until first computed).
+	 *
+	 * @var bool|null
+	 */
+	private $single_page_layout = null;
+
+	/**
+	 * Whether a separate last page was registered for this render.
+	 *
+	 * @var bool
+	 */
+	private $has_last_page = false;
+
+	/**
 	 * Register an action and track it so it can be unregistered after render().
 	 *
 	 * Why: each renderer instance hooks onto global actions. Without cleanup,
@@ -964,7 +978,8 @@ class QSM_New_Pagination_Renderer {
 		$this->track_add_action( 'qsm_quiz_form_content', 'render_quiz_pages_element', $priorities['quiz_pages'], 3 );
 
 		// Last Page (Priority 50) - conditional registration
-		if ( $this->should_show_last_page() ) {
+		$this->has_last_page = $this->should_show_last_page();
+		if ( $this->has_last_page ) {
 			$this->track_add_action( 'qsm_quiz_form_content', 'render_last_page_element', $priorities['last_page'], 3 );
 		}
 
@@ -1127,6 +1142,32 @@ class QSM_New_Pagination_Renderer {
 	}
 
 	/**
+	 * Whether the quiz is a single manual question page. As in the legacy renderer, such a
+	 * quiz shows its welcome content (text before quiz, "before" contact fields) and end
+	 * content (text after quiz, "after" contact fields, comment box) on that one page
+	 * instead of on a separate first and last page.
+	 *
+	 * @return bool
+	 */
+	public function is_single_page_layout() {
+		if ( null === $this->single_page_layout ) {
+			$pagination = isset( $this->quiz_options->pagination ) ? intval( $this->quiz_options->pagination ) : 0;
+			$is_single  = ( $pagination <= 0 && is_array( $this->pages ) && 1 === count( $this->pages ) );
+			/**
+			 * Filters whether a single-page quiz keeps everything on one page.
+			 * Return false to give it a separate first and last page.
+			 *
+			 * @since 11.3.6
+			 *
+			 * @param bool                        $is_single Whether the single-page layout applies.
+			 * @param QSM_New_Pagination_Renderer $renderer  The renderer.
+			 */
+			$this->single_page_layout = (bool) apply_filters( 'qsm_single_page_layout', $is_single, $this );
+		}
+		return $this->single_page_layout;
+	}
+
+	/**
 	 * Check if first page should be shown
 	 *
 	 * @return bool
@@ -1137,10 +1178,12 @@ class QSM_New_Pagination_Renderer {
 		$contact_info_location = isset( $this->options->contact_info_location ) ? intval( $this->options->contact_info_location ) : 0;
 		
 		// Show first page if:
-		// 1. First page is not disabled
-		// 2. There's a message_before OR contact fields are set to show on first page
-		// Note: Removed the page count check - welcome page should show regardless of question page count
+		// 1. The quiz has more than one question page (a single-page quiz shows this
+		//    content inline, like the legacy renderer -- see is_single_page_layout())
+		// 2. First page is not disabled
+		// 3. There's a message_before OR contact fields are set to show on first page
 		return ( 
+			! $this->is_single_page_layout() &&
 			1 !== $disable_first_page && 
 			( ! empty( $message_before ) || ( 0 == $contact_info_location && $this->contact_fields ) )
 		);
@@ -1178,6 +1221,12 @@ class QSM_New_Pagination_Renderer {
 
 		// By default, do not show last page
 		$do_show_last_page = apply_filters( 'qsm_do_show_last_page_filter', 0, $this->options );
+		
+		// A single-page quiz shows the end content inline (render_inline_end_content()),
+		// so it only gets a last page when an add-on asks for one.
+		if ( $this->is_single_page_layout() ) {
+			return (bool) $do_show_last_page;
+		}
 		
 		return ( ! empty( $message_end_template ) || $show_contact_on_last || $comment_section_enabled ) || $do_show_last_page;
 	}
@@ -1233,6 +1282,10 @@ class QSM_New_Pagination_Renderer {
 		$is_display_first_page = $this->should_show_first_page();
 		$initial_pages_to_render = $is_display_first_page ? 3 : 2; // If first page exists, render 3 total (first + 2 question pages), else 2
 		
+		// Single-page quiz: welcome and end content go on the question page itself.
+		$is_single_page  = $this->is_single_page_layout();
+		$show_inline_end = $is_single_page && ! $this->has_last_page;
+		
 		$total_pages_count = count( $pages );
 		$pages_count = 1;
 		foreach ( $pages as $key => $page ) {
@@ -1271,6 +1324,9 @@ class QSM_New_Pagination_Renderer {
 			data-question-start-number="<?php echo esc_attr( $qmn_total_questions + 1 ); ?>"
 			style="display: <?php echo esc_attr( $display_current_page ); ?>;">
 			<?php
+			if ( $is_single_page && 1 === $pages_count ) {
+				$this->render_inline_begin_content();
+			}
 			
 			// Hook before page
 			do_action( 'qsm_after_welcome_page', $this->options, $this->quiz_data, 'single' );
@@ -1390,6 +1446,9 @@ class QSM_New_Pagination_Renderer {
 						$qmn_total_questions += 1;
 					}
 				}
+			}
+			if ( $show_inline_end && $total_pages_count === $pages_count ) {
+				$this->render_inline_end_content();
 			}
 			// Show page count if enabled
 			if ( isset( $this->quiz_options->enable_pagination_quiz ) && 1 == $this->quiz_options->enable_pagination_quiz ) {
@@ -1592,6 +1651,102 @@ class QSM_New_Pagination_Renderer {
 		);
 		
 		return qsm_new_get_template_part( 'pages/page-last', $args );
+	}
+
+	/**
+	 * Render the welcome content at the top of a single-page quiz (legacy renderer parity).
+	 *
+	 * @return void
+	 */
+	private function render_inline_begin_content() {
+		global $mlwQuizMasterNext;
+		$contact_info_location = isset( $this->options->contact_info_location ) ? intval( $this->options->contact_info_location ) : 0;
+		$show_contact_fields   = ( 0 === $contact_info_location && $this->contact_fields );
+		$message_before        = isset( $this->options->message_before ) ? $this->options->message_before : '';
+		if ( empty( $message_before ) && ! $show_contact_fields ) {
+			return;
+		}
+		$has_message_before = ! empty( $message_before );
+		$message_before     = $mlwQuizMasterNext->pluginHelper->qsm_language_support(
+			htmlspecialchars_decode( $message_before, ENT_QUOTES ),
+			"quiz_message_before-{$this->options->quiz_id}"
+		);
+		$message_before = apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $message_before ), $this->quiz_data );
+		// Not "quiz_begin": add-ons read that class as "a welcome page is showing" and
+		// hide their navigation while it is visible.
+		?>
+		<div class="quiz_section qsm-inline-begin">
+			<?php if ( $has_message_before ) : ?>
+				<div class="qsm-before-message mlw_qmn_message_before">
+					<?php echo wp_kses_post( do_shortcode( $message_before ) ); ?>
+				</div>
+			<?php endif; ?>
+			<?php
+			if ( $show_contact_fields ) {
+				echo $this->render_contact_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_contact_form().
+			}
+			do_action( 'qsm_after_begin_message', $this->options, $this->quiz_data );
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render the end content at the bottom of a single-page quiz (legacy renderer parity):
+	 * comment box, text after quiz, then "after" contact fields.
+	 *
+	 * @return void
+	 */
+	private function render_inline_end_content() {
+		global $mlwQuizMasterNext;
+		$contact_info_location   = isset( $this->quiz_options->contact_info_location ) ? intval( $this->quiz_options->contact_info_location ) : 0;
+		$show_contact_fields     = ( 1 === $contact_info_location && is_array( $this->contact_fields ) && array_filter( $this->contact_fields, function( $field ) {
+			return isset( $field['enable'] ) && ( 'true' === $field['enable'] || true === $field['enable'] );
+		} ) );
+		$comment_section_enabled = isset( $this->options->comment_section ) && 0 == $this->options->comment_section && '' !== $this->options->comment_section;
+		$message_end_template    = '';
+		if ( isset( $this->quiz_texts->message_end_template ) ) {
+			$message_end_template = $this->quiz_texts->message_end_template;
+		} elseif ( isset( $this->options->message_end_template ) ) {
+			$message_end_template = $this->options->message_end_template;
+		}
+		$message_after           = $mlwQuizMasterNext->pluginHelper->qsm_language_support(
+			htmlspecialchars_decode( $message_end_template, ENT_QUOTES ),
+			"quiz_message_end_template-{$this->options->quiz_id}"
+		);
+		$message_after           = trim( apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $message_after ), $this->quiz_data ) );
+
+		echo apply_filters( 'qmn_before_comment_section', '', $this->options, $this->quiz_data );
+		if ( $comment_section_enabled ) {
+			$message_comments = isset( $this->options->message_comment ) ? $this->options->message_comment : '';
+			$message_comments = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $message_comments, ENT_QUOTES ), "quiz_message_comment-{$this->options->quiz_id}" );
+			$message_comments = apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $message_comments ), $this->quiz_data );
+			?>
+			<div class="quiz_section qsm-quiz-comment-section">
+				<label for="mlwQuizComments" class="mlw_qmn_comment_section_text"><?php echo wp_kses_post( do_shortcode( $message_comments ) ); ?></label><br />
+				<textarea cols="60" rows="10" id="mlwQuizComments" name="mlwQuizComments" class="qmn_comment_section"></textarea>
+			</div>
+			<?php
+		}
+		echo apply_filters( 'qmn_after_comment_section', '', $this->options, $this->quiz_data );
+		if ( '' === $message_after && ! $show_contact_fields ) {
+			return;
+		}
+		// Not "quiz_end": add-ons read that class as "the last page".
+		?>
+		<div class="quiz_section qsm-inline-end">
+			<?php if ( '' !== $message_after ) : ?>
+				<div class="qsm-after-message mlw_qmn_message_end">
+					<?php echo wp_kses_post( do_shortcode( $message_after ) ); ?>
+				</div>
+			<?php endif; ?>
+			<?php if ( $show_contact_fields ) : ?>
+				<div class="qsm-contact-form-wrapper">
+					<?php echo $this->render_contact_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_contact_form(). ?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
 	}
 
 	/**
@@ -1860,7 +2015,7 @@ class QSM_New_Pagination_Renderer {
 			'timer_limit_val'                    => floatval( $this->options->timer_limit ?? 0 ),
 			'disable_scroll_next_previous_click' => $this->quiz_options->disable_scroll_next_previous_click ?? 0,
 			'disable_scroll_on_result'           => $this->quiz_options->disable_scroll_on_result ?? 0,
-			'disable_first_page'                 => $this->quiz_options->disable_first_page ?? 0,
+			'disable_first_page'                 => intval( $this->quiz_options->disable_first_page ?? 0 ),
 			'enable_result_after_timer_end'      => $this->quiz_options->enable_result_after_timer_end ?? 0,
 			'enable_quick_result_mc'             => $this->quiz_options->enable_quick_result_mc ?? 0,
 			'highlight_correct_answer'           => $this->quiz_options->highlight_correct_answer ?? 1,
