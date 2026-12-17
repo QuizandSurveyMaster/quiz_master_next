@@ -1301,7 +1301,7 @@ class QSM_New_Pagination_Renderer {
 					 * The classes are added after the default ones, which stay unchanged. New renderer only,
 					 * for both the first rendered pages and lazy-loaded pages.
 					 *
-					 * @since 11.3.6
+					 * @since 11.3.5
 					 *
 					 * @param string|string[] $classes     Classes to add, as a space-separated string or an array. Default empty.
 					 * @param int             $question_id Question ID.
@@ -1360,7 +1360,7 @@ class QSM_New_Pagination_Renderer {
 					 * wrapper div itself is not part of the value. Callbacks may wrap or reorder the
 					 * markup but must keep the question's form fields. New renderer only.
 					 *
-					 * @since 11.3.6
+					 * @since 11.3.5
 					 *
 					 * @param string $content     Inner HTML of the question wrapper.
 					 * @param int    $question_id Question ID.
