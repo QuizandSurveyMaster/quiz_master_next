@@ -1805,6 +1805,8 @@ class QSM_Install {
 		if ( empty( $indexes['unique_id'] ) ) {
 			// Index names are case-insensitive in MySQL.
 			$name = in_array( 'unique_id', array_map( 'strtolower', $indexes['all'] ), true ) ? 'qsm_unique_id' : 'unique_id';
+			// Clear older entries first; if this ADD fails it is stored again on its own.
+			$this->clear_stale_unique_id_failed_queries( $table );
 			$mlwQuizMasterNext->wpdb_alter_table_query( "ALTER TABLE {$table} ADD UNIQUE KEY `{$name}` (unique_id)" );
 			return;
 		}
@@ -1839,8 +1841,9 @@ class QSM_Install {
 	}
 
 	/**
-	 * Once the unique_id index exists, removes stored "failed" ADD UNIQUE queries
-	 * for it. Retrying one from the admin notice would add a duplicate index.
+	 * Removes stored "failed" ADD UNIQUE queries for unique_id. update() adds the
+	 * index itself when it is missing, so retrying one of these from the admin
+	 * notice could only add a duplicate index.
 	 *
 	 * @since 11.3.6
 	 * @param string $table Results table name.
