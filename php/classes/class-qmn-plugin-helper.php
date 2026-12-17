@@ -1248,11 +1248,45 @@ class QMNPluginHelper {
 		$html = str_replace( '<br/>', '<br>', $html );
 		$html = str_replace( '<br />', '<br>', $html );
 		$html = str_replace( "class='qmn_question_answer", "style='margin-bottom:30px' class='", $html );
-		$html = preg_replace( '/<span class="qsm-text-simple-option(.*?)">(.*?)<\/span>/', "<span style='color:#808080;display:block;margin-bottom:5px;'>&#8226;&nbsp;$2</span>", $html );
-		$html = preg_replace( '/<span class="qsm-text-wrong-option(.*?)">(.*?)<\/span>/', "<span style='color:red;display:block;margin-bottom:5px;'>&#x2715;&nbsp;$2</span>", $html );
-		$html = preg_replace( '/<span class="qmn_user_incorrect_answer(.*?)">(.*?)<\/span>/', "<span style='color:red;display:block;margin-bottom:5px;'>" . $wr_sign . '$2</span>', $html );
-		$html = preg_replace( '/<span class="qsm-text-correct-option(.*?)">(.*?)<\/span>/', "<span style='color:green;display:block;margin-bottom:5px;'>&#10003;&nbsp;$2</span>", $html );
-		$html = preg_replace( '/<span class="qmn_user_correct_answer(.*?)">(.*?)<\/span>/', "<span style='color:green;display:block;margin-bottom:5px;'>&#10003;&nbsp;$2</span>", $html );
+
+		/*
+		 * Colour the answer-status spans, keyed on the class the span starts with.
+		 *
+		 * Match the opening tag by its class attribute, wherever it sits, rather than by
+		 * `<span class="...` literally. Since 11.2.1 these spans also carry answerstatus="...",
+		 * and on WordPress 7.2+ wp_kses_post() (the HTML API sanitiser) re-serialises them as
+		 * `<span answerstatus="..." class="...">`, so a pattern anchored on `<span class="`
+		 * matched none of them and result emails lost their colours. Only the opening tag is
+		 * rewritten; the answer text and closing tag are kept, so answers containing line
+		 * breaks or nested markup are coloured too.
+		 */
+		$status_tags = array(
+			'qsm-text-simple-option'    => "<span style='color:#808080;display:block;margin-bottom:5px;'>&#8226;&nbsp;",
+			'qsm-text-wrong-option'     => "<span style='color:red;display:block;margin-bottom:5px;'>&#x2715;&nbsp;",
+			'qmn_user_incorrect_answer' => "<span style='color:red;display:block;margin-bottom:5px;'>" . $wr_sign,
+			'qsm-text-correct-option'   => "<span style='color:green;display:block;margin-bottom:5px;'>&#10003;&nbsp;",
+			'qmn_user_correct_answer'   => "<span style='color:green;display:block;margin-bottom:5px;'>&#10003;&nbsp;",
+		);
+		$styled_html = preg_replace_callback(
+			'/<span(?=[\s>])((?:[^>"\']++|"[^"]*+"|\'[^\']*+\')*+)>/i',
+			function ( $matches ) use ( $status_tags ) {
+				if ( ! preg_match( '/\sclass\s*=\s*(["\'])(.*?)\1/is', $matches[1], $class ) ) {
+					return $matches[0];
+				}
+				$class = ltrim( $class[2] );
+				foreach ( $status_tags as $status_class => $styled_tag ) {
+					if ( 0 === strpos( $class, $status_class ) ) {
+						return $styled_tag;
+					}
+				}
+				return $matches[0];
+			},
+			$html
+		);
+		// A PCRE failure returns null; keep the uncoloured HTML rather than send an empty email.
+		if ( null !== $styled_html ) {
+			$html = $styled_html;
+		}
 
 		$override = 'width:auto;height:auto;max-width:100%;display:block;';
 		$html = preg_replace( '/(<img\b[^>]*\sstyle\s*=\s*["\'])([^"\']*)/i', '$1$2;' . $override, $html );
