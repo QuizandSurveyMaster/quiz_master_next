@@ -118,8 +118,14 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 
 == Changelog ==
 
-= 11.3.5 (December 15, 2026) =
+= 11.3.5 (December 17, 2026) =
+* Feature: Added the qsm_question_wrapper_class and qsm_question_wrapper_content filters to customize the question wrapper in the new rendering system.
+* Bug: Fixed missing answer colours in result emails (WordPress 7.2+) and file upload validation in the new rendering system.
+* Bug: Fixed the answer review listing questions in the wrong order when a question limit is set.
+* Bug: Fixed duplicate unique_id indexes on the results table, and removed existing duplicates on update.
 * Security: Fixed QSM AJAX authorization to prevent Contributors from accessing other authors' quiz questions.
+* Security: Escaped quiz names, scheduled timeframe messages, and pagination labels.
+* Security: Hardened handling of the payment ID parameter on the quiz page.
 
 = 11.3.4 (December 7, 2026) =
 * Feature: Added a new filter to let add-ons access answer data for in-browser answer checks.
