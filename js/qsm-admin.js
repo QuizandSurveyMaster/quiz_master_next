@@ -737,7 +737,7 @@ function qsmShouldSuppressCreationAlerts() {
         jQuery(document).on('click', '.qsm-tools-delete-all-questions, .qsm-tools-delete-selected-questions', function (e) {
             e.preventDefault();
             MicroModal.show('qsm-delete-questions-tools-page-popup');
-            $('.qsm-tools-page-delete-questions-message').html($(this).data('message'));
+            $('.qsm-tools-page-delete-questions-message').text($(this).data('message'));
             $('.qsm-tools-delete-questions-action-name').val($(this).data('actiontype'));
         });
 
@@ -749,7 +749,7 @@ function qsmShouldSuppressCreationAlerts() {
         jQuery(document).on('click', '.qsm-tools-delete-all-results, .qsm-tools-delete-selected-results', function (e) {
             e.preventDefault();
             MicroModal.show('qsm-delete-results-tools-page-popup');
-            $('.qsm-tools-page-delete-results-message').html($(this).data('message'));
+            $('.qsm-tools-page-delete-results-message').text($(this).data('message'));
             $('.qsm-tools-delete-results-action-name').val($(this).data('actiontype'));
         });
 
