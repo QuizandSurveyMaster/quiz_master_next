@@ -842,14 +842,6 @@ msgstr ""
 msgid "Total Active Results : "
 msgstr ""
 
-#: php/admin/about-page.php:236
-msgid "QSM Recent Logs"
-msgstr ""
-
-#: php/admin/about-page.php:243
-msgid "No recent logs"
-msgstr ""
-
 #: php/admin/addons-page.php:18 php/admin/addons-page.php:311
 msgid "Featured Addons"
 msgstr ""
