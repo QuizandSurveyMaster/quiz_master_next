@@ -255,16 +255,6 @@ function qsm_get_system_info() {
 	$sys_info .= __('Total Results : ', 'quiz-master-next') . "{$total_results}<br />";
 	$sys_info .= __('Total Active Results : ', 'quiz-master-next') . "{$total_active_results}<br />";
 
-	$sys_info     .= '<h3>'. __('QSM Recent Logs', 'quiz-master-next') .'</h3>';
-	$recent_errors = $mlwQuizMasterNext->log_manager->get_logs();
-	if ( $recent_errors ) {
-		foreach ( $recent_errors as $error ) {
-			$sys_info .= "Log created at {$error->post_date}: {$error->post_title} - {$error->post_content}<br />";
-		}
-	} else {
-		$sys_info .= __('No recent logs','quiz-master-next') . '<br />';
-	}
-
 	return $sys_info;
 }
 
