@@ -428,6 +428,9 @@ class QMNQuizCreator {
 	public function edit_quiz_name( $quiz_id, $quiz_name, $post_id ) {
 		global $mlwQuizMasterNext;
 		global $wpdb;
+		// Store the name HTML-encoded, the same way the create/duplicate paths do, whichever caller renamed it.
+		// double_encode=false keeps names that a caller already encoded unchanged.
+		$quiz_name = htmlspecialchars( sanitize_text_field( $quiz_name ), ENT_QUOTES, 'UTF-8', false );
 		$results = $wpdb->update(
 			$wpdb->prefix . 'mlw_quizzes',
 			array(

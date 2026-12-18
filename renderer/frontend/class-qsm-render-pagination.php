@@ -1295,9 +1295,25 @@ class QSM_New_Pagination_Renderer {
 					if ( $is_graded ) {
 						$qmn_total_questions += 1;
 					}
+					/**
+					 * Filters extra CSS classes for a question's wrapper div.
+					 *
+					 * The classes are added after the default ones, which stay unchanged. New renderer only,
+					 * for both the first rendered pages and lazy-loaded pages.
+					 *
+					 * @since 11.3.5
+					 *
+					 * @param string|string[] $classes     Classes to add, as a space-separated string or an array. Default empty.
+					 * @param int             $question_id Question ID.
+					 * @param array           $question    Question row.
+					 * @param int             $quiz_id     Quiz ID.
+					 */
+					$question_wrapper_class = trim( implode( ' ', (array) apply_filters( 'qsm_question_wrapper_class', '', $question_id, $question, $this->options->quiz_id ) ) );
 					?>
-					<div class="quiz_section qsm-question-wrapper qsm-question-wrapper-<?php echo esc_attr( $question_id ); ?> question-section-id-<?php echo esc_attr( $question_id ); ?> question-type-<?php echo esc_attr( $question['question_type_new'] ); ?>" data-qid="<?php echo esc_attr( $question_id ); ?>">
-						<?php if ( $is_graded && 1 === intval( $this->quiz_options->question_numbering ) ) { ?>
+					<div class="quiz_section qsm-question-wrapper qsm-question-wrapper-<?php echo esc_attr( $question_id ); ?> question-section-id-<?php echo esc_attr( $question_id ); ?> question-type-<?php echo esc_attr( $question['question_type_new'] ); ?><?php echo '' !== $question_wrapper_class ? ' ' . esc_attr( $question_wrapper_class ) : ''; ?>" data-qid="<?php echo esc_attr( $question_id ); ?>">
+						<?php
+						ob_start(); // Collected for the qsm_question_wrapper_content filter below.
+						if ( $is_graded && 1 === intval( $this->quiz_options->question_numbering ) ) { ?>
 						<span class='mlw_qmn_question_number'><?php echo esc_html( $qmn_total_questions ); ?>.&nbsp;</span>
 						<?php } ?>
 						<?php
@@ -1335,6 +1351,23 @@ class QSM_New_Pagination_Renderer {
 					}
 
 					do_action('qsm_after_question', $question);
+
+					/**
+					 * Filters the markup inside a question's wrapper div.
+					 *
+					 * Receives everything printed inside `.qsm-question-wrapper` (number, category, question,
+					 * comment field, hint and `qsm_after_question` output), so it can be restructured. The
+					 * wrapper div itself is not part of the value. Callbacks may wrap or reorder the
+					 * markup but must keep the question's form fields. New renderer only.
+					 *
+					 * @since 11.3.5
+					 *
+					 * @param string $content     Inner HTML of the question wrapper.
+					 * @param int    $question_id Question ID.
+					 * @param array  $question    Question row.
+					 * @param int    $quiz_id     Quiz ID.
+					 */
+					echo apply_filters( 'qsm_question_wrapper_content', ob_get_clean(), $question_id, $question, $this->options->quiz_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inner markup is escaped where it is built.
 					?>
 					</div>
 					<?php
@@ -1722,7 +1755,9 @@ class QSM_New_Pagination_Renderer {
 		
 		// Payment ID (if present in GET parameters)
 		if ( isset( $_GET['payment_id'] ) && '' !== $_GET['payment_id'] ) {
-			$payment_id = sanitize_text_field( wp_unslash( $_GET['payment_id'] ) );
+			// Security: keep only token characters so the value cannot carry a shortcode into
+			// the block output that core later passes through do_shortcode().
+			$payment_id = preg_replace( '/[^A-Za-z0-9_\-]/', '', sanitize_text_field( wp_unslash( $_GET['payment_id'] ) ) );
 			$output .= '<input type="hidden" name="main_payment_id" value="' . esc_attr( $payment_id ) . '" />';
 		}
 		

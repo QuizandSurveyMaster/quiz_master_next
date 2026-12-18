@@ -396,17 +396,6 @@ function qsm_get_system_info_sections() {
 		'groups' => $plugin_groups,
 	);
 
-	$log_rows = qsm_system_info_log_rows();
-	$sections[] = array(
-		'title'  => __( 'QSM Recent Logs', 'quiz-master-next' ),
-		'groups' => array(
-			array(
-				'title' => '',
-				'rows'  => $log_rows,
-			),
-		),
-	);
-
 	return $sections;
 }
 
@@ -476,25 +465,6 @@ function qsm_system_info_plugin_groups() {
 		'rows'  => $rows['inactive'] ? $rows['inactive'] : $none,
 	);
 	return $plugin_groups;
-}
-
-/**
- * Recent QSM log entries as system info rows.
- *
- * @since 12.0.0
- * @return array[]
- */
-function qsm_system_info_log_rows() {
-	global $mlwQuizMasterNext;
-	$recent_errors = $mlwQuizMasterNext->log_manager->get_logs();
-	if ( ! $recent_errors ) {
-		return array( array( '', __( 'No recent logs', 'quiz-master-next' ) ) );
-	}
-	$log_rows = array();
-	foreach ( $recent_errors as $error ) {
-		$log_rows[] = array( $error->post_date, $error->post_title . ' - ' . $error->post_content );
-	}
-	return $log_rows;
 }
 
 /**
