@@ -1635,7 +1635,7 @@ class QSM_Install {
 				form_type INT NOT NULL,
 				page_name varchar(255) NOT NULL,
 				page_url varchar(255) NOT NULL,
-				UNIQUE KEY (unique_id),
+				UNIQUE KEY unique_id (unique_id),
 				PRIMARY KEY  (result_id)
 			) $charset_collate;";
 
@@ -1756,6 +1756,114 @@ class QSM_Install {
             $wpdb->query( $sql );
         }
     }
+
+	/**
+	 * Returns the index names of a table, and which of them are single-column
+	 * UNIQUE indexes on `unique_id`.
+	 *
+	 * @since 11.3.6
+	 * @param string $table Table name.
+	 * @return array { all: string[], unique_id: string[] }
+	 */
+	private function get_unique_id_indexes( $table ) {
+		global $wpdb;
+		$indexes = array();
+		$rows    = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A );
+		foreach ( (array) $rows as $row ) {
+			$indexes[ (string) $row['Key_name'] ][] = $row;
+		}
+		$unique_id = array();
+		foreach ( $indexes as $name => $columns ) {
+			if ( 1 === count( $columns ) && 0 === intval( $columns[0]['Non_unique'] ) && 'unique_id' === strtolower( (string) $columns[0]['Column_name'] ) ) {
+				$unique_id[] = (string) $name;
+			}
+		}
+		return array(
+			'all'       => array_map( 'strval', array_keys( $indexes ) ),
+			'unique_id' => $unique_id,
+		);
+	}
+
+	/**
+	 * Makes sure the results table has exactly one UNIQUE index on `unique_id`.
+	 *
+	 * Releases 8.1.14 to 10.2.7 checked for an index named `unique_id_unique`,
+	 * which MySQL never creates, so every update added another copy
+	 * (unique_id_2, unique_id_3, ...). Indexes are matched by definition, not
+	 * by name, and all extra copies are dropped in a single ALTER TABLE.
+	 *
+	 * @since 11.3.6
+	 * @param string $table Results table name.
+	 */
+	private function maybe_fix_results_unique_id_index( $table ) {
+		global $wpdb, $mlwQuizMasterNext;
+		$indexes = $this->get_unique_id_indexes( $table );
+		if ( empty( $indexes['all'] ) ) {
+			return; // Table missing or unreadable.
+		}
+
+		if ( empty( $indexes['unique_id'] ) ) {
+			// Index names are case-insensitive in MySQL.
+			$name = in_array( 'unique_id', array_map( 'strtolower', $indexes['all'] ), true ) ? 'qsm_unique_id' : 'unique_id';
+			// Clear older entries first; if this ADD fails it is stored again on its own.
+			$this->clear_stale_unique_id_failed_queries( $table );
+			$mlwQuizMasterNext->wpdb_alter_table_query( "ALTER TABLE {$table} ADD UNIQUE KEY `{$name}` (unique_id)" );
+			return;
+		}
+
+		$keep = in_array( 'unique_id', $indexes['unique_id'], true ) ? 'unique_id' : $indexes['unique_id'][0];
+		$drop = array_diff( $indexes['unique_id'], array( $keep ) );
+		if ( empty( $drop ) ) {
+			$this->clear_stale_unique_id_failed_queries( $table );
+			return;
+		}
+
+		$clauses = array();
+		foreach ( $drop as $name ) {
+			$clauses[] = 'DROP INDEX `' . str_replace( '`', '``', $name ) . '`';
+		}
+		// Run directly, not via wpdb_alter_table_query(): a failed DROP must not be
+		// stored as a "failed query" to replay. The next update simply retries.
+		$suppress = $wpdb->suppress_errors();
+		$result   = $wpdb->query( "ALTER TABLE {$table} " . implode( ', ', $clauses ) );
+		$error    = $wpdb->last_error;
+		$wpdb->suppress_errors( $suppress );
+
+		if ( false === $result ) {
+			// A concurrent request may have removed them already; only log if they remain.
+			$after = $this->get_unique_id_indexes( $table );
+			if ( count( $after['unique_id'] ) > 1 ) {
+				$mlwQuizMasterNext->log_manager->add( 'Error removing duplicate unique_id indexes from ' . $table, 'Tried to drop ' . implode( ', ', $drop ) . " but got {$error}.", 0, 'error' );
+				return;
+			}
+		}
+		$this->clear_stale_unique_id_failed_queries( $table );
+	}
+
+	/**
+	 * Removes stored "failed" ADD UNIQUE queries for unique_id. update() adds the
+	 * index itself when it is missing, so retrying one of these from the admin
+	 * notice could only add a duplicate index.
+	 *
+	 * @since 11.3.6
+	 * @param string $table Results table name.
+	 */
+	private function clear_stale_unique_id_failed_queries( $table ) {
+		global $mlwQuizMasterNext;
+		$failed = $mlwQuizMasterNext->get_failed_alter_table_queries();
+		if ( empty( $failed ) ) {
+			return;
+		}
+		$stale = array(
+			"ALTER TABLE {$table} ADD UNIQUE (unique_id)",
+			"ALTER TABLE {$table} ADD UNIQUE KEY `unique_id` (unique_id)",
+			"ALTER TABLE {$table} ADD UNIQUE KEY `qsm_unique_id` (unique_id)",
+		);
+		$remaining = array_diff( $failed, $stale );
+		if ( count( $remaining ) !== count( $failed ) ) {
+			update_option( 'qmn_failed_alter_table_queries', $remaining );
+		}
+	}
 
 	/**
 	 * Updates the plugin
@@ -2186,10 +2294,8 @@ class QSM_Install {
 				update_option( 'qmn-settings', $settings );
 			}
 
-			// Update 8.1.14
-			if ( ! $wpdb->query("SHOW KEYS FROM {$results_table_name} WHERE Key_name = 'unique_id'" ) ) {
-				$results = $mlwQuizMasterNext->wpdb_alter_table_query("ALTER TABLE {$results_table_name} ADD UNIQUE (unique_id)");
-			}
+			// Update 8.1.14 (11.3.6: also removes duplicate unique_id indexes)
+			$this->maybe_fix_results_unique_id_index( $results_table_name );
 
 			// Update 8.0.3
 			if ( ! get_option( 'fixed_duplicate_questions' ) ) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Quiz And Survey Master
  * Description: Easily and quickly add quizzes and surveys to your website.
- * Version: 11.3.4
+ * Version: 11.3.5
  * Author: ExpressTech
  * Author URI: https://quizandsurveymaster.com/
  * Plugin URI: https://expresstech.io/
@@ -47,7 +47,7 @@ class MLWQuizMasterNext {
 	 * @var string
 	 * @since 4.0.0
 	 */
-	public $version = '11.3.4';
+	public $version = '11.3.5';
 
 	/**
 	 * QSM Alert Manager Object
@@ -1496,6 +1496,23 @@ function qsm_edit_quiz_admin_option() {
 }
 
 add_action( 'admin_bar_menu', 'qsm_edit_quiz_admin_option', 999 );
+
+/**
+ * Makes already-escaped HTML safe to print inside an Underscore (wp.template) template.
+ *
+ * esc_attr()/esc_html() already encode "<", so "<# #>" cannot appear; this also encodes
+ * the braces of "{{ }}" / "{{{ }}}", which the template would otherwise evaluate.
+ *
+ * Loaded on every request (not only in wp-admin), because the front-end
+ * pagination template (QMNQuizManager::display_pages()) uses it too.
+ *
+ * @since 11.3.4
+ * @param string $html Escaped HTML.
+ * @return string
+ */
+function qsm_escape_for_underscore_template( $html ) {
+	return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), $html );
+}
 
 /**
  * Add inline QSM template

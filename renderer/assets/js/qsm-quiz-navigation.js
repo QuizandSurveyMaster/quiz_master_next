@@ -664,17 +664,17 @@ if (typeof window.qsmCheckMR !== 'function') {
                     let $this = $(this);
                     let file_data = $this.prop('files')[0];
                     if (!file_data) {
-                        await self.qsmRemoveUploadedFile($this.parent('.quiz_section, .qsm-question').find('.qsm-file-upload-container').find('.remove-uploaded-file'));
+                        await self.qsmRemoveUploadedFile($this.closest('.quiz_section, .qsm-question').find('.qsm-file-upload-container').find('.remove-uploaded-file'));
                         return false;
                     }
                     
-                    let question_id = $this.parent('.quiz_section').find('.mlw_answer_file_upload').attr("name").replace('qsm_file_question', '');
+                    let question_id = $this.closest('.quiz_section').find('.mlw_answer_file_upload').attr("name").replace('qsm_file_question', '');
                     let quizData = self.getQuizData(quizId);
                     let file_upload_type = quizData.questions_settings && quizData.questions_settings[question_id] ? quizData.questions_settings[question_id].file_upload_type : '';
                     let file_upload_limit = quizData.questions_settings && quizData.questions_settings[question_id] ? quizData.questions_settings[question_id].file_upload_limit : 1;
                     file_upload_limit = file_upload_limit || 1; // Default 1MB
                     
-                    let $file_upload_status = $this.parent('.quiz_section').find('.qsm-file-upload-status');
+                    let $file_upload_status = $this.closest('.quiz_section').find('.qsm-file-upload-status');
                     $file_upload_status.removeClass('qsm-error qsm-success qsm-processing');
                     $file_upload_status.addClass('qsm-processing');
                     
@@ -724,8 +724,8 @@ if (typeof window.qsmCheckMR !== 'function') {
                         // Validation passed - update UI to show success
                         $file_upload_status.removeClass('qsm-error qsm-processing');
                         $file_upload_status.addClass('qsm-success');
-                        $this.parent('.quiz_section').find('.qsm-file-upload-name').html($this[0].files[0].name).show();
-                        $this.parent('.quiz_section').find('.qsm-file-upload-container').find('.remove-uploaded-file').show();
+                        $this.closest('.quiz_section').find('.qsm-file-upload-name').html($this[0].files[0].name).show();
+                        $this.closest('.quiz_section').find('.qsm-file-upload-container').find('.remove-uploaded-file').show();
                         
                         let successMsg = (typeof qmn_ajax_object !== 'undefined' && qmn_ajax_object.validate_success) ? qmn_ajax_object.validate_success : 'File uploaded successfully';
                         $file_upload_status.text(successMsg).show();
