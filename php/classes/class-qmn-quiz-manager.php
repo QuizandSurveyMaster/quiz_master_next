@@ -3033,7 +3033,7 @@ class QMNQuizManager {
 			}
 
 			if ( 'None' === $qmn_array_for_variables['user_name'] ) {
-				$qmn_array_for_variables['user_name'] = $current_user->display_name;
+				$qmn_array_for_variables['user_name'] = sanitize_text_field( $current_user->display_name );
 			}
 		}
 

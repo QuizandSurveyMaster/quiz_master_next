@@ -187,7 +187,8 @@ function qsm_generate_results_details_tab() {
         $template = '';
         if ( is_array( $mlw_qmn_results_array ) ) {
             $span_start = '<span class="result-candidate-span"><label>';
-            $span_end = '</label><span>';
+            // Contact values are visitor input: print as text and keep MathJax from typesetting them.
+            $span_end = '</label><span class="tex2jax_ignore">';
             $spanend = '</span></span>';
             $template .= '<div class="overview-main-wrapper">';
             //User detail
@@ -196,13 +197,13 @@ function qsm_generate_results_details_tab() {
             $template .= '<div class="inside">';
             if ( isset( $results_array['contact'] ) && is_array( $results_array['contact'] ) && ! empty( $results_array['contact'] ) ) {
                 for ( $i = 0; $i < count( $results_array["contact"] ); $i++ ) {
-                    $template .= $span_start. $results_array["contact"][ $i ]["label"] .$span_end. $results_array["contact"][ $i ]["value"] .$spanend;
+                    $template .= $span_start. $results_array["contact"][ $i ]["label"] .$span_end. qsm_escape_submitted_answer( $results_array["contact"][ $i ]["value"] ) .$spanend;
                 }
             } else {
-                $template .= $span_start. __( 'Name:', 'quiz-master-next' ) .$span_end. $results_data->name .$spanend;
-                $template .= $span_start. __( 'Business:', 'quiz-master-next' ) .$span_end. $results_data->business .$spanend;
-                $template .= $span_start. __( 'Phone:', 'quiz-master-next' ) .$span_end. $results_data->phone .$spanend;
-                $template .= $span_start. __( 'Email:', 'quiz-master-next' ) .$span_end. $results_data->email .$spanend;
+                $template .= $span_start. __( 'Name:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->name ) .$spanend;
+                $template .= $span_start. __( 'Business:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->business ) .$spanend;
+                $template .= $span_start. __( 'Phone:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->phone ) .$spanend;
+                $template .= $span_start. __( 'Email:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->email ) .$spanend;
             }
             $template .= apply_filters('qsm_admin_results_details_contact', "", $results_array);
             $template .= '</div>';

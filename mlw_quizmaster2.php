@@ -147,8 +147,15 @@ class MLWQuizMasterNext {
 
 	/*
 	* Default MathJax inline scripts.
+	*
+	* Admin screens (e.g. Result Details) typeset text that quiz takers submitted,
+	* so load MathJax's safe extension: it drops links with schemes other than
+	* http(s)/file and unsafe classes, ids and styles from typeset math.
 	*/
 	public static $default_MathJax_script = "MathJax = {
+		loader: {
+		  load: ['ui/safe']
+		},
 		tex: {
 		  inlineMath: [['$','$'],['\\\\(','\\\\)']],
 		  processEscapes: true
