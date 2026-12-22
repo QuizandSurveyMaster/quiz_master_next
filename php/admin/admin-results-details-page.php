@@ -197,13 +197,13 @@ function qsm_generate_results_details_tab() {
             $template .= '<div class="inside">';
             if ( isset( $results_array['contact'] ) && is_array( $results_array['contact'] ) && ! empty( $results_array['contact'] ) ) {
                 for ( $i = 0; $i < count( $results_array["contact"] ); $i++ ) {
-                    $template .= $span_start. $results_array["contact"][ $i ]["label"] .$span_end. esc_html( $results_array["contact"][ $i ]["value"] ) .$spanend;
+                    $template .= $span_start. $results_array["contact"][ $i ]["label"] .$span_end. qsm_escape_submitted_answer( $results_array["contact"][ $i ]["value"] ) .$spanend;
                 }
             } else {
-                $template .= $span_start. __( 'Name:', 'quiz-master-next' ) .$span_end. esc_html( $results_data->name ) .$spanend;
-                $template .= $span_start. __( 'Business:', 'quiz-master-next' ) .$span_end. esc_html( $results_data->business ) .$spanend;
-                $template .= $span_start. __( 'Phone:', 'quiz-master-next' ) .$span_end. esc_html( $results_data->phone ) .$spanend;
-                $template .= $span_start. __( 'Email:', 'quiz-master-next' ) .$span_end. esc_html( $results_data->email ) .$spanend;
+                $template .= $span_start. __( 'Name:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->name ) .$spanend;
+                $template .= $span_start. __( 'Business:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->business ) .$spanend;
+                $template .= $span_start. __( 'Phone:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->phone ) .$spanend;
+                $template .= $span_start. __( 'Email:', 'quiz-master-next' ) .$span_end. qsm_escape_submitted_answer( $results_data->email ) .$spanend;
             }
             $template .= apply_filters('qsm_admin_results_details_contact', "", $results_array);
             $template .= '</div>';
