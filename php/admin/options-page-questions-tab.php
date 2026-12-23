@@ -178,22 +178,44 @@ function qsm_options_questions_tab_content() {
 	);
 	wp_localize_script( 'qsm_admin_js', 'qsmQuestionSettings', $json_data );
 
-	// Display warning if using competing options.
-	$pagination = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'pagination' );
-	if ( 0 != $pagination ) {
-		?>
-		<div class="notice notice-warning">
-			<p><?php esc_html_e( 'This quiz has the "How many questions per page would you like?" option enabled. The pages below will not be used while that option is enabled. To turn off, go to the "Options" tab and set that option to 0.', 'quiz-master-next' ); ?></p>
-		</div>
-		<?php
+	// Competing options: either one makes the quiz ignore the pages below, so one notice names whichever are on.
+	$competing_options = array();
+	if ( 0 != $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'pagination' ) ) {
+		$competing_options[] = __( 'How many questions per page would you like?', 'quiz-master-next' );
 	}
-	$from_total = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'question_from_total' );
-	if ( 0 != $from_total ) {
-		?>
-		<div class="notice notice-warning">
-			<p><?php esc_html_e( 'This quiz has the "How many questions should be loaded for quiz?" option enabled. The pages below will not be used while that option is enabled. To turn off, go to the "Options" tab and set that option to 0.', 'quiz-master-next' ); ?></p>
-		</div>
-		<?php
+	if ( 0 != $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'question_from_total' ) ) {
+		$competing_options[] = __( 'How many questions should be loaded for quiz?', 'quiz-master-next' );
+	}
+	if ( ! empty( $competing_options ) ) {
+		$competing_list = '<span class="qsm-ui-q-notice-options">' . implode( '', array_map( function ( $option_label ) {
+			return '<strong>&ldquo;' . esc_html( $option_label ) . '&rdquo;</strong>';
+		}, $competing_options ) ) . '</span>';
+		$competing_text = sprintf(
+			/* translators: %s: the option name(s), each in quotes. */
+			_n(
+				'The pages below are not used while this option is set: %s Set it to 0 on the Options tab to use the pages.',
+				'The pages below are not used while these options are set: %s Set them to 0 on the Options tab to use the pages.',
+				count( $competing_options ),
+				'quiz-master-next'
+			),
+			$competing_list
+		);
+		$competing_action = QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			__( 'Go to Options', 'quiz-master-next' ),
+			array(
+				'size' => 'sm',
+				'href' => admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $quiz_id ) . '&tab=options' ),
+			)
+		);
+		echo '<div class="qsm-ui qsm-ui-q-notices">' . QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			$competing_text,
+			array(
+				'type'    => 'warning',
+				'title'   => __( 'Question pages are turned off', 'quiz-master-next' ),
+				'actions' => $competing_action,
+				'id'      => 'qsm-ui-q-competing-options',
+			)
+		) . '</div>';
 	}
 
 	$question_ids = $mlwQuizMasterNext->pluginHelper->get_questions_ids( $quiz_id );

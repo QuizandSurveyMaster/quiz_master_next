@@ -427,3 +427,8 @@
 .qsm-ui #question-bank-type.qsm-ui-select { margin-top: 0; }
 .qsm-ui input#image_size-width.qsm-ui-input { margin-left: 0; }
 .qsm-ui .qsm-ui-qe-card .qsm-ui-editor #wp-question-text-wrap { margin-bottom: 0; }
+
+/* Competing options notice above the question pages (options-page-questions-tab.php). */
+.qsm-ui.qsm-ui-q-notices { margin: 0 0 16px; }
+.qsm-ui .qsm-ui-q-notices .qsm-ui-q-notice-options { display: block; margin: 4px 0; }
+.qsm-ui .qsm-ui-q-notices .qsm-ui-q-notice-options strong { display: block; font-weight: 600; }
