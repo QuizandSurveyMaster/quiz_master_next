@@ -246,6 +246,9 @@
 .qsm-ui .qsm-ui-qe-card #publishing-action .spinner:not(.is-active) { display: none; }
 .qsm-ui .qsm-ui-qe-card #delete-action .qsm-ui-btn.deletion { text-decoration: none; }
 @media (max-width: 960px) {
+	/* One column: the settings column goes under the editor. The 782px rule in qsm-admin-ui.css loads before this
+	   file, so the two-column grid above won and squeezed the editor to ~50px on phones (labels overlapped). */
+	.qsm-ui .qsm-ui-qe { grid-template-columns: minmax(0, 1fr); }
 	.qsm-ui .qsm-ui-qe-card .qsm-ui-qe-side { border-left: 0; border-top: 1px solid var(--qsm-line-soft); }
 }
 
