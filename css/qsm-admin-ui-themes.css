@@ -112,7 +112,7 @@
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-holder { position: absolute; top: calc(100% + 52px); left: 0; z-index: 30; }
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .iris-picker { margin: 0; border-color: var(--qsm-line); border-radius: 0 0 var(--qsm-radius) var(--qsm-radius); box-shadow: var(--qsm-shadow-pop); }
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-color .wp-picker-container .wp-color-result.button { min-height: var(--qsm-control-h-sm); }
-.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { min-width: 64px; height: calc(var(--qsm-control-h-sm) - 2px); line-height: calc(var(--qsm-control-h-sm) - 2px); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { min-width: 64px; line-height: calc(var(--qsm-control-h-sm) - 2px); }
 
 /* Image: Select button, or the preview with Remove, then Default. The buttons keep their order (qsm-admin.js walks the siblings). */
 .qsm-ui-ts-popup .qsm-ui-st-image { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
