@@ -497,15 +497,10 @@ class QSM_New_Renderer {
 	 * @return string
 	 */
 	private function get_user_ip() {
-		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			return sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			return sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
-		} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) && ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-			return sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
-		} else {
-			return __( 'Unknown', 'quiz-master-next' );
-		}
+		// Use the same address the submit checks use, so render-time and submit-time
+		// attempt limits count the same visitor.
+		global $qmnQuizManager;
+		return $qmnQuizManager->get_user_ip();
 	}
 
 	/**

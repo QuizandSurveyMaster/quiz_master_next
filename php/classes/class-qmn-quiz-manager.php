@@ -2239,9 +2239,131 @@ class QMNQuizManager {
 			);
 			exit;
 		}
+		global $qmn_allowed_visit;
+		// When a qmn_begin_shortcode check has already refused the visit, it printed its own
+		// message and submit_results() stops on $qmn_allowed_visit, so only check otherwise.
+		if ( $qmn_allowed_visit ) {
+			$can_submit = $this->qsm_can_accept_submission( $options, $_REQUEST );
+			if ( true !== $can_submit ) {
+				return wp_kses_post( $can_submit );
+			}
+		}
 		$result        = $this->submit_results( $options, $data );
 		$results_array = $result;
 		return $results_array['display'];
+	}
+
+	/**
+	 * Checks whether a quiz may record a submission from the current visitor.
+	 *
+	 * Both submit entry points call this: the AJAX handler and the legacy renderer's
+	 * page POST. The render-time checks (qmn_begin_shortcode filters) do not run on
+	 * the AJAX request, so every access rule must be enforced here as well.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @param  array  $request The submitted request data.
+	 * @return true|string True when the submission may be saved, otherwise the message to show.
+	 */
+	public function qsm_can_accept_submission( $options, $request ) {
+		global $mlwQuizMasterNext, $wpdb;
+
+		if ( is_null( $options ) || empty( $options->quiz_id ) || 1 == $options->deleted ) {
+			return __( 'This quiz is no longer available.', 'quiz-master-next' );
+		}
+
+		$post_ids = get_posts(
+			array(
+				'post_type'   => 'qsm_quiz',
+				'meta_key'    => 'quiz_id',
+				'meta_value'  => intval( $options->quiz_id ),
+				'fields'      => 'ids',
+				'numberposts' => 1,
+				'post_status' => 'any',
+			)
+		);
+		$post_obj = ! empty( $post_ids[0] ) ? get_post( $post_ids[0] ) : null;
+
+		// Prevent submissions to password-protected quizzes from visitors who are not quiz editors.
+		if ( $post_obj instanceof WP_Post && post_password_required( $post_obj ) && ! current_user_can( 'edit_qsm_quizzes' ) ) {
+			return __( 'This quiz is password protected and not accepting responses from this endpoint.', 'quiz-master-next' );
+		}
+		if ( ! $post_obj instanceof WP_Post || 'publish' !== $post_obj->post_status ) {
+			return __( 'This quiz is in draft mode and is not recording your responses. Please publish the quiz to start recording your responses.', 'quiz-master-next' );
+		}
+
+		if ( 1 == $options->require_log_in && ! is_user_logged_in() ) {
+			$message = ! empty( $options->require_log_in_text ) ? htmlspecialchars_decode( $options->require_log_in_text, ENT_QUOTES ) : __( 'This quiz is for logged in users only.', 'quiz-master-next' );
+			return $mlwQuizMasterNext->pluginHelper->qsm_language_support( $message, "quiz_require_log_in_text-{$options->quiz_id}" );
+		}
+
+		// Scheduled window, judged on server time. Before the start nobody can have taken the
+		// quiz. After the end, submissions are refused only when the quiz is set to do so, so
+		// a visitor who started in time can still finish.
+		$schedule_state = qsm_quiz_schedule_state( $options );
+		if ( 'before' === $schedule_state ) {
+			return $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->scheduled_timeframe_text, ENT_QUOTES ), "quiz_scheduled_timeframe_text-{$options->quiz_id}" );
+		}
+		if ( 'after' === $schedule_state && isset( $options->not_allow_after_expired_time ) && 1 == $options->not_allow_after_expired_time ) {
+			return __( 'Quiz Expired!', 'quiz-master-next' );
+		}
+
+		$qsm_option = isset( $options->quiz_settings ) ? qsm_unserialize_no_objects( $options->quiz_settings ) : array();
+		$qsm_option = is_array( $qsm_option ) ? array_map( 'qsm_unserialize_no_objects', $qsm_option ) : array();
+		if ( isset( $qsm_option['quiz_options']['enable_server_side_validation'] ) && 1 == $qsm_option['quiz_options']['enable_server_side_validation'] ) {
+			$contact_form           = isset( $qsm_option['contact_form'] ) ? $qsm_option['contact_form'] : array();
+			$missing_contact_fields = $this->qsm_validate_contact_fields( $contact_form, $request );
+			if ( 1 !== $missing_contact_fields && ! is_null( $missing_contact_fields ) ) {
+				return '<div class="qsm-result-page-warning">' . wp_kses_post( $missing_contact_fields ) . '</div>';
+			}
+		}
+
+		if ( 0 != $options->limit_total_entries ) {
+			$mlw_qmn_entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $options->quiz_id ) );
+			if ( $mlw_qmn_entries_count >= $options->limit_total_entries ) {
+				return $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->limit_total_entries_text, ENT_QUOTES ), "quiz_limit_total_entries_text-{$options->quiz_id}" );
+			}
+		}
+
+		$limit_by_email = isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission;
+		if ( 0 != $options->total_user_tries ) {
+			$try_count = 0;
+			if ( $limit_by_email ) {
+				$user_email = '';
+				foreach ( $request as $key => $value ) {
+					if ( preg_match( '/^contact_field_\d+$/', $key ) && is_string( $value ) && filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
+						$user_email = $value;
+						break;
+					}
+				}
+				if ( ! empty( $user_email ) ) {
+					$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE email=%s AND deleted=0 AND quiz_id=%d", $user_email, $options->quiz_id ) );
+				}
+			} elseif ( is_user_logged_in() ) {
+				// Logged-in visitors are counted by user ID, everyone else by IP.
+				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user=%d AND deleted=0 AND quiz_id=%d", get_current_user_id(), $options->quiz_id ) );
+			} else {
+				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $this->get_user_ip(), $options->quiz_id ) );
+			}
+			if ( ! $limit_by_email ) {
+				// Same filter as the render-time check, so add-ons that adjust the count apply to both.
+				$try_count = apply_filters( 'qsm_total_user_tries_check_before', $try_count, $options, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
+			}
+			if ( $try_count >= $options->total_user_tries ) {
+				$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
+				return apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
+			}
+		}
+
+		/**
+		 * Filters whether a quiz may record the current submission.
+		 *
+		 * @since 11.3.6
+		 * @param true|string $can_submit True to allow, or the message to show instead.
+		 * @param object      $options    The quiz options.
+		 * @param array       $request    The submitted request data.
+		 */
+		return apply_filters( 'qsm_can_accept_submission', true, $options, $request );
 	}
 
 	/**
@@ -2328,31 +2450,17 @@ class QMNQuizManager {
 			exit;
 		}
 
-		global $qmn_allowed_visit, $mlwQuizMasterNext, $wpdb;
+		global $qmn_allowed_visit, $mlwQuizMasterNext;
 
 		$qmn_allowed_visit = true;
 		$mlwQuizMasterNext->pluginHelper->prepare_quiz( $quiz_id );
-		$options     = $mlwQuizMasterNext->quiz_settings->get_quiz_options();
-		$post_ids    = get_posts(
-			array(
-				'post_type'   => 'qsm_quiz', // Replace with the post type you're working with
-				'meta_key'    => 'quiz_id',
-				'meta_value'  => intval( $quiz_id ),
-				'fields'      => 'ids',
-				'numberposts' => 1,
-			)
-		);
-		$post_status = false;
-		$post_obj    = null;
-		if ( ! empty( $post_ids[0] ) ) {
-			$post_status = get_post_status( $post_ids[0] );
-			$post_obj    = get_post( $post_ids[0] );
-		}
+		$options = $mlwQuizMasterNext->quiz_settings->get_quiz_options();
 
-		if ( is_null( $options ) || 1 == $options->deleted ) {
+		$can_submit = $this->qsm_can_accept_submission( $options, $_REQUEST );
+		if ( true !== $can_submit ) {
 			echo wp_json_encode(
 				array(
-					'display'       => __( 'This quiz is no longer available.', 'quiz-master-next' ),
+					'display'       => $can_submit,
 					'redirect'      => false,
 					'result_status' => array(
 						'save_response' => false,
@@ -2360,136 +2468,6 @@ class QMNQuizManager {
 				)
 			);
 			wp_die();
-		}
-		// Prevent submissions to password-protected quizzes from visitors who are not quiz editors.
-		if ( $post_obj instanceof WP_Post && post_password_required( $post_obj ) && ! current_user_can( 'edit_qsm_quizzes' ) ) {
-			echo wp_json_encode(
-				array(
-					'display'       => __( 'This quiz is password protected and not accepting responses from this endpoint.', 'quiz-master-next' ),
-					'redirect'      => false,
-					'result_status' => array(
-						'save_response' => false,
-					),
-				)
-			);
-			wp_die();
-		}
-		if ( 'publish' !== $post_status ) {
-			echo wp_json_encode(
-				array(
-					'display'       => __( 'This quiz is in draft mode and is not recording your responses. Please publish the quiz to start recording your responses.', 'quiz-master-next' ),
-					'redirect'      => false,
-					'result_status' => array(
-						'save_response' => false,
-					),
-				)
-			);
-			wp_die();
-		}
-
-		$qsm_option                    = isset( $options->quiz_settings ) ? qsm_unserialize_no_objects( $options->quiz_settings ) : array();
-		$qsm_option                    = is_array( $qsm_option ) ? array_map( 'qsm_unserialize_no_objects', $qsm_option ) : array();
-		$dateStr                       = $qsm_option['quiz_options']['scheduled_time_end'];
-		$timezone                      = isset( $_POST['currentuserTimeZone'] ) ? sanitize_text_field( wp_unslash( $_POST['currentuserTimeZone'] ) ) : '';
-		$dtUtcDate                     = strtotime( $dateStr . ' ' . $timezone );
-		$enable_server_side_validation = isset( $qsm_option['quiz_options']['enable_server_side_validation'] ) ? $qsm_option['quiz_options']['enable_server_side_validation'] : 0;
-		if ( 1 == $enable_server_side_validation ) {
-			$missing_contact_fields = $this->qsm_validate_contact_fields( $qsm_option['contact_form'], $_REQUEST );
-			if ( 1 !== $missing_contact_fields ) {
-				echo wp_json_encode(
-					array(
-						'display'       => '<div class="qsm-result-page-warning">' . wp_kses_post( $missing_contact_fields ) . '</div>',
-						'redirect'      => false,
-						'result_status' => array(
-							'save_response' => false,
-						),
-					)
-				);
-				wp_die();
-			}
-		}
-
-		if ( isset( $qsm_option['quiz_options']['not_allow_after_expired_time'] ) && '1' === $qsm_option['quiz_options']['not_allow_after_expired_time'] && isset( $_POST['currentuserTime'] ) && sanitize_text_field( wp_unslash( $_POST['currentuserTime'] ) ) > $dtUtcDate && ! empty( $dateStr ) ) {
-			echo wp_json_encode(
-				array(
-					'display'       => __( 'Quiz Expired!', 'quiz-master-next' ),
-					'redirect'      => false,
-					'result_status' => array(
-						'save_response' => false,
-					),
-				)
-			);
-			wp_die();
-		}
-		if ( 0 != $options->limit_total_entries ) {
-			$mlw_qmn_entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $options->quiz_id ) );
-			if ( $mlw_qmn_entries_count >= $options->limit_total_entries ) {
-				echo wp_json_encode(
-					array(
-						'display'       => $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->limit_total_entries_text, ENT_QUOTES ), "quiz_limit_total_entries_text-{$options->quiz_id}" ),
-						'redirect'      => false,
-						'result_status' => array(
-							'save_response' => false,
-						),
-					)
-				);
-				wp_die();
-			}
-		}
-		if ( 0 != $options->total_user_tries && ( ! isset( $options->limit_email_based_submission ) || ( isset( $options->limit_email_based_submission ) && 0 == $options->limit_email_based_submission ) ) ) {
-
-			// Prepares the variables
-			$mlw_qmn_user_try_count = 0;
-
-			// Checks if the user is logged in. If so, check by user id. If not, check by IP.
-			if ( is_user_logged_in() ) {
-				$current_user           = wp_get_current_user();
-				$mlw_qmn_user_try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user=%d AND deleted=0 AND quiz_id=%d", $current_user->ID, $options->quiz_id ) );
-			} else {
-				$mlw_qmn_user_try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $this->get_user_ip(), $options->quiz_id ) );
-			}
-
-			// If user has already reached the limit for this quiz
-			if ( $mlw_qmn_user_try_count >= $options->total_user_tries ) {
-				$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
-				$limit_reached_text = apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
-				echo wp_json_encode(
-					array(
-						'display'       => $limit_reached_text,
-						'redirect'      => false,
-						'result_status' => array(
-							'save_response' => false,
-						),
-					)
-				);
-				wp_die();
-			}
-		}
-		if ( isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission ) {
-			$user_email = '';
-			foreach ( $_POST as $key => $value ) {
-				if ( preg_match( '/^contact_field_\d+$/', $key ) && is_string( $value ) && filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
-					$user_email = $value;
-					break;
-				}
-			}
-			if ( ! empty( $user_email ) ) {
-				$mlw_qmn_email_based_submission_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE email=%s AND deleted=0 AND quiz_id=%d", $user_email, $options->quiz_id ) );
-				if ( $mlw_qmn_email_based_submission_count >= $options->total_user_tries ) {
-					$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
-					$limit_reached_text = apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
-					echo wp_json_encode(
-						array(
-							'display'       => $limit_reached_text,
-							'redirect'      => false,
-							'result_status' => array(
-								'save_response' => false,
-							),
-						)
-					);
-					wp_die();
-				}
-			}
 		}
 		$data = array(
 			'quiz_id'         => $options->quiz_id,
@@ -4079,22 +4057,32 @@ class QMNQuizManager {
 			$ip_collection = $settings['ip_collection'];
 		}
 		if ( '1' != $ip_collection ) {
-			if ( getenv( 'HTTP_CLIENT_IP' ) ) {
-				$ip = getenv( 'HTTP_CLIENT_IP' );
-			} elseif ( getenv( 'HTTP_X_FORWARDED_FOR' ) ) {
-				$ip = getenv( 'HTTP_X_FORWARDED_FOR' );
-			} elseif ( getenv( 'HTTP_X_FORWARDED' ) ) {
-				$ip = getenv( 'HTTP_X_FORWARDED' );
-			} elseif ( getenv( 'HTTP_FORWARDED_FOR' ) ) {
-				$ip = getenv( 'HTTP_FORWARDED_FOR' );
-			} elseif ( getenv( 'HTTP_FORWARDED' ) ) {
-				$ip = getenv( 'HTTP_FORWARDED' );
-			} elseif ( getenv( 'REMOTE_ADDR' ) ) {
-				$ip = getenv( 'REMOTE_ADDR' );
-			} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-				$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
-			} else {
-				$ip = __( 'Unknown', 'quiz-master-next' );
+			// REMOTE_ADDR is the only address the visitor cannot choose. Client-IP and
+			// X-Forwarded-For are plain request headers, so trusting them by default let
+			// anyone reset the per-IP attempt limit by sending a different value.
+			$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : __( 'Unknown', 'quiz-master-next' );
+
+			/**
+			 * Filters the $_SERVER keys trusted for the visitor IP, in order of preference.
+			 *
+			 * Empty by default. Add a key only when a proxy you control sets or overwrites
+			 * that header, for example 'HTTP_CF_CONNECTING_IP' behind Cloudflare or
+			 * 'HTTP_X_FORWARDED_FOR' behind a load balancer that replaces it.
+			 *
+			 * @since 11.3.6
+			 * @param array $headers $_SERVER keys, e.g. array( 'HTTP_X_FORWARDED_FOR' ).
+			 */
+			$trusted_headers = (array) apply_filters( 'qsm_trusted_ip_headers', array() );
+			foreach ( $trusted_headers as $header ) {
+				if ( ! is_string( $header ) || empty( $_SERVER[ $header ] ) ) {
+					continue;
+				}
+				$forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) );
+				$candidate = trim( $forwarded[0] );
+				if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+					$ip = $candidate;
+					break;
+				}
 			}
 		}
 
@@ -4153,7 +4141,14 @@ class QMNQuizManager {
 	 * @singce 8.1.7
 	 */
 	public function qsm_create_quiz_nonce() {
-		$quiz_id = ! empty( $_REQUEST['quiz_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['quiz_id'] ) ) : 0;
+		global $mlwQuizMasterNext;
+		$quiz_id = ! empty( $_REQUEST['quiz_id'] ) ? intval( $_REQUEST['quiz_id'] ) : 0;
+		$options = $mlwQuizMasterNext->pluginHelper->prepare_quiz( $quiz_id ) ? $mlwQuizMasterNext->quiz_settings->get_quiz_options() : null;
+		// No submit nonce for a quiz this visitor could not submit anyway. The submit
+		// handlers still run every check: a nonce is not an access or anti-bot control.
+		if ( is_null( $options ) || 1 == $options->deleted || ( 1 == $options->require_log_in && ! is_user_logged_in() ) ) {
+			wp_send_json_error( array( 'message' => __( 'This quiz is not available.', 'quiz-master-next' ) ) );
+		}
 		wp_send_json_success(
 			array(
 				'nonce'      => wp_create_nonce( 'qsm_submit_quiz_' . $quiz_id ),
@@ -4200,6 +4195,48 @@ function qmn_require_login_check( $display, $qmn_quiz_options, $qmn_array_for_va
 	return $display;
 }
 
+/**
+ * Where the current site time falls relative to a quiz's scheduled window.
+ *
+ * @since  11.3.6
+ * @param  object $options The quiz options.
+ * @return string 'before' the start, 'after' the end, or 'open'.
+ */
+function qsm_quiz_schedule_state( $options ) {
+	$state = 'open';
+	// Checks if the start and end dates have data
+	if ( ! empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
+		$start = strtotime( $options->scheduled_time_start );
+		$end   = strtotime( $options->scheduled_time_end );
+		if ( strpos( $options->scheduled_time_end, ':' ) === false || strpos( $options->scheduled_time_end, '00:00' ) !== false ) {
+			$end = strtotime( $options->scheduled_time_end ) + 86399;
+		}
+
+		$current_time = strtotime( current_time( 'm/d/Y H:i' ) );
+		// Checks if the current timestamp is outside of scheduled timeframe
+		if ( $current_time < $start ) {
+			$state = 'before';
+		} elseif ( $current_time > $end ) {
+			$state = 'after';
+		}
+	}
+	if ( ! empty( $options->scheduled_time_start ) && empty( $options->scheduled_time_end ) ) {
+		$start            = new DateTime( $options->scheduled_time_start );
+		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
+		if ( $current_datetime < $start ) {
+			$state = 'before';
+		}
+	}
+	if ( empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
+		$end              = new DateTime( $options->scheduled_time_end );
+		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
+		if ( $current_datetime > $end ) {
+			$state = 'after';
+		}
+	}
+	return $state;
+}
+
 add_filter( 'qmn_begin_shortcode', 'qsm_scheduled_timeframe_check', 99, 3 );
 
 /**
@@ -4214,35 +4251,7 @@ add_filter( 'qmn_begin_shortcode', 'qsm_scheduled_timeframe_check', 99, 3 );
 function qsm_scheduled_timeframe_check( $display, $options, $variable_data ) {
 	global $mlwQuizMasterNext, $qmn_allowed_visit;
 
-	$checked_pass = false;
-	// Checks if the start and end dates have data
-	if ( ! empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
-		$start = strtotime( $options->scheduled_time_start );
-		$end   = strtotime( $options->scheduled_time_end );
-		if ( strpos( $options->scheduled_time_end, ':' ) === false || strpos( $options->scheduled_time_end, '00:00' ) !== false ) {
-			$end = strtotime( $options->scheduled_time_end ) + 86399;
-		}
-
-		$current_time = strtotime( current_time( 'm/d/Y H:i' ) );
-		// Checks if the current timestamp is outside of scheduled timeframe
-		if ( $current_time < $start || $current_time > $end ) {
-			$checked_pass = true;
-		}
-	}
-	if ( ! empty( $options->scheduled_time_start ) && empty( $options->scheduled_time_end ) ) {
-		$start            = new DateTime( $options->scheduled_time_start );
-		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
-		if ( $current_datetime < $start ) {
-			$checked_pass = true;
-		}
-	}
-	if ( empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
-		$end              = new DateTime( $options->scheduled_time_end );
-		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
-		if ( $current_datetime > $end ) {
-			$checked_pass = true;
-		}
-	}
+	$checked_pass = 'open' !== qsm_quiz_schedule_state( $options );
 	if ( true == $checked_pass ) {
 		$qmn_allowed_visit = false;
 		$message           = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->scheduled_timeframe_text, ENT_QUOTES ), "quiz_scheduled_timeframe_text-{$options->quiz_id}" );
