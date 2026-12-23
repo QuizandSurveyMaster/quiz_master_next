@@ -3091,6 +3091,27 @@ function qsm_show_results_migration_warning() {
 
     // Migration page URL
     $migrate_url = admin_url( 'admin.php?page=qsm_quiz_tools&tab=qsm_tools_page_migration' );
+    if ( class_exists( 'QSM_Admin_UI' ) ) {
+        // New UI: the kit's warning notice (quiz list and Results).
+        $migrate_action = QSM_Admin_UI::button(
+            __( 'Go To Migration', 'quiz-master-next' ),
+            array(
+                'variant' => 'primary',
+                'size'    => 'sm',
+                'href'    => $migrate_url,
+            )
+        );
+        echo '<div class="qsm-ui qsm-ui-migration-notice qsm-display-database-migration-message">' . QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+            esc_html__( 'Complete a one-time database migration to ensure your quizzes and results work smoothly with the new version and its improved rendering experience. After migration, new quiz results will not be compatible with older versions of QSM. If you downgrade later, these results may not be accessible.', 'quiz-master-next' ),
+            array(
+                'type'    => 'warning',
+                'title'   => __( 'Action Required', 'quiz-master-next' ),
+                'actions' => $migrate_action,
+                'id'      => 'qsm-ui-migration-notice',
+            )
+        ) . '</div>';
+        return;
+    }
     ?>
     <div class="notice notice-warning qsm-display-database-migration-message">
         <p><strong><?php esc_html_e( 'Action Required', 'quiz-master-next' ); ?></strong></p>

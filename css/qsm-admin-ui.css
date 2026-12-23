@@ -698,3 +698,6 @@
 	.qsm-ui.qsm-ui-topbar { margin-bottom: 16px; }
 	.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-sep, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-crumb, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-back { display: none; }
 }
+
+/* Database migration notice (qsm_show_results_migration_warning(), quiz list and Results). */
+.qsm-ui.qsm-ui-migration-notice { margin: 12px 0 16px; }
