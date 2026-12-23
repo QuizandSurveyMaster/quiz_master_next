@@ -1426,6 +1426,11 @@ if (typeof window.qsmCheckMR !== 'function') {
                         show_result_validation = false;
                     }
 
+                    if (fieldClass.indexOf('mlwRequiredCaptcha') !== -1 && !(typeof qsmCaptcha !== 'undefined' && qsmCaptcha.isValid(fieldValue))) {
+                        self.displayError(errorMessages.incorrect_error_text || 'The entered text is not correct!', $field, quizId);
+                        show_result_validation = false;
+                    }
+
                     if (fieldClass.indexOf('mlwRequiredPolar') !== -1 && $.trim(fieldValue) === '') {
                         self.displayError(errorMessages.empty_error_text || 'This field is required.', $field, quizId);
                         show_result_validation = false;
