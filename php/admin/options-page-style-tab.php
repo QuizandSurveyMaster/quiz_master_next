@@ -242,19 +242,23 @@ function qsm_options_styling_tab_content() {
 			</div>
 			<h1 class="qsm-theme-featured-image-title qsm-ui-st-title"><?php esc_html_e( 'Featured Image', 'quiz-master-next' ); ?></h1>
 			<p class="qsm-theme-featured-image-description qsm-ui-st-desc"><?php esc_html_e( 'Add a featured image to enhance your quiz\'s visual appeal and align it with your brand\'s style.', 'quiz-master-next' ); ?></p>
-			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-featured">
-				<div class="qsm-ui-st-featured-preview">
-					<img alt="" class="qsm_featured_image_preview qsm-ui-st-featured-img" src="<?php echo ! empty( $featured_image ) ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>">
+			<?php
+			// Same control as the question editor's Featured image: an Upload Image button that shows the image once set, and Remove Image.
+			// #qsm-set-theme-feature-image (qsm-admin.js) opens the media library and fills .quiz_featured_image; its input event updates .qsm_featured_image_preview.
+			?>
+			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-featured<?php echo '' !== $featured_image ? ' is-set' : ''; ?>">
+				<span class="qsm-ui-field-label"><?php esc_html_e( 'Featured image', 'quiz-master-next' ); ?></span>
+				<div class="qsm-ui-st-featured-media">
+					<button type="button" id="qsm-set-theme-feature-image" class="qsm-theme-featured-image-change qsm-ui-btn qsm-ui-st-featured-upl">
+						<img alt="<?php esc_attr_e( 'Change featured image', 'quiz-master-next' ); ?>" class="qsm_featured_image_preview qsm-ui-st-featured-img" src="<?php echo '' !== $featured_image ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>">
+						<span class="qsm-ui-st-featured-add"><?php echo QSM_Admin_UI::icon( 'image', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?><?php esc_html_e( 'Upload Image', 'quiz-master-next' ); ?></span>
+					</button>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-link is-danger qsm-ui-st-featured-rmv"><?php esc_html_e( 'Remove Image', 'quiz-master-next' ); ?></button>
 				</div>
-				<div class="qsm-ui-st-featured-body">
-					<label class="qsm-ui-field-label" for="qsm-ui-st-featured-url"><?php esc_html_e( 'Image URL', 'quiz-master-next' ); ?></label>
-					<div class="qsm-theme-featured-image-update qsm-ui-st-featured-row">
-						<input type="text" id="qsm-ui-st-featured-url" class="quiz_featured_image qsm-ui-input" name="quiz_featured_image" value="<?php echo esc_url( $featured_image ); ?>" />
-						<button id="qsm-set-theme-feature-image" class="qsm-theme-featured-image-change qsm-ui-btn"><?php esc_attr_e( 'Upload Image', 'quiz-master-next' ); ?></button>
-					</div>
-					<div class="qsm-ui-st-featured-foot">
-						<input type="submit" name="save_featured_image" class="qsm-ui-btn qsm-ui-btn-primary" value="<?php esc_attr_e( 'Save Image', 'quiz-master-next' ); ?>" />
-					</div>
+				<input type="hidden" class="quiz_featured_image" name="quiz_featured_image" value="<?php echo esc_url( $featured_image ); ?>" />
+				<div class="qsm-ui-st-featured-foot">
+					<?php // value "Save" is what the save handler checks for its "Featured image updated" notice. ?>
+					<button type="submit" name="save_featured_image" value="Save" class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Image', 'quiz-master-next' ); ?></button>
 				</div>
 			</div>
 		</div>

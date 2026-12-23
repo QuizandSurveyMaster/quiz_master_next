@@ -30,14 +30,18 @@
 
 /* Theme cards (F-13) and the Theme Settings popup (F-21) are in qsm-admin-ui-themes.css, which Global Settings > Theme Defaults shares. */
 
-/* Featured image: preview on the left, URL and buttons on the right. */
-.qsm-ui .qsm-ui-st-featured { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); align-items: start; max-width: 820px; }
-.qsm-ui .qsm-ui-st-featured-preview { padding: 20px; border-right: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
-.qsm-ui .qsm-ui-st-featured-preview .qsm-ui-st-featured-img { display: block; width: 100%; max-width: none; height: auto; max-height: 240px; border-radius: var(--qsm-radius); object-fit: contain; background: #fff; }
-.qsm-ui .qsm-ui-st-featured-body { padding: 20px 24px; }
-.qsm-ui .qsm-ui-st-featured-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
-.qsm-ui .qsm-ui-st-featured-row .qsm-ui-input { flex: 1 1 260px; width: auto; min-width: 0; max-width: none; }
-.qsm-ui .qsm-ui-st-featured-foot { display: flex; justify-content: flex-end; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--qsm-line-soft); }
+/* Featured image: the question editor's control. Upload Image until an image is set, then the image (click to change) and Remove Image. */
+.qsm-ui .qsm-ui-st-featured { display: grid; gap: 8px; max-width: 420px; padding: 20px; }
+.qsm-ui .qsm-ui-st-featured-media { display: grid; gap: 8px; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-featured-upl { width: 100%; }
+.qsm-ui .qsm-ui-st-featured-upl .qsm-ui-st-featured-img { display: none; }
+.qsm-ui .qsm-ui-st-featured-add { display: inline-flex; align-items: center; gap: 8px; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-btn.qsm-ui-st-featured-upl { padding: 4px; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-st-featured-upl .qsm-ui-st-featured-img { display: block; max-width: 100%; height: auto; max-height: 240px; border-radius: calc(var(--qsm-radius) - 3px); object-fit: contain; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-st-featured-add { display: none; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-featured-rmv { display: none; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-btn.qsm-ui-st-featured-rmv { display: inline-flex; }
+.qsm-ui .qsm-ui-st-featured-foot { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--qsm-line-soft); }
 
 /* Custom CSS (F-09): code editor look. */
 .qsm-ui .qsm-ui-st-css { padding: 0; }
@@ -52,11 +56,4 @@
 .qsm-ui .qsm-ui-st-legacy-styles { margin-bottom: 16px; }
 .qsm-ui .qsm-ui-btn.qsm-ui-st-save { margin: 0; }
 
-@media screen and (max-width: 782px) {
-	.qsm-ui .qsm-ui-st-featured { grid-template-columns: minmax(0, 1fr); }
-	.qsm-ui .qsm-ui-st-featured-preview { border-right: 0; border-bottom: 1px solid var(--qsm-line-soft); }
-}
 
-/* RTL. */
-.rtl .qsm-ui .qsm-ui-st-featured-preview { border-right: 0; border-left: 1px solid var(--qsm-line-soft); }
-@media screen and (max-width: 782px) { .rtl .qsm-ui .qsm-ui-st-featured-preview { border-left: 0; } }
