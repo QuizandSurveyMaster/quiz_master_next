@@ -515,12 +515,14 @@ class MLWQuizMasterNext {
 			if ( 'edit.php' === $hook ) {
 				QSM_Admin_UI::enqueue();
 				wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+				self::add_search_placeholder( 'post-search-input', __( 'Search quizzes and surveys', 'quiz-master-next' ) );
 			}
 		}
 		// Question Categories (New UI): the kit, the shared top bar and the list table and form styles.
 		if ( 'categories' === $screen && class_exists( 'QSM_Admin_UI' ) ) {
 			QSM_Admin_UI::enqueue();
 			wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+			self::add_search_placeholder( 'tag-search-input', __( 'Search categories', 'quiz-master-next' ) );
 		}
 		// dashboard
 		if ( 'toplevel_page_qsm_dashboard' === $hook ) {
@@ -598,6 +600,10 @@ class MLWQuizMasterNext {
 		if ( in_array( $screen, array( 'settings', 'tools', 'stats', 'qsm-quiz-failed-submission', 'qsm-database-failed-queries', 'about', 'addons', 'qsm-free-addon' ), true ) ) {
 			QSM_Admin_UI::enqueue();
 			wp_enqueue_style( 'qsm_admin_ui_admin_pages_css' );
+			// Global Settings > Theme Defaults: the theme cards and the Theme Settings popup.
+			if ( 'settings' === $screen && isset( $_GET['tab'] ) && 'qsm-theme-defaults' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				wp_enqueue_style( 'qsm_admin_ui_themes_css' );
+			}
 		}
 		// quiz option pages
 		if ( 'admin_page_mlw_quiz_options' === $hook || 'qsm_page_qmn_global_settings' === $hook ) {
@@ -713,6 +719,25 @@ class MLWQuizMasterNext {
 		QSM_Admin_Assets::enqueue_addon_assets( $screen );
 		do_action( 'qsm_admin_enqueue_screen_assets', $screen, $hook );
 		// qsm_admin_messages is attached by QSM_Admin_Assets::maybe_localize_messages() once all scripts are enqueued.
+	}
+
+	/**
+	 * Adds a placeholder to a WordPress list-table search field (WP_List_Table::search_box() prints none).
+	 *
+	 * @since 12.0.0
+	 * @param string $input_id    Search input id, e.g. 'post-search-input'.
+	 * @param string $placeholder Placeholder text.
+	 * @return void
+	 */
+	private static function add_search_placeholder( $input_id, $placeholder ) {
+		wp_add_inline_script(
+			'qsm_admin_ui_js',
+			sprintf(
+				'(function(){var set=function(){var i=document.getElementById(%1$s);if(i&&!i.getAttribute("placeholder")){i.setAttribute("placeholder",%2$s);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",set);}else{set();}})();',
+				wp_json_encode( $input_id ),
+				wp_json_encode( $placeholder )
+			)
+		);
 	}
 
 	/**
@@ -1206,6 +1231,7 @@ class MLWQuizMasterNext {
 				'manage_options',
 			);
 
+			// The QSM "Q" (as in the logo) as a single-colour SVG, so WordPress paints it in the admin colour scheme.
 			add_menu_page( 'Quiz And Survey Master', __( 'QSM', 'quiz-master-next' ), $capabilities[1], 'qsm_dashboard', 'qsm_generate_dashboard_page', 'dashicons-feedback', $menu_position );
 			add_submenu_page( 'qsm_dashboard', __( 'Dashboard', 'quiz-master-next' ), __( 'Dashboard', 'quiz-master-next' ), $capabilities[2], 'qsm_dashboard', 'qsm_generate_dashboard_page', 0 );
 			if ( $enabled && 'cancelled' !== $enabled ) {

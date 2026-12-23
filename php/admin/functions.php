@@ -1397,10 +1397,10 @@ function qsm_get_installed_theme( $saved_quiz_theme, $wizard_theme_list = '', $c
 	<?php } do_action( 'qsm_add_after_default_theme' ); ?>
 	<?php
 	if ( $theme_folders ) {
+		$default_themes = 'qsm_theme_defaults' === $caller ? qsm_get_theme_defaults_themes() : array();
 		foreach ( $theme_folders as $key => $theme ) {
 			$theme_name  = $theme['theme'];
 			$theme_id    = $theme['id'];
-			$default_themes = array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory' );
 			if ( 'qsm_theme_defaults' === $caller && ! in_array( $theme['theme_name'], $default_themes, true ) ) {
 				continue;
 			}
@@ -1453,6 +1453,30 @@ function qsm_get_installed_theme( $saved_quiz_theme, $wizard_theme_list = '', $c
  * @return array { badge, text, url }
  */
 function qsm_get_theme_bundle_cta( $theme_name, $theme_url, $is_paid ) {
+	/**
+	 * Filters the badge, button text and link on a theme card for a theme that is not installed
+	 * (Style tab and new-quiz wizard). Return an array with 'badge', 'text' and 'url'.
+	 *
+	 * @since 12.0.0
+	 * @param array  $cta        Default call to action.
+	 * @param string $theme_name Theme name.
+	 * @param string $theme_url  Theme page URL.
+	 * @param bool   $is_paid    Whether the theme is paid.
+	 */
+	$cta = qsm_get_default_theme_bundle_cta( $theme_name, $theme_url, $is_paid );
+	return wp_parse_args( (array) apply_filters( 'qsm_theme_bundle_cta', $cta, $theme_name, $theme_url, $is_paid ), $cta );
+}
+
+/**
+ * The default call to action for qsm_get_theme_bundle_cta().
+ *
+ * @since 12.0.0
+ * @param string $theme_name Theme name.
+ * @param string $theme_url  Theme page URL.
+ * @param bool   $is_paid    Whether the theme is paid.
+ * @return array 'badge', 'text' and 'url'.
+ */
+function qsm_get_default_theme_bundle_cta( $theme_name, $theme_url, $is_paid ) {
 	if ( ! $is_paid ) {
 		return array(
 			'badge' => '',
@@ -1481,7 +1505,14 @@ function qsm_get_default_wizard_themes() {
 	global $themes_data;
 	global $pro_themes;
 	$installed_themes    = $mlwQuizMasterNext->theme_settings->get_installed_themes();
-	$default_themes      = array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory', 'Companion', 'Serene' );
+	/**
+	 * Filters the themes offered (when not installed) on the Style tab and in the new-quiz
+	 * wizard, in display order. Names as listed in the themes feed, e.g. 'Fortune'.
+	 *
+	 * @since 12.0.0
+	 * @param string[] $default_themes Theme names.
+	 */
+	$default_themes      = (array) apply_filters( 'qsm_wizard_default_themes', array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory', 'Companion', 'Serene' ) );
 	$default_themes_data = array();
 	$keys_to_unset       = array();
 	if ( ! empty( $themes_data ) ) {
@@ -1842,84 +1873,169 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 }
 
 /**
+ * Prints one theme option row in the Theme Settings popup (quiz Style tab) and in
+ * Global Settings > Theme Defaults. Themes call it from their qsm_theme_option_* hooks.
+ *
+ * The input names and the classes qsm-admin.js uses (qsm-color-field, the
+ * quiz-theme-option-image-* set) are unchanged; the kit classes only restyle the controls.
+ *
  * @since 8.0.5
- * @param string $type input type
-* @return string $label input label
-* @return string $name input name
-* @return string $value value
-* @return string $default_value default value
-* @return string $options other options array
- * @return html
+ * @since 12.0.0 New UI controls, the help text shows as a tooltip, and the
+ *               'qsm_theme_setting_field_html' filter.
+ * @param string $type          'color', 'hover_color', 'image', 'checkbox', 'input_control', 'dropdown',
+ *                              or '' for a text field. Any other type prints a text field unless the
+ *                              filter returns a control for it.
+ * @param string $label         Row label.
+ * @param string $name          Setting key, posted as settings[ $name ].
+ * @param mixed  $value         Saved value. For 'dropdown', the list of choices.
+ * @param mixed  $default_value Default value. For 'dropdown', the selected choice.
+ * @param array  $options       button_text, helper_text, hover_* (hover_color), unit_* (input_control).
+ * @return void
  */
 function qsm_quiz_theme_settings( $type, $label, $name, $value, $default_value, $options = array( 'button_text' => '' ) ) {
+	$options = wp_parse_args(
+		is_array( $options ) ? $options : array(),
+		array(
+			'button_text'         => '',
+			'helper_text'         => '',
+			'hover_name'          => '',
+			'hover_value'         => '',
+			'hover_default_value' => '',
+			'hover_button_text'   => '',
+			'unit_name'           => '',
+			'unit_value'          => '',
+		)
+	);
+	// Unique per call: Theme Defaults prints one popup per theme on the same page, and themes share setting keys.
+	$field_id = wp_unique_id( 'qsm-theme-opt-' . sanitize_html_class( $name ) . '-' );
+	/**
+	 * Filters the control of one theme option row. Return HTML to print instead of
+	 * Core's control, for example a setting type Core does not know. Return null to
+	 * keep Core's control. The HTML is printed as is.
+	 *
+	 * @since 12.0.0
+	 * @param string|null $html          Control HTML, or null.
+	 * @param string      $type          Setting type.
+	 * @param string      $name          Setting key (posted as settings[ $name ]).
+	 * @param mixed       $value         Saved value.
+	 * @param mixed       $default_value Default value.
+	 * @param array       $options       Row options.
+	 * @param string      $field_id      Id the row's label points to; give it to the control.
+	 */
+	$custom_control = apply_filters( 'qsm_theme_setting_field_html', null, $type, $name, $value, $default_value, $options, $field_id );
+	$button_text    = $options['button_text'];
 	?>
-	<tr valign="top">
-		<th scope="row" class="qsm-opt-tr">
-			<label for="form_type"><?php echo esc_attr( $label ); ?></label>
-			<?php if ( isset( $options['helper_text'] ) && '' !== $options['helper_text'] ) { ?>
-				<span class="dashicons dashicons-editor-help qsm-tooltips-icon">
-					<span class="qsm-tooltips qsm-ui-tip-bubble"><?php esc_html( $options['helper_text'] ); ?></span>
-				</span>
-			<?php } ?>
-		</th>
-		<td align ="right">
+	<tr valign="top" class="qsm-ui-st-opt-row qsm-ui-st-opt-<?php echo esc_attr( $type ? sanitize_html_class( $type ) : 'text' ); ?>">
+		<th scope="row" class="qsm-opt-tr qsm-ui-st-opt-label">
+			<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $label ); ?></label>
 			<?php
-			switch ( $type ) {
-				case 'image':
-					?>
-					<input class="quiz-theme-option-image-input" name="settings[<?php echo esc_attr( $name ); ?>]" type="hidden" value="<?php echo esc_attr( $value ); ?>" >
-					<a class="quiz-theme-option-image-button button" <?php echo ! empty( $value ) ? 'style="display:none"' : ''; ?> href="javascript:void(0);"><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Select Image', 'quiz-master-next' ); ?></a>
-					<div class="qsm-theme-option-image <?php echo empty( $value ) ? 'qsm-d-none' : ''; ?>">
-						<img src="<?php echo esc_attr( $value ); ?>" alt="<?php echo esc_attr( $name ); ?>" class="quiz-theme-option-image-thumbnail"><br/>
-						<a class="button button-small qsm-theme-option-image-remove" href="javascript:void(0)"><?php esc_html_e('Remove', 'quiz-master-next'); ?></a>
-					</div>
-					<a class="button <?php echo empty( $default_value != $value ) ? 'qsm-d-none' : ''; ?> qsm-theme-option-image-default" href="javascript:void(0)" data-default="<?php echo esc_attr( $default_value ); ?>" ><?php esc_html_e('Default', 'quiz-master-next'); ?></a>
-					<?php
-					break;
-				case 'color':
-					?>
-					<input name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>" data-default-color="<?php echo esc_attr( $default_value ); ?>" class="qsm-color-field" data-alpha-enabled="true" data-label="<?php echo esc_attr( $options['button_text'] ); ?>" />
-					<?php
-					break;
-				case 'hover_color':
+			if ( '' !== $options['helper_text'] ) {
+				// The kit's fixed tooltip (qsm-admin-ui.js), so the popup's scroll area does not clip it.
+				printf( '<button type="button" class="qsm-ui-st-opt-help" data-qsm-ui-tip="%1$s" aria-label="%1$s">?</button>', esc_attr( $options['helper_text'] ) );
+			}
+			?>
+		</th>
+		<td class="qsm-ui-st-opt-control">
+			<?php
+			if ( null !== $custom_control ) {
+				echo $custom_control; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- control HTML from the theme, see the filter above.
+			} else {
+				switch ( $type ) {
+					case 'image':
+						// qsm-admin.js finds these by sibling order: input, Select button, preview, Default button.
 						?>
-						<input name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>" data-default-color="<?php echo esc_attr( $default_value ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $options['button_text'] ); ?>" />
-						<input name="settings[<?php echo esc_attr( $options['hover_name'] ); ?>]" type="text" value="<?php echo esc_attr( $options['hover_value'] ); ?>" data-default-color="<?php echo esc_attr( $options['hover_default_value'] ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $options['hover_button_text'] ); ?>" />
+						<div class="qsm-ui-st-image">
+						<input class="quiz-theme-option-image-input" name="settings[<?php echo esc_attr( $name ); ?>]" type="hidden" value="<?php echo esc_attr( $value ); ?>" >
+						<a id="<?php echo esc_attr( $field_id ); ?>" class="quiz-theme-option-image-button qsm-ui-btn qsm-ui-btn-sm" <?php echo ! empty( $value ) ? 'style="display:none"' : ''; ?> href="javascript:void(0);"><?php echo QSM_Admin_UI::icon( 'image' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?> <?php esc_html_e( 'Select Image', 'quiz-master-next' ); ?></a>
+						<div class="qsm-theme-option-image qsm-ui-st-image-preview <?php echo empty( $value ) ? 'qsm-d-none' : ''; ?>">
+							<img src="<?php echo esc_attr( $value ); ?>" alt="<?php echo esc_attr( $label ); ?>" class="quiz-theme-option-image-thumbnail">
+							<a class="qsm-ui-btn qsm-ui-btn-sm qsm-theme-option-image-remove" href="javascript:void(0)"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?> <?php esc_html_e( 'Remove', 'quiz-master-next' ); ?></a>
+						</div>
+						<a class="qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-quiet <?php echo empty( $default_value != $value ) ? 'qsm-d-none' : ''; ?> qsm-theme-option-image-default" href="javascript:void(0)" data-default="<?php echo esc_attr( $default_value ); ?>" ><?php esc_html_e( 'Default', 'quiz-master-next' ); ?></a>
+						</div>
 						<?php
-		            break;
-				case 'checkbox':
-					?>
-					<input name="settings[<?php echo esc_attr( $name ); ?>]" type="checkbox" value="<?php echo esc_attr( $value ); ?>" <?php echo $value ? "checked" : ""; ?> />
-					<?php
-					break;
-				case 'input_control':
+						break;
+					case 'color':
 						?>
-						<input name="settings[<?php echo esc_attr( $name ); ?>]" type="number" value="<?php echo esc_attr( $value ); ?>" class="qsm-number-field" />
+						<span class="qsm-ui-color"><input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>" data-default-color="<?php echo esc_attr( $default_value ); ?>" class="qsm-color-field" data-alpha-enabled="true" data-label="<?php echo esc_attr( $button_text ); ?>" /></span>
 						<?php
-						$param = array(
-							'name'  => "settings[". $options['unit_name'] ."]",
-							'value' => $options['unit_value'],
+						break;
+					case 'hover_color':
+						?>
+						<span class="qsm-ui-st-color-pair">
+							<span class="qsm-ui-color"><input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>" data-default-color="<?php echo esc_attr( $default_value ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $button_text ); ?>" /></span>
+							<?php if ( '' !== $options['hover_name'] ) : ?>
+							<span class="qsm-ui-color"><input name="settings[<?php echo esc_attr( $options['hover_name'] ); ?>]" type="text" value="<?php echo esc_attr( $options['hover_value'] ); ?>" data-default-color="<?php echo esc_attr( $options['hover_default_value'] ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $options['hover_button_text'] ); ?>" /></span>
+							<?php endif; ?>
+						</span>
+						<?php
+						break;
+					case 'checkbox':
+						?>
+						<input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="checkbox" class="qsm-ui-switch" value="<?php echo esc_attr( $value ); ?>" <?php echo $value ? 'checked' : ''; ?> />
+						<?php
+						break;
+					case 'input_control':
+						?>
+						<span class="qsm-ui-st-unit-row">
+						<input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="number" value="<?php echo esc_attr( $value ); ?>" class="qsm-number-field qsm-ui-input" />
+						<?php
+						if ( '' !== $options['unit_name'] ) {
+							qsm_get_input_control_unit(
+								array(
+									'name'  => 'settings[' . $options['unit_name'] . ']',
+									'value' => $options['unit_value'],
+								)
+							);
+						}
+						?>
+						</span>
+						<?php
+						break;
+					case 'dropdown':
+						qsm_get_input_label_selected(
+							array(
+								'name'          => 'settings[' . $name . ']',
+								'value'         => $value,
+								'default_value' => $default_value,
+								'id'            => $field_id,
+							)
 						);
-						qsm_get_input_control_unit( $param ); ?>
+						break;
+					default:
+						?>
+						<input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="text" class="qsm-ui-input" value="<?php echo esc_attr( $value ); ?>"/>
 						<?php
-		            break;
-				case 'dropdown':
-					$param = array(
-						'name'          => "settings[". $name ."]",
-						'value'         => $value,
-						'default_value' => $default_value,
-					);
-					qsm_get_input_label_selected( $param );
-		            break;
-				default:
-					?>
-					<input name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>"/>
-					<?php
-					break;
-			} ?>
+						break;
+				}
+			}
+			?>
 		</td>
 	</tr>
 	<?php
+}
+
+/**
+ * Prints a section title (and an optional line under it) between theme option tables in the
+ * Theme Settings popup. Close the open table before calling it and open a new one after.
+ *
+ * @since 12.0.0
+ * @param string $title       Section title.
+ * @param string $description Optional text under the title.
+ * @param string $level       'section' (default) or 'group' for a smaller heading inside a section.
+ * @return void
+ */
+function qsm_quiz_theme_settings_section( $title, $description = '', $level = 'section' ) {
+	$tag = 'group' === $level ? 'h4' : 'h3';
+	printf(
+		'<%1$s class="qsm-quiz-theme-option-subheading qsm-ui-st-opt-%2$s">%3$s</%1$s>',
+		esc_attr( $tag ),
+		'group' === $level ? 'group' : 'section',
+		esc_html( $title )
+	);
+	if ( '' !== $description ) {
+		echo '<p class="qsm-ui-st-opt-section-desc">' . esc_html( $description ) . '</p>';
+	}
 }
 
 function qsm_extra_template_and_leaderboard( $variable_list ) {
@@ -2030,7 +2146,7 @@ function qsm_get_input_control_unit( $param ) {
 		),
 	);
 	printf(
-		'<select name="%1$s" class="qsm-theme-option-unit"> %2$s </select>',
+		'<select name="%1$s" class="qsm-theme-option-unit qsm-ui-select"> %2$s </select>',
 		esc_attr( $param['name'] ),
 		wp_kses( $options, $allowed_tags )
 	);
@@ -2066,9 +2182,10 @@ function qsm_get_input_label_selected( $param ) {
         ),
     );
     printf(
-        '<select name="%1$s"> %2$s </select>',
+        '<select name="%1$s" class="qsm-ui-select"%3$s> %2$s </select>',
         esc_attr( $param['name'] ),
-        wp_kses( $options ,$allowed_tags)
+        wp_kses( $options ,$allowed_tags),
+        ! empty( $param['id'] ) ? ' id="' . esc_attr( $param['id'] ) . '"' : ''
     );
 }
 function qsm_advanced_assessment_quiz_page_content() {
@@ -2615,6 +2732,25 @@ function qsm_get_dependency_plugin_list() {
 
 	return $dependency_array;
 }
+/**
+ * Themes that have a Global Settings > Theme Defaults popup, i.e. that print their options
+ * on the qsm_theme_option_{lowercase theme name} hook.
+ *
+ * @since 12.0.0
+ * @return string[] Theme names as stored in the themes table, e.g. 'Fortune'.
+ */
+function qsm_get_theme_defaults_themes() {
+	$themes = array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory', 'Spotlight' );
+	/**
+	 * Filters the themes listed under Global Settings > Theme Defaults. A theme added here
+	 * must print its options on the qsm_theme_option_{lowercase theme name} action.
+	 *
+	 * @since 12.0.0
+	 * @param string[] $themes Theme names.
+	 */
+	return array_values( (array) apply_filters( 'qsm_theme_defaults_themes', $themes ) );
+}
+
 function qsm_create_theme_defaults_tab() {
 	global $mlwQuizMasterNext, $wpdb;
 	$themes = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mlw_themes", ARRAY_A );
@@ -2626,7 +2762,7 @@ function qsm_create_theme_defaults_tab() {
 	if ( empty( $active_themes ) ) {
 		return;
 	}
-	$pro_themes = array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory' );
+	$pro_themes = qsm_get_theme_defaults_themes();
 
 	$has_pro_theme = false;
 	foreach ( $active_themes as $theme ) {
@@ -2658,6 +2794,7 @@ function qsm_create_theme_defaults_tab_content() {
     wp_enqueue_style( 'wp-color-picker' );
     wp_enqueue_script( 'wp-color-picker' );
 
+    $defaults_saved = false;
     if ( isset( $_POST['save_theme_default_settings_nonce'], $_POST['settings'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['save_theme_default_settings_nonce'] ) ), 'save_theme_default_settings' ) ) {
         unset( $_POST['save_theme_default_settings_nonce'] );
         unset( $_POST['_wp_http_referer'] );
@@ -2674,18 +2811,33 @@ function qsm_create_theme_defaults_tab_content() {
             array( '%s' ),
             array( '%d' )
         );
+        /**
+         * Fires after a theme's defaults are saved in Global Settings > Theme Defaults.
+         *
+         * @since 12.0.0
+         * @param int   $theme_id       Theme ID (themes table).
+         * @param array $settings_array Saved default settings.
+         */
+        if ( false !== $results ) {
+            do_action( 'qsm_theme_defaults_saved', (int) $theme_id, $settings_array );
+        }
         $mlwQuizMasterNext->alertManager->newAlert(
             __( 'The theme default settings saved successfully.', 'quiz-master-next' ),
             'success'
         );
         $mlwQuizMasterNext->audit_manager->new_audit( "Default theme settings have been saved", '', '' );
+        $defaults_saved = false !== $results;
     }
 
     if ( ! empty( $_GET['tab'] ) && 'qsm-theme-defaults' === $_GET['tab'] ) {
         $themes = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}mlw_themes", ARRAY_A );
+        if ( $defaults_saved && class_exists( 'QSM_Admin_UI' ) ) {
+            // Global Settings does not print the alert queue, so the result shows here.
+            echo '<div class="qsm-ui-gs-notices">' . QSM_Admin_UI::notice( esc_html__( 'The theme default settings saved successfully.', 'quiz-master-next' ), array( 'type' => 'success', 'dismissible' => true ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+        }
         ?>
         <div class="theme-browser qsm-global-settings-theme-browser">
-            <div class="themes wp-clearfix">
+            <div class="themes wp-clearfix qsm-ui-st-themes">
                 <?php
                 qsm_get_installed_theme( 0, '', 'qsm_theme_defaults' );
                 ?>
@@ -2693,37 +2845,49 @@ function qsm_create_theme_defaults_tab_content() {
         </div>
         <?php
         if ( ! empty( $themes ) ) {
+            $default_themes = qsm_get_theme_defaults_themes();
             foreach ( $themes as $theme ) {
-				$default_themes = array( 'Fortune', 'Sigma', 'Pixel', 'Sapience', 'Breeze', 'Fragrance', 'Pool', 'Ivory' );
 				if ( ! in_array( $theme['theme_name'], $default_themes, true ) ) {
 					continue;
 				}
                 ?>
-                <div class="qsm-popup qsm-popup-slide qsm-theme-color-settings qsm-theme-color-settings-<?php echo esc_attr( $theme['id'] ); ?>" id="qsm-theme-color-settings-<?php echo esc_attr( $theme['id'] ); ?>" aria-hidden="true">
+                <div class="qsm-popup qsm-popup-slide qsm-theme-color-settings qsm-ui-popup is-lg qsm-ui-ts-popup qsm-theme-color-settings-<?php echo esc_attr( $theme['id'] ); ?>" id="qsm-theme-color-settings-<?php echo esc_attr( $theme['id'] ); ?>" aria-hidden="true">
                     <div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-                        <div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-2-title">
+                        <div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="qsm-theme-defaults-title-<?php echo esc_attr( $theme['id'] ); ?>">
                             <form action="" method="post" class="qsm-theme-settings-frm">
                                 <header class="qsm-popup__header">
-                                    <h2 class="qsm-popup__title" id="modal-2-title">
-                                        <?php esc_html_e( 'Theme Settings', 'quiz-master-next' ); ?>
-                                    </h2>
-                                    <a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+                                    <div class="qsm-ui-ts-head">
+                                        <h2 class="qsm-popup__title" id="qsm-theme-defaults-title-<?php echo esc_attr( $theme['id'] ); ?>">
+                                            <?php
+                                            /* translators: %s: theme name, e.g. Fortune. */
+                                            echo esc_html( sprintf( __( '%s defaults', 'quiz-master-next' ), $theme['theme_name'] ) );
+                                            ?>
+                                        </h2>
+                                        <p class="qsm-ui-ts-subtitle"><?php esc_html_e( 'New quizzes that use this theme start with these settings.', 'quiz-master-next' ); ?></p>
+                                    </div>
+                                    <a class="qsm-popup__close" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
                                 </header>
                                 <main class="qsm-popup__content" id="theme-color-settings-content">
                                     <?php wp_nonce_field( 'save_theme_default_settings', 'save_theme_default_settings_nonce' ); ?>
-                                    <table class="form-table" style="width: 100%;">
-                                        <?php
-                                        $get_theme_default_settings = maybe_unserialize( $theme['default_settings'] );
-                                        ?>
-                                    </table>
+                                    <?php $get_theme_default_settings = maybe_unserialize( $theme['default_settings'] ); ?>
                                 	<?php do_action( 'qsm_theme_option_' . strtolower( $theme['theme_name'] ), '', '', $get_theme_default_settings, $get_theme_default_settings ); ?>
                                     <input type="hidden" name="qsm_theme_id" value="<?php echo esc_attr( $theme['id'] ); ?>">
                                 </main>
                                 <footer class="qsm-popup__footer">
+                                    <?php
+                                    /**
+                                     * Fires at the start of the Theme Defaults popup footer, e.g. for a reset button. The output
+                                     * sits on the left, before Cancel; Save stays on the right.
+                                     *
+                                     * @since 12.0.0
+                                     * @param int   $theme_id Theme ID (themes table).
+                                     * @param array $theme    The theme's row from the themes table.
+                                     */
+                                    do_action( 'qsm_theme_defaults_popup_footer', (int) $theme['id'], $theme );
+                                    ?>
+                                    <button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
                                     <button type="submit" id="qsm-save-theme-settings"
-                                        class="button button-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
-                                    <button class="button" data-micromodal-close
-                                        aria-label="Close this dialog window"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+                                        class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
                                 </footer>
                             </form>
                         </div>
@@ -2927,6 +3091,27 @@ function qsm_show_results_migration_warning() {
 
     // Migration page URL
     $migrate_url = admin_url( 'admin.php?page=qsm_quiz_tools&tab=qsm_tools_page_migration' );
+    if ( class_exists( 'QSM_Admin_UI' ) ) {
+        // New UI: the kit's warning notice (quiz list and Results).
+        $migrate_action = QSM_Admin_UI::button(
+            __( 'Go To Migration', 'quiz-master-next' ),
+            array(
+                'variant' => 'primary',
+                'size'    => 'sm',
+                'href'    => $migrate_url,
+            )
+        );
+        echo '<div class="qsm-ui qsm-ui-migration-notice qsm-display-database-migration-message">' . QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+            esc_html__( 'Complete a one-time database migration to ensure your quizzes and results work smoothly with the new version and its improved rendering experience. After migration, new quiz results will not be compatible with older versions of QSM. If you downgrade later, these results may not be accessible.', 'quiz-master-next' ),
+            array(
+                'type'    => 'warning',
+                'title'   => __( 'Action Required', 'quiz-master-next' ),
+                'actions' => $migrate_action,
+                'id'      => 'qsm-ui-migration-notice',
+            )
+        ) . '</div>';
+        return;
+    }
     ?>
     <div class="notice notice-warning qsm-display-database-migration-message">
         <p><strong><?php esc_html_e( 'Action Required', 'quiz-master-next' ); ?></strong></p>

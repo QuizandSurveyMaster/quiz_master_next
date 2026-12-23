@@ -189,10 +189,18 @@ class QSM_Admin_Assets {
 		if ( ! wp_style_is( 'qsm_admin_ui_result_details_css', 'registered' ) ) {
 			wp_register_style( 'qsm_admin_ui_result_details_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-result-details.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
 		}
+		// Theme cards and the Theme Settings popup: the quiz Style tab and Global Settings > Theme Defaults.
+		if ( ! wp_style_is( 'qsm_admin_ui_themes_css', 'registered' ) ) {
+			wp_register_style( 'qsm_admin_ui_themes_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-ui-themes.css', array( 'qsm_admin_ui_css' ), $version );
+		}
 		// The quiz Contact (field builder and its options), Text, Options and Style tabs.
 		foreach ( array( 'contact', 'text', 'options', 'style' ) as $quiz_tab ) {
 			if ( ! wp_style_is( "qsm_admin_ui_{$quiz_tab}_css", 'registered' ) ) {
-				wp_register_style( "qsm_admin_ui_{$quiz_tab}_css", QSM_PLUGIN_CSS_URL . "/qsm-admin-ui-{$quiz_tab}.css", array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), $version );
+				$tab_deps = array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' );
+				if ( 'style' === $quiz_tab ) {
+					$tab_deps[] = 'qsm_admin_ui_themes_css';
+				}
+				wp_register_style( "qsm_admin_ui_{$quiz_tab}_css", QSM_PLUGIN_CSS_URL . "/qsm-admin-ui-{$quiz_tab}.css", $tab_deps, $version );
 			}
 		}
 		// The quiz Emails and Results Pages tabs share one layout (cards, conditions, editor, variables popup, confirm, save bar).

@@ -606,9 +606,15 @@
 .qsm-popup.qsm-ui-popup .qsm-popup__footer .qsm-ui-foot-left { margin-inline-end: auto; }
 
 /* WP colour picker (F-21): only pickers Core wraps in .qsm-ui-color, so an add-on's picker printed inside a wrapper is unchanged. The picker panel stays WordPress's own. */
-.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result.button { min-height: var(--qsm-control-h); margin: 0; padding-left: 42px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-position: 6px center; box-shadow: none; }
-.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { height: calc(var(--qsm-control-h) - 2px); padding: 0 10px; border-left: 1px solid var(--qsm-line); border-radius: 0 calc(var(--qsm-radius) - 1px) calc(var(--qsm-radius) - 1px) 0; background: #fff; color: var(--qsm-ink-2); font: 13px/calc(var(--qsm-control-h) - 2px) var(--qsm-mono); }
+/* The button's background is the picked colour. The label stretches across the full height and over the button's border, so no colour can show around it at any browser zoom. */
+.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result.button { display: inline-flex; align-items: stretch; min-height: var(--qsm-control-h); margin: 0; padding: 0 0 0 42px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background-clip: padding-box; background-position: 6px center; box-shadow: none; }
+.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { height: auto; margin: -1px -1px -1px 0; padding: 0 10px; border: 1px solid; border-color: inherit; border-left-color: var(--qsm-line); border-radius: 0 var(--qsm-radius) var(--qsm-radius) 0; background: #fff; color: var(--qsm-ink-2); font: 13px/calc(var(--qsm-control-h) - 2px) var(--qsm-mono); }
 .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result:focus { outline: 3px solid var(--qsm-blue-ring); border-color: #809aff; }
+/* Alpha pickers (wp-color-picker-alpha) paint the colour on a 30px span; fill the whole 42px swatch so the checkerboard shows only through a transparent colour. */
+.qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .color-alpha { width: 42px !important; border-radius: calc(var(--qsm-radius) - 1px) 0 0 calc(var(--qsm-radius) - 1px) !important; }
+.rtl .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result.button { padding: 0 42px 0 0; }
+.rtl .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { margin: -1px 0 -1px -1px; border-left-color: inherit; border-right-color: var(--qsm-line); border-radius: var(--qsm-radius) 0 0 var(--qsm-radius); }
+.rtl .qsm-ui .qsm-ui-color .wp-picker-container .wp-color-result .color-alpha { border-radius: 0 calc(var(--qsm-radius) - 1px) calc(var(--qsm-radius) - 1px) 0 !important; }
 
 /* wp_editor / TinyMCE frame (F-24): wrap the editor in .qsm-ui-editor; content and saving are untouched. */
 .qsm-ui .qsm-ui-editor .wp-editor-wrap { margin: 0; }
@@ -698,3 +704,6 @@
 	.qsm-ui.qsm-ui-topbar { margin-bottom: 16px; }
 	.qsm-ui.qsm-ui-topbar .qsm-ui-topbar-sep, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-crumb, .qsm-ui.qsm-ui-topbar .qsm-ui-topbar-back { display: none; }
 }
+
+/* Database migration notice (qsm_show_results_migration_warning(), quiz list and Results). */
+.qsm-ui.qsm-ui-migration-notice { margin: 12px 0 16px; }

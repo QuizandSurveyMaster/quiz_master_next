@@ -121,11 +121,13 @@ function qsm_generate_quiz_options() {
 					</div>
 					<div class="qsm-ui-page-actions">
 						<?php
+						// A draft or pending quiz gets Publish Quiz next to View Quiz; it is then the only primary button.
+						$show_publish = ( 'draft' === $post_status || 'pending' === $post_status ) && current_user_can( 'publish_qsm_quizzes' );
 						if ( $post_permalink ) {
 							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								__( 'View Quiz', 'quiz-master-next' ),
 								array(
-									'variant' => 'primary',
+									'variant' => $show_publish ? '' : 'primary',
 									'size'    => 'sm',
 									'icon'    => 'ext',
 									'href'    => $post_permalink,
@@ -138,6 +140,23 @@ function qsm_generate_quiz_options() {
 							);
 						}
 						?>
+						<?php if ( $show_publish ) : ?>
+							<form method="POST" action="" class="qsm-ui-inline-form">
+								<?php wp_nonce_field( 'qsm_update_quiz_status', 'qsm_update_quiz_status_nonce' ); ?>
+								<input type="hidden" name="quiz_post_id" value="<?php echo esc_attr( $post_id ); ?>" />
+								<?php
+								echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+									__( 'Publish Quiz', 'quiz-master-next' ),
+									array(
+										'variant' => 'primary',
+										'size'    => 'sm',
+										'icon'    => 'check',
+										'type'    => 'submit',
+									)
+								);
+								?>
+							</form>
+						<?php endif; ?>
 						<?php // Settings and Help as one group of icon buttons (Import & Export sits at the end of the info bar). ?>
 						<div class="qsm-ui-quiz-frame-tools">
 						<?php
@@ -185,21 +204,6 @@ function qsm_generate_quiz_options() {
 							</div>
 						</div>
 						</div>
-						<?php if ( ( 'draft' === $post_status || 'pending' === $post_status ) && current_user_can( 'publish_qsm_quizzes' ) ) : ?>
-							<form method="POST" action="" class="qsm-ui-inline-form">
-								<?php wp_nonce_field( 'qsm_update_quiz_status', 'qsm_update_quiz_status_nonce' ); ?>
-								<input type="hidden" name="quiz_post_id" value="<?php echo esc_attr( $post_id ); ?>" />
-								<?php
-								echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-									__( 'Publish Quiz', 'quiz-master-next' ),
-									array(
-										'variant' => 'primary',
-										'type'    => 'submit',
-									)
-								);
-								?>
-							</form>
-						<?php endif; ?>
 					</div>
 				</div>
 				<?php if ( $quiz_id && 'questions' === $active_tab ) : ?>
