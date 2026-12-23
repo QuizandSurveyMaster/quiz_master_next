@@ -515,12 +515,14 @@ class MLWQuizMasterNext {
 			if ( 'edit.php' === $hook ) {
 				QSM_Admin_UI::enqueue();
 				wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+				self::add_search_placeholder( 'post-search-input', __( 'Search quizzes and surveys', 'quiz-master-next' ) );
 			}
 		}
 		// Question Categories (New UI): the kit, the shared top bar and the list table and form styles.
 		if ( 'categories' === $screen && class_exists( 'QSM_Admin_UI' ) ) {
 			QSM_Admin_UI::enqueue();
 			wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+			self::add_search_placeholder( 'tag-search-input', __( 'Search categories', 'quiz-master-next' ) );
 		}
 		// dashboard
 		if ( 'toplevel_page_qsm_dashboard' === $hook ) {
@@ -717,6 +719,25 @@ class MLWQuizMasterNext {
 		QSM_Admin_Assets::enqueue_addon_assets( $screen );
 		do_action( 'qsm_admin_enqueue_screen_assets', $screen, $hook );
 		// qsm_admin_messages is attached by QSM_Admin_Assets::maybe_localize_messages() once all scripts are enqueued.
+	}
+
+	/**
+	 * Adds a placeholder to a WordPress list-table search field (WP_List_Table::search_box() prints none).
+	 *
+	 * @since 12.0.0
+	 * @param string $input_id    Search input id, e.g. 'post-search-input'.
+	 * @param string $placeholder Placeholder text.
+	 * @return void
+	 */
+	private static function add_search_placeholder( $input_id, $placeholder ) {
+		wp_add_inline_script(
+			'qsm_admin_ui_js',
+			sprintf(
+				'(function(){var set=function(){var i=document.getElementById(%1$s);if(i&&!i.getAttribute("placeholder")){i.setAttribute("placeholder",%2$s);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",set);}else{set();}})();',
+				wp_json_encode( $input_id ),
+				wp_json_encode( $placeholder )
+			)
+		);
 	}
 
 	/**
