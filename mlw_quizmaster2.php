@@ -598,6 +598,10 @@ class MLWQuizMasterNext {
 		if ( in_array( $screen, array( 'settings', 'tools', 'stats', 'qsm-quiz-failed-submission', 'qsm-database-failed-queries', 'about', 'addons', 'qsm-free-addon' ), true ) ) {
 			QSM_Admin_UI::enqueue();
 			wp_enqueue_style( 'qsm_admin_ui_admin_pages_css' );
+			// Global Settings > Theme Defaults: the theme cards and the Theme Settings popup.
+			if ( 'settings' === $screen && isset( $_GET['tab'] ) && 'qsm-theme-defaults' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				wp_enqueue_style( 'qsm_admin_ui_themes_css' );
+			}
 		}
 		// quiz option pages
 		if ( 'admin_page_mlw_quiz_options' === $hook || 'qsm_page_qmn_global_settings' === $hook ) {

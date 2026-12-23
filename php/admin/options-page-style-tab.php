@@ -118,7 +118,20 @@ function qsm_options_styling_tab_content() {
 		$theme_id = isset( $_POST['quiz_theme_id'] ) ? (int) sanitize_text_field( wp_unslash( $_POST['quiz_theme_id'] ) ) : '';
 		$should_activate_theme = apply_filters( 'qsm_activate_theme_before', true, $quiz_id, $theme_id );
         if ( $should_activate_theme ) {
+            // The featured image is saved with the same form, so only a different theme counts as an activation.
+            $previous_theme_id = (int) $mlwQuizMasterNext->theme_settings->get_active_quiz_theme( $quiz_id );
             $mlwQuizMasterNext->theme_settings->activate_selected_theme( $quiz_id, $theme_id );
+            if ( (int) $theme_id !== $previous_theme_id ) {
+                /**
+                 * Fires after a different theme is applied to a quiz on the Style tab (0 is the Default Theme).
+                 *
+                 * @since 12.0.0
+                 * @param int $quiz_id           Quiz ID.
+                 * @param int $theme_id          Theme ID (themes table).
+                 * @param int $previous_theme_id The theme the quiz used before.
+                 */
+                do_action( 'qsm_theme_activated', (int) $quiz_id, (int) $theme_id, $previous_theme_id );
+            }
         }
         apply_filters( 'qsm_activate_theme_after', $quiz_id, $theme_id );
 		if ( isset($_POST['save_featured_image']) && 'Save' === $_POST['save_featured_image'] ) {
@@ -147,6 +160,17 @@ function qsm_options_styling_tab_content() {
 			$saved_quiz_theme,
 			$settings_array
 		);
+		/**
+		 * Fires after the Theme Settings popup is saved for a quiz.
+		 *
+		 * @since 12.0.0
+		 * @param int   $quiz_id        Quiz ID.
+		 * @param int   $theme_id       Theme ID (themes table).
+		 * @param array $settings_array Saved settings.
+		 */
+		if ( false !== $results ) {
+			do_action( 'qsm_theme_settings_saved', (int) $quiz_id, (int) $saved_quiz_theme, $settings_array );
+		}
 		$mlwQuizMasterNext->alertManager->newAlert(
 			__( 'The theme settings saved successfully.', 'quiz-master-next' ),
 			'success'
@@ -341,15 +365,38 @@ function qsm_options_styling_tab_content() {
 		<?php
 	}
 ?>
-<div class="qsm-popup qsm-popup-slide qsm-theme-color-settings qsm-ui-popup is-lg" id="qsm-theme-color-settings" aria-hidden="true">
+<?php
+global $wpdb;
+$qsm_active_theme_name = $saved_quiz_theme ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT theme_name FROM {$wpdb->prefix}mlw_themes WHERE id = %d", $saved_quiz_theme ) ) : '';
+/**
+ * Filters the classes of the Theme Settings popup on the Style tab.
+ *
+ * @since 12.0.0
+ * @param string $classes  Popup classes.
+ * @param int    $quiz_id  Quiz ID.
+ * @param int    $theme_id Active theme ID.
+ */
+$qsm_theme_popup_classes = apply_filters( 'qsm_theme_settings_popup_classes', 'qsm-popup qsm-popup-slide qsm-theme-color-settings qsm-ui-popup is-lg qsm-ui-ts-popup', (int) $quiz_id, (int) $saved_quiz_theme );
+?>
+<div class="<?php echo esc_attr( $qsm_theme_popup_classes ); ?>" id="qsm-theme-color-settings" aria-hidden="true">
 	<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
-		<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="modal-2-title">
+		<div class="qsm-popup__container" role="dialog" aria-modal="true" aria-labelledby="qsm-theme-settings-title">
 			<form action="" method="post" class="qsm-theme-settings-frm">
 				<header class="qsm-popup__header">
-					<h2 class="qsm-popup__title" id="modal-2-title">
-						<?php esc_html_e( 'Theme Settings', 'quiz-master-next' ); ?>
-					</h2>
-					<a class="qsm-popup__close" aria-label="Close modal" data-micromodal-close></a>
+					<div class="qsm-ui-ts-head">
+						<h2 class="qsm-popup__title" id="qsm-theme-settings-title">
+							<?php
+							if ( '' !== $qsm_active_theme_name ) {
+								/* translators: %s: theme name, e.g. Fortune. */
+								echo esc_html( sprintf( __( '%s settings', 'quiz-master-next' ), $qsm_active_theme_name ) );
+							} else {
+								esc_html_e( 'Theme Settings', 'quiz-master-next' );
+							}
+							?>
+						</h2>
+						<p class="qsm-ui-ts-subtitle"><?php esc_html_e( 'These settings apply to this quiz only.', 'quiz-master-next' ); ?></p>
+					</div>
+					<a class="qsm-popup__close" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
 				</header>
 				<main class="qsm-popup__content" id="theme-color-settings-content">
 					<?php wp_nonce_field( 'save_theme_settings', 'save_theme_settings_nonce' ); ?>
@@ -400,7 +447,7 @@ function qsm_options_styling_tab_content() {
 												$theme_val['default'] = ! empty($theme_val['default']) ? $theme_val['default'] : 0;
 												?>
 												<input type="hidden" name="settings[<?php echo esc_attr( $key ); ?>][value]" value="<?php echo esc_attr( $theme_val['value'] ); ?>">
-												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" class="qsm-ui-st-opt-check" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
+												<input id="<?php echo esc_attr( $opt_input_id ); ?>" name="settings[<?php echo esc_attr( $key ); ?>][default]" type="checkbox" class="qsm-ui-switch" value="<?php echo esc_attr( $theme_val['value'] ); ?>" <?php echo $theme_val['value'] === $theme_val['default'] ? "checked" : ""; ?> />
 												<?php
 												break;
 											default:
@@ -419,10 +466,20 @@ function qsm_options_styling_tab_content() {
 				<?php do_action( 'qsm_theme_option_end', $quiz_id, $saved_quiz_theme, $get_theme_settings, $get_theme_default_settings ); ?>
 				</main>
 				<footer class="qsm-popup__footer">
+					<?php
+					/**
+					 * Fires at the start of the Theme Settings popup footer, before Cancel and Save, e.g. for a
+					 * reset button. Wrap the output in .qsm-ui-foot-left to place it on the left.
+					 *
+					 * @since 12.0.0
+					 * @param int $quiz_id  Quiz ID.
+					 * @param int $theme_id Active theme ID.
+					 */
+					do_action( 'qsm_theme_settings_popup_footer', (int) $quiz_id, (int) $saved_quiz_theme );
+					?>
+					<button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 					<button type="submit" id="qsm-save-theme-settings"
 						class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
-					<button class="qsm-ui-btn" data-micromodal-close
-						aria-label="Close this dialog window"><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 				</footer>
 			</form>
 		</div>

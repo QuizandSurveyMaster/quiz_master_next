@@ -1,0 +1,148 @@
+/**
+ * QSM Admin UI kit: theme cards (F-13) and the Theme Settings popup (F-21).
+ *
+ * Shared by the quiz Style tab (qsm_admin_ui_style_css depends on it) and Global Settings > Theme Defaults
+ * (handle qsm_admin_ui_themes_css). The cards are printed by qsm_get_installed_theme() and
+ * qsm_get_default_wizard_themes(), which the new-quiz wizard shares, so their markup is unchanged and only
+ * restyled inside .qsm-ui-st-themes. The popup layout follows the template popup (qsm-admin-ui-templates.css):
+ * header and footer stay put and only the settings scroll.
+ */
+
+/* ---------- Theme cards ---------- */
+.qsm-ui .themes.qsm-ui-st-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; padding: 0; }
+.qsm-ui .themes.qsm-ui-st-themes::after { content: none; }
+/* The available themes arrive inside a .themes-container that qsm-admin.js unwraps after load; until then it would
+   sit in a single grid cell (the cramped layout seen on a slow load), so it never takes part in the layout. */
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .themes-container { display: contents; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper { position: relative; float: none; width: auto; margin: 0; overflow: hidden; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper:is(:hover, :focus-within) { border-color: var(--qsm-blue-border); box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 16px 36px rgba(49, 94, 251, .14); transform: translateY(-2px); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper.active { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring), var(--qsm-shadow); transform: none; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-screenshot { overflow: hidden; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); }
+/* WordPress fades the screenshot to 40% on hover; the kit zooms it a little instead, as on the template cards. */
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-screenshot img { opacity: 1; transition: transform .25s ease; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper:is(:hover, :focus-within) .theme-screenshot img { opacity: 1; transform: scale(1.03); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .downloaded-theme-button { display: none; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-id-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 0 14px; background: #fff; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-name { position: static; float: none; display: flex; align-items: center; gap: 8px; min-width: 0; height: auto; margin: 0; padding: 14px 0; overflow: hidden; border: 0; background: none; box-shadow: none; color: var(--qsm-ink); font-size: 14px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-name { background: none; color: #2b55e6; }
+/* Check mark on the active theme's name. */
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-name::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--qsm-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.4l2.6 2.6L12 5.6'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-actions { position: static; display: flex; flex: none; gap: 6px; height: auto; padding: 0; border: 0; background: none; opacity: 1; transform: none; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper.active .theme-actions { background: none; }
+
+/* Card buttons: Activate is a secondary button that fills on card hover (like Insert on the template cards), Customize is primary.
+   They keep the WordPress .button classes (the wizard shares the markup), so the kit look is applied here. */
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper :is(.theme-actions, .market-theme-url) .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; float: none; min-height: var(--qsm-control-h-sm); margin: 0; padding: 0 14px; border: 1px solid var(--qsm-input); border-radius: var(--qsm-radius); background: #fff; box-shadow: none; color: var(--qsm-ink-2); font: 600 13px/1.2 var(--qsm-font); text-decoration: none; text-shadow: none; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper :is(.theme-actions, .market-theme-url) .button:hover { border-color: var(--qsm-blue-border); background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper :is(.theme-actions, .market-theme-url) .button:focus-visible { outline: 3px solid var(--qsm-blue-ring); outline-offset: 1px; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper :is(.theme-actions, .market-theme-url) .button.button-primary,
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper:is(:hover, :focus-within) .theme-actions .button.qsm-activate-theme { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper :is(.theme-actions, .market-theme-url) .button.button-primary:hover,
+.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper .theme-actions .button.qsm-activate-theme:hover { border-color: var(--qsm-blue-dark); background: var(--qsm-blue-dark); color: #fff; }
+
+/* Themes you can get: a dark scrim over the screenshot with the two buttons centred on it. */
+.qsm-ui #theme-browser .qsm-ui-st-themes .market-theme .market-theme-url,
+.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url { position: absolute; inset: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 8px; padding: 16px; background: rgba(23, 32, 51, .55); opacity: 0; transform: none; transition: opacity .2s ease; }
+.qsm-ui #theme-browser .qsm-ui-st-themes .market-theme:is(:hover, :focus-within) .market-theme-url,
+.qsm-ui .qsm-ui-st-themes .market-theme:is(:hover, :focus-within) .market-theme-url { opacity: 1; }
+.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button { min-width: 148px; }
+.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button.qsm-theme-buynow-btn,
+.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button:not(.button-primary) { border-color: #fff; background: #fff; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button:not(.button-primary):hover { border-color: #fff; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+/* Paid / bundle badge: the kit's Pro badge, over the screenshot. */
+.qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-badge { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #6c3fd1, #315efb); box-shadow: 0 2px 8px rgba(49, 94, 251, .25); color: #fff; font: 700 11px/1.5 var(--qsm-font); letter-spacing: .02em; }
+
+@media (hover: none) {
+	/* Touch screens have no hover, so the buttons on themes you can get stay visible. */
+	.qsm-ui #theme-browser .qsm-ui-st-themes .market-theme .market-theme-url,
+	.qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url { inset: auto 0 0; padding: 10px; background: linear-gradient(to top, rgba(23, 32, 51, .7), rgba(23, 32, 51, 0)); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.qsm-ui .qsm-ui-st-themes .theme-wrapper, .qsm-ui .qsm-ui-st-themes .theme-wrapper .theme-screenshot img, .qsm-ui .qsm-ui-st-themes .market-theme-url { transition: none; }
+	.qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme.theme-wrapper:is(:hover, :focus-within), .qsm-ui :is(.qsm-ui-st-themes, .qsm-ui-st-themes > .themes-container) > .theme-wrapper:is(:hover, :focus-within) .theme-screenshot img { transform: none; }
+}
+
+/* ---------- Theme Settings popup ----------
+ * #qsm-theme-color-settings (Style tab) and #qsm-theme-color-settings-{id} (Theme Defaults). qsm-admin.css styles
+ * .qsm-theme-color-settings for the old look, so these rules carry :not(#qsm-ui-none) to outrank it.
+ */
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__container { display: flex; flex-direction: column; width: min(820px, calc(100vw - 32px)); min-width: 0; max-width: none; max-height: calc(100vh - 96px); margin: 0; overflow: hidden; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-theme-settings-frm { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__header { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 22px 16px; background: #fff; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__header .qsm-popup__title { margin: 0; padding: 0; color: var(--qsm-ink); font: 700 19px/1.3 var(--qsm-font); letter-spacing: -.3px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-ts-subtitle { margin: 3px 0 0; color: var(--qsm-muted); font-size: 13px; line-height: 1.4; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__header .qsm-popup__close { margin: -4px -6px 0 0; padding: 0; border: 0; font-size: 18px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content { flex: 1 1 auto; min-height: 0; max-height: none; margin: 0; padding: 6px 22px 22px; overflow-x: hidden; overflow-y: auto; box-shadow: none; color: var(--qsm-ink-2); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px; text-align: start; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__footer .qsm-ui-btn { margin: 0; }
+
+/* Section titles, group titles and dividers the themes print between their option tables. */
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content .qsm-quiz-theme-option-subheading { margin: 22px 0 2px; padding: 0; color: var(--qsm-ink); font: 700 15px/1.4 var(--qsm-font); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content > h4 { margin: 16px 0 0 !important; padding: 0; color: var(--qsm-muted) !important; font: 700 11px/1.4 var(--qsm-font) !important; letter-spacing: .06em; text-transform: uppercase; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content .qsm-ui-st-opt-section-desc { margin: 2px 0 0; color: var(--qsm-muted); font-size: 13px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content > hr { height: 0; margin: 22px 0 0; border: 0; border-top: 1px solid var(--qsm-line); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content > hr + .qsm-quiz-theme-option-subheading { margin-top: 18px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content > .form-table { width: 100%; margin: 0; }
+
+/* Option rows: label on the left, control on the right. Rows a theme builds by hand (no qsm-ui-st-opt-* classes) get the same layout. */
+.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > th { width: 220px; padding: 12px 16px 12px 0; color: var(--qsm-ink); font-size: 14px; font-weight: 600; line-height: 1.4; text-align: start; vertical-align: middle; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content .form-table > tbody > tr > th label { font-weight: 600; }
+.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > td { padding: 10px 0; text-align: start; vertical-align: middle; }
+.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr + tr > :is(th, td) { border-top: 1px solid var(--qsm-line-soft); }
+.qsm-ui-ts-popup .qsm-ui-st-opt-control .qsm-ui-input { width: min(100%, 320px); }
+.qsm-ui-ts-popup .qsm-ui-st-opt-control .qsm-ui-select { width: auto; max-width: 100%; }
+.qsm-ui-ts-popup .qsm-ui-st-opt-control .qsm-ui-st-image-row { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Help text: the kit tooltip (qsm-admin-ui.js shows data-qsm-ui-tip in a fixed bubble, so the scroll area does not clip it). */
+.qsm-ui-ts-popup .qsm-ui-st-opt-help { display: inline-grid; place-items: center; width: 18px; height: 18px; margin: 0 0 0 6px; padding: 0; border: 0; border-radius: 50%; background: #e6ebf3; color: var(--qsm-muted); font: 700 11px/1 var(--qsm-font); vertical-align: 1px; cursor: help; }
+.qsm-ui-ts-popup .qsm-ui-st-opt-help:hover, .qsm-ui-ts-popup .qsm-ui-st-opt-help:focus-visible { background: var(--qsm-blue-soft); color: var(--qsm-blue); outline: 0; }
+
+/* Number + unit (e.g. 16 px) and Normal / Hover colour pairs. */
+.qsm-ui-ts-popup .qsm-ui-st-unit-row { display: inline-flex; align-items: center; gap: 8px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-unit-row input[type=number].qsm-number-field { width: 96px; min-width: 0 !important; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-unit-row .qsm-theme-option-unit { width: auto; min-width: 72px !important; }
+.qsm-ui-ts-popup .qsm-ui-st-color-pair { display: inline-flex; flex-wrap: wrap; gap: 10px; }
+
+/* Colour picker: qsm-admin.css opens the picker 136px to the left of its button; here it opens under it. */
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container { position: relative; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-input-wrap { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 256px; margin: 0; padding: 8px; border: 1px solid var(--qsm-line); border-bottom: 0; border-radius: var(--qsm-radius) var(--qsm-radius) 0 0; background: #fff; box-shadow: var(--qsm-shadow-pop); white-space: nowrap; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-input-wrap.hidden { display: none; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-input-wrap label { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-input-wrap input.wp-color-picker { flex: 1 1 auto; width: auto; min-width: 0; height: 30px; margin: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-input-wrap .button { min-height: 30px; margin: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .wp-picker-holder { position: absolute; top: calc(100% + 52px); left: 0; z-index: 30; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container .iris-picker { margin: 0; border-color: var(--qsm-line); border-radius: 0 0 var(--qsm-radius) var(--qsm-radius); box-shadow: var(--qsm-shadow-pop); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-color .wp-picker-container .wp-color-result.button { min-height: var(--qsm-control-h-sm); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-color .wp-picker-container .wp-color-result .wp-color-result-text { min-width: 64px; height: calc(var(--qsm-control-h-sm) - 2px); line-height: calc(var(--qsm-control-h-sm) - 2px); }
+
+/* Image: Select button, or the preview with Remove, then Default. The buttons keep their order (qsm-admin.js walks the siblings). */
+.qsm-ui-ts-popup .qsm-ui-st-image { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* qsm-admin.js shows these with jQuery .show() / .fadeIn(), which sets display: inline; keep the kit button layout. */
+.qsm-ui-ts-popup .qsm-ui-st-image > a.qsm-ui-btn[style*="display: inline"] { display: inline-flex !important; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .qsm-theme-option-image { position: relative; width: 160px; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .quiz-theme-option-image-thumbnail { display: block; width: 100%; height: 96px; margin: 0; object-fit: cover; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius); background: var(--qsm-surface-2); }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .qsm-theme-option-image-remove { position: absolute; top: auto; right: 6px; bottom: 6px; min-height: 28px; padding: 0 8px; font-size: 12px; opacity: 0; transition: opacity .15s; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .qsm-theme-option-image:is(:hover, :focus-within) .qsm-theme-option-image-remove { opacity: 1; }
+.qsm-ui-ts-popup .qsm-ui-st-image .qsm-ui-btn .qsm-ui-icon { width: 15px; height: 15px; }
+
+@media (hover: none) {
+	.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .qsm-theme-option-image-remove { opacity: 1; }
+}
+@media screen and (max-width: 782px) {
+	.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__container { width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+	.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content { padding: 4px 16px 18px; }
+	.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) :is(.qsm-popup__header, .qsm-popup__footer) { padding-inline: 16px; }
+	.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr, .qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > :is(th, td) { display: block; width: auto; }
+	.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > th { padding: 12px 0 6px; }
+	.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > td { padding: 0 0 12px; }
+	.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr + tr > :is(th, td) { border-top: 0; }
+	.qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr + tr { border-top: 1px solid var(--qsm-line-soft); }
+}
+
+/* RTL. */
+.rtl .qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-badge { right: auto; left: 10px; }
+.rtl .qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > th { padding: 12px 0 12px 16px; }
+.rtl .qsm-ui-ts-popup .qsm-ui-st-opt-help { margin: 0 6px 0 0; }
+.rtl .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__header .qsm-popup__close { margin: -4px 0 0 -6px; }
+.rtl .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .wp-picker-container :is(.wp-picker-input-wrap, .wp-picker-holder) { right: 0; left: auto; }
+.rtl .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-ui-st-image .qsm-theme-option-image-remove { right: auto; left: 6px; }
+@media screen and (max-width: 782px) { .rtl .qsm-ui-ts-popup .qsm-popup__content .form-table > tbody > tr > th { padding: 12px 0 6px; } }
