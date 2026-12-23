@@ -1231,7 +1231,16 @@ class MLWQuizMasterNext {
 				'manage_options',
 			);
 
-			add_menu_page( 'Quiz And Survey Master', __( 'QSM', 'quiz-master-next' ), $capabilities[1], 'qsm_dashboard', 'qsm_generate_dashboard_page', 'dashicons-feedback', $menu_position );
+			// The QSM "Q" (as in the logo) as a single-colour SVG, so WordPress paints it in the admin colour scheme.
+			$menu_icon = 'data:image/svg+xml;base64,' . base64_encode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill="black" fill-rule="evenodd" d="M10 1.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17Zm0 3.25a5.25 5.25 0 1 0 0 10.5a5.25 5.25 0 1 0 0-10.5Z"/><path fill="black" d="M13.94 16.06L16.44 18.56A1.5 1.5 0 0 0 18.56 16.44L16.06 13.94A1.5 1.5 0 0 0 13.94 16.06Z"/></svg>' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- inline menu icon.
+			/**
+			 * Filters the QSM admin menu icon: a dashicons class, an image URL or a base64 SVG data URI.
+			 *
+			 * @since 12.0.0
+			 * @param string $menu_icon Menu icon.
+			 */
+			$menu_icon = apply_filters( 'qsm_admin_menu_icon', $menu_icon );
+			add_menu_page( 'Quiz And Survey Master', __( 'QSM', 'quiz-master-next' ), $capabilities[1], 'qsm_dashboard', 'qsm_generate_dashboard_page', $menu_icon, $menu_position );
 			add_submenu_page( 'qsm_dashboard', __( 'Dashboard', 'quiz-master-next' ), __( 'Dashboard', 'quiz-master-next' ), $capabilities[2], 'qsm_dashboard', 'qsm_generate_dashboard_page', 0 );
 			if ( $enabled && 'cancelled' !== $enabled ) {
 				add_submenu_page( 'qsm_dashboard', __( 'Question Categories', 'quiz-master-next' ), __( 'Question Categories', 'quiz-master-next' ), $capabilities[3], 'edit-tags.php?taxonomy=qsm_category' );
