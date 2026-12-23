@@ -468,8 +468,8 @@ $qsm_theme_popup_classes = apply_filters( 'qsm_theme_settings_popup_classes', 'q
 				<footer class="qsm-popup__footer">
 					<?php
 					/**
-					 * Fires at the start of the Theme Settings popup footer, before Cancel and Save, e.g. for a
-					 * reset button. Wrap the output in .qsm-ui-foot-left to place it on the left.
+					 * Fires at the start of the Theme Settings popup footer, e.g. for a reset button. The output
+					 * sits on the left, before Cancel; Save stays on the right.
 					 *
 					 * @since 12.0.0
 					 * @param int $quiz_id  Quiz ID.
@@ -477,7 +477,7 @@ $qsm_theme_popup_classes = apply_filters( 'qsm_theme_settings_popup_classes', 'q
 					 */
 					do_action( 'qsm_theme_settings_popup_footer', (int) $quiz_id, (int) $saved_quiz_theme );
 					?>
-					<button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+					<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 					<button type="submit" id="qsm-save-theme-settings"
 						class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
 				</footer>

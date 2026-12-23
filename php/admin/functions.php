@@ -2876,8 +2876,8 @@ function qsm_create_theme_defaults_tab_content() {
                                 <footer class="qsm-popup__footer">
                                     <?php
                                     /**
-                                     * Fires at the start of the Theme Defaults popup footer, before Cancel and Save, e.g. for a
-                                     * reset button. Wrap the output in .qsm-ui-foot-left to place it on the left.
+                                     * Fires at the start of the Theme Defaults popup footer, e.g. for a reset button. The output
+                                     * sits on the left, before Cancel; Save stays on the right.
                                      *
                                      * @since 12.0.0
                                      * @param int   $theme_id Theme ID (themes table).
@@ -2885,7 +2885,7 @@ function qsm_create_theme_defaults_tab_content() {
                                      */
                                     do_action( 'qsm_theme_defaults_popup_footer', (int) $theme['id'], $theme );
                                     ?>
-                                    <button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+                                    <button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
                                     <button type="submit" id="qsm-save-theme-settings"
                                         class="qsm-ui-btn qsm-ui-btn-primary"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
                                 </footer>

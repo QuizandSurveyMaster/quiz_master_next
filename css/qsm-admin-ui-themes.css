@@ -75,6 +75,7 @@
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content { flex: 1 1 auto; min-height: 0; max-height: none; margin: 0; padding: 6px 22px 22px; overflow-x: hidden; overflow-y: auto; box-shadow: none; color: var(--qsm-ink-2); }
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__footer { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 22px; text-align: start; }
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__footer .qsm-ui-btn { margin: 0; }
+.qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__footer .qsm-ui-foot-left { margin-inline-end: auto; }
 
 /* Section titles, group titles and dividers the themes print between their option tables. */
 .qsm-popup.qsm-ui-popup.qsm-ui-ts-popup:not(#qsm-ui-none) .qsm-popup__content .qsm-quiz-theme-option-subheading { margin: 22px 0 2px; padding: 0; color: var(--qsm-ink); font: 700 15px/1.4 var(--qsm-font); }
