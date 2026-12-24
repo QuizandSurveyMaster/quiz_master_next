@@ -61,7 +61,7 @@ var qsmCaptcha = {
 	/**
 	 * Asks the server whether the typed answer is right. Does not use up the challenge.
 	 */
-	check: function (value) {
+	check: function (value, sync) {
 		let answer = qsmCaptcha.normalize(value);
 		if (!qsmCaptcha.token || '' === answer || answer === qsmCaptcha.checkedValue) {
 			return;
@@ -69,25 +69,35 @@ var qsmCaptcha = {
 		if (qsmCaptcha.request) {
 			qsmCaptcha.request.abort();
 		}
-		qsmCaptcha.request = jQuery.post(qsm_captcha_object.ajaxurl, { action: 'qsm_check_captcha', token: qsmCaptcha.token, code: answer }, function (response) {
-			let data = (response && response.data) || {};
-			if (data.expired) {
-				qsmCaptcha.load();
-				return;
-			}
-			if (qsmCaptcha.normalize(jQuery('#mlw_captcha_text').val()) !== answer) {
-				return;
-			}
-			qsmCaptcha.checkedValue = answer;
-			qsmCaptcha.valid = !!data.valid;
-			if (qsmCaptcha.valid) {
-				jQuery('#mlw_captcha_text').closest('.qmn_error').removeClass('qmn_error');
+		qsmCaptcha.request = jQuery.ajax({
+			url: qsm_captcha_object.ajaxurl,
+			type: 'POST',
+			async: !sync,
+			data: { action: 'qsm_check_captcha', token: qsmCaptcha.token, code: answer },
+			success: function (response) {
+				let data = (response && response.data) || {};
+				if (data.expired) {
+					qsmCaptcha.load();
+					return;
+				}
+				if (qsmCaptcha.normalize(jQuery('#mlw_captcha_text').val()) !== answer) {
+					return;
+				}
+				qsmCaptcha.checkedValue = answer;
+				qsmCaptcha.valid = !!data.valid;
+				if (qsmCaptcha.valid) {
+					jQuery('#mlw_captcha_text').closest('.qmn_error').removeClass('qmn_error');
+				}
 			}
 		});
 	},
 
 	/**
-	 * Synchronous check used by quiz validation: true only when the server accepted this answer.
+	 * Check used by quiz validation: true only when the server accepted this answer.
+	 *
+	 * The answer is normally checked while it is typed. When it was not (Enter pressed right
+	 * after the last key, autofill, paste), validation is synchronous, so ask the server
+	 * synchronously here rather than reject a correct answer.
 	 */
 	isValid: function (value) {
 		let answer = qsmCaptcha.normalize(value);
@@ -95,10 +105,9 @@ var qsmCaptcha = {
 			return false;
 		}
 		if (answer !== qsmCaptcha.checkedValue) {
-			qsmCaptcha.check(answer);
-			return false;
+			qsmCaptcha.check(answer, true);
 		}
-		return qsmCaptcha.valid;
+		return answer === qsmCaptcha.checkedValue && qsmCaptcha.valid;
 	}
 };
 
