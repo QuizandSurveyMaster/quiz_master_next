@@ -6,15 +6,17 @@
  * hidden #mlw_code_captcha input, and checks the typed answer with the server so a typo is
  * reported inline before the quiz is submitted. Used by the legacy and the new renderer.
  */
-var mlw_code; // Back-compat global. Holds the code only when the server cannot draw images (no GD).
-var qsmCaptcha = {
+// Globals on window: other scripts and add-ons read them. window.mlw_code is kept for
+// back-compat and holds the code only when the server cannot draw images (no GD).
+window.mlw_code = undefined;
+window.qsmCaptcha = {
 	token: '',
 	checkedValue: null,
 	valid: false,
 	request: null,
 
 	normalize: function (value) {
-		return jQuery.trim(value || '').toUpperCase();
+		return String(value || '').trim().toUpperCase();
 	},
 
 	load: function () {
@@ -26,17 +28,17 @@ var qsmCaptcha = {
 		qsmCaptcha.token = '';
 		qsmCaptcha.checkedValue = null;
 		qsmCaptcha.valid = false;
-		mlw_code = undefined;
+		window.mlw_code = undefined;
 		$token.val('');
 		jQuery('#mlw_captcha_text').val('');
 		jQuery.post(qsm_captcha_object.ajaxurl, { action: 'qsm_get_captcha', quiz_id: quizId }, function (response) {
-			if (!response || !response.success || !response.data || !response.data.token) {
+			if (!response?.success || !response.data?.token) {
 				return;
 			}
 			qsmCaptcha.token = response.data.token;
 			$token.val(response.data.token);
 			let canvas = document.getElementById('mlw_captcha');
-			if (!canvas || !canvas.getContext) {
+			if (!canvas?.getContext) {
 				return;
 			}
 			let ctx = canvas.getContext('2d');
@@ -48,12 +50,12 @@ var qsmCaptcha = {
 				};
 				img.src = response.data.image;
 			} else if (response.data.code) {
-				mlw_code = response.data.code;
+				window.mlw_code = response.data.code;
 				let rtl = 'rtl' === (window.getComputedStyle(canvas).direction || 'ltr');
 				ctx.font = 'normal 24px Verdana';
 				ctx.strokeStyle = '#000000';
 				ctx.textAlign = rtl ? 'right' : 'left';
-				ctx.strokeText(mlw_code, rtl ? canvas.width - 10 : 10, canvas.height / 2);
+				ctx.strokeText(window.mlw_code, rtl ? canvas.width - 10 : 10, canvas.height / 2);
 			}
 		});
 	},
@@ -75,7 +77,7 @@ var qsmCaptcha = {
 			async: !sync,
 			data: { action: 'qsm_check_captcha', token: qsmCaptcha.token, code: answer },
 			success: function (response) {
-				let data = (response && response.data) || {};
+				let data = response?.data || {};
 				if (data.expired) {
 					qsmCaptcha.load();
 					return;
@@ -115,7 +117,7 @@ jQuery(function () {
 	qsmCaptcha.load();
 	// New renderer: a Captcha on a lazy-loaded page arrives after DOM ready.
 	jQuery(document).on('qsm_after_lazy_load', function (e, quizId, pageNumber, $page) {
-		if ($page && $page.find('#mlw_code_captcha').length && !qsmCaptcha.token) {
+		if ($page?.find('#mlw_code_captcha').length && !qsmCaptcha.token) {
 			qsmCaptcha.load();
 		}
 	});

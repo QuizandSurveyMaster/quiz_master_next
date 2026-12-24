@@ -1426,7 +1426,7 @@ if (typeof window.qsmCheckMR !== 'function') {
                         show_result_validation = false;
                     }
 
-                    if (fieldClass.indexOf('mlwRequiredCaptcha') !== -1 && !(typeof qsmCaptcha !== 'undefined' && qsmCaptcha.isValid(fieldValue))) {
+                    if (fieldClass.includes('mlwRequiredCaptcha') && !(typeof qsmCaptcha !== 'undefined' && qsmCaptcha.isValid(fieldValue))) {
                         self.displayError(errorMessages.incorrect_error_text || 'The entered text is not correct!', $field, quizId);
                         show_result_validation = false;
                     }
