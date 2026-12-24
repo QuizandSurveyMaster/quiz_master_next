@@ -2279,7 +2279,6 @@ class QMNQuizManager {
 				'meta_value'  => intval( $options->quiz_id ),
 				'fields'      => 'ids',
 				'numberposts' => 1,
-				'post_status' => 'any',
 			)
 		);
 		$post_obj = ! empty( $post_ids[0] ) ? get_post( $post_ids[0] ) : null;
@@ -2327,7 +2326,14 @@ class QMNQuizManager {
 
 		$limit_by_email = isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission;
 		if ( 0 != $options->total_user_tries ) {
-			$try_count = 0;
+			// Same variables the render-time checks pass to their filters.
+			$filter_vars = array(
+				'quiz_id'     => $options->quiz_id,
+				'quiz_name'   => $options->quiz_name,
+				'quiz_system' => $options->system,
+				'user_ip'     => $this->get_user_ip(),
+			);
+			$try_count   = 0;
 			if ( $limit_by_email ) {
 				$user_email = '';
 				foreach ( $request as $key => $value ) {
@@ -2343,15 +2349,15 @@ class QMNQuizManager {
 				// Logged-in visitors are counted by user ID, everyone else by IP.
 				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user=%d AND deleted=0 AND quiz_id=%d", get_current_user_id(), $options->quiz_id ) );
 			} else {
-				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $this->get_user_ip(), $options->quiz_id ) );
+				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $filter_vars['user_ip'], $options->quiz_id ) );
 			}
 			if ( ! $limit_by_email ) {
 				// Same filter as the render-time check, so add-ons that adjust the count apply to both.
-				$try_count = apply_filters( 'qsm_total_user_tries_check_before', $try_count, $options, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
+				$try_count = apply_filters( 'qsm_total_user_tries_check_before', $try_count, $options, $filter_vars );
 			}
 			if ( $try_count >= $options->total_user_tries ) {
 				$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
-				return apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, array( 'quiz_id' => $options->quiz_id, 'user_ip' => $this->get_user_ip() ) );
+				return apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, $filter_vars );
 			}
 		}
 
@@ -4065,9 +4071,11 @@ class QMNQuizManager {
 			/**
 			 * Filters the $_SERVER keys trusted for the visitor IP, in order of preference.
 			 *
-			 * Empty by default. Add a key only when a proxy you control sets or overwrites
-			 * that header, for example 'HTTP_CF_CONNECTING_IP' behind Cloudflare or
-			 * 'HTTP_X_FORWARDED_FOR' behind a load balancer that replaces it.
+			 * Empty by default. Add a key only when a proxy you control sets that header, for
+			 * example 'HTTP_CF_CONNECTING_IP' behind Cloudflare or 'HTTP_X_FORWARDED_FOR'
+			 * behind a load balancer. For a comma-separated list the right-most valid entry
+			 * is used, because that is the one your proxy added; entries to its left come
+			 * from the visitor's request and can be anything.
 			 *
 			 * @since 11.3.6
 			 * @param array $headers $_SERVER keys, e.g. array( 'HTTP_X_FORWARDED_FOR' ).
@@ -4077,11 +4085,12 @@ class QMNQuizManager {
 				if ( ! is_string( $header ) || empty( $_SERVER[ $header ] ) ) {
 					continue;
 				}
-				$forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) );
-				$candidate = trim( $forwarded[0] );
-				if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
-					$ip = $candidate;
-					break;
+				$forwarded = array_reverse( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) ) ) );
+				foreach ( $forwarded as $candidate ) {
+					if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+						$ip = $candidate;
+						break 2;
+					}
 				}
 			}
 		}
