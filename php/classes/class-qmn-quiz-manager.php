@@ -2266,8 +2266,40 @@ class QMNQuizManager {
 	 * @return true|string True when the submission may be saved, otherwise the message to show.
 	 */
 	public function qsm_can_accept_submission( $options, $request ) {
-		global $mlwQuizMasterNext, $wpdb;
+		$checks = array(
+			'qsm_submission_quiz_post_error',
+			'qsm_submission_access_error',
+			'qsm_submission_contact_error',
+			'qsm_submission_total_entries_error',
+			'qsm_submission_user_tries_error',
+		);
+		foreach ( $checks as $check ) {
+			$can_submit = $this->$check( $options, $request );
+			if ( true !== $can_submit ) {
+				return $can_submit;
+			}
+		}
 
+		/**
+		 * Filters whether a quiz may record the current submission.
+		 *
+		 * @since 11.3.6
+		 * @param true|string $can_submit True to allow, or the message to show instead.
+		 * @param object      $options    The quiz options.
+		 * @param array       $request    The submitted request data.
+		 */
+		return apply_filters( 'qsm_can_accept_submission', true, $options, $request );
+	}
+
+	/**
+	 * Submission check: the quiz exists, is not deleted, and its quiz post is published
+	 * and not password protected for this visitor.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @return true|string True, or the message to show.
+	 */
+	private function qsm_submission_quiz_post_error( $options ) {
 		if ( is_null( $options ) || empty( $options->quiz_id ) || 1 == $options->deleted ) {
 			return __( 'This quiz is no longer available.', 'quiz-master-next' );
 		}
@@ -2283,93 +2315,157 @@ class QMNQuizManager {
 		);
 		$post_obj = ! empty( $post_ids[0] ) ? get_post( $post_ids[0] ) : null;
 
+		$result = true;
 		// Prevent submissions to password-protected quizzes from visitors who are not quiz editors.
 		if ( $post_obj instanceof WP_Post && post_password_required( $post_obj ) && ! current_user_can( 'edit_qsm_quizzes' ) ) {
-			return __( 'This quiz is password protected and not accepting responses from this endpoint.', 'quiz-master-next' );
+			$result = __( 'This quiz is password protected and not accepting responses from this endpoint.', 'quiz-master-next' );
+		} elseif ( ! $post_obj instanceof WP_Post || 'publish' !== $post_obj->post_status ) {
+			$result = __( 'This quiz is in draft mode and is not recording your responses. Please publish the quiz to start recording your responses.', 'quiz-master-next' );
 		}
-		if ( ! $post_obj instanceof WP_Post || 'publish' !== $post_obj->post_status ) {
-			return __( 'This quiz is in draft mode and is not recording your responses. Please publish the quiz to start recording your responses.', 'quiz-master-next' );
-		}
+		return $result;
+	}
+
+	/**
+	 * Submission check: "Require login" and the scheduled window, judged on server time.
+	 *
+	 * Before the start nobody can have taken the quiz. After the end, submissions are
+	 * refused only when the quiz is set to do so, so a visitor who started in time can
+	 * still finish.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @return true|string True, or the message to show.
+	 */
+	private function qsm_submission_access_error( $options ) {
+		global $mlwQuizMasterNext;
+		$helper         = $mlwQuizMasterNext->pluginHelper;
+		$schedule_state = qsm_quiz_schedule_state( $options );
+		$result         = true;
 
 		if ( 1 == $options->require_log_in && ! is_user_logged_in() ) {
 			$message = ! empty( $options->require_log_in_text ) ? htmlspecialchars_decode( $options->require_log_in_text, ENT_QUOTES ) : __( 'This quiz is for logged in users only.', 'quiz-master-next' );
-			return $mlwQuizMasterNext->pluginHelper->qsm_language_support( $message, "quiz_require_log_in_text-{$options->quiz_id}" );
+			$result  = $helper->qsm_language_support( $message, "quiz_require_log_in_text-{$options->quiz_id}" );
+		} elseif ( 'before' === $schedule_state ) {
+			$result = $helper->qsm_language_support( htmlspecialchars_decode( $options->scheduled_timeframe_text, ENT_QUOTES ), "quiz_scheduled_timeframe_text-{$options->quiz_id}" );
+		} elseif ( 'after' === $schedule_state && isset( $options->not_allow_after_expired_time ) && 1 == $options->not_allow_after_expired_time ) {
+			$result = __( 'Quiz Expired!', 'quiz-master-next' );
 		}
+		return $result;
+	}
 
-		// Scheduled window, judged on server time. Before the start nobody can have taken the
-		// quiz. After the end, submissions are refused only when the quiz is set to do so, so
-		// a visitor who started in time can still finish.
-		$schedule_state = qsm_quiz_schedule_state( $options );
-		if ( 'before' === $schedule_state ) {
-			return $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->scheduled_timeframe_text, ENT_QUOTES ), "quiz_scheduled_timeframe_text-{$options->quiz_id}" );
-		}
-		if ( 'after' === $schedule_state && isset( $options->not_allow_after_expired_time ) && 1 == $options->not_allow_after_expired_time ) {
-			return __( 'Quiz Expired!', 'quiz-master-next' );
-		}
-
+	/**
+	 * Submission check: required contact fields, when server-side validation is enabled.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @param  array  $request The submitted request data.
+	 * @return true|string True, or the message to show.
+	 */
+	private function qsm_submission_contact_error( $options, $request ) {
 		$qsm_option = isset( $options->quiz_settings ) ? qsm_unserialize_no_objects( $options->quiz_settings ) : array();
 		$qsm_option = is_array( $qsm_option ) ? array_map( 'qsm_unserialize_no_objects', $qsm_option ) : array();
-		if ( isset( $qsm_option['quiz_options']['enable_server_side_validation'] ) && 1 == $qsm_option['quiz_options']['enable_server_side_validation'] ) {
-			$contact_form           = isset( $qsm_option['contact_form'] ) ? $qsm_option['contact_form'] : array();
-			$missing_contact_fields = $this->qsm_validate_contact_fields( $contact_form, $request );
-			if ( 1 !== $missing_contact_fields && ! is_null( $missing_contact_fields ) ) {
-				return '<div class="qsm-result-page-warning">' . wp_kses_post( $missing_contact_fields ) . '</div>';
-			}
+		if ( empty( $qsm_option['quiz_options']['enable_server_side_validation'] ) || 1 != $qsm_option['quiz_options']['enable_server_side_validation'] ) {
+			return true;
 		}
 
-		if ( 0 != $options->limit_total_entries ) {
-			$mlw_qmn_entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $options->quiz_id ) );
-			if ( $mlw_qmn_entries_count >= $options->limit_total_entries ) {
-				return $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->limit_total_entries_text, ENT_QUOTES ), "quiz_limit_total_entries_text-{$options->quiz_id}" );
-			}
+		$contact_form           = isset( $qsm_option['contact_form'] ) ? $qsm_option['contact_form'] : array();
+		$missing_contact_fields = $this->qsm_validate_contact_fields( $contact_form, $request );
+		if ( 1 === $missing_contact_fields || is_null( $missing_contact_fields ) ) {
+			return true;
+		}
+		return '<div class="qsm-result-page-warning">' . wp_kses_post( $missing_contact_fields ) . '</div>';
+	}
+
+	/**
+	 * Submission check: the quiz's total entries limit.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @return true|string True, or the message to show.
+	 */
+	private function qsm_submission_total_entries_error( $options ) {
+		global $wpdb, $mlwQuizMasterNext;
+		if ( 0 == $options->limit_total_entries ) {
+			return true;
+		}
+		$entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $options->quiz_id ) );
+		if ( $entries_count < $options->limit_total_entries ) {
+			return true;
+		}
+		return $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->limit_total_entries_text, ENT_QUOTES ), "quiz_limit_total_entries_text-{$options->quiz_id}" );
+	}
+
+	/**
+	 * Submission check: the per-user attempt limit.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options The quiz options.
+	 * @param  array  $request The submitted request data.
+	 * @return true|string True, or the message to show.
+	 */
+	private function qsm_submission_user_tries_error( $options, $request ) {
+		global $mlwQuizMasterNext;
+		if ( 0 == $options->total_user_tries ) {
+			return true;
 		}
 
-		$limit_by_email = isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission;
-		if ( 0 != $options->total_user_tries ) {
-			// Same variables the render-time checks pass to their filters.
-			$filter_vars = array(
-				'quiz_id'     => $options->quiz_id,
-				'quiz_name'   => $options->quiz_name,
-				'quiz_system' => $options->system,
-				'user_ip'     => $this->get_user_ip(),
-			);
-			$try_count   = 0;
-			if ( $limit_by_email ) {
-				$user_email = '';
-				foreach ( $request as $key => $value ) {
-					if ( preg_match( '/^contact_field_\d+$/', $key ) && is_string( $value ) && filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
-						$user_email = $value;
-						break;
-					}
-				}
-				if ( ! empty( $user_email ) ) {
-					$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE email=%s AND deleted=0 AND quiz_id=%d", $user_email, $options->quiz_id ) );
-				}
-			} elseif ( is_user_logged_in() ) {
-				// Logged-in visitors are counted by user ID, everyone else by IP.
-				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user=%d AND deleted=0 AND quiz_id=%d", get_current_user_id(), $options->quiz_id ) );
-			} else {
-				$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $filter_vars['user_ip'], $options->quiz_id ) );
+		// Same variables the render-time checks pass to their filters.
+		$filter_vars = array(
+			'quiz_id'     => $options->quiz_id,
+			'quiz_name'   => $options->quiz_name,
+			'quiz_system' => $options->system,
+			'user_ip'     => $this->get_user_ip(),
+		);
+		if ( $this->qsm_submission_try_count( $options, $request, $filter_vars ) < $options->total_user_tries ) {
+			return true;
+		}
+		$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
+		return apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, $filter_vars );
+	}
+
+	/**
+	 * Counts the visitor's earlier attempts: by email when email-based limiting is on,
+	 * otherwise by user ID for logged-in visitors and by IP for everyone else.
+	 *
+	 * @since  11.3.6
+	 * @param  object $options     The quiz options.
+	 * @param  array  $request     The submitted request data.
+	 * @param  array  $filter_vars Variables passed to the tries filter.
+	 * @return int
+	 */
+	private function qsm_submission_try_count( $options, $request, $filter_vars ) {
+		global $wpdb;
+		if ( isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission ) {
+			$user_email = $this->qsm_submission_email( $request );
+			if ( empty( $user_email ) ) {
+				return 0;
 			}
-			if ( ! $limit_by_email ) {
-				// Same filter as the render-time check, so add-ons that adjust the count apply to both.
-				$try_count = apply_filters( 'qsm_total_user_tries_check_before', $try_count, $options, $filter_vars );
-			}
-			if ( $try_count >= $options->total_user_tries ) {
-				$limit_reached_text = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$options->quiz_id}" );
-				return apply_filters( 'mlw_qmn_template_variable_quiz_page', $limit_reached_text, $filter_vars );
-			}
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE email=%s AND deleted=0 AND quiz_id=%d", $user_email, $options->quiz_id ) );
 		}
 
-		/**
-		 * Filters whether a quiz may record the current submission.
-		 *
-		 * @since 11.3.6
-		 * @param true|string $can_submit True to allow, or the message to show instead.
-		 * @param object      $options    The quiz options.
-		 * @param array       $request    The submitted request data.
-		 */
-		return apply_filters( 'qsm_can_accept_submission', true, $options, $request );
+		if ( is_user_logged_in() ) {
+			$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user=%d AND deleted=0 AND quiz_id=%d", get_current_user_id(), $options->quiz_id ) );
+		} else {
+			$try_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mlw_results WHERE user_ip=%s AND deleted=0 AND quiz_id=%d", $filter_vars['user_ip'], $options->quiz_id ) );
+		}
+		// Same filter as the render-time check, so add-ons that adjust the count apply to both.
+		return apply_filters( 'qsm_total_user_tries_check_before', $try_count, $options, $filter_vars );
+	}
+
+	/**
+	 * Returns the first valid email address among the submitted contact fields.
+	 *
+	 * @since  11.3.6
+	 * @param  array $request The submitted request data.
+	 * @return string The email, or an empty string.
+	 */
+	private function qsm_submission_email( $request ) {
+		foreach ( $request as $key => $value ) {
+			if ( preg_match( '/^contact_field_\d+$/', $key ) && is_string( $value ) && filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
+				return $value;
+			}
+		}
+		return '';
 	}
 
 	/**
@@ -4212,36 +4308,44 @@ function qmn_require_login_check( $display, $qmn_quiz_options, $qmn_array_for_va
  * @return string 'before' the start, 'after' the end, or 'open'.
  */
 function qsm_quiz_schedule_state( $options ) {
-	$state = 'open';
-	// Checks if the start and end dates have data
-	if ( ! empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
-		$start = strtotime( $options->scheduled_time_start );
-		$end   = strtotime( $options->scheduled_time_end );
-		if ( strpos( $options->scheduled_time_end, ':' ) === false || strpos( $options->scheduled_time_end, '00:00' ) !== false ) {
-			$end = strtotime( $options->scheduled_time_end ) + 86399;
+	$has_start = ! empty( $options->scheduled_time_start );
+	$has_end   = ! empty( $options->scheduled_time_end );
+	$state     = 'open';
+	if ( $has_start && $has_end ) {
+		$state = qsm_quiz_schedule_window_state( $options );
+	} elseif ( $has_start ) {
+		if ( new DateTime( current_time( 'm/d/Y H:i' ) ) < new DateTime( $options->scheduled_time_start ) ) {
+			$state = 'before';
 		}
+	} elseif ( $has_end ) {
+		if ( new DateTime( current_time( 'm/d/Y H:i' ) ) > new DateTime( $options->scheduled_time_end ) ) {
+			$state = 'after';
+		}
+	}
+	return $state;
+}
 
-		$current_time = strtotime( current_time( 'm/d/Y H:i' ) );
-		// Checks if the current timestamp is outside of scheduled timeframe
-		if ( $current_time < $start ) {
-			$state = 'before';
-		} elseif ( $current_time > $end ) {
-			$state = 'after';
-		}
+/**
+ * Schedule state for a quiz that has both a start and an end date. An end date without
+ * a time (or at 00:00) counts as the end of that day.
+ *
+ * @since  11.3.6
+ * @param  object $options The quiz options.
+ * @return string 'before', 'after' or 'open'.
+ */
+function qsm_quiz_schedule_window_state( $options ) {
+	$start = strtotime( $options->scheduled_time_start );
+	$end   = strtotime( $options->scheduled_time_end );
+	if ( strpos( $options->scheduled_time_end, ':' ) === false || strpos( $options->scheduled_time_end, '00:00' ) !== false ) {
+		$end = strtotime( $options->scheduled_time_end ) + 86399;
 	}
-	if ( ! empty( $options->scheduled_time_start ) && empty( $options->scheduled_time_end ) ) {
-		$start            = new DateTime( $options->scheduled_time_start );
-		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
-		if ( $current_datetime < $start ) {
-			$state = 'before';
-		}
-	}
-	if ( empty( $options->scheduled_time_start ) && ! empty( $options->scheduled_time_end ) ) {
-		$end              = new DateTime( $options->scheduled_time_end );
-		$current_datetime = new DateTime( current_time( 'm/d/Y H:i' ) );
-		if ( $current_datetime > $end ) {
-			$state = 'after';
-		}
+
+	$current_time = strtotime( current_time( 'm/d/Y H:i' ) );
+	$state        = 'open';
+	if ( $current_time < $start ) {
+		$state = 'before';
+	} elseif ( $current_time > $end ) {
+		$state = 'after';
 	}
 	return $state;
 }
