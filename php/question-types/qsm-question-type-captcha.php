@@ -20,6 +20,7 @@ function qmn_captcha_display( $id, $question, $answers ) {
 		$mlw_require_class = '';
 	}
 	$new_question_title = $mlwQuizMasterNext->pluginHelper->get_question_setting( $id, 'question_title' );
+	QSM_Captcha::enqueue_script();
 	?>
 	<span class="mlw_qmn_question">
 	<?php qsm_question_title_func( $question, '', $new_question_title, $id ); ?>

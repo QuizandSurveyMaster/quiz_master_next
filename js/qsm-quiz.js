@@ -850,7 +850,7 @@ function qmnValidation(element, quiz_form_id) {
 					qmnDisplayError(requiredErrorMsg, jQuery(this), quiz_form_id);
 					show_result_validation = false;
 				}
-				if (jQuery(this).attr('class').indexOf('mlwRequiredCaptcha') > -1 && this.value != mlw_code) {
+				if (jQuery(this).attr('class').indexOf('mlwRequiredCaptcha') > -1 && !(typeof qsmCaptcha !== 'undefined' && qsmCaptcha.isValid(this.value))) {
 					qmnDisplayError(error_messages.incorrect_error_text, jQuery(this), quiz_form_id);
 					show_result_validation = false;
 				}
@@ -1968,33 +1968,7 @@ function addSpinnerLoader($this,$i_this) {
 	  }
   }
 
-// captcha question type
-var mlw_code;
 jQuery(document).ready(function () {
-	let captchaElement = jQuery('#mlw_code_captcha');
-	if (captchaElement.length !== 0) {
-		mlw_code = '';
-		let mlw_chars = '0123456789ABCDEFGHIJKL!@#$%^&*()MNOPQRSTUVWXTZabcdefghiklmnopqrstuvwxyz';
-		let mlw_code_length = 5;
-		for (let i = 0; i < mlw_code_length; i++) {
-			let rnum = Math.floor(Math.random() * mlw_chars.length);
-			mlw_code += mlw_chars.substring(rnum, rnum + 1);
-		}
-		var captchaCanvas = document.getElementById('mlw_captcha');
-        var mlw_captchaCTX = captchaCanvas.getContext('2d');
-        var containerDirection = window.getComputedStyle(captchaCanvas).direction || 'ltr';
-        mlw_captchaCTX.font = 'normal 24px Verdana';
-        mlw_captchaCTX.strokeStyle = '#000000';
-        mlw_captchaCTX.clearRect(0, 0, captchaCanvas.width, captchaCanvas.height);
-        if (containerDirection === 'rtl') {
-            mlw_captchaCTX.textAlign = 'right';
-            mlw_captchaCTX.strokeText(mlw_code, captchaCanvas.width - 10, captchaCanvas.height / 2);
-        } else {
-            mlw_captchaCTX.textAlign = 'left';
-            mlw_captchaCTX.strokeText(mlw_code, 10, captchaCanvas.height / 2);
-        }
-        document.getElementById('mlw_code_captcha').value = mlw_code;
-	}
 	window.onbeforeunload =  function (e) {
 		let startButton = jQuery('.qsm-quiz-container .qsm-submit-btn');
 		let quiz_id = jQuery('.qsm-quiz-container .qmn_quiz_id').val();
