@@ -4310,15 +4310,16 @@ function qmn_require_login_check( $display, $qmn_quiz_options, $qmn_array_for_va
 function qsm_quiz_schedule_state( $options ) {
 	$has_start = ! empty( $options->scheduled_time_start );
 	$has_end   = ! empty( $options->scheduled_time_end );
+	$now       = current_time( 'm/d/Y H:i' );
 	$state     = 'open';
 	if ( $has_start && $has_end ) {
-		$state = qsm_quiz_schedule_window_state( $options );
+		$state = qsm_quiz_schedule_window_state( $options, $now );
 	} elseif ( $has_start ) {
-		if ( new DateTime( current_time( 'm/d/Y H:i' ) ) < new DateTime( $options->scheduled_time_start ) ) {
+		if ( new DateTime( $now ) < new DateTime( $options->scheduled_time_start ) ) {
 			$state = 'before';
 		}
 	} elseif ( $has_end ) {
-		if ( new DateTime( current_time( 'm/d/Y H:i' ) ) > new DateTime( $options->scheduled_time_end ) ) {
+		if ( new DateTime( $now ) > new DateTime( $options->scheduled_time_end ) ) {
 			$state = 'after';
 		}
 	}
@@ -4331,16 +4332,17 @@ function qsm_quiz_schedule_state( $options ) {
  *
  * @since  11.3.6
  * @param  object $options The quiz options.
+ * @param  string $now     Current site time, formatted m/d/Y H:i.
  * @return string 'before', 'after' or 'open'.
  */
-function qsm_quiz_schedule_window_state( $options ) {
+function qsm_quiz_schedule_window_state( $options, $now ) {
 	$start = strtotime( $options->scheduled_time_start );
 	$end   = strtotime( $options->scheduled_time_end );
 	if ( strpos( $options->scheduled_time_end, ':' ) === false || strpos( $options->scheduled_time_end, '00:00' ) !== false ) {
 		$end = strtotime( $options->scheduled_time_end ) + 86399;
 	}
 
-	$current_time = strtotime( current_time( 'm/d/Y H:i' ) );
+	$current_time = strtotime( $now );
 	$state        = 'open';
 	if ( $current_time < $start ) {
 		$state = 'before';
