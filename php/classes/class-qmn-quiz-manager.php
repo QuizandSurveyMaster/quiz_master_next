@@ -4073,9 +4073,9 @@ class QMNQuizManager {
 			 *
 			 * Empty by default. Add a key only when a proxy you control sets that header, for
 			 * example 'HTTP_CF_CONNECTING_IP' behind Cloudflare or 'HTTP_X_FORWARDED_FOR'
-			 * behind a load balancer. For a comma-separated list the right-most valid entry
+			 * behind a load balancer. For a comma-separated list only the right-most entry
 			 * is used, because that is the one your proxy added; entries to its left come
-			 * from the visitor's request and can be anything.
+			 * from the visitor's request. If it is not a valid IP, REMOTE_ADDR is kept.
 			 *
 			 * @since 11.3.6
 			 * @param array $headers $_SERVER keys, e.g. array( 'HTTP_X_FORWARDED_FOR' ).
@@ -4085,12 +4085,12 @@ class QMNQuizManager {
 				if ( ! is_string( $header ) || empty( $_SERVER[ $header ] ) ) {
 					continue;
 				}
-				$forwarded = array_reverse( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) ) ) );
-				foreach ( $forwarded as $candidate ) {
-					if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
-						$ip = $candidate;
-						break 2;
-					}
+				// Only the right-most entry was added by the proxy; anything to its left came from the request.
+				$forwarded = explode( ',', sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) ) );
+				$candidate = trim( end( $forwarded ) );
+				if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+					$ip = $candidate;
+					break;
 				}
 			}
 		}
