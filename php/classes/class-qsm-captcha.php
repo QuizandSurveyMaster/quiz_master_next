@@ -73,6 +73,46 @@ class QSM_Captcha {
 	}
 
 	/**
+	 * Enqueues the front-end script when a quiz has a Captcha question.
+	 *
+	 * Called when the quiz is rendered, so the script is on the page even when the Captcha
+	 * question is on a lazy-loaded page (new renderer) or comes from an overridden template.
+	 *
+	 * @param int $quiz_id Quiz ID.
+	 */
+	public static function maybe_enqueue_for_quiz( $quiz_id ) {
+		if ( ! empty( self::captcha_question_ids( $quiz_id ) ) ) {
+			self::enqueue_script();
+		}
+	}
+
+	/**
+	 * Published Captcha question ids of a quiz.
+	 *
+	 * @param int $quiz_id Quiz ID.
+	 * @return int[]
+	 */
+	public static function captcha_question_ids( $quiz_id ) {
+		static $cache = array();
+		$quiz_id = intval( $quiz_id );
+		if ( isset( $cache[ $quiz_id ] ) ) {
+			return $cache[ $quiz_id ];
+		}
+		$ids = array();
+		foreach ( (array) QSM_Questions::load_questions_by_pages( $quiz_id ) as $question_id => $question ) {
+			if ( ! isset( $question['question_type_new'] ) || self::QUESTION_TYPE !== intval( $question['question_type_new'] ) ) {
+				continue;
+			}
+			if ( isset( $question['settings']['isPublished'] ) && 0 === intval( $question['settings']['isPublished'] ) ) {
+				continue;
+			}
+			$ids[] = intval( $question_id );
+		}
+		$cache[ $quiz_id ] = $ids;
+		return $ids;
+	}
+
+	/**
 	 * Transient key for a token.
 	 *
 	 * @param string $token Token.
@@ -124,6 +164,7 @@ class QSM_Captcha {
 				'quiz_id' => intval( $quiz_id ),
 				'hash'    => self::hash_code( $code, $token, $quiz_id ),
 				'checks'  => 0,
+				'expires' => time() + self::TTL,
 			),
 			self::TTL
 		);
@@ -180,7 +221,9 @@ class QSM_Captcha {
 	 */
 	public static function ajax_get_captcha() {
 		$quiz_id = isset( $_POST['quiz_id'] ) ? intval( $_POST['quiz_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( $quiz_id <= 0 ) {
+		// Only quizzes with a Captcha question get challenges, so the endpoint cannot be used
+		// to write transients for arbitrary ids.
+		if ( $quiz_id <= 0 || empty( self::captcha_question_ids( $quiz_id ) ) ) {
 			wp_send_json_error();
 		}
 		nocache_headers();
@@ -208,7 +251,12 @@ class QSM_Captcha {
 			delete_transient( self::key( $token ) );
 			wp_send_json_success( array( 'valid' => false, 'expired' => true ) );
 		}
-		set_transient( self::key( $token ), $stored, self::TTL );
+		$ttl = isset( $stored['expires'] ) ? intval( $stored['expires'] ) - time() : self::TTL;
+		if ( $ttl <= 0 ) {
+			delete_transient( self::key( $token ) );
+			wp_send_json_success( array( 'valid' => false, 'expired' => true ) );
+		}
+		set_transient( self::key( $token ), $stored, $ttl );
 		wp_send_json_success( array( 'valid' => false, 'expired' => false ) );
 	}
 
@@ -225,9 +273,9 @@ class QSM_Captcha {
 			return false;
 		}
 		$stored = get_transient( self::key( $token ) );
-		// Single use: a solved challenge cannot be replayed for more submissions.
-		delete_transient( self::key( $token ) );
-		if ( ! is_array( $stored ) || intval( $stored['quiz_id'] ) !== intval( $quiz_id ) ) {
+		// Single use: a solved challenge cannot be replayed for more submissions. Only the
+		// request whose delete succeeds may use it, so two parallel submits cannot both pass.
+		if ( ! is_array( $stored ) || ! delete_transient( self::key( $token ) ) || intval( $stored['quiz_id'] ) !== intval( $quiz_id ) ) {
 			return false;
 		}
 		return hash_equals( $stored['hash'], self::hash_code( $answer, $token, $quiz_id ) );
@@ -236,26 +284,20 @@ class QSM_Captcha {
 	/**
 	 * Whether a submission has to pass the Captcha check.
 	 *
-	 * True when a published Captcha question was part of the set served to this taker and was
-	 * not hidden by conditional logic. The served set is the signed qmn_question_list when its
-	 * signature is valid; otherwise every question in the quiz counts, so leaving the list out
-	 * cannot skip the check.
+	 * True when a published Captcha question was part of the set served to this taker. The
+	 * served set is the signed qmn_question_list when its signature is valid; otherwise every
+	 * question in the quiz counts, so leaving the list out cannot skip the check. Questions in
+	 * the verified hidden set (qsm_verified_hidden_questions, supplied by an add-on) are left
+	 * out; without such a verifier a Captcha hidden by conditional logic is still required,
+	 * as it already was before 11.3.6. Server-to-server callers can opt out through the
+	 * qsm_captcha_required filter.
 	 *
 	 * @param int   $quiz_id          Quiz ID.
 	 * @param array $hidden_questions Verified hidden question ids.
 	 * @return bool
 	 */
 	public static function is_required( $quiz_id, $hidden_questions = array() ) {
-		$questions = QSM_Questions::load_questions_by_pages( $quiz_id );
-		$captchas  = array();
-		foreach ( (array) $questions as $question_id => $question ) {
-			if ( isset( $question['question_type_new'] ) && self::QUESTION_TYPE === intval( $question['question_type_new'] ) ) {
-				if ( isset( $question['settings']['isPublished'] ) && 0 === intval( $question['settings']['isPublished'] ) ) {
-					continue;
-				}
-				$captchas[] = intval( $question_id );
-			}
-		}
+		$captchas = self::captcha_question_ids( $quiz_id );
 		if ( empty( $captchas ) ) {
 			return false;
 		}

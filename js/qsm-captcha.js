@@ -113,6 +113,19 @@ var qsmCaptcha = {
 
 jQuery(function () {
 	qsmCaptcha.load();
+	// New renderer: a Captcha on a lazy-loaded page arrives after DOM ready.
+	jQuery(document).on('qsm_after_lazy_load', function (e, quizId, pageNumber, $page) {
+		if ($page && $page.find('#mlw_code_captcha').length && !qsmCaptcha.token) {
+			qsmCaptcha.load();
+		}
+	});
+	// Something may refill the form after the challenge loaded (the User Dashboard
+	// "edit responses" prefill does); always submit the token this page was issued.
+	jQuery(document).on('qsm_before_validation', function () {
+		if (qsmCaptcha.token) {
+			jQuery('#mlw_code_captcha').val(qsmCaptcha.token);
+		}
+	});
 	jQuery(document).on('input change', '#mlw_captcha_text', function (e) {
 		let value = qsmCaptcha.normalize(this.value);
 		if ('change' === e.type || value.length >= 5) {
