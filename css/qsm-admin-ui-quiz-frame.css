@@ -60,3 +60,7 @@
 @media screen and (max-width: 782px) {
 	.qsm-ui .qsm-ui-quiz-frame-bar { margin-inline: -10px; padding-inline: 10px; }
 }
+
+/* Admin notices (e.g. an add-on's "requires ... plugin") print above the quiz header, and WordPress (common.js)
+ * moves them under it once the page has loaded, so they jumped. Hide them until they are moved into .wrap. */
+body.admin_page_mlw_quiz_options #wpbody-content > :is(div.notice, div.error, div.updated):not(.inline):not(.below-h2) { display: none; }
