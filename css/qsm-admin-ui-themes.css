@@ -49,8 +49,11 @@
 .qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button.qsm-theme-buynow-btn,
 .qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button:not(.button-primary) { border-color: #fff; background: #fff; color: var(--qsm-ink); }
 .qsm-ui .qsm-ui-st-themes .market-theme .market-theme-url .button:not(.button-primary):hover { border-color: #fff; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
-/* Paid / bundle badge: the kit's Pro badge, over the screenshot. */
-.qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-badge { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, #6c3fd1, #315efb); box-shadow: 0 2px 8px rgba(49, 94, 251, .25); color: #fff; font: 700 11px/1.5 var(--qsm-font); letter-spacing: .02em; }
+/* Paid / bundle tag on a theme you can get: a quiet tag with a lock next to the theme name. */
+.qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-ui-st-theme-tier { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--qsm-line); border-radius: 999px; background: var(--qsm-surface-2); color: var(--qsm-muted); font: 600 12px/1.4 var(--qsm-font); white-space: nowrap; }
+.qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-ui-st-theme-tier .qsm-ui-icon { width: 13px; height: 13px; }
+/* The old badge, if an add-on still prints one over the screenshot. */
+.qsm-ui .qsm-ui-st-themes .theme-wrapper .qsm-badge { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 3px 9px; border: 1px solid var(--qsm-line); border-radius: 999px; background: #fff; color: var(--qsm-muted); font: 600 12px/1.4 var(--qsm-font); }
 
 @media (hover: none) {
 	/* Touch screens have no hover, so the buttons on themes you can get stay visible. */

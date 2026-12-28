@@ -1593,9 +1593,6 @@ function qsm_get_default_wizard_themes() {
 			?>
 			<div class="theme-wrapper theme market-theme">
 				<div class="theme-screenshot" id="qsm-theme-screenshot">
-					<?php if ( $is_paid_theme ) { ?>
-						<span class="qsm-badge"><?php echo esc_html( $theme_cta['badge'] ); ?></span>
-					<?php } ?>
 					<img alt="" src="<?php echo esc_url( $theme_screenshot ); ?>" />
 					<div class="market-theme-url">
 						<a class="button button-primary" target="_blank" rel="noopener" href="<?php echo esc_url( $theme_demo ); ?>"><?php esc_html_e( 'Live Preview', 'quiz-master-next' ); ?></a>
@@ -1605,6 +1602,10 @@ function qsm_get_default_wizard_themes() {
 				</div>
 				<div class="theme-id-container">
 					<h2 class="theme-name" id="emarket-name"><?php echo esc_attr( $theme_name ); ?></h2>
+					<?php if ( $is_paid_theme && '' !== $theme_cta['badge'] ) : ?>
+						<?php // Which bundle includes the theme: a quiet tag next to the name (it was a bright badge over the screenshot). ?>
+						<span class="qsm-ui-st-theme-tier"><?php echo QSM_Admin_UI::icon( 'lock', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $theme_cta['badge'] ); ?></span>
+					<?php endif; ?>
 				</div>
 			</div>
 			<?php
