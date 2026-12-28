@@ -436,8 +436,9 @@
 
 /* Competing options notice above the question pages (options-page-questions-tab.php). */
 .qsm-ui.qsm-ui-q-notices { margin: 0 0 16px; }
-.qsm-ui .qsm-ui-q-notices .qsm-ui-q-notice-options { display: block; margin: 4px 0; }
-.qsm-ui .qsm-ui-q-notices .qsm-ui-q-notice-options strong { display: block; font-weight: 600; }
+/* The option names sit in the sentence: same size as the text, only bold (the kit's notice strong is the 14px title). */
+.qsm-ui.qsm-ui-q-notices .qsm-ui-q-notice-options { display: inline; margin: 0; }
+.qsm-ui.qsm-ui-q-notices .qsm-ui-q-notice-options strong { display: inline; margin: 0; font-size: inherit; font-weight: 600; }
 
 /* Question type notes under the description (e.g. "Use points based grading system for Polar questions."): a kit info
  * notice instead of the old full-width blue box. qsm-admin-questions.js still shows and hides them. */

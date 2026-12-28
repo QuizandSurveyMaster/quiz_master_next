@@ -187,7 +187,7 @@ function qsm_options_questions_tab_content() {
 		$competing_options[] = __( 'How many questions should be loaded for quiz?', 'quiz-master-next' );
 	}
 	if ( ! empty( $competing_options ) ) {
-		$competing_list = '<span class="qsm-ui-q-notice-options">' . implode( '', array_map( function ( $option_label ) {
+		$competing_list = '<span class="qsm-ui-q-notice-options">' . implode( ', ', array_map( function ( $option_label ) {
 			return '<strong>&ldquo;' . esc_html( $option_label ) . '&rdquo;</strong>';
 		}, $competing_options ) ) . '</span>';
 		$competing_text = sprintf(
