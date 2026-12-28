@@ -973,7 +973,12 @@ function qsm_display_question_option_ui( $key, $single_option ) {
 				<label class="qsm-ui-switch-line"><input class="qsm-ui-switch" name="<?php echo esc_attr( $key ); ?>" id="<?php echo esc_attr( $key ); ?>" type="checkbox" value="<?php echo esc_attr( $okey ); ?>" <?php checked( $okey === $default ); // Strict like qsm_generate_question_option(): int keys never match a string default. ?> />
 					<?php
 					// Add-on options may only have a tooltip: it becomes the line under the label.
-					$description = ! empty( $single_option['description'] ) ? $single_option['description'] : ( isset( $single_option['tooltip'] ) ? $single_option['tooltip'] : '' );
+					$description = '';
+					if ( ! empty( $single_option['description'] ) ) {
+						$description = $single_option['description'];
+					} elseif ( isset( $single_option['tooltip'] ) ) {
+						$description = $single_option['tooltip'];
+					}
 					?>
 					<span class="qsm-ui-switch-copy"><strong><?php echo wp_kses_post( rtrim( $label, '?' ) ); ?></strong><?php echo '' !== $description ? '<span>' . wp_kses_post( $description ) . '</span>' : ''; ?></span>
 				</label>
@@ -1964,7 +1969,7 @@ function qsm_quiz_theme_settings( $type, $label, $name, $value, $default_value, 
 	$custom_control = apply_filters( 'qsm_theme_setting_field_html', null, $type, $name, $value, $default_value, $options, $field_id );
 	$button_text    = $options['button_text'];
 	?>
-	<tr valign="top" class="qsm-ui-st-opt-row qsm-ui-st-opt-<?php echo esc_attr( $type ? sanitize_html_class( $type ) : 'text' ); ?>">
+	<tr class="qsm-ui-st-opt-row qsm-ui-st-opt-<?php echo esc_attr( $type ? sanitize_html_class( $type ) : 'text' ); ?>">
 		<th scope="row" class="qsm-opt-tr qsm-ui-st-opt-label">
 			<label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $label ); ?></label>
 			<?php
@@ -2004,7 +2009,8 @@ function qsm_quiz_theme_settings( $type, $label, $name, $value, $default_value, 
 						<span class="qsm-ui-st-color-pair">
 							<span class="qsm-ui-color"><input id="<?php echo esc_attr( $field_id ); ?>" name="settings[<?php echo esc_attr( $name ); ?>]" type="text" value="<?php echo esc_attr( $value ); ?>" data-default-color="<?php echo esc_attr( $default_value ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $button_text ); ?>" /></span>
 							<?php if ( '' !== $options['hover_name'] ) : ?>
-							<span class="qsm-ui-color"><input name="settings[<?php echo esc_attr( $options['hover_name'] ); ?>]" type="text" value="<?php echo esc_attr( $options['hover_value'] ); ?>" data-default-color="<?php echo esc_attr( $options['hover_default_value'] ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $options['hover_button_text'] ); ?>" /></span>
+							<label class="screen-reader-text" for="<?php echo esc_attr( $field_id . '-hover' ); ?>"><?php echo esc_html( '' !== $options['hover_button_text'] ? $options['hover_button_text'] : $label ); ?></label>
+							<span class="qsm-ui-color"><input id="<?php echo esc_attr( $field_id . '-hover' ); ?>" name="settings[<?php echo esc_attr( $options['hover_name'] ); ?>]" type="text" value="<?php echo esc_attr( $options['hover_value'] ); ?>" data-default-color="<?php echo esc_attr( $options['hover_default_value'] ); ?>" class="qsm-color-field" data-label="<?php echo esc_attr( $options['hover_button_text'] ); ?>" /></span>
 							<?php endif; ?>
 						</span>
 						<?php

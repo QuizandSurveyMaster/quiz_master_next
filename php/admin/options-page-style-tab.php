@@ -249,8 +249,8 @@ function qsm_options_styling_tab_content() {
 			<div class="qsm-ui-card qsm-ui-st-card qsm-ui-st-featured<?php echo '' !== $featured_image ? ' is-set' : ''; ?>">
 				<span class="qsm-ui-field-label"><?php esc_html_e( 'Featured image', 'quiz-master-next' ); ?></span>
 				<div class="qsm-ui-st-featured-media">
-					<button type="button" id="qsm-set-theme-feature-image" class="qsm-theme-featured-image-change qsm-ui-btn qsm-ui-st-featured-upl">
-						<img alt="<?php esc_attr_e( 'Change featured image', 'quiz-master-next' ); ?>" class="qsm_featured_image_preview qsm-ui-st-featured-img" src="<?php echo '' !== $featured_image ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>">
+					<button type="button" id="qsm-set-theme-feature-image" class="qsm-theme-featured-image-change qsm-ui-btn qsm-ui-st-featured-upl" aria-label="<?php esc_attr_e( 'Change featured image', 'quiz-master-next' ); ?>">
+						<img alt="" class="qsm_featured_image_preview qsm-ui-st-featured-img" src="<?php echo '' !== $featured_image ? esc_url( $featured_image ) : esc_url( QSM_PLUGIN_URL . 'assets/placeholder.png' ); ?>">
 						<span class="qsm-ui-st-featured-add"><?php echo QSM_Admin_UI::icon( 'image', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit SVG. ?><?php esc_html_e( 'Upload Image', 'quiz-master-next' ); ?></span>
 					</button>
 					<button type="button" class="qsm-ui-btn qsm-ui-btn-link is-danger qsm-ui-st-featured-rmv"><?php esc_html_e( 'Remove Image', 'quiz-master-next' ); ?></button>
