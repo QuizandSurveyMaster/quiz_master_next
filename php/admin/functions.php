@@ -803,9 +803,43 @@ function qsm_question_option_ui_label( $for, $text, $single_option ) {
 	$html .= $for ? '<label class="qsm-ui-field-label" for="' . esc_attr( $for ) . '">' . wp_kses_post( $text ) . '</label>' : '<span class="qsm-ui-field-label">' . wp_kses_post( $text ) . '</span>';
 	if ( ! empty( $single_option['documentation_link'] ) ) {
 		// Same URL and new tab as today (qsm-question-doc); only the icon is the kit's.
-		$html .= '<a class="qsm-question-doc qsm-ui-doc" href="' . esc_url( $single_option['documentation_link'] ) . '" target="_blank" title="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'info' ) . '</a>';
+		$html .= qsm_question_option_ui_doc_icon( $single_option['documentation_link'], qsm_question_option_quick_help( $single_option ) );
+	} elseif ( '' !== qsm_question_option_quick_help( $single_option ) ) {
+		$html .= QSM_Admin_UI::tip( qsm_question_option_quick_help( $single_option ) );
 	}
 	return $html . '</div>';
+}
+
+/**
+ * Short help text for a question option's info icon: 'quick_help' (Core options) or 'tooltip' (add-ons).
+ *
+ * @since 12.0.0
+ * @param array $single_option Option definition.
+ * @return string Plain text, '' when the option has none.
+ */
+function qsm_question_option_quick_help( $single_option ) {
+	foreach ( array( 'quick_help', 'tooltip' ) as $key ) {
+		if ( ! empty( $single_option[ $key ] ) && is_string( $single_option[ $key ] ) ) {
+			return wp_strip_all_tags( $single_option[ $key ] );
+		}
+	}
+	return '';
+}
+
+/**
+ * The info icon next to a question editor label. Hovering it shows what the option does; clicking it
+ * still opens the documentation in a new tab. Without help text the tooltip stays "View Documentation".
+ *
+ * @since 12.0.0
+ * @param string $url  Documentation URL.
+ * @param string $help Short help text ('' for none).
+ * @return string
+ */
+function qsm_question_option_ui_doc_icon( $url, $help = '' ) {
+	$tip   = '' !== $help ? $help : __( 'View Documentation', 'quiz-master-next' );
+	/* translators: %s: short description of a question option. */
+	$label = '' !== $help ? sprintf( __( '%s Opens the documentation in a new tab.', 'quiz-master-next' ), $help ) : __( 'View Documentation', 'quiz-master-next' );
+	return '<a class="qsm-question-doc qsm-ui-doc" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" title="' . esc_attr( $tip ) . '" aria-label="' . esc_attr( $label ) . '">' . QSM_Admin_UI::icon( 'info' ) . '</a>';
 }
 
 /**
