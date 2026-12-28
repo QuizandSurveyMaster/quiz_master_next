@@ -732,7 +732,6 @@ function qsm_generate_dashboard_page() {
 				array(
 					'title'       => __( 'Create a quiz or survey', 'quiz-master-next' ),
 					'description' => __( 'Start from scratch, or import a ready-made quiz or survey in one click.', 'quiz-master-next' ),
-					'actions'     => QSM_Admin_UI::badge( __( 'New: Templates', 'quiz-master-next' ), 'info', false ),
 					'class'       => 'qsm-db-card qsm-db-create',
 				)
 			);
