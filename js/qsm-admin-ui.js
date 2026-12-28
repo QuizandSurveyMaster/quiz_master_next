@@ -239,6 +239,13 @@
 	/* ---------- Menus (O-04, B-03) ---------- */
 	function closeMenus( except ) {
 		$( ROOT + ' .qsm-ui-menu' ).not( except || [] ).prop( 'hidden', true );
+		// A closed menu opens next time with an empty search and every link shown.
+		$( ROOT + ' .qsm-ui-menu[hidden] [data-qsm-ui-menu-filter]' ).each( function () {
+			if ( '' !== this.value ) {
+				this.value = '';
+				filterMenu( this );
+			}
+		} );
 		$( ROOT + ' [data-qsm-ui-menu]' ).filter( function () {
 			return ! except || $( this ).closest( '.qsm-ui-menu-wrap' ).find( '.qsm-ui-menu' ).get( 0 ) !== $( except ).get( 0 );
 		} ).attr( 'aria-expanded', 'false' );
@@ -503,11 +510,37 @@
 		$menu.prop( 'hidden', ! open );
 		$( this ).attr( 'aria-expanded', open ? 'true' : 'false' );
 		if ( open ) {
-			$menu.find( 'button, a' ).first().trigger( 'focus' );
+			// A menu with a search box (data-qsm-ui-menu-filter) starts in the search box.
+			$menu.find( '[data-qsm-ui-menu-filter], button, a' ).first().trigger( 'focus' );
+		}
+	} );
+	// Menu search: hides the links that don't match; Enter opens the first match.
+	function filterMenu( input ) {
+		var term = $.trim( input.value ).toLowerCase();
+		var $menu = $( input ).closest( '.qsm-ui-menu' );
+		var shown = 0;
+		$menu.find( '.qsm-ui-menu-list' ).children( 'a, button' ).each( function () {
+			var match = '' === term || -1 !== $( this ).text().toLowerCase().indexOf( term );
+			$( this ).prop( 'hidden', ! match );
+			shown += match ? 1 : 0;
+		} );
+		$menu.find( '.qsm-ui-menu-empty' ).prop( 'hidden', 0 !== shown );
+	}
+	$doc.on( 'input', ROOT + ' [data-qsm-ui-menu-filter]', function () {
+		filterMenu( this );
+	} );
+	$doc.on( 'keydown', ROOT + ' [data-qsm-ui-menu-filter]', function ( e ) {
+		if ( 'Enter' === e.key ) {
+			e.preventDefault();
+			var first = $( this ).closest( '.qsm-ui-menu' ).find( '.qsm-ui-menu-list' ).children( 'a:not([hidden])' ).get( 0 );
+			if ( first ) {
+				first.click();
+			}
 		}
 	} );
 	$doc.on( 'keydown', ROOT + ' .qsm-ui-menu', function ( e ) {
-		var $items = $( this ).find( 'button:not(:disabled), a' );
+		// The search box is part of the cycle, so arrow keys can get back to it.
+		var $items = $( this ).find( '[data-qsm-ui-menu-filter], button:not(:disabled), a' ).not( '[hidden]' );
 		var i = $items.index( document.activeElement );
 		if ( 'ArrowDown' === e.key || 'ArrowUp' === e.key ) {
 			e.preventDefault();
