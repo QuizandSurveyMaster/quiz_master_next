@@ -121,11 +121,13 @@ function qsm_generate_quiz_options() {
 					</div>
 					<div class="qsm-ui-page-actions">
 						<?php
+						// A draft or pending quiz gets Publish Quiz next to View Quiz; it is then the only primary button.
+						$show_publish = ( 'draft' === $post_status || 'pending' === $post_status ) && current_user_can( 'publish_qsm_quizzes' );
 						if ( $post_permalink ) {
 							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								__( 'View Quiz', 'quiz-master-next' ),
 								array(
-									'variant' => 'primary',
+									'variant' => $show_publish ? '' : 'primary',
 									'size'    => 'sm',
 									'icon'    => 'ext',
 									'href'    => $post_permalink,
@@ -138,6 +140,23 @@ function qsm_generate_quiz_options() {
 							);
 						}
 						?>
+						<?php if ( $show_publish ) : ?>
+							<form method="POST" action="" class="qsm-ui-inline-form">
+								<?php wp_nonce_field( 'qsm_update_quiz_status', 'qsm_update_quiz_status_nonce' ); ?>
+								<input type="hidden" name="quiz_post_id" value="<?php echo esc_attr( $post_id ); ?>" />
+								<?php
+								echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+									__( 'Publish Quiz', 'quiz-master-next' ),
+									array(
+										'variant' => 'primary',
+										'size'    => 'sm',
+										'icon'    => 'check',
+										'type'    => 'submit',
+									)
+								);
+								?>
+							</form>
+						<?php endif; ?>
 						<?php // Settings and Help as one group of icon buttons (Import & Export sits at the end of the info bar). ?>
 						<div class="qsm-ui-quiz-frame-tools">
 						<?php
@@ -159,7 +178,7 @@ function qsm_generate_quiz_options() {
 							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								__( 'Help', 'quiz-master-next' ),
 								array(
-									'icon'      => 'info',
+									'icon'      => 'help',
 									'icon_only' => true,
 									'class'     => 'qsm-btn-quiz-edit qsm-help-tab-handle qsm-ui-help-toggle',
 									'attrs'     => array(
@@ -185,21 +204,6 @@ function qsm_generate_quiz_options() {
 							</div>
 						</div>
 						</div>
-						<?php if ( ( 'draft' === $post_status || 'pending' === $post_status ) && current_user_can( 'publish_qsm_quizzes' ) ) : ?>
-							<form method="POST" action="" class="qsm-ui-inline-form">
-								<?php wp_nonce_field( 'qsm_update_quiz_status', 'qsm_update_quiz_status_nonce' ); ?>
-								<input type="hidden" name="quiz_post_id" value="<?php echo esc_attr( $post_id ); ?>" />
-								<?php
-								echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
-									__( 'Publish Quiz', 'quiz-master-next' ),
-									array(
-										'variant' => 'primary',
-										'type'    => 'submit',
-									)
-								);
-								?>
-							</form>
-						<?php endif; ?>
 					</div>
 				</div>
 				<?php if ( $quiz_id && 'questions' === $active_tab ) : ?>
@@ -320,15 +324,25 @@ function qsm_generate_quiz_options() {
 									<?php esc_html_e( 'Add-ons', 'quiz-master-next' ); ?>
 									<?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-addon-tabs-chev' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 								</button>
-								<div class="qsm-ui-menu qsm-ui-addon-tabs-menu" id="qsm-ui-addon-tabs-menu" hidden>
-									<?php
-									foreach ( $addon_tabs as $tab ) {
-										$is_active = $active_tab === $tab['slug'];
-										?>
-										<a href="?page=mlw_quiz_options&quiz_id=<?php echo esc_attr( $quiz_id ); ?>&tab=<?php echo esc_attr( $tab['slug'] ); ?>" class="qsm-ui-addon-tab" data-tab="<?php echo esc_attr( $tab['slug'] ); ?>"<?php echo $is_active ? ' aria-current="page"' : ''; ?>><?php echo wp_kses_post( $tab['title'] ); ?><?php echo $is_active ? QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm qsm-ui-addon-tab-check' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+								<?php // A search box above the list once there are more add-on tabs than fit without scrolling (qsm-admin-ui.js filters the links). ?>
+								<div class="qsm-ui-menu qsm-ui-addon-tabs-menu<?php echo count( $addon_tabs ) > 6 ? ' has-search' : ''; ?>" id="qsm-ui-addon-tabs-menu" hidden>
+									<?php if ( count( $addon_tabs ) > 6 ) : ?>
+										<div class="qsm-ui-menu-search qsm-ui-input-icon">
+											<?php echo QSM_Admin_UI::icon( 'search', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
+											<input type="search" class="qsm-ui-input qsm-ui-input-sm" data-qsm-ui-menu-filter placeholder="<?php esc_attr_e( 'Search add-ons', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Search add-ons', 'quiz-master-next' ); ?>" autocomplete="off">
+										</div>
+									<?php endif; ?>
+									<div class="qsm-ui-menu-list">
 										<?php
-									}
-									?>
+										foreach ( $addon_tabs as $tab ) {
+											$is_active = $active_tab === $tab['slug'];
+											?>
+											<a href="?page=mlw_quiz_options&quiz_id=<?php echo esc_attr( $quiz_id ); ?>&tab=<?php echo esc_attr( $tab['slug'] ); ?>" class="qsm-ui-addon-tab" data-tab="<?php echo esc_attr( $tab['slug'] ); ?>"<?php echo $is_active ? ' aria-current="page"' : ''; ?>><?php echo wp_kses_post( $tab['title'] ); ?><?php echo $is_active ? QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm qsm-ui-addon-tab-check' ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+											<?php
+										}
+										?>
+										<p class="qsm-ui-menu-empty" hidden><?php esc_html_e( 'No add-ons found.', 'quiz-master-next' ); ?></p>
+									</div>
 								</div>
 							</div>
 							<?php

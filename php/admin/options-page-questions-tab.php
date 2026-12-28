@@ -178,22 +178,44 @@ function qsm_options_questions_tab_content() {
 	);
 	wp_localize_script( 'qsm_admin_js', 'qsmQuestionSettings', $json_data );
 
-	// Display warning if using competing options.
-	$pagination = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'pagination' );
-	if ( 0 != $pagination ) {
-		?>
-		<div class="notice notice-warning">
-			<p><?php esc_html_e( 'This quiz has the "How many questions per page would you like?" option enabled. The pages below will not be used while that option is enabled. To turn off, go to the "Options" tab and set that option to 0.', 'quiz-master-next' ); ?></p>
-		</div>
-		<?php
+	// Competing options: either one makes the quiz ignore the pages below, so one notice names whichever are on.
+	$competing_options = array();
+	if ( 0 != $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'pagination' ) ) {
+		$competing_options[] = __( 'How many questions per page would you like?', 'quiz-master-next' );
 	}
-	$from_total = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'question_from_total' );
-	if ( 0 != $from_total ) {
-		?>
-		<div class="notice notice-warning">
-			<p><?php esc_html_e( 'This quiz has the "How many questions should be loaded for quiz?" option enabled. The pages below will not be used while that option is enabled. To turn off, go to the "Options" tab and set that option to 0.', 'quiz-master-next' ); ?></p>
-		</div>
-		<?php
+	if ( 0 != $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_options', 'question_from_total' ) ) {
+		$competing_options[] = __( 'How many questions should be loaded for quiz?', 'quiz-master-next' );
+	}
+	if ( ! empty( $competing_options ) ) {
+		$competing_list = '<span class="qsm-ui-q-notice-options">' . implode( ', ', array_map( function ( $option_label ) {
+			return '<strong>&ldquo;' . esc_html( $option_label ) . '&rdquo;</strong>';
+		}, $competing_options ) ) . '</span>';
+		$competing_text = sprintf(
+			/* translators: %s: the option name(s), each in quotes. */
+			_n(
+				'The pages below are not used while this option is set: %s Set it to 0 on the Options tab to use the pages.',
+				'The pages below are not used while these options are set: %s Set them to 0 on the Options tab to use the pages.',
+				count( $competing_options ),
+				'quiz-master-next'
+			),
+			$competing_list
+		);
+		$competing_action = QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			__( 'Go to Options', 'quiz-master-next' ),
+			array(
+				'size' => 'sm',
+				'href' => admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $quiz_id ) . '&tab=options' ),
+			)
+		);
+		echo '<div class="qsm-ui qsm-ui-q-notices">' . QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			$competing_text,
+			array(
+				'type'    => 'warning',
+				'title'   => __( 'Question pages are turned off', 'quiz-master-next' ),
+				'actions' => $competing_action,
+				'id'      => 'qsm-ui-q-competing-options',
+			)
+		) . '</div>';
 	}
 
 	$question_ids = $mlwQuizMasterNext->pluginHelper->get_questions_ids( $quiz_id );
@@ -1558,6 +1580,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 							'default'            => 'text',
 							'show'               => '0,1,4,10,13' . $show_change_answer_editor,
 							// 'tooltip' => __('You can use text and rich answer for question answers.', 'quiz-master-next'),.
+							'quick_help'         => __( 'Show the answers as plain text, formatted (rich) text or images.', 'quiz-master-next' ),
 							'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'answer_type', 'answer_type_doc#Answer-Type' ),
 						),
 						'match-answer'           => array(
@@ -1724,6 +1747,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'default'  => '',
 											'priority' => '2',
 											'show'     => '0,1,2,3,4,5,7,10,12,14' . $polar_question_use . $show_correct_answer_info,
+											'quick_help'         => __( 'Explanation shown with the answer, e.g. why the correct answer is right.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'correct_answer_info', 'quizsurvey-correct_answer_info_doc' ),
 										),
 										'image_size'       => array(
@@ -1736,6 +1760,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											),
 											'default'  => '',
 											'show'     => '',
+											'quick_help'         => __( 'Width and height of the answer images, in pixels.', 'quiz-master-next' ),
 											'documentation_link' => 'https://quizandsurveymaster.com/docs/creating-quizzes-and-surveys/adding-and-editing-questions/#7-set-custom-image-size',
 										),
 										'comments'         => array(
@@ -1749,6 +1774,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 												'1' => __( 'None', 'quiz-master-next' ),
 											),
 											'default'  => '1',
+											'quick_help'         => __( 'Adds a field under the question where the user can leave a comment.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'comment-box', 'quizsurvey-comment-box_doc' ),
 										),
 										'hint'             => array(
@@ -1757,6 +1783,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'type'     => 'text',
 											'default'  => '',
 											'priority' => '4',
+											'quick_help'         => __( 'A hint the user can open while answering this question.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'hints', 'quizsurvey-hints_doc' ),
 										),
 										'answer_limit'     => array(
@@ -1766,6 +1793,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'default'  => '',
 											'priority' => '1',
 											'show'     => '0,1,2,4,10',
+											'quick_help'         => __( 'Show only this many answers, picked at random. Correct answers are always shown.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'answer_limit', 'quizsurvey-answer_limit_doc' ),
 										),
 										'autofill'         => array(
@@ -1778,6 +1806,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											),
 											'default'  => '0',
 											'show'     => '3, 14' . $show_autofill,
+											'quick_help'         => __( 'Stops the browser from suggesting saved entries in this field.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'autofill', 'quizsurvey-autofill_doc' ),
 										),
 										'case_sensitive'   => array(
@@ -1798,6 +1827,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '7',
 											'default'  => '',
 											'show'     => '3, 5, 7, 14' . $show_limit_text,
+											'quick_help'         => __( 'The most characters the user can type.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'limit_text', 'quizsurvey-limit_text_doc' ),
 										),
 										'min_text_length'  => array(
@@ -1807,6 +1837,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '11',
 											'default'  => '',
 											'show'     => '3, 5, 7, 14',
+											'quick_help'         => __( 'The fewest characters the user must type.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'min_text_length', 'quizsurvey-min_text_length_doc' ),
 										),
 										'limit_multiple_response' => array(
@@ -1816,6 +1847,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '8',
 											'default'  => '',
 											'show'     => '4,10' . $show_limit_multiple_response,
+											'quick_help'         => __( 'The most answers the user can select.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'limit_multiple_response', 'quizsurvey-limit_multiple_response_doc' ),
 										),
 										'file_upload_limit' => array(
@@ -1824,6 +1856,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											'priority' => '9',
 											'default'  => '4',
 											'show'     => '11' . $show_file_upload_limit,
+											'quick_help'         => __( 'Largest file the user can upload, in MB.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'file_upload_limit', 'quizsurvey-file_upload_limit_doc' ),
 										),
 										'file_upload_type' => array(
@@ -1840,6 +1873,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 											),
 											'default'  => 'image,application/pdf',
 											'show'     => '11' . $show_file_upload_type,
+											'quick_help'         => __( 'File types the user is allowed to upload.', 'quiz-master-next' ),
 											'documentation_link' => qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'file_upload_type', 'quizsurvey-file_upload_type_doc' ),
 										),
 										'placeholder_text' => array(
@@ -1890,7 +1924,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 													<div class="qsm-ui-label-line">
 														<label class="qsm-ui-field-label" for="question_type"><?php esc_html_e( 'Question Type', 'quiz-master-next' ); ?></label>
 														<?php
-														echo '<a class="qsm-question-doc qsm-ui-doc" href="' . esc_url( qsm_get_plugin_link( 'docs/about-quiz-survey-master/question-types/', 'quiz_editor', 'question_type', 'quizsurvey-question-type_doc' ) ) . '" target="_blank" title="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '" aria-label="' . esc_attr__( 'View Documentation', 'quiz-master-next' ) . '">' . QSM_Admin_UI::icon( 'info' ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+														echo qsm_question_option_ui_doc_icon( qsm_get_plugin_link( 'docs/about-quiz-survey-master/question-types/', 'quiz_editor', 'question_type', 'quizsurvey-question-type_doc' ), __( 'How the user answers: choose one or many, type text, pick a date, upload a file, and more.', 'quiz-master-next' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_question_option_ui_doc_icon().
 														?>
 													</div>
 													<select name="question_type" id="question_type" class="qsm-ui-select">
@@ -1923,6 +1957,10 @@ function qsm_render_question_editor_popup( $args = array() ) {
 																$required_option = $single_option;
 																continue;
 															}
+															qsm_display_question_option_ui( $qo_key, $single_option );
+														} elseif ( isset( $single_option['type'] ) && 'single_checkbox' === $single_option['type'] ) {
+															// An add-on's on/off option (e.g. QSM Ultimate's User Response Mode) gets the same switch as
+															// Publish and Required. Same row id, show/hide classes, name, id and value, so add-on scripts still find it.
 															qsm_display_question_option_ui( $qo_key, $single_option );
 														} else {
 															qsm_display_question_option( $qo_key, $single_option );
@@ -1963,7 +2001,7 @@ function qsm_render_question_editor_popup( $args = array() ) {
 													<div id="categorydiv" class="qsm-ui-qe-group">
 														<div class="qsm-ui-label-line">
 															<span class="qsm-ui-field-label"><?php esc_html_e( 'Category', 'quiz-master-next' ); ?></span>
-											<a class="qsm-question-doc qsm-ui-doc" rel="noopener" href="<?php echo esc_url( qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'category', 'quizsurvey-category_doc' ) ); ?>" target="_blank" title="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'View Documentation', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+											<?php echo qsm_question_option_ui_doc_icon( qsm_get_plugin_link( $doc_questions, 'quiz_editor', 'category', 'quizsurvey-category_doc' ), __( 'Group questions by topic, e.g. to score by category or show category results.', 'quiz-master-next' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_question_option_ui_doc_icon(). ?>
 										</div>
 										<div class="inside">
 											<?php

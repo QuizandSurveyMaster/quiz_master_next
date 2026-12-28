@@ -46,6 +46,15 @@
 .qsm-ui .qsm-ui-addon-tabs-chev { transition: transform .15s; }
 .qsm-ui .qsm-ui-addon-tabs-toggle[aria-expanded="true"] .qsm-ui-addon-tabs-chev { transform: rotate(180deg); }
 .qsm-ui .qsm-ui-addon-tabs-menu { left: auto; right: auto; inset-inline-start: 0; min-width: 220px; max-height: 360px; overflow-y: auto; z-index: 100; }
+.qsm-ui .qsm-ui-addon-tabs-menu.has-search:not([hidden]) { display: flex; flex-direction: column; min-width: 260px; max-height: 420px; overflow: hidden; padding: 0; }
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-search { flex: none; padding: 8px; border-bottom: 1px solid var(--qsm-line-soft); }
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-search .qsm-ui-input { width: 100%; height: 36px; font-size: 13px; }
+/* The search wrap has 8px padding, so the icon sits 8px further in than in a bare input. */
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-search > .qsm-ui-icon { left: 20px; }
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-search > .qsm-ui-input { padding-left: 40px; }
+.qsm-ui .qsm-ui-addon-tabs-menu.has-search .qsm-ui-menu-list { flex: 1 1 auto; min-height: 0; padding: 6px; overflow-y: auto; }
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-list > a[hidden] { display: none; }
+.qsm-ui .qsm-ui-addon-tabs-menu .qsm-ui-menu-empty { margin: 0; padding: 10px; color: var(--qsm-muted); font-size: 13px; }
 .qsm-ui .qsm-ui-addon-tabs-menu a:focus { box-shadow: none; }
 .qsm-ui .qsm-ui-addon-tabs-menu a:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: -2px; }
 .qsm-ui .qsm-ui-addon-tabs-menu a[aria-current="page"] { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
@@ -54,3 +63,7 @@
 @media screen and (max-width: 782px) {
 	.qsm-ui .qsm-ui-quiz-frame-bar { margin-inline: -10px; padding-inline: 10px; }
 }
+
+/* Admin notices (e.g. an add-on's "requires ... plugin") print above the quiz header, and WordPress (common.js)
+ * moves them under it once the page has loaded, so they jumped. Hide them until they are moved into .wrap. */
+body.admin_page_mlw_quiz_options #wpbody-content > :is(div.notice, div.error, div.updated):not(.inline):not(.below-h2) { display: none; }

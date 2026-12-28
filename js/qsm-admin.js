@@ -1109,6 +1109,12 @@ if (jQuery('body').hasClass('admin_page_mlw_quiz_options') || jQuery('body').has
                 } else {
                     jQuery('.qsm_featured_image_preview').attr('src', jQuery(this).val());
                 }
+                // Style tab > Featured Image (New UI): show the image or the Upload Image button.
+                jQuery(this).closest('.qsm-ui-st-featured').toggleClass('is-set', '' !== jQuery(this).val());
+            });
+            jQuery(document).on('click', '.qsm-ui-st-featured-rmv', function (e) {
+                e.preventDefault();
+                jQuery(this).closest('.qsm-ui-st-featured').find('.quiz_featured_image').val('').trigger('input');
             });
             jQuery(document).on('click', '.filter-links a', function () {
                 let current_id = jQuery(this).attr('data-id');
