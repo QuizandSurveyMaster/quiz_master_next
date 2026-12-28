@@ -1180,6 +1180,12 @@ class MLWQuizMasterNext {
 		if ( 'edit-tags.php?taxonomy=qsm_category' === $submenu_file ) {
 			$file_name = 'qsm_dashboard';
 		}
+		// On the Create Quiz page (not in the menu), highlight Quizzes & Surveys.
+		global $plugin_page;
+		if ( 'qsm_create_quiz_page' === $plugin_page ) {
+			$file_name    = 'qsm_dashboard';
+			$submenu_file = 'edit.php?post_type=qsm_quiz';
+		}
 		return $file_name;
 	}
 
@@ -1588,6 +1594,8 @@ class MLWQuizMasterNext {
 	public function admin_head() {
 		remove_submenu_page( 'quiz-master-next/mlw_quizmaster2.php', 'mlw_quiz_options' );
 		remove_submenu_page( 'quiz-master-next/mlw_quizmaster2.php', 'qsm_quiz_result_details' );
+		// Create Quiz is registered under QSM (screen id qsm_page_qsm_create_quiz_page) with no menu title; take it out of the menu so it doesn't show as an empty item.
+		remove_submenu_page( 'qsm_dashboard', 'qsm_create_quiz_page' );
 	}
 	/**
 	 * Overide Old Quiz Settings Options
