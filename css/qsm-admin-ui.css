@@ -321,11 +321,12 @@
 .qsm-ui .qsm-ui-tab-panel { padding-top: 18px; }
 .qsm-ui .qsm-ui-tab-panel[hidden] { display: none; }
 /* Sub-tabs: a white rounded bar sized to its tabs, the open tab a soft blue pill. Used by Core, the themes and the add-ons. */
-.qsm-ui .qsm-ui-tabs-pill { display: inline-flex; flex-wrap: wrap; gap: 4px; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 5px; border: 0; border-radius: 12px; background: #fff; }
-.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab { padding: 7px 16px; border-radius: 999px; font-size: 13px; }
-.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab:hover { background: #f2f4f8; }
-.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab[aria-selected="true"] { background: var(--qsm-blue-soft); }
+.qsm-ui .qsm-ui-tabs-pill { display: inline-flex; flex-wrap: wrap; gap: 4px; box-sizing: border-box; width: fit-content; max-width: 100%; padding: 4px; border: 1px solid var(--qsm-line); border-radius: var(--qsm-radius-lg); background: #fff; }
+.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab { padding: 6px 12px; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab[aria-selected="true"] { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab[aria-selected="true"]::after { display: none; }
+.qsm-ui .qsm-ui-tabs-pill .qsm-ui-tab.current { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 
 /* Side navigation (global settings, addons) */
 .qsm-ui .qsm-ui-sidenav-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start; }

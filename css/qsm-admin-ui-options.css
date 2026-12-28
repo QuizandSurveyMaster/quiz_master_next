@@ -12,12 +12,12 @@
 
 /* Sub-tabs (L-03): the legacy underline menu becomes the kit pill tabs. */
 .qsm-ui .qsm-sub-tab-menu.qsm-ui-opt-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
-.qsm-ui .subsubsub.qsm-ui-opt-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 5px; font-size: 13px; }
+.qsm-ui .subsubsub.qsm-ui-opt-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 4px; font-size: 13px; }
 .qsm-ui .qsm-ui-opt-subtabs .qsm-ui-opt-subtab { margin: 0; padding: 0; border: 0; }
-.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab { padding: 7px 16px; border: 0; border-radius: 999px; color: #5c6880; font-size: 13px; line-height: 1.4; text-decoration: none; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab { padding: 6px 12px; border: 0; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font-size: 13px; line-height: 1.4; text-decoration: none; }
 .qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:focus { box-shadow: none; }
-.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab.current { border: 0; background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab.current { border: 0; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-opt-subtabs a.qsm-ui-tab:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
 
 /* Sub-tab intro and the card around the settings table. */

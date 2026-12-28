@@ -8,11 +8,11 @@
 
 /* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
 .qsm-ui.qsm-ui-contact-tab { max-width: 1100px; margin-top: -10px; padding-bottom: 72px; }
-.qsm-ui .qsm-ui-cf-subtabs { display: flex; margin: 0 0 16px; }
-.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab { color: #5c6880; text-decoration: none; }
+.qsm-ui .qsm-ui-cf-subtabs { display: flex; min-height: 0; margin: 0 0 16px; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab { color: var(--qsm-ink-2); text-decoration: none; }
 .qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:focus { box-shadow: none; }
-.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab.current { background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab.current { background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cf-subtabs a.qsm-ui-tab:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
 /* qsm-admin.css: #contact_form_setup kept 300px of space under the old popover. */
 .qsm-ui #contact_form_setup.qsm-ui-cf-panel { margin-bottom: 0; }

@@ -13,12 +13,12 @@
 
 /* Sub-tabs (L-03). Add-on tabs printed through qsm_add_style_sub_menu_after get the same pill look. */
 .qsm-ui .qsm-sub-tab-menu.qsm-ui-st-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
-.qsm-ui .subsubsub.qsm-ui-st-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 5px; font-size: 13px; }
+.qsm-ui .subsubsub.qsm-ui-st-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 4px; font-size: 13px; }
 .qsm-ui .qsm-ui-st-subtabs > li { margin: 0; padding: 0; border: 0; }
-.qsm-ui .qsm-ui-st-subtabs > li > a { display: inline-flex; align-items: center; padding: 7px 16px; border: 0; border-radius: 999px; color: #5c6880; font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+.qsm-ui .qsm-ui-st-subtabs > li > a { display: inline-flex; align-items: center; padding: 6px 12px; border: 0; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
 .qsm-ui .qsm-ui-st-subtabs > li > a:focus { box-shadow: none; }
-.qsm-ui .qsm-ui-st-subtabs > li > a:hover { background: #eef1f6; color: var(--qsm-ink); }
-.qsm-ui .qsm-ui-st-subtabs > li > a.current { border: 0; background: var(--qsm-blue-soft); color: #2b55e6; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-st-subtabs > li > a.current { border: 0; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-st-subtabs > li > a:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
 
 /* Sub-tab intro, as on the other tabs; the older big title + description under it repeated it. */
