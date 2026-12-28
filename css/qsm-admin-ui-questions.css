@@ -352,8 +352,10 @@
 .qsm-ui .qsm-ui-q-total-count { min-width: 24px; padding: 2px 8px; border-radius: 999px; background: var(--qsm-blue); color: #fff; font-weight: 700; font-size: 12px; text-align: center; }
 .qsm-ui .qsm-ui-q-controls .search-box { display: flex; align-items: center; gap: 10px; }
 .qsm-ui .question-controls .qsm-ui-q-search { width: 260px; }
-.qsm-ui .question-controls .qsm-ui-q-search .qsm-ui-input { width: 100%; min-height: var(--qsm-control-h-sm); height: var(--qsm-control-h-sm); margin: 0; }
-.qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:hover, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:focus, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:active { min-height: var(--qsm-control-h-sm); gap: 6px; color: var(--qsm-ink); }
+/* Search, Default Question Settings and add-on buttons here (e.g. Generate with AI) are all 40px high. */
+.qsm-ui .question-controls .qsm-ui-q-search .qsm-ui-input { width: 100%; min-height: 40px; height: 40px; margin: 0; }
+.qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:hover, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:focus, .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:active { min-height: 40px; gap: 6px; color: var(--qsm-ink); }
+.qsm-ui .qsm-ui-q-controls .search-box > .button { box-sizing: border-box; min-height: 40px; height: 40px; }
 .qsm-ui .qsm-ui-q-controls .qsm-ui-q-settings-btn:hover { background: var(--qsm-surface-2); }
 @media (max-width: 782px) {
 	/* Narrow screens: the count pill on its own line, then search and the settings button full width. */
