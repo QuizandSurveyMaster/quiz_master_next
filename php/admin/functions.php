@@ -933,11 +933,15 @@ function qsm_display_question_option_ui( $key, $single_option ) {
 	<div id="<?php echo esc_attr( $key ); ?>_area" class="qsm-row qsm-ui-qe-field qsm-ui-qe-field-<?php echo esc_attr( $type ); ?> <?php echo esc_attr( $show_class ); ?>">
 		<?php
 		if ( 'single_checkbox' === $type ) {
-			foreach ( (array) $single_option['options'] as $okey => $value ) {
+			foreach ( (array) ( isset( $single_option['options'] ) ? $single_option['options'] : array() ) as $okey => $value ) {
 				// Required: the kit switch; checked still saves as today (value 0 = required).
 				?>
 				<label class="qsm-ui-switch-line"><input class="qsm-ui-switch" name="<?php echo esc_attr( $key ); ?>" id="<?php echo esc_attr( $key ); ?>" type="checkbox" value="<?php echo esc_attr( $okey ); ?>" <?php checked( $okey === $default ); // Strict like qsm_generate_question_option(): int keys never match a string default. ?> />
-					<span class="qsm-ui-switch-copy"><strong><?php echo wp_kses_post( rtrim( $label, '?' ) ); ?></strong><?php echo ! empty( $single_option['description'] ) ? '<span>' . wp_kses_post( $single_option['description'] ) . '</span>' : ''; ?></span>
+					<?php
+					// Add-on options may only have a tooltip: it becomes the line under the label.
+					$description = ! empty( $single_option['description'] ) ? $single_option['description'] : ( isset( $single_option['tooltip'] ) ? $single_option['tooltip'] : '' );
+					?>
+					<span class="qsm-ui-switch-copy"><strong><?php echo wp_kses_post( rtrim( $label, '?' ) ); ?></strong><?php echo '' !== $description ? '<span>' . wp_kses_post( $description ) . '</span>' : ''; ?></span>
 				</label>
 				<?php
 			}

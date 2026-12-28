@@ -1946,6 +1946,10 @@ function qsm_render_question_editor_popup( $args = array() ) {
 																continue;
 															}
 															qsm_display_question_option_ui( $qo_key, $single_option );
+														} elseif ( isset( $single_option['type'] ) && 'single_checkbox' === $single_option['type'] ) {
+															// An add-on's on/off option (e.g. QSM Ultimate's User Response Mode) gets the same switch as
+															// Publish and Required. Same row id, show/hide classes, name, id and value, so add-on scripts still find it.
+															qsm_display_question_option_ui( $qo_key, $single_option );
 														} else {
 															qsm_display_question_option( $qo_key, $single_option );
 														}

@@ -230,8 +230,9 @@
 .qsm-ui .qsm-ui-qe-card .qsm-ui-qe-group #minor-publishing { display: grid; gap: 14px; padding: 0; }
 /* Question settings: Publish and Required, switch on the right, a line between them. */
 .qsm-ui .qsm-ui-qe-card #submitdiv.qsm-ui-qe-settings { gap: 12px; border-top-width: 1px; }
-.qsm-ui .qsm-ui-qe-settings .qsm-ui-switch-line { flex-direction: row-reverse; justify-content: space-between; gap: 16px; }
-.qsm-ui .qsm-ui-qe-settings .qsm-ui-switch-copy { flex: 1; min-width: 0; }
+/* Add-on switches higher up the column (e.g. User Response Mode under Answer Format) use the same layout. */
+.qsm-ui .qsm-ui-qe-side .qsm-ui-switch-line { flex-direction: row-reverse; justify-content: space-between; gap: 16px; }
+.qsm-ui .qsm-ui-qe-side .qsm-ui-switch-copy { flex: 1; min-width: 0; }
 .qsm-ui .qsm-ui-qe-settings > .qsm-ui-qe-field { margin: 0; padding-top: 12px; border-top: 1px solid var(--qsm-line-soft); }
 .qsm-ui .qsm-ui-qe-card .qsm-ui-qe-group .qsm-ui-select { width: 100%; }
 .qsm-ui .qsm-ui-qe-card #categorydiv.qsm-ui-qe-group .qsm-ui-doc.qsm-question-doc { right: auto; }
