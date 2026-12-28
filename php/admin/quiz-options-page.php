@@ -178,7 +178,7 @@ function qsm_generate_quiz_options() {
 							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 								__( 'Help', 'quiz-master-next' ),
 								array(
-									'icon'      => 'info',
+									'icon'      => 'help',
 									'icon_only' => true,
 									'class'     => 'qsm-btn-quiz-edit qsm-help-tab-handle qsm-ui-help-toggle',
 									'attrs'     => array(

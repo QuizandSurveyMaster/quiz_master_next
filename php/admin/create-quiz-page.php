@@ -850,7 +850,7 @@ function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
 		echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 			__( 'Help', 'quiz-master-next' ),
 			array(
-				'icon'      => 'info',
+				'icon'      => 'help',
 				'icon_only' => true,
 				'class'     => 'qsm-help-tab-handle qsm-ui-help-toggle',
 				'attrs'     => array(
