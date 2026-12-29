@@ -620,6 +620,33 @@ if ( ! function_exists( 'qsm_fill_blank_is_correct_response' ) ) {
 }
 
 /**
+ * Builds the escaped value of an inline onclick that calls qmnSocialShare().
+ *
+ * Each argument is decoded to plain text and encoded as a JSON string
+ * literal, and the whole call is then HTML-escaped for the attribute (with
+ * double encoding forced), so the values are always passed as data.
+ * "%", "[" and "]" are written as JavaScript unicode escapes so template
+ * variables and shortcodes expanded later on the page cannot change the
+ * finished attribute. Only the %FB_RESULT_ID% token is kept as is.
+ *
+ * @since 11.3.6
+ * @param array $args Arguments for qmnSocialShare(), in order.
+ * @return string Value safe to print inside a double-quoted onclick attribute.
+ */
+function qsm_social_share_onclick( $args ) {
+	$params = array();
+	foreach ( $args as $arg ) {
+		$encoded  = wp_json_encode( html_entity_decode( (string) $arg, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( false === $encoded ) {
+			$encoded = '""';
+		}
+		$encoded  = str_replace( array( '%', '[', ']' ), array( '\u0025', '\u005b', '\u005d' ), $encoded );
+		$params[] = str_replace( '\u0025FB_RESULT_ID\u0025', '%FB_RESULT_ID%', $encoded );
+	}
+	return htmlspecialchars( 'qmnSocialShare(' . implode( ', ', $params ) . ');', ENT_QUOTES, 'UTF-8', true );
+}
+
+/**
  * Adds Social sharing links
  */
 function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
@@ -630,7 +657,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$settings        = (array) get_option( 'qmn-settings' );
 		$facebook_app_id = '594986844960937';
 		if ( isset( $settings['facebook_app_id'] ) ) {
-			$facebook_app_id = esc_js( $settings['facebook_app_id'] );
+			$facebook_app_id = $settings['facebook_app_id'];
 		}
 		$url            = qsm_get_post_id_from_quiz_id( $mlw_quiz_array['quiz_id'] );
 		$page_link      = $url . '?result_id=' . '%FB_RESULT_ID%';
@@ -638,7 +665,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_facebook_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
 		$fb_image       = plugins_url( '', __DIR__ ) . '/assets/facebook.png';
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('facebook', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "', '$facebook_app_id', '$page_link');\"><img src='" . $fb_image . "' alt='" . __( 'Facebbok Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'facebook', $sharing, $mlw_quiz_array['quiz_name'], $facebook_app_id, $page_link ) ) . "\"><img src='" . $fb_image . "' alt='" . __( 'Facebbok Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%FACEBOOK_SHARE%', $social_display, $content );
 	}
 	if ( false !== strpos( $content, '%TWITTER_SHARE%' ) ) {
@@ -646,7 +673,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', 'twitter_sharing_text', '%QUIZ_NAME%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_twitter_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('twitter', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "');\"><img src='" . $tw_image . "' alt='" . __( 'Twitter Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'twitter', $sharing, $mlw_quiz_array['quiz_name'] ) ) . "\"><img src='" . $tw_image . "' alt='" . __( 'Twitter Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%TWITTER_SHARE%', $social_display, $content );
 	}
 	if ( false !== strpos( $content, '%LINKEDIN_SHARE%' ) ) {
@@ -654,7 +681,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', 'linkedin_sharing_text', '%QUIZ_NAME%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_linkedin_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('linkedin', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "', '', '$page_link');\"><img src='" . $ln_image . "' alt='" . __( 'Linkedin Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'linkedin', $sharing, $mlw_quiz_array['quiz_name'], '', $page_link ) ) . "\"><img src='" . $ln_image . "' alt='" . __( 'Linkedin Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%LINKEDIN_SHARE%', $social_display, $content );
 	}
 	return $content;
