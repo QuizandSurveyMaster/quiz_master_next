@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 echo apply_filters( 'qsm_display_before_form', '', $options, $quiz_data );
 // Get form action URL
 $form_action = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+$form_action = qsm_encode_url_brackets( $form_action );
 ?>
 <form 
     name="quizForm<?php echo esc_attr( $quiz_id ); ?>" 

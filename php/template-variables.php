@@ -72,6 +72,24 @@ if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'qsm_encode_url_brackets' ) ) {
+	/**
+	 * Percent-encode square brackets in a URL before it is printed in markup.
+	 *
+	 * %5B / %5D resolve to the same request as [ / ], so the URL keeps working.
+	 *
+	 * @since 11.3.6
+	 * @param string $url URL to encode.
+	 * @return string URL with [ and ] encoded as %5B and %5D.
+	 */
+	function qsm_encode_url_brackets( $url ) {
+		if ( ! is_string( $url ) ) {
+			return $url;
+		}
+		return str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $url );
+	}
+}
+
 if ( ! function_exists( 'qsm_escape_submitted_answer' ) ) {
 	/**
 	 * Render a submitter-supplied value (a typed answer, a comment or a contact

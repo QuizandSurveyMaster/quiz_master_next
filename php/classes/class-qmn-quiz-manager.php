@@ -1600,6 +1600,7 @@ class QMNQuizManager {
 		}
 			echo apply_filters( 'qsm_display_before_form', '', $options, $quiz_data );
 			$quiz_form_action = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+			$quiz_form_action = qsm_encode_url_brackets( $quiz_form_action );
 		?>
 			<form name="quizForm<?php echo esc_attr( $quiz_data['quiz_id'] ); ?>" id="quizForm<?php echo esc_attr( $quiz_data['quiz_id'] ); ?>" action="<?php echo esc_url( $quiz_form_action ); ?>" method="POST" class="qsm-quiz-form qmn_quiz_form mlw_quiz_form" novalidate enctype="multipart/form-data">
 				<input type="hidden" name="qsm_hidden_questions" id="qsm_hidden_questions" value="">
@@ -4181,12 +4182,15 @@ function qmn_require_login_check( $display, $qmn_quiz_options, $qmn_array_for_va
 		$mlw_message = str_replace( "\n", '<br>', $mlw_message );
 		// $display .= do_shortcode($mlw_message);
 		$display .= do_shortcode( $mlw_message );
-		$display .= wp_login_form(
-			array(
-				'echo'    => false,
-				'form_id' => 'qsm-login-form',
-			)
+		$login_form_args = array(
+			'echo'    => false,
+			'form_id' => 'qsm-login-form',
 		);
+		if ( isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) {
+			// Same default URL as wp_login_form(), with square brackets encoded. Escaped by wp_login_form().
+			$login_form_args['redirect'] = qsm_encode_url_brackets( ( is_ssl() ? 'https://' : 'http://' ) . wp_unslash( $_SERVER['HTTP_HOST'] ) . wp_unslash( $_SERVER['REQUEST_URI'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		}
+		$display .= wp_login_form( $login_form_args );
 		wp_enqueue_script( 'qsm_common', QSM_PLUGIN_JS_URL . '/qsm-common.js', array( 'wp-util', 'underscore', 'jquery', 'jquery-ui-tooltip' ), $mlwQuizMasterNext->version, true );
 		wp_localize_script(
 			'qsm_common',
