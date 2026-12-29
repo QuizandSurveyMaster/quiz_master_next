@@ -338,52 +338,28 @@ function qsm_stats_render_analysis_upsell() {
 	if ( class_exists( 'QSM_Analysis' ) ) {
 		return;
 	}
-	$owned = function_exists( 'qsm_has_active_all_access' ) && qsm_has_active_all_access();
-	$bundle_link = qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' );
-	$entry_bundle = function_exists( 'qsm_get_addon_entry_bundle' ) ? qsm_get_addon_entry_bundle( 'Reporting and Analysis' ) : '';
-	if ( '' !== $entry_bundle ) {
-		$bundle_link = add_query_arg( 'utm_term', sanitize_title( $entry_bundle ), $bundle_link );
-		/* translators: %s: bundle name, e.g. "Basic Bundle". */
-		$bundle_text = sprintf( __( 'Get the %s & Save 90%%', 'quiz-master-next' ), $entry_bundle );
-	} else {
-		$bundle_text = __( 'Get the Bundle & Save 90%', 'quiz-master-next' );
-	}
-	$points      = array(
-		__( 'See how people answered every question, with charts per answer', 'quiz-master-next' ),
-		__( 'Compare scores and pass rates across quizzes and date ranges', 'quiz-master-next' ),
-		__( 'Spot hard questions and drop-off points to improve your quizzes', 'quiz-master-next' ),
-		__( 'Export reports to share with your team', 'quiz-master-next' ),
-	);
+	// The same upgrade box as the locked Reporting And Analysis tab on the Results page.
 	?>
-	<div class="qsm-ui-card qsm-ui-stats-upsell qsm-ui-text" id="qsm-stats-upsell">
-		<div class="qsm-ui-stats-upsell-main">
-			<span class="qsm-ui-stats-upsell-icon"><?php echo QSM_Admin_UI::icon( 'chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
-			<div>
-				<?php echo QSM_Admin_UI::badge( __( 'PRO', 'quiz-master-next' ), 'pro', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-				<h3 class="qsm-ui-h3"><?php esc_html_e( 'Go beyond submission counts', 'quiz-master-next' ); ?></h3>
-				<p><?php esc_html_e( 'Reporting & Analysis turns your results into answers: what people chose, where they struggled and how each quiz is performing.', 'quiz-master-next' ); ?></p>
-				<ul class="qsm-ui-stats-upsell-list">
-					<?php foreach ( $points as $point ) : ?>
-						<li><?php echo QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $point ); ?></li>
-					<?php endforeach; ?>
-				</ul>
-			</div>
-		</div>
-		<div class="qsm-ui-stats-upsell-actions">
-			<?php if ( $owned ) : ?>
-				<?php // All Access already includes the add-on. ?>
-				<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( qsm_get_addon_install_url() ); ?>"><?php echo QSM_Admin_UI::icon( 'download', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Install the add-on', 'quiz-master-next' ); ?></a>
-				<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in your All Access license.', 'quiz-master-next' ); ?></span>
-			<?php else : ?>
-			<a class="qsm-ui-btn qsm-ui-btn-primary" href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" rel="noopener"><?php echo QSM_Admin_UI::icon( 'star', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php echo esc_html( $bundle_text ); ?></a>
-			<?php if ( '' !== $entry_bundle ) : ?>
-				<?php /* translators: %s: bundle name, e.g. "Basic Bundle". */ ?>
-				<span class="qsm-ui-stats-upsell-note"><?php echo esc_html( sprintf( __( 'Included in the %s and higher, with more add-ons and premium themes.', 'quiz-master-next' ), $entry_bundle ) ); ?></span>
-			<?php else : ?>
-				<span class="qsm-ui-stats-upsell-note"><?php esc_html_e( 'Included in QSM bundles with more add-ons and premium themes.', 'quiz-master-next' ); ?></span>
-			<?php endif; ?>
-			<?php endif; ?>
-		</div>
+	<div class="qsm-upgrade-page-content qsm-upsell-page qsm-ui-stats-upsell" id="qsm-stats-upsell">
+		<?php
+		qsm_admin_upgrade_content(
+			array(
+				'id'           => 'stats-reporting-analysis',
+				'addon'        => 'Reporting and Analysis',
+				'title'        => __( 'Go beyond submission counts', 'quiz-master-next' ),
+				'description'  => __( 'Reporting & Analysis turns your results into answers: what people chose, where they struggled and how each quiz is performing.', 'quiz-master-next' ),
+				'doc_link'     => qsm_get_plugin_link( 'docs/add-ons/reporting-analysis', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_read_documentation', 'qsm_plugin_upsell' ),
+				'upgrade_link' => qsm_get_plugin_link( 'pricing', 'stats_page', 'reporting_analysis', 'stats-reportanalysis-upsell_bundle', 'qsm_plugin_upsell' ),
+				'list_items'   => array(
+					__( 'See how people answered every question, with charts per answer', 'quiz-master-next' ),
+					__( 'Compare scores and pass rates across quizzes and date ranges', 'quiz-master-next' ),
+					__( 'Spot hard questions and drop-off points to improve your quizzes', 'quiz-master-next' ),
+					__( 'Export reports to share with your team', 'quiz-master-next' ),
+				),
+			),
+			'page'
+		);
+		?>
 	</div>
 	<?php
 }
