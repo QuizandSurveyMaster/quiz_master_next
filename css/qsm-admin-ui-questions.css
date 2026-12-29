@@ -115,7 +115,11 @@
  * WP's edit.css style these blocks by id (#poststuff, #minor-publishing, #categorydiv, ...).
  */
 .qsm-ui .qsm-ui-qe-card { margin: -2px 0 0; padding: 0; border: 1px solid var(--qsm-blue-border); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); background: #fff; box-shadow: var(--qsm-shadow); }
-.qsm-ui .qsm-ui-board .qsm-ui-q-row.opened { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.qsm-ui .qsm-ui-board .qsm-ui-q-row.opened { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: var(--qsm-line-soft); }
+/* The row's bottom edge is the only divider between row and editor (was two blue lines on top of each other). */
+.qsm-ui .qsm-ui-board .qsm-ui-q-row.opened + .qsm-ui-qe-card { border-top: 0; }
+/* The grey settings column has square corners and covered the card's rounded bottom-right border. */
+.qsm-ui .qsm-ui-qe-card .qsm-ui-qe-side { border-bottom-right-radius: calc(var(--qsm-radius-lg) - 1px); }
 .qsm-ui .qsm-ui-board .qsm-ui-q-row.opened + .qsm-ui-qe-card { margin-top: -8px; }
 .qsm-ui .qsm-ui-qe-card #poststuff.qsm-ui-qe-wrap { display: block; width: auto; min-width: 0; padding: 0; }
 /* The old main column (#post-body-content) had position: relative, and add-ons position buttons against it
@@ -250,7 +254,7 @@
 	/* One column: the settings column goes under the editor. The 782px rule in qsm-admin-ui.css loads before this
 	   file, so the two-column grid above won and squeezed the editor to ~50px on phones (labels overlapped). */
 	.qsm-ui .qsm-ui-qe { grid-template-columns: minmax(0, 1fr); }
-	.qsm-ui .qsm-ui-qe-card .qsm-ui-qe-side { border-left: 0; border-top: 1px solid var(--qsm-line-soft); }
+	.qsm-ui .qsm-ui-qe-card .qsm-ui-qe-side { border-left: 0; border-top: 1px solid var(--qsm-line-soft); border-bottom-left-radius: calc(var(--qsm-radius-lg) - 1px); }
 }
 
 /* ---------- Question bank popup on the Questions tab (O-01) ----------
