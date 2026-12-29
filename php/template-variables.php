@@ -499,9 +499,15 @@ function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
 			return $content;
 		}
-		if ( ! ctype_digit( (string) $question_id ) ) {
-			// Not a valid question id (e.g. an unclosed variable): skip the result queries.
+		if ( '' === $question_id ) {
+			// Unclosed %POLL_RESULTS_ with no closing %: nothing to replace, stop looping.
 			break;
+		}
+		if ( ! preg_match( '/^\d+$/', (string) $question_id ) ) {
+			// Closed but non-numeric id (e.g. an admin typo): drop the token and carry on
+			// so the rest of the template still renders, instead of running the result queries.
+			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
+			continue;
 		}
 		global $wpdb, $mlwQuizMasterNext;
 		$total_query            = $wpdb->get_row( $wpdb->prepare( "SELECT count(*) AS total_count FROM {$wpdb->prefix}mlw_results WHERE quiz_id = %d", $quiz_id ), ARRAY_A );
