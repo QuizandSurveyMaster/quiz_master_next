@@ -332,6 +332,7 @@ add_filter( 'mlw_qmn_template_variable_quiz_page', 'qsm_variable_last_result', 1
 function qsm_variable_single_question_answer( $content, $mlw_quiz_array ) {
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%QUESTION_ANSWER_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%QUESTION_ANSWER_', '%' );
 		if ( 'X' === $question_id ) {
 			$content = str_replace( '%QUESTION_ANSWER_' . $question_id . '%', '', $content );
@@ -370,6 +371,10 @@ function qsm_variable_single_question_answer( $content, $mlw_quiz_array ) {
 			$display            = qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $mlw_question_answer_display, $questions, $qmn_questions, $answer, $qsm_question_cnt, $total_question_cnt );
 			$content            = str_replace( '%QUESTION_ANSWER_' . $question_id . '%', $display, $content );
 		}
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -387,6 +392,7 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 	$quiz_options        = $mlwQuizMasterNext->quiz_settings->get_quiz_options();
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%ANSWER_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%ANSWER_', '%' );
 		$question_answers_array = isset( $mlw_quiz_array['question_answers_array'] ) ? $mlw_quiz_array['question_answers_array'] : array();
 		$key                    = array_search( $question_id, array_column( $question_answers_array, 'id' ), true );
@@ -420,6 +426,10 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 			}
 		}
 		$content = str_replace( '%ANSWER_' . $question_id . '%',$answerstr , $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	while ( false !== strpos( $content, '%USER_ANSWER_' ) ) {
 		$question_id = mlw_qmn_get_string_between( $content, '%USER_ANSWER_', '%' );
@@ -483,10 +493,15 @@ function qsm_variable_total_attempted_questions( $content, $mlw_quiz_array ) {
 function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%POLL_RESULTS_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%POLL_RESULTS_', '%' );
 		if ( 'X' === $question_id ) {
 			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
 			return $content;
+		}
+		if ( ! ctype_digit( (string) $question_id ) ) {
+			// Not a valid question id (e.g. an unclosed variable): skip the result queries.
+			break;
 		}
 		global $wpdb, $mlwQuizMasterNext;
 		$total_query            = $wpdb->get_row( $wpdb->prepare( "SELECT count(*) AS total_count FROM {$wpdb->prefix}mlw_results WHERE quiz_id = %d", $quiz_id ), ARRAY_A );
@@ -527,6 +542,10 @@ function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 			}
 		}
 		$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', $str, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -552,8 +571,11 @@ function mlw_qmn_get_string_between( $string, $start, $end ) {
 	}
 
 	$ini += strlen( $start );
-	$len  = strpos( $string, $end, $ini ) - $ini;
-	return substr( $string, $ini, $len );
+	$end_pos = strpos( $string, $end, $ini );
+	if ( false === $end_pos ) {
+		return '';
+	}
+	return substr( $string, $ini, $end_pos - $ini );
 }
 
 function qsm_find_key_from_array( $search_value, $array ) {
@@ -940,7 +962,8 @@ function mlw_qmn_variable_user_phone( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_user_email( $content, $mlw_quiz_array ) {
-	$user_email = isset( $mlw_quiz_array['user_email'] ) ? esc_html( $mlw_quiz_array['user_email'] ) : '';
+	// Escape like the other contact values so a submitted "%" cannot form a template variable.
+	$user_email = isset( $mlw_quiz_array['user_email'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_email'] ) : '';
 	$content = str_replace( '%USER_EMAIL%', $user_email, $content );
 	return $content;
 }
@@ -1164,6 +1187,7 @@ function mlw_qmn_variable_date_taken( $content, $mlw_quiz_array ) {
 function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 	$return_points = 0;
 	while ( false !== strpos( $content, '%CATEGORY_POINTS_' ) ) {
+		$content_before = $content;
 		$total_questions = 0;
 		$return_points   = 0;
 		$category_name   = mlw_qmn_get_string_between( $content, '%CATEGORY_POINTS_', '%' );
@@ -1186,6 +1210,10 @@ function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 		$return_points = apply_filters( 'qsm_category_points', $return_points, $category_name, $mlw_quiz_array );
 		$return_points = qsm_is_allow_score_roundoff() ? round( $return_points ) : round( $return_points, 2 );
 		$content       = str_replace( '%CATEGORY_POINTS_' . $category_name . '%', $return_points, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -1203,6 +1231,7 @@ function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 function qmn_variable_average_category_points( $content, $mlw_quiz_array ) {
 	$return_points = 0;
 	while ( false !== strpos( $content, '%AVERAGE_CATEGORY_POINTS_' ) ) {
+		$content_before = $content;
 		$return_points   = 0;
 		$total_questions = 0;
 		$category_name   = mlw_qmn_get_string_between( $content, '%AVERAGE_CATEGORY_POINTS_', '%' );
@@ -1228,6 +1257,10 @@ function qmn_variable_average_category_points( $content, $mlw_quiz_array ) {
 			$return_points = 0;
 		}
 		$content = str_replace( '%AVERAGE_CATEGORY_POINTS_' . $category_name . '%', $return_points, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -1249,6 +1282,7 @@ function qmn_variable_category_score( $content, $mlw_quiz_array ) {
 	$amount_correct  = 0;
 
 	while ( false !== strpos( $content, '%CATEGORY_SCORE_' ) ) {
+		$content_before = $content;
 		$return_score    = 0;
 		$total_questions = 0;
 		$amount_correct  = 0;
@@ -1287,6 +1321,10 @@ function qmn_variable_category_score( $content, $mlw_quiz_array ) {
 		}
 
 		$content = str_replace( '%CATEGORY_SCORE_' . $category_name . '%', $return_score, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
