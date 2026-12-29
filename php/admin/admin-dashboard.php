@@ -520,7 +520,7 @@ function qsm_dashboard_display_popular_theme_section( $themes, $all_addons = arr
 }
 
 /**
- * Recent activity card: the five latest results as table rows. Hidden when there are no results yet.
+ * Recent activity card: the two latest results as table rows. Hidden when there are no results yet.
  *
  * @since 10.2.7
  * @since 12.0.0 Admin UI kit card.
@@ -532,8 +532,7 @@ function qsm_dashboard_recent_taken_quiz() {
 	if ( 0 === $total_results ) {
 		return;
 	}
-	$can_view   = current_user_can( 'view_qsm_quiz_result' ) || current_user_can( 'administrator' );
-	$can_delete = current_user_can( 'administrator' );
+	$can_view = current_user_can( 'view_qsm_quiz_result' ) || current_user_can( 'administrator' );
 	echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
 		array(
 			'title'       => __( 'Recent activity', 'quiz-master-next' ),
@@ -555,7 +554,6 @@ function qsm_dashboard_recent_taken_quiz() {
 	<div class="qsm-db-activity-head" aria-hidden="true">
 		<span><?php esc_html_e( 'Participant', 'quiz-master-next' ); ?></span>
 		<span><?php esc_html_e( 'Quiz / survey', 'quiz-master-next' ); ?></span>
-		<span><?php esc_html_e( 'Score', 'quiz-master-next' ); ?></span>
 		<span><?php esc_html_e( 'Time spent', 'quiz-master-next' ); ?></span>
 		<span><?php esc_html_e( 'Submitted', 'quiz-master-next' ); ?></span>
 		<span></span>
@@ -568,41 +566,16 @@ function qsm_dashboard_recent_taken_quiz() {
 
 			// Participant.
 			$user_name = isset( $single_result_arr['name'] ) && 'None' !== $single_result_arr['name'] ? $single_result_arr['name'] : '';
-			$user_link = '';
-			if ( $user_id ) {
+			if ( $user_id && '' === $user_name ) {
 				$actual_user = get_userdata( $user_id );
-				if ( '' === $user_name && $actual_user ) {
+				if ( $actual_user ) {
 					$user_name = $actual_user->display_name;
 				}
-				$user_link = get_edit_profile_url( $user_id );
 			}
 			if ( '' === trim( $user_name ) ) {
 				$user_name = __( 'Guest', 'quiz-master-next' );
 			}
 			$user_email = isset( $single_result_arr['email'] ) && 'None' !== $single_result_arr['email'] ? $single_result_arr['email'] : '';
-
-			// Score: a coloured percentage for graded quizzes, points, or "Not graded".
-			$score_badge = QSM_Admin_UI::badge( __( 'Not graded', 'quiz-master-next' ), '', false );
-			$score_sub   = '';
-			$form_type   = isset( $single_result_arr['form_type'] ) ? intval( $single_result_arr['form_type'] ) : 0;
-			if ( 1 !== $form_type && 2 !== $form_type ) {
-				$system = intval( $single_result_arr['quiz_system'] );
-				if ( 0 === $system || 3 === $system ) {
-					$percent     = floatval( $single_result_arr['correct_score'] );
-					$score_badge = QSM_Admin_UI::badge( $single_result_arr['correct_score'] . '%', $percent >= 70 ? 'success' : ( $percent >= 40 ? 'warning' : 'danger' ), false );
-					/* translators: 1: correct answers, 2: total questions. */
-					$score_sub = sprintf( __( '%1$s of %2$s correct', 'quiz-master-next' ), $single_result_arr['correct'], $single_result_arr['total'] );
-				}
-				if ( 1 === $system || 3 === $system ) {
-					/* translators: %s: points scored. */
-					$points = sprintf( __( '%s points', 'quiz-master-next' ), $single_result_arr['point_score'] );
-					if ( 1 === $system ) {
-						$score_badge = QSM_Admin_UI::badge( $points, 'info', false );
-					} else {
-						$score_sub = $score_sub . ' · ' . $points;
-					}
-				}
-			}
 
 			// Time spent.
 			$complete_time = '—';
@@ -634,11 +607,7 @@ function qsm_dashboard_recent_taken_quiz() {
 				<span class="qsm-db-activity-user">
 					<img src="<?php echo esc_url( $avatar ); ?>" class="qsm-db-avatar" alt="">
 					<span class="qsm-db-activity-stack">
-						<?php if ( $user_link ) { ?>
-							<a href="<?php echo esc_url( $user_link ); ?>"><?php echo esc_html( $user_name ); ?></a>
-						<?php } else { ?>
-							<strong><?php echo esc_html( $user_name ); ?></strong>
-						<?php } ?>
+						<strong><?php echo esc_html( $user_name ); ?></strong>
 						<?php if ( $user_email ) { ?>
 							<small><?php echo esc_html( $user_email ); ?></small>
 						<?php } ?>
@@ -647,26 +616,16 @@ function qsm_dashboard_recent_taken_quiz() {
 				<span class="qsm-db-activity-quiz">
 					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mlw_quiz_options&quiz_id=' . intval( $single_result_arr['quiz_id'] ) ) ); ?>"><?php echo esc_html( $single_result_arr['quiz_name'] ); ?></a>
 				</span>
-				<span class="qsm-db-activity-stack qsm-db-activity-score">
-					<?php echo $score_badge; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
-					<?php if ( $score_sub ) { ?>
-						<small><?php echo esc_html( $score_sub ); ?></small>
-					<?php } ?>
-				</span>
 				<span class="qsm-db-activity-time"><?php echo esc_html( $complete_time ); ?></span>
-				<span class="qsm-db-activity-stack qsm-db-activity-date">
+				<span class="qsm-db-activity-date" title="<?php echo esc_attr( $taken_ts ? date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $taken_ts ) : '' ); ?>">
 					<?php
 					/* translators: %s: human readable time difference, e.g. 2 hours. */
 					echo esc_html( $taken_ts ? sprintf( __( '%s ago', 'quiz-master-next' ), human_time_diff( $taken_ts, current_time( 'timestamp' ) ) ) : '' ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- time_taken is stored in site time.
 					?>
-					<small><?php echo esc_html( $taken_ts ? date_i18n( get_option( 'date_format' ), $taken_ts ) : '' ); ?></small>
 				</span>
 				<?php if ( $can_view ) { ?>
 					<p class="row-actions-c qsm-db-activity-actions">
 						<a class="qsm-ui-btn qsm-ui-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=qsm_quiz_result_details&result_id=' . intval( $single_result_arr['result_id'] ) ) ); ?>"><?php echo QSM_Admin_UI::icon( 'eye', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'View', 'quiz-master-next' ); ?></a>
-						<?php if ( $can_delete ) { ?>
-							<a href="javascript:void(0)" data-result_id="<?php echo esc_attr( $single_result_arr['result_id'] ); ?>" class="trash rtq-delete-result qsm-ui-btn qsm-ui-btn-sm qsm-ui-btn-icon" title="<?php esc_attr_e( 'Delete', 'quiz-master-next' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'quiz-master-next' ); ?>"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
-						<?php } ?>
 					</p>
 				<?php } ?>
 			</li>
@@ -744,8 +703,8 @@ function qsm_generate_dashboard_page() {
 				qsm_dashboard_display_popular_theme_section( isset( $qsm_admin_dd['themes'] ) ? $qsm_admin_dd['themes'] : array(), $all_addons );
 				qsm_dashboard_display_popular_addon_section( isset( $qsm_admin_dd['popular_products'] ) ? $qsm_admin_dd['popular_products'] : array(), $all_addons );
 			}
-			qsm_dashboard_recent_taken_quiz();
 			qsm_dashboard_display_need_help_section();
+			qsm_dashboard_recent_taken_quiz();
 			qsm_dashboard_display_change_log_section();
 			qsm_dashboard_display_community_section();
 			?>

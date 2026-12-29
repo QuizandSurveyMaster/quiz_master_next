@@ -354,24 +354,6 @@ function qsmShouldSuppressCreationAlerts() {
             search: true,
             selectAll: true
         } );
-        jQuery('.row-actions-c > .rtq-delete-result').click(function (e) {
-            e.preventDefault();
-            var $this = jQuery(this);
-            if (confirm(qsm_admin_messages.confirm_message)) {
-                var action = 'qsm_dashboard_delete_result';
-                var result_id = jQuery(this).data('result_id');
-                $.post(ajaxurl, { result_id: result_id, action: action, nonce: wpApiSettings.nonce  },
-                    function (response) {
-                        if (response.success) {
-                            $this.parents('li').remove();
-                            $this.parents('li').slideUp();
-                        } else {
-                            alert(qsm_admin_messages.error_delete_result);
-                        }
-                    }
-                );
-            }
-        });
         jQuery('.load-quiz-wizard').click(function (e) {
             e.preventDefault();
             MicroModal.show('model-wizard');
