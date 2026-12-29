@@ -269,16 +269,24 @@ function qsm_generate_quiz_options() {
 				update_user_meta( $user_id, 'nonce_validation_notification' ,true);
 			}
 			if ( ! get_user_meta( $user_id, 'nonce_validation_notification', true ) ) { ?>
-				<div class="qsm-nonce-validation">
-					<img src="<?php echo esc_url( QSM_PLUGIN_URL . '/assets/success-blue.png' ); ?>" alt="information">
-					<div class="qsm-nonce-text">
-						<span> <strong><?php  echo esc_html__( "Your quiz has been created, you can now start adding questions.", 'quiz-master-next' ) ?></strong></span>
-						<br><span> <?php  echo esc_html__( "Please note: If you are using any cache plugins, please remember to exclude your quiz pages from cache to prevent.", 'quiz-master-next' ) ?><a><?php  echo esc_html__( " Nonce validation issue.", 'quiz-master-next' ) ?></a></span>
-					</div>
+				<div class="qsm-ui qsm-ui-text qsm-ui-quiz-created">
+					<?php
+					ob_start();
+					?>
 					<form method="POST" action="">
 						<?php wp_nonce_field( 'nonce_validation_notification', 'nonce_validation_notification' ); ?>
-						<button type="submit"  style="float:right;"   id="nonce_validation_notification" class="button-secondary"><?php echo esc_html__( 'Thanks I undertsand!', 'quiz-master-next' ) ?></a>
+						<button type="submit" id="nonce_validation_notification" class="qsm-ui-btn qsm-ui-btn-sm"><?php esc_html_e( 'Got it', 'quiz-master-next' ); ?></button>
 					</form>
+					<?php
+					echo QSM_Admin_UI::notice( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI; the form is built above with escaped parts.
+						esc_html__( 'Using a cache plugin? Exclude your quiz pages from the cache so quiz submissions do not fail nonce validation.', 'quiz-master-next' ),
+						array(
+							'type'    => 'success',
+							'title'   => __( 'Your quiz has been created. You can now start adding questions.', 'quiz-master-next' ),
+							'actions' => ob_get_clean(),
+						)
+					);
+					?>
 				</div>
 			<?php  } ?>
 			<?php if ( $quiz_id ) {

@@ -538,7 +538,7 @@ class QSM_Admin_Assets {
 	private static $notice_styles_printed = false;
 
 	/**
-	 * Prints the styles for QSM's own admin notices (usage tracking, review request) once per page.
+	 * Prints the styles for QSM's own admin notices (usage tracking, review request, add-on notices) once per page.
 	 *
 	 * The notices show on any admin screen, where the kit is not loaded, so the rules are small,
 	 * self-contained and scoped to .qsm-notice.
@@ -569,6 +569,10 @@ class QSM_Admin_Assets {
 		.notice.qsm-notice .qsm-notice__btn.is-quiet:hover{background:#eef1f6;color:#131a29}
 		.notice.qsm-notice .qsm-notice__link{margin-left:4px;color:#315efb;font-size:13px;font-weight:500;text-decoration:none}
 		.notice.qsm-notice .qsm-notice__link:hover{text-decoration:underline}
+		.notice.qsm-notice.is-warning{border-left-color:#f5a524}
+		.notice.qsm-notice.is-dismissible{position:relative;padding-right:48px}
+		.notice.qsm-notice .notice-dismiss{top:10px;right:10px;padding:6px;border-radius:6px}
+		.notice.qsm-notice .notice-dismiss:hover{background:#eef1f6}
 		@media (max-width:600px){.notice.qsm-notice{flex-direction:column;gap:10px}}
 		</style>
 		<?php
