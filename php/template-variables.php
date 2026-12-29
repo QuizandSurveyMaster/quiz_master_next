@@ -499,13 +499,14 @@ function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
 			return $content;
 		}
-		if ( '' === $question_id ) {
+		if ( '' === $question_id && false === strpos( $content, '%POLL_RESULTS_%' ) ) {
 			// Unclosed %POLL_RESULTS_ with no closing %: nothing to replace, stop looping.
 			break;
 		}
-		if ( ! preg_match( '/^\d+$/', (string) $question_id ) ) {
-			// Closed but non-numeric id (e.g. an admin typo): drop the token and carry on
-			// so the rest of the template still renders, instead of running the result queries.
+		if ( ! preg_match( '/^\d+\z/', (string) $question_id ) ) {
+			// Closed but non-numeric id, including an empty %POLL_RESULTS_% (admin typo):
+			// drop the token and carry on so the rest of the template still renders,
+			// instead of running the result queries.
 			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
 			continue;
 		}
