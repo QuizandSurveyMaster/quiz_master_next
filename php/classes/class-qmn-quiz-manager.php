@@ -2421,7 +2421,7 @@ class QMNQuizManager {
 			);
 			wp_die();
 		}
-		if ( 0 != $options->limit_total_entries ) {
+		if ( 0 < intval( $options->limit_total_entries ) ) {
 			$mlw_qmn_entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $options->quiz_id ) );
 			if ( $mlw_qmn_entries_count >= $options->limit_total_entries ) {
 				echo wp_json_encode(
@@ -2436,7 +2436,7 @@ class QMNQuizManager {
 				wp_die();
 			}
 		}
-		if ( 0 != $options->total_user_tries && ( ! isset( $options->limit_email_based_submission ) || ( isset( $options->limit_email_based_submission ) && 0 == $options->limit_email_based_submission ) ) ) {
+		if ( 0 < intval( $options->total_user_tries ) && ( ! isset( $options->limit_email_based_submission ) || ( isset( $options->limit_email_based_submission ) && 0 == $options->limit_email_based_submission ) ) ) {
 
 			// Prepares the variables
 			$mlw_qmn_user_try_count = 0;
@@ -2465,7 +2465,7 @@ class QMNQuizManager {
 				wp_die();
 			}
 		}
-		if ( isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission ) {
+		if ( isset( $options->limit_email_based_submission ) && 0 != $options->limit_email_based_submission && 0 < intval( $options->total_user_tries ) ) {
 			$user_email = '';
 			foreach ( $_POST as $key => $value ) {
 				if ( preg_match( '/^contact_field_\d+$/', $key ) && is_string( $value ) && filter_var( $value, FILTER_VALIDATE_EMAIL ) ) {
@@ -3845,7 +3845,7 @@ class QMNQuizManager {
 			$qmn_social_media_text['twitter']  = apply_filters( 'mlw_qmn_template_variable_results_page', $qmn_social_media_text['twitter'], $qmn_array_for_variables );
 			$qmn_social_media_text['facebook'] = apply_filters( 'mlw_qmn_template_variable_results_page', $qmn_social_media_text['facebook'], $qmn_array_for_variables );
 			$qmn_social_media_text['linkedin'] = apply_filters( 'mlw_qmn_template_variable_results_page', $qmn_social_media_text['linkedin'], $qmn_array_for_variables );
-			$social_display                   .= "<br /><a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('facebook', '" . esc_js( $qmn_social_media_text['facebook'] ) . "', '" . esc_js( $qmn_quiz_options->quiz_name ) . "', '" . esc_js( $facebook_app_id ) . "');\">Facebook</a><a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('twitter', '" . esc_js( $qmn_social_media_text['twitter'] ) . "', '" . esc_js( $qmn_quiz_options->quiz_name ) . "');\">Twitter</a><a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('linkedin', '" . esc_js( $qmn_social_media_text['linkedin'] ) . "', '" . esc_js( $qmn_quiz_options->quiz_name ) . "');\">Linkedin</a><br />";
+			$social_display                   .= "<br /><a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'facebook', $qmn_social_media_text['facebook'], $qmn_quiz_options->quiz_name, $facebook_app_id ) ) . "\">Facebook</a><a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'twitter', $qmn_social_media_text['twitter'], $qmn_quiz_options->quiz_name ) ) . "\">Twitter</a><a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'linkedin', $qmn_social_media_text['linkedin'], $qmn_quiz_options->quiz_name ) ) . "\">Linkedin</a><br />";
 		}
 		return apply_filters( 'qmn_returned_social_buttons', $social_display, $qmn_quiz_options, $qmn_array_for_variables );
 	}
@@ -4266,7 +4266,8 @@ add_filter( 'qmn_begin_shortcode', 'qmn_total_user_tries_check', 10, 3 );
  */
 function qmn_total_user_tries_check( $display, $qmn_quiz_options, $qmn_array_for_variables ) {
 	global $mlwQuizMasterNext, $qmn_allowed_visit;
-	if ( 0 != $qmn_quiz_options->total_user_tries ) {
+	// A limit only applies when it is a positive number; 0, empty or a negative value means no limit.
+	if ( 0 < intval( $qmn_quiz_options->total_user_tries ) ) {
 
 		// Prepares the variables
 		global $wpdb;
@@ -4287,7 +4288,8 @@ function qmn_total_user_tries_check( $display, $qmn_quiz_options, $qmn_array_for
 			$qmn_allowed_visit = false;
 			$mlw_message       = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $qmn_quiz_options->total_user_tries_text, ENT_QUOTES ), "quiz_total_user_tries_text-{$qmn_quiz_options->quiz_id}" );
 			$mlw_message       = apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $mlw_message ), $qmn_array_for_variables );
-			$display          .= $mlw_message;
+			// Filter the final message: template variables are expanded after qsm_language_support()'s kses pass.
+			$display          .= wp_kses_post( $mlw_message );
 		}
 	}
 	return $display;
@@ -4297,14 +4299,16 @@ add_filter( 'qmn_begin_quiz', 'qmn_total_tries_check', 20, 3 );
 
 function qmn_total_tries_check( $display, $qmn_quiz_options, $qmn_array_for_variables ) {
 	global $mlwQuizMasterNext, $qmn_allowed_visit;
-	if ( 0 != $qmn_quiz_options->limit_total_entries ) {
+	// A limit only applies when it is a positive number; 0, empty or a negative value means no limit.
+	if ( 0 < intval( $qmn_quiz_options->limit_total_entries ) ) {
 		global $wpdb;
 		$mlw_qmn_entries_count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(quiz_id) FROM {$wpdb->prefix}mlw_results WHERE deleted=0 AND quiz_id=%d", $qmn_array_for_variables['quiz_id'] ) );
 		if ( $mlw_qmn_entries_count >= $qmn_quiz_options->limit_total_entries ) {
 			$qmn_allowed_visit = false;
 			$mlw_message       = $mlwQuizMasterNext->pluginHelper->qsm_language_support( htmlspecialchars_decode( $qmn_quiz_options->limit_total_entries_text, ENT_QUOTES ), "quiz_limit_total_entries_text-{$qmn_quiz_options->quiz_id}" );
 			$mlw_message       = apply_filters( 'mlw_qmn_template_variable_quiz_page', wpautop( $mlw_message ), $qmn_array_for_variables );
-			$display          .= $mlw_message;
+			// Filter the final message: template variables are expanded after qsm_language_support()'s kses pass.
+			$display          .= wp_kses_post( $mlw_message );
 		}
 	}
 	return $display;

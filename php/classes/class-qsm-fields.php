@@ -89,6 +89,10 @@ class QSM_Fields {
 								break;
 							case 'number':
 								$sanitized_value = isset( $_POST[ $key ] ) ? intval( $_POST[ $key ] ) : '';
+								// Entry and try limits cannot be negative.
+								if ( '' !== $sanitized_value && in_array( $key, array( 'limit_total_entries', 'total_user_tries' ), true ) ) {
+									$sanitized_value = absint( $sanitized_value );
+								}
 								break;
 							case 'image':
 								$sanitized_value = isset( $_POST[ $key ] ) ? esc_url_raw( wp_unslash( $_POST[ $key ] ) ) : '';
