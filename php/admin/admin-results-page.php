@@ -48,6 +48,7 @@ function qsm_generate_admin_results_page() {
 					'export-results'         => 'download',
 					'reporting-and-analysis' => 'chart',
 					'proctor-reports'        => 'eye',
+					'certificate-report'     => 'file',
 				);
 				foreach ( $tab_array as $tab ) {
 					$tab_url = "?page=mlw_quiz_results&tab={$tab['slug']}";

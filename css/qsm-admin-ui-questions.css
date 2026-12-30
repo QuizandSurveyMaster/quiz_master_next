@@ -77,7 +77,8 @@
 .qsm-ui .qsm-ui-board > .qsm-ui-page-block:not(:has(> .question)) .qsm-ui-page-select-label { visibility: hidden; }
 .qsm-ui .qsm-ui-board .qsm-ui-page-handle { cursor: grab; }
 .qsm-ui .qsm-ui-board .qsm-ui-q-row { margin: 0; }
-.qsm-ui .qsm-ui-board .qsm-ui-q-row.opened { border-color: var(--qsm-blue); box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+/* The open row and its editor read as one card with one border. No outer ring: the list clips anything drawn outside a row, which cut the ring off at the top and sides. */
+.qsm-ui .qsm-ui-board .qsm-ui-q-row.opened { border-color: var(--qsm-blue-border); box-shadow: none; }
 .qsm-ui .qsm-ui-board .qsm-ui-q-row .qsm-ui-grow strong { color: var(--qsm-ink); font-size: 14px; }
 /* Row actions show on hover or keyboard focus, as on the old board. They stay on for the open row and on touch screens. */
 .qsm-ui .qsm-ui-board .qsm-ui-q-row .qsm-ui-item-actions { opacity: 0; transition: opacity .12s; }
