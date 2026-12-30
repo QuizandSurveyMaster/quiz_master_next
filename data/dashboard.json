@@ -9,12 +9,12 @@
       "addons": [609434, 591230]
     },
     {
-      "id": 2,
-      "title": "Feedback Survey",
-      "description": "Gather valuable insights from your audience through surveys.",
+      "id": 4,
+      "title": "Personality Assessment",
+      "description": "Help users discover their personality through an engaging assessment quiz.",
       "type": "survey",
-      "themes": [300513, 557086],
-      "addons": [609434, 109654]
+      "themes": [547794, 551029],
+      "addons": [609434, 3437]
     },
     {
       "id": 3,
@@ -25,12 +25,12 @@
       "addons": [609434, 563494]
     },
     {
-      "id": 4,
-      "title": "Personality Assessment",
-      "description": "Help users discover their personality through an engaging assessment quiz.",
+      "id": 2,
+      "title": "Feedback Survey",
+      "description": "Gather valuable insights from your audience through surveys.",
       "type": "survey",
-      "themes": [547794, 551029],
-      "addons": [609434, 3437]
+      "themes": [300513, 557086],
+      "addons": [609434, 109654]
     },
     {
       "id": 5,

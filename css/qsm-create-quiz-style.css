@@ -186,25 +186,28 @@
 /* Theme Upgrade: the same outlined blue button as the add-ons' Upgrade Plan (Core's and the QSM Installer's markup). */
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn) { border-color: var(--qsm-blue-border); background: #fff; color: var(--qsm-blue); }
 .qsm-cq .qsm-quiz-steps-action-buttons a.button.button-primary:not(.qsm-theme-action-btn):hover { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
-/* Quiz type: one row of options, title only; the description is behind the "i". */
+/* Quiz type: icon cards. Icon tile, title and a short description; the selected card gets a blue border and a check. */
 .qsm-cq .qsm-cq-types { min-width: 0; margin: 0; padding: 0; border: 0; }
-.qsm-cq .qsm-cq-types .qsm-cq-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.qsm-cq .qsm-cq-row { position: relative; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid #dde3ec; border-radius: var(--qsm-radius-md); background: #fff; box-shadow: none; cursor: pointer; transition: border-color .15s, background .15s; }
-.qsm-cq .qsm-cq-row:hover { border-color: var(--qsm-blue-border); }
-.qsm-cq .qsm-cq-row:has(input:checked) { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); }
-.qsm-cq .qsm-cq-row input[type="radio"] { flex: none; margin: 0; }
-.qsm-cq .qsm-cq-row strong { flex: 1; min-width: 0; color: var(--qsm-ink); font-size: 13.5px; font-weight: 500; line-height: 1.35; }
-.qsm-cq .qsm-cq-row:has(input:checked) strong { color: var(--qsm-blue); font-weight: 600; }
-.qsm-cq .qsm-cq-tip { position: relative; display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1px solid #cfd6e1; border-radius: 50%; color: var(--qsm-muted); font: 600 11px/1 Georgia, serif; cursor: help; transition: border-color .15s, color .15s, background .15s; }
-.qsm-cq .qsm-cq-tip:hover, .qsm-cq .qsm-cq-tip:focus-visible { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
-.qsm-cq .qsm-cq-tip:focus-visible { outline: 0; box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
-/* Tooltip: the kit's O-05 bubble above the "i", right-aligned to it (the "i" sits at the right of each option, so the bubble never runs past the card). */
-.qsm-cq .qsm-cq-tip::before, .qsm-cq .qsm-cq-tip::after { position: absolute; z-index: 50; opacity: 0; pointer-events: none; transform: translateY(4px); transition: opacity .15s, transform .15s; }
-.qsm-cq .qsm-cq-tip::after { right: -10px; }
-.qsm-cq .qsm-cq-tip::before { right: 3px; }
-.qsm-cq .qsm-cq-tip::after { content: attr(data-tip); bottom: calc(100% + 8px); width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 6px; background: #172033; color: #fff; font: 400 12px/1.4 var(--qsm-font); text-align: left; white-space: normal; }
-.qsm-cq .qsm-cq-tip::before { content: none; }
-.qsm-cq .qsm-cq-tip:hover::before, .qsm-cq .qsm-cq-tip:hover::after, .qsm-cq .qsm-cq-tip:focus::before, .qsm-cq .qsm-cq-tip:focus::after { opacity: 1; transform: none; }
+.qsm-cq .qsm-cq-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.qsm-cq .qsm-cq-type-card { --qsm-cq-tone: var(--qsm-blue); --qsm-cq-tone-bg: var(--qsm-blue-soft); position: relative; display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin: 0; padding: 14px 40px 14px 14px; border: 1px solid #dde3ec; border-radius: var(--qsm-radius-lg); background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.qsm-cq .qsm-cq-type-card.is-green { --qsm-cq-tone: var(--qsm-green); --qsm-cq-tone-bg: var(--qsm-green-bg); }
+.qsm-cq .qsm-cq-type-card.is-amber { --qsm-cq-tone: #b45309; --qsm-cq-tone-bg: var(--qsm-amber-bg); }
+.qsm-cq .qsm-cq-type-card.is-purple { --qsm-cq-tone: var(--qsm-purple); --qsm-cq-tone-bg: var(--qsm-purple-bg); }
+.qsm-cq .qsm-cq-type-card.is-teal { --qsm-cq-tone: #0e7490; --qsm-cq-tone-bg: #e6f6f9; }
+.qsm-cq .qsm-cq-type-card.is-pink { --qsm-cq-tone: #be185d; --qsm-cq-tone-bg: #fdf0f6; }
+.qsm-cq .qsm-cq-type-card:hover { border-color: var(--qsm-blue-border); box-shadow: 0 4px 14px rgba(28, 43, 75, .08); transform: translateY(-1px); }
+.qsm-cq .qsm-cq-type-card:has(input:checked) { border-color: var(--qsm-blue); background: #fafbff; box-shadow: 0 0 0 1px var(--qsm-blue), 0 6px 18px rgba(49, 94, 251, .12); }
+.qsm-cq .qsm-cq-type-card:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
+/* The radio is kept for the keyboard and the change handler, but not shown. */
+.qsm-cq .qsm-cq-type-card input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.qsm-cq .qsm-cq-type-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--qsm-cq-tone-bg); color: var(--qsm-cq-tone); }
+.qsm-cq .qsm-cq-type-icon .qsm-ui-icon { width: 20px; height: 20px; }
+.qsm-cq .qsm-cq-type-text { display: grid; gap: 3px; min-width: 0; }
+.qsm-cq .qsm-cq-type-text strong { color: var(--qsm-ink); font-size: 14px; font-weight: 600; line-height: 1.35; }
+.qsm-cq .qsm-cq-type-desc { color: var(--qsm-muted); font-size: 12.5px; line-height: 1.45; }
+.qsm-cq .qsm-cq-type-check { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid #cfd6e1; border-radius: 50%; background: #fff; color: transparent; transition: background .15s, border-color .15s, color .15s; }
+.qsm-cq .qsm-cq-type-check .qsm-ui-icon { width: 12px; height: 12px; }
+.qsm-cq .qsm-cq-type-card:has(input:checked) .qsm-cq-type-check { border-color: var(--qsm-blue); background: var(--qsm-blue); color: #fff; }
 /* Additional settings: one setting per row, label and help on the left, control on the right. */
 .qsm-cq .qsm-cq-settings-list { display: flex; flex-direction: column; gap: 10px; }
 .qsm-cq .qsm-cq-setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #e6eaf1; border-radius: var(--qsm-radius-md); background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
@@ -224,9 +227,9 @@
 .qsm-cq .qsm-cq-segmented input:checked + span { border-color: var(--qsm-blue); background: var(--qsm-blue-soft); color: var(--qsm-blue); font-weight: 600; }
 .qsm-cq .qsm-cq-segmented input:focus-visible + span { box-shadow: 0 0 0 3px var(--qsm-blue-ring); }
 @media (max-width: 960px) {
-	.qsm-cq .qsm-cq-types .qsm-cq-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.qsm-cq .qsm-cq-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
 	.qsm-cq .qsm-cq-setting { flex-wrap: wrap; }
-	.qsm-cq .qsm-cq-types .qsm-cq-rows { grid-template-columns: minmax(0, 1fr); }
+	.qsm-cq .qsm-cq-type-grid { grid-template-columns: minmax(0, 1fr); }
 }

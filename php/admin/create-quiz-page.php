@@ -572,6 +572,7 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 		$type_options[ $box['id'] ] = array(
 			'label'       => $box['title'],
 			'description' => $box['description'],
+			'type'        => isset( $box['type'] ) ? $box['type'] : '',
 		);
 	}
 	reset( $type_options );
@@ -607,7 +608,7 @@ function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $v
 			<div class="qsm-ui-card-body">
 				<fieldset class="qsm-cq-types">
 					<legend class="screen-reader-text"><?php esc_html_e( 'Quiz type', 'quiz-master-next' ); ?></legend>
-					<?php echo qsm_create_quiz_radio_rows( 'qsm_quiz_type', $type_options, key( $type_options ), 'qsm-cq-type' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_create_quiz_radio_rows(). ?>
+					<?php echo qsm_create_quiz_type_cards( 'qsm_quiz_type', $type_options, key( $type_options ), 'qsm-cq-type' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_create_quiz_type_cards(). ?>
 				</fieldset>
 				<input type="hidden" name="form_type" value="0">
 			</div>
@@ -894,6 +895,51 @@ function qsm_create_quiz_radio_rows( $name, $options, $selected, $class = '' ) {
 		$html .= '</label>';
 	}
 	return '<div class="qsm-ui-radio-cards qsm-cq-rows">' . $html . '</div>';
+}
+
+/**
+ * Quiz type cards: an icon tile, the title and the description, with a check on the selected one.
+ * The radio stays in the markup (visually hidden) so the arrow keys and the existing change handler work.
+ * Icons and tones follow the dashboard.json ids; an unknown id falls back to its quiz/survey/form type.
+ *
+ * @since 12.0.0
+ * @param string $name     Radio name.
+ * @param array  $options  id => array( label, description, type ).
+ * @param string $selected Selected id.
+ * @param string $class    Class for each radio.
+ * @return string
+ */
+function qsm_create_quiz_type_cards( $name, $options, $selected, $class = '' ) {
+	$by_id   = array(
+		1 => array( 'quiz', 'blue' ),
+		2 => array( 'survey', 'green' ),
+		3 => array( 'file', 'amber' ),
+		4 => array( 'users', 'purple' ),
+		5 => array( 'chart', 'teal' ),
+		6 => array( 'bolt', 'pink' ),
+	);
+	$by_type = array(
+		'survey' => array( 'survey', 'green' ),
+		'form'   => array( 'form', 'teal' ),
+	);
+	$html    = '';
+	foreach ( (array) $options as $value => $option ) {
+		$label = isset( $option['label'] ) ? $option['label'] : '';
+		$desc  = isset( $option['description'] ) ? $option['description'] : '';
+		$type  = isset( $option['type'] ) ? $option['type'] : '';
+		$look  = isset( $by_id[ (int) $value ] ) ? $by_id[ (int) $value ] : ( isset( $by_type[ $type ] ) ? $by_type[ $type ] : array( 'quiz', 'blue' ) );
+		$html .= '<label class="qsm-cq-type-card is-' . esc_attr( $look[1] ) . '">';
+		$html .= '<input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . checked( (string) $value, (string) $selected, false ) . '>';
+		$html .= '<span class="qsm-cq-type-icon">' . QSM_Admin_UI::icon( $look[0] ) . '</span>';
+		$html .= '<span class="qsm-cq-type-text"><strong>' . esc_html( $label ) . '</strong>';
+		if ( '' !== $desc ) {
+			$html .= '<span class="qsm-cq-type-desc">' . esc_html( $desc ) . '</span>';
+		}
+		$html .= '</span>';
+		$html .= '<span class="qsm-cq-type-check">' . QSM_Admin_UI::icon( 'check' ) . '</span>';
+		$html .= '</label>';
+	}
+	return '<div class="qsm-cq-type-grid">' . $html . '</div>';
 }
 
 /**
