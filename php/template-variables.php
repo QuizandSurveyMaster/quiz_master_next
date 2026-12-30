@@ -72,6 +72,24 @@ if ( ! function_exists( 'qsm_neutralize_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'qsm_encode_url_brackets' ) ) {
+	/**
+	 * Percent-encode square brackets in a URL before it is printed in markup.
+	 *
+	 * %5B / %5D resolve to the same request as [ / ], so the URL keeps working.
+	 *
+	 * @since 11.3.6
+	 * @param string $url URL to encode.
+	 * @return string URL with [ and ] encoded as %5B and %5D.
+	 */
+	function qsm_encode_url_brackets( $url ) {
+		if ( ! is_string( $url ) ) {
+			return $url;
+		}
+		return str_replace( array( '[', ']' ), array( '%5B', '%5D' ), $url );
+	}
+}
+
 if ( ! function_exists( 'qsm_escape_submitted_answer' ) ) {
 	/**
 	 * Render a submitter-supplied value (a typed answer, a comment or a contact
@@ -332,6 +350,7 @@ add_filter( 'mlw_qmn_template_variable_quiz_page', 'qsm_variable_last_result', 1
 function qsm_variable_single_question_answer( $content, $mlw_quiz_array ) {
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%QUESTION_ANSWER_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%QUESTION_ANSWER_', '%' );
 		if ( 'X' === $question_id ) {
 			$content = str_replace( '%QUESTION_ANSWER_' . $question_id . '%', '', $content );
@@ -370,6 +389,10 @@ function qsm_variable_single_question_answer( $content, $mlw_quiz_array ) {
 			$display            = qsm_questions_answers_shortcode_to_text( $mlw_quiz_array, $mlw_question_answer_display, $questions, $qmn_questions, $answer, $qsm_question_cnt, $total_question_cnt );
 			$content            = str_replace( '%QUESTION_ANSWER_' . $question_id . '%', $display, $content );
 		}
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -387,6 +410,7 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 	$quiz_options        = $mlwQuizMasterNext->quiz_settings->get_quiz_options();
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%ANSWER_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%ANSWER_', '%' );
 		$question_answers_array = isset( $mlw_quiz_array['question_answers_array'] ) ? $mlw_quiz_array['question_answers_array'] : array();
 		$key                    = array_search( $question_id, array_column( $question_answers_array, 'id' ), true );
@@ -420,6 +444,10 @@ function qsm_variable_single_answer( $content, $mlw_quiz_array ) {
 			}
 		}
 		$content = str_replace( '%ANSWER_' . $question_id . '%',$answerstr , $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	while ( false !== strpos( $content, '%USER_ANSWER_' ) ) {
 		$question_id = mlw_qmn_get_string_between( $content, '%USER_ANSWER_', '%' );
@@ -483,10 +511,22 @@ function qsm_variable_total_attempted_questions( $content, $mlw_quiz_array ) {
 function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 	$quiz_id = is_object( $mlw_quiz_array ) ? $mlw_quiz_array->quiz_id : $mlw_quiz_array['quiz_id'];
 	while ( false !== strpos( $content, '%POLL_RESULTS_' ) ) {
+		$content_before = $content;
 		$question_id = mlw_qmn_get_string_between( $content, '%POLL_RESULTS_', '%' );
 		if ( 'X' === $question_id ) {
 			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
 			return $content;
+		}
+		if ( '' === $question_id && false === strpos( $content, '%POLL_RESULTS_%' ) ) {
+			// Unclosed %POLL_RESULTS_ with no closing %: nothing to replace, stop looping.
+			break;
+		}
+		if ( ! preg_match( '/^\d+\z/', (string) $question_id ) ) {
+			// Closed but non-numeric id, including an empty %POLL_RESULTS_% (admin typo):
+			// drop the token and carry on so the rest of the template still renders,
+			// instead of running the result queries.
+			$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', '', $content );
+			continue;
 		}
 		global $wpdb, $mlwQuizMasterNext;
 		$total_query            = $wpdb->get_row( $wpdb->prepare( "SELECT count(*) AS total_count FROM {$wpdb->prefix}mlw_results WHERE quiz_id = %d", $quiz_id ), ARRAY_A );
@@ -527,6 +567,10 @@ function qsm_variable_poll_result( $content, $mlw_quiz_array ) {
 			}
 		}
 		$content = str_replace( '%POLL_RESULTS_' . $question_id . '%', $str, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -552,8 +596,11 @@ function mlw_qmn_get_string_between( $string, $start, $end ) {
 	}
 
 	$ini += strlen( $start );
-	$len  = strpos( $string, $end, $ini ) - $ini;
-	return substr( $string, $ini, $len );
+	$end_pos = strpos( $string, $end, $ini );
+	if ( false === $end_pos ) {
+		return '';
+	}
+	return substr( $string, $ini, $end_pos - $ini );
 }
 
 function qsm_find_key_from_array( $search_value, $array ) {
@@ -620,6 +667,33 @@ if ( ! function_exists( 'qsm_fill_blank_is_correct_response' ) ) {
 }
 
 /**
+ * Builds the escaped value of an inline onclick that calls qmnSocialShare().
+ *
+ * Each argument is decoded to plain text and encoded as a JSON string
+ * literal, and the whole call is then HTML-escaped for the attribute (with
+ * double encoding forced), so the values are always passed as data.
+ * "%", "[" and "]" are written as JavaScript unicode escapes so template
+ * variables and shortcodes expanded later on the page cannot change the
+ * finished attribute. Only the %FB_RESULT_ID% token is kept as is.
+ *
+ * @since 11.3.6
+ * @param array $args Arguments for qmnSocialShare(), in order.
+ * @return string Value safe to print inside a double-quoted onclick attribute.
+ */
+function qsm_social_share_onclick( $args ) {
+	$params = array();
+	foreach ( $args as $arg ) {
+		$encoded  = wp_json_encode( html_entity_decode( (string) $arg, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		if ( false === $encoded ) {
+			$encoded = '""';
+		}
+		$encoded  = str_replace( array( '%', '[', ']' ), array( '\u0025', '\u005b', '\u005d' ), $encoded );
+		$params[] = str_replace( '\u0025FB_RESULT_ID\u0025', '%FB_RESULT_ID%', $encoded );
+	}
+	return htmlspecialchars( 'qmnSocialShare(' . implode( ', ', $params ) . ');', ENT_QUOTES, 'UTF-8', true );
+}
+
+/**
  * Adds Social sharing links
  */
 function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
@@ -630,7 +704,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$settings        = (array) get_option( 'qmn-settings' );
 		$facebook_app_id = '594986844960937';
 		if ( isset( $settings['facebook_app_id'] ) ) {
-			$facebook_app_id = esc_js( $settings['facebook_app_id'] );
+			$facebook_app_id = $settings['facebook_app_id'];
 		}
 		$url            = qsm_get_post_id_from_quiz_id( $mlw_quiz_array['quiz_id'] );
 		$page_link      = $url . '?result_id=' . '%FB_RESULT_ID%';
@@ -638,7 +712,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_facebook_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
 		$fb_image       = plugins_url( '', __DIR__ ) . '/assets/facebook.png';
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('facebook', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "', '$facebook_app_id', '$page_link');\"><img src='" . $fb_image . "' alt='" . __( 'Facebbok Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'facebook', $sharing, $mlw_quiz_array['quiz_name'], $facebook_app_id, $page_link ) ) . "\"><img src='" . $fb_image . "' alt='" . __( 'Facebbok Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%FACEBOOK_SHARE%', $social_display, $content );
 	}
 	if ( false !== strpos( $content, '%TWITTER_SHARE%' ) ) {
@@ -646,7 +720,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', 'twitter_sharing_text', '%QUIZ_NAME%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_twitter_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('twitter', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "');\"><img src='" . $tw_image . "' alt='" . __( 'Twitter Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'twitter', $sharing, $mlw_quiz_array['quiz_name'] ) ) . "\"><img src='" . $tw_image . "' alt='" . __( 'Twitter Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%TWITTER_SHARE%', $social_display, $content );
 	}
 	if ( false !== strpos( $content, '%LINKEDIN_SHARE%' ) ) {
@@ -654,7 +728,7 @@ function mlw_qmn_variable_social_share( $content, $mlw_quiz_array ) {
 		$sharing        = $mlwQuizMasterNext->pluginHelper->get_section_setting( 'quiz_text', 'linkedin_sharing_text', '%QUIZ_NAME%' );
 		$sharing        = $mlwQuizMasterNext->pluginHelper->qsm_language_support( $sharing, "quiz_linkedin_sharing_text-{$mlw_quiz_array['quiz_id']}" );
 		$sharing        = apply_filters( 'mlw_qmn_template_variable_results_page', $sharing, $mlw_quiz_array );
-		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"qmnSocialShare('linkedin', '" . esc_js( $sharing ) . "', '" . esc_js( $mlw_quiz_array['quiz_name'] ) . "', '', '$page_link');\"><img src='" . $ln_image . "' alt='" . __( 'Linkedin Share', 'quiz-master-next' ) . "' /></a>";
+		$social_display = "<a class=\"mlw_qmn_quiz_link\" onclick=\"" . qsm_social_share_onclick( array( 'linkedin', $sharing, $mlw_quiz_array['quiz_name'], '', $page_link ) ) . "\"><img src='" . $ln_image . "' alt='" . __( 'Linkedin Share', 'quiz-master-next' ) . "' /></a>";
 		$content        = str_replace( '%LINKEDIN_SHARE%', $social_display, $content );
 	}
 	return $content;
@@ -940,7 +1014,8 @@ function mlw_qmn_variable_user_phone( $content, $mlw_quiz_array ) {
 }
 
 function mlw_qmn_variable_user_email( $content, $mlw_quiz_array ) {
-	$user_email = isset( $mlw_quiz_array['user_email'] ) ? esc_html( $mlw_quiz_array['user_email'] ) : '';
+	// Escape like the other contact values so a submitted "%" cannot form a template variable.
+	$user_email = isset( $mlw_quiz_array['user_email'] ) ? qsm_escape_submitted_answer( $mlw_quiz_array['user_email'] ) : '';
 	$content = str_replace( '%USER_EMAIL%', $user_email, $content );
 	return $content;
 }
@@ -1164,6 +1239,7 @@ function mlw_qmn_variable_date_taken( $content, $mlw_quiz_array ) {
 function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 	$return_points = 0;
 	while ( false !== strpos( $content, '%CATEGORY_POINTS_' ) ) {
+		$content_before = $content;
 		$total_questions = 0;
 		$return_points   = 0;
 		$category_name   = mlw_qmn_get_string_between( $content, '%CATEGORY_POINTS_', '%' );
@@ -1186,6 +1262,10 @@ function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 		$return_points = apply_filters( 'qsm_category_points', $return_points, $category_name, $mlw_quiz_array );
 		$return_points = qsm_is_allow_score_roundoff() ? round( $return_points ) : round( $return_points, 2 );
 		$content       = str_replace( '%CATEGORY_POINTS_' . $category_name . '%', $return_points, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -1203,6 +1283,7 @@ function qmn_variable_category_points( $content, $mlw_quiz_array ) {
 function qmn_variable_average_category_points( $content, $mlw_quiz_array ) {
 	$return_points = 0;
 	while ( false !== strpos( $content, '%AVERAGE_CATEGORY_POINTS_' ) ) {
+		$content_before = $content;
 		$return_points   = 0;
 		$total_questions = 0;
 		$category_name   = mlw_qmn_get_string_between( $content, '%AVERAGE_CATEGORY_POINTS_', '%' );
@@ -1228,6 +1309,10 @@ function qmn_variable_average_category_points( $content, $mlw_quiz_array ) {
 			$return_points = 0;
 		}
 		$content = str_replace( '%AVERAGE_CATEGORY_POINTS_' . $category_name . '%', $return_points, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
@@ -1249,6 +1334,7 @@ function qmn_variable_category_score( $content, $mlw_quiz_array ) {
 	$amount_correct  = 0;
 
 	while ( false !== strpos( $content, '%CATEGORY_SCORE_' ) ) {
+		$content_before = $content;
 		$return_score    = 0;
 		$total_questions = 0;
 		$amount_correct  = 0;
@@ -1287,6 +1373,10 @@ function qmn_variable_category_score( $content, $mlw_quiz_array ) {
 		}
 
 		$content = str_replace( '%CATEGORY_SCORE_' . $category_name . '%', $return_score, $content );
+		if ( $content === $content_before ) {
+			// Nothing was replaced (unclosed or unknown variable): stop instead of looping forever.
+			break;
+		}
 	}
 	return $content;
 }
