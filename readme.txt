@@ -4,7 +4,7 @@ Tags: quiz, survey, quiz maker, survey maker, exam
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 5.4
-Stable tag: 11.3.5
+Stable tag: 11.3.6
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,11 @@ Please report security bugs found in the source code of the Quiz And Survey Mast
 18. Database and submission records
 
 == Changelog ==
+
+= 11.3.6 (December 30, 2026) =
+* Security: Fixed stored XSS in social share links, and quiz entry and try limits of zero or less are now ignored.
+* Security: Fixed a denial-of-service issue in template variables triggered by a crafted contact email.
+* Security: Encoded square brackets in quiz page URLs to prevent shortcode injection.
 
 = 11.3.5 (December 18, 2026) =
 * Feature: Added the qsm_question_wrapper_class and qsm_question_wrapper_content filters to customize the question wrapper in the new rendering system.
