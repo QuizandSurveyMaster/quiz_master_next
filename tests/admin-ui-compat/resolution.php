@@ -49,6 +49,7 @@ function get_site_option( $name, $default = false ) { return $default; } // NOSO
 function is_multisite() { return false; } // NOSONAR
 function did_action( $tag ) { return isset( $GLOBALS['t_actions'][ $tag ] ) ? $GLOBALS['t_actions'][ $tag ] : 0; } // NOSONAR
 function get_plugin_data( $path ) { return isset( $GLOBALS['t_headers'][ $path ] ) ? $GLOBALS['t_headers'][ $path ] : array(); } // NOSONAR
+function get_file_data( $path, $headers, $context = '' ) { $h = isset( $GLOBALS['t_headers'][ $path ] ) ? $GLOBALS['t_headers'][ $path ] : array(); return array_intersect_key( $h + array_fill_keys( array_keys( $headers ), '' ), $headers ); } // NOSONAR
 function wp_style_is( $h, $list ) { return isset( $GLOBALS['t_styles'][ $h ] ); } // NOSONAR
 function wp_script_is( $h, $list ) { return isset( $GLOBALS['t_scripts'][ $h ] ); } // NOSONAR
 function wp_enqueue_style( $h, $src = '', $deps = array(), $ver = false ) { $GLOBALS['t_styles'][ $h ] = $deps; } // NOSONAR
