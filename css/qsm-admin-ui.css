@@ -446,7 +446,10 @@
 .qsm-ui a.qsm-ui-cell-title { color: var(--qsm-blue-dark); }
 .qsm-ui a.qsm-ui-cell-title:hover, .qsm-ui a.qsm-ui-cell-title:focus { color: var(--qsm-blue); }
 .qsm-ui .qsm-ui-cell-sub { display: block; font-size: 12px; color: var(--qsm-muted); }
-.qsm-ui .qsm-ui-row-actions { display: flex; gap: 10px; margin-top: 3px; font-size: 12px; opacity: 0; transition: opacity .12s; }
+.qsm-ui .qsm-ui-row-actions { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; margin-top: 3px; font-size: 12px; opacity: 0; transition: opacity .12s; }
+/* A thin divider between the actions, as in the Quizzes list (Edit | Duplicate | Delete). */
+.qsm-ui .qsm-ui-row-actions > * + * { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--qsm-line); line-height: 1.15; }
+.qsm-ui .qsm-ui-row-actions > :empty { display: none; }
 .qsm-ui .qsm-ui-table tr:hover .qsm-ui-row-actions, .qsm-ui .qsm-ui-table tr:focus-within .qsm-ui-row-actions { opacity: 1; }
 .qsm-ui .qsm-ui-row-actions a { color: var(--qsm-blue); text-decoration: none; }
 .qsm-ui .qsm-ui-row-actions a.is-danger { color: var(--qsm-red); }
