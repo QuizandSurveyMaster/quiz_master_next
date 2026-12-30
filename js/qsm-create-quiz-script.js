@@ -51,8 +51,8 @@ jQuery(function ($) {
         // Selected quiz type (a quizoptions entry): its "type" sets form_type (survey 1, form 2, otherwise 0)
         // and its themes/add-ons are marked Recommended. Grading (Additional settings) shows only for quizzes.
         applyQuizType: function () {
-            let id = parseInt(jQuery('input[name="qsm_quiz_type"]:checked').val(), 10);
-            let box = isNaN(id) ? null : QSMAdminDashboard.getQuizOption(id);
+            let id = Number.parseInt(jQuery('input[name="qsm_quiz_type"]:checked').val(), 10);
+            let box = Number.isNaN(id) ? null : QSMAdminDashboard.getQuizOption(id);
             let kind = box ? box.type : 'quiz';
             let formType = 0;
             if ('survey' === kind) {
@@ -70,7 +70,7 @@ jQuery(function ($) {
         getQuizOption: function (id) {
             let options = Array.isArray(qsm_admin_new_quiz.quizoptions) ? qsm_admin_new_quiz.quizoptions : [];
             for (let i = 0; i < options.length; i++) {
-                if (parseInt(options[i].id, 10) === id) {
+                if (Number.parseInt(options[i].id, 10) === id) {
                     return options[i];
                 }
             }

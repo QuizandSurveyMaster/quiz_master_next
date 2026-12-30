@@ -314,10 +314,15 @@ class QSM_Addon_Compatibility {
 		if ( ! is_readable( $path ) ) {
 			return array();
 		}
-		if ( ! function_exists( 'get_plugin_data' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		}
-		return get_plugin_data( $path, false, false );
+		// Only Name and Version are read. get_file_data() is what get_plugin_data() uses, without markup or translation.
+		return get_file_data(
+			$path,
+			array(
+				'Name'    => 'Plugin Name',
+				'Version' => 'Version',
+			),
+			'plugin'
+		);
 	}
 
 	/**

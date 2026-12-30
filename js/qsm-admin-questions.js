@@ -15,7 +15,7 @@ var QSM_Quiz_Broadcast_Channel;
         if (is_question_bank_page || window.location.href.indexOf('&tab') == -1 || window.location.href.indexOf('tab=questions') > 0) {
 
             $.QSMSanitize = function (input) {
-                return input.replace(/<(|\/|[^>\/bi]|\/[^>bi]|[^\/>][^>]+|\/[^>][^>]+)>/g, '');
+                return input.replace(/<(\/?|[^>\/bi]|\/[^>bi]|[^\/>][^>]+|\/[^>][^>]+)>/g, '');
             };
             QSM_Quiz_Broadcast_Channel = {
                 channel: new BroadcastChannel('qsm_quiz_data_channel'),
@@ -246,7 +246,7 @@ var QSM_Quiz_Broadcast_Channel;
                         data: {
                             'quizID': $('#question-bank-quiz').val(),
                             'type': $('#question-bank-type').val(),
-                            'page': $('#question_back_page_number').length > 0 ? parseInt($('#question_back_page_number').val()) + 1 : 1,
+                            'page': $('#question_back_page_number').length > 0 ? Number.parseInt($('#question_back_page_number').val()) + 1 : 1,
                             'category': $('#question-bank-cat').val(),
                             'search': $('#question-bank-search-input').val()
                         },
@@ -572,7 +572,7 @@ var QSM_Quiz_Broadcast_Channel;
                     setTimeout(QSMQuestion.removeNew, 250);
                 },
                 addNewQuestionFromQuestionBank: function (model) {
-                    var page = parseInt($('#add-question-bank-page').val(), 10);
+                    var page = Number.parseInt($('#add-question-bank-page').val(), 10);
                     model.set('page', page);
                     if (qsm_link_button && !model.get('merged_question').split(',').includes(model.id)) {
                         // Retrieve the current value
@@ -619,7 +619,7 @@ var QSM_Quiz_Broadcast_Channel;
                     if (typeof is_question_bank_page !== 'undefined' && is_question_bank_page) {
                         return;
                     }
-                    var default_answers = parseInt(qsmQuestionSettings.default_answers);
+                    var default_answers = Number.parseInt(qsmQuestionSettings.default_answers);
                     var count = 0;
                     if ( !qsmShouldSuppressCreationAlerts() ) {
                         QSMAdmin.displayAlert(qsm_admin_messages.question_created, 'success');
@@ -1083,7 +1083,7 @@ var QSM_Quiz_Broadcast_Channel;
                     }
                     var advanced_option = {};
                     var answerInfo = wp.editor.getContent('correct_answer_info');
-                    var quizID = parseInt(qsmTextTabObject.quiz_id);
+                    var quizID = Number.parseInt(qsmTextTabObject.quiz_id);
                     if ( typeof qsmQuestionBankAdapter !== 'undefined' ) {
                         quizID = $context.find("input[name='edit_quiz_id']").val()
                     }
@@ -1102,14 +1102,14 @@ var QSM_Quiz_Broadcast_Channel;
                         // already has instead of silently unpublishing it.
                         const currentSettings = ( model && model.get('settings') ) || {};
                         isPublished = typeof currentSettings.isPublished !== 'undefined'
-                            ? ( parseInt(currentSettings.isPublished, 10) ? 1 : 0 )
+                            ? ( Number.parseInt(currentSettings.isPublished, 10) ? 1 : 0 )
                             : 1;
                     }
                     advanced_option['required'] = required;
                     var category = $context.find(".category-radio:checked").val();
                     var type_arr = [];
                     $.each($context.find("input[name='file_upload_type[]']:checked"), function () {
-                        type_value = $(this).val().replace(/,/g, '');
+                        let type_value = $(this).val().replace(/,/g, '');
                         type_arr.push(type_value);
                     });
                     if ('new_category' == category) {
@@ -1588,7 +1588,7 @@ var QSM_Quiz_Broadcast_Channel;
                     var all_setting = question.get('settings');
                     var isQuestionBankPage = jQuery('body').hasClass('qsm_page_qsm_question_bank');
                     if ( isQuestionBankPage && all_setting && all_setting.isPublished !== undefined ) {
-                        const statusLabel = parseInt(all_setting.isPublished, 10) === 1 ? 'Published' : 'Draft';
+                        const statusLabel = Number.parseInt(all_setting.isPublished, 10) === 1 ? 'Published' : 'Draft';
                         $(document).find('#qsm-question-status-text').text(statusLabel);
                     }
                     if (!isQuestionBankPage && all_setting?.isPublished === undefined) {
@@ -1731,7 +1731,7 @@ var QSM_Quiz_Broadcast_Channel;
                 question_type_change: function (previous_question_val, questionID) {
                     //you can override this object
                     var ans_type = $('#change-answer-editor').val();
-                    if (($.inArray( parseInt( questionID ), [0, 1, 4, 10, 15, 18]) === -1 || 2 == parseInt( questionID )) && 'text' !== ans_type) {
+                    if (($.inArray( Number.parseInt( questionID ), [0, 1, 4, 10, 15, 18]) === -1 || 2 == Number.parseInt( questionID )) && 'text' !== ans_type) {
                         $('#change-answer-editor').val('text');
                         $('.answers-single').remove();
                     }
@@ -1996,7 +1996,8 @@ var QSM_Quiz_Broadcast_Channel;
                 });
                 $('.questions').on('click', '.delete-question-button', function (event) {
                     event.preventDefault();
-                    remove = $(this);
+                    // Shared with the delete confirm handlers below, which read it after the modal closes.
+                    window.remove = $(this);
                     $(this).parents('.question').next('.questionElements').slideUp('slow');
                     // opens-up question-delete modal
                     QSMQuestion.openDeleteOptions($(this).data('question-iid'));
@@ -2109,7 +2110,7 @@ var QSM_Quiz_Broadcast_Channel;
                     QSMQuestion.refreshBulkMoveMenu();
                 });
                 $(document).on('click', '.qsm-ui-bulk-move-to', function () {
-                    QSMQuestion.bulkMoveQuestions(parseInt($(this).attr('data-page-index'), 10));
+                    QSMQuestion.bulkMoveQuestions(Number.parseInt($(this).attr('data-page-index'), 10));
                 });
                 $(document).on('click', '.qsm-ui-board-clear', function () {
                     QSMQuestion.clearQuestionSelection();
@@ -2166,18 +2167,22 @@ var QSM_Quiz_Broadcast_Channel;
                             $button.removeClass('is-copied').attr('title', i18n.copyId || '');
                         }, 1500));
                     };
+                    const fallbackCopy = function () {
+                        const $temp = $('<textarea readonly></textarea>').val(id).css({ position: 'fixed', top: 0, opacity: 0 }).appendTo('body');
+                        $temp[0].select();
+                        try {
+                            if (document.execCommand('copy')) {
+                                done();
+                            }
+                        } catch (e) {}
+                        $temp.remove();
+                    };
                     if (navigator.clipboard && window.isSecureContext) {
-                        navigator.clipboard.writeText(id).then(done);
+                        // A refused clipboard write (permissions) falls back to the old copy.
+                        navigator.clipboard.writeText(id).then(done, fallbackCopy);
                         return;
                     }
-                    const $temp = $('<textarea readonly></textarea>').val(id).css({ position: 'fixed', top: 0, opacity: 0 }).appendTo('body');
-                    $temp[0].select();
-                    try {
-                        if (document.execCommand('copy')) {
-                            done();
-                        }
-                    } catch (e) {}
-                    $temp.remove();
+                    fallbackCopy();
                 });
 
                 $(document).on('click', '.qsm-admin-randomize-page-questions', function () {
@@ -2555,7 +2560,7 @@ var QSM_Quiz_Broadcast_Channel;
                     event.preventDefault();
                     var pageID = $(this).parent().siblings('main').children('#edit_page_id').val();
                     var pageKey = jQuery('#pagekey').val();
-                    if (pageKey.replace(/^\s+|\s+$/g, "").length == 0) {
+                    if (pageKey.trim().length == 0) {
                         alert(qsm_admin_messages.page_name_required);
                         return false;
                     } else {
@@ -2814,7 +2819,7 @@ var QSM_Quiz_Broadcast_Channel;
                     forcePlaceholderSize: true,
                     stop: function (evt, ui) {
                         $('.questions > .page').each(function () {
-                            var page = parseInt($(this).index()) + 1;
+                            var page = Number.parseInt($(this).index()) + 1;
                             $(this).find('.page-number').text('Page ' + page);
                         });
                         setTimeout(
@@ -2859,7 +2864,7 @@ var QSM_Quiz_Broadcast_Channel;
                 return result;
             }
             $(document).on('keyup', '.qsm-category-filter', function () {
-                search_term = $.trim($(this).val());
+                let search_term = $.trim($(this).val());
                 if (search_term == '') {
                     $('.qsm_category_checklist li').each(function () {
                         $(this).show()
@@ -2867,8 +2872,8 @@ var QSM_Quiz_Broadcast_Channel;
                 } else {
                     search_term = new RegExp(search_term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); // literal match: "(" used to throw
                     $('.qsm_category_checklist li').each(function () {
-                        search_string = $(this).children('label').text();
-                        result = search_string.search(search_term);
+                        let search_string = $(this).children('label').text();
+                        let result = search_string.search(search_term);
                         if (result > -1) {
                             $(this).show();
                             if ($(this).parent('ul').hasClass('children')) {
@@ -2913,7 +2918,7 @@ var QSM_Quiz_Broadcast_Channel;
                 const $btn = $(this);
                 const $msg = $form.find('.qsm-ui-cat-add-msg');
                 const name = $.trim($form.find('.qsm-ui-cat-add-name').val());
-                const parent = parseInt($form.find('.qsm-ui-cat-add-parent').val(), 10) || -1;
+                const parent = Number.parseInt($form.find('.qsm-ui-cat-add-parent').val(), 10) || -1;
                 const showError = function (text) {
                     $msg.text(text).addClass('is-error');
                 };
@@ -2943,7 +2948,7 @@ var QSM_Quiz_Broadcast_Channel;
                     success: function (response) {
                         $btn.prop('disabled', false);
                         if (response && response.term_id > 0) {
-                            QSMQuestion.addCategoryToTree(parseInt(response.term_id, 10), name, parent);
+                            QSMQuestion.addCategoryToTree(Number.parseInt(response.term_id, 10), name, parent);
                             $form.find('.qsm-ui-cat-add-name').val('');
                             $form.closest('.qsm-ui-cat-tree').find('.qsm-category-filter').val('').trigger('keyup');
                             if (window.QSMAdminUI) {
@@ -3003,9 +3008,9 @@ var QSM_Quiz_Broadcast_Channel;
                     $btn.data('original-text', $btn.text().trim());
                 }
 
-                duplicate = false;
-                new_category = $('#new-category-name').val().trim();
-                parent_category = $('#qsm-parent-category option:selected').val();
+                let duplicate = false;
+                let new_category = $('#new-category-name').val().trim();
+                let parent_category = $('#qsm-parent-category option:selected').val();
 
                 let $info = $('#modal-9-content .info');
 

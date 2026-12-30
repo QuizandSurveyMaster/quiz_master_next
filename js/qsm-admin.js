@@ -606,6 +606,12 @@ function qsmShouldSuppressCreationAlerts() {
                 qsmTemplateDetailRow($(this)).show();
             }
         });
+        $(document).on('keydown', '#show-all-variable .qsm-text-template-span[role="button"]', function (e) {
+            if ('Enter' === e.key || ' ' === e.key) {
+                e.preventDefault();
+                $(this).trigger('click');
+            }
+        });
         $(document).on('click', '#show-all-variable .qsm-text-template-span:not(.qsm-upgrade-popup-variable)', function (e) {
             e.preventDefault();
             let templateSpan = jQuery(this);

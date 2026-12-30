@@ -393,7 +393,7 @@ function qsm_options_questions_tab_content() {
 					</div>
 				</main>
 				<footer class="qsm-popup__footer qsm-default-question-settings-footer">
-					<a href="javascript:void(0)" class="qsm-ui-btn qsm-ui-btn-quiet qsm-ui-foot-left" role="button" id="qsm-reset-default-question-settings"><?php esc_html_e( 'Reset', 'quiz-master-next' ); ?></a>
+					<button type="button" class="qsm-ui-btn qsm-ui-btn-quiet qsm-ui-foot-left" id="qsm-reset-default-question-settings"><?php esc_html_e( 'Reset', 'quiz-master-next' ); ?></button>
 					<button type="button" class="qsm-ui-btn" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
 					<button type="button" class="qsm-ui-btn qsm-ui-btn-primary" id="qsm-save-default-question-settings"><?php esc_html_e( 'Save Settings', 'quiz-master-next' ); ?></button>
 				</footer>

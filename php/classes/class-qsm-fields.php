@@ -59,7 +59,7 @@ class QSM_Fields {
 				$field['fields'][ $key ] = is_array( $sub_field ) ? array_diff_key( $sub_field, array_flip( self::$ui_data_keys ) ) : $sub_field;
 			}
 		}
-		return md5( maybe_serialize( self::ui_signature_normalize( $field ) ) );
+		return hash( 'sha256', maybe_serialize( self::ui_signature_normalize( $field ) ) );
 	}
 
 	/**
@@ -312,7 +312,7 @@ class QSM_Fields {
 							<p<?php echo $kit ? ' class="qsm-ui-opt-legacy-note"' : ''; ?>><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
 						<?php } ?>
 						<?php echo $kit ? '<div class="qsm-ui-card qsm-ui-opt-card">' : ''; ?>
-						<table class="form-table<?php echo $kit ? ' qsm-ui-opt-table' : ''; ?>" style="width: 100%;"<?php echo $kit ? ' role="presentation"' : ''; ?>>
+						<table class="form-table<?php echo $kit ? ' qsm-ui-opt-table' : ''; ?>" style="width: 100%;" role="presentation">
 							<?php
 							// Cycles through each field
 							foreach ( $fields as $field ) {
@@ -375,7 +375,7 @@ class QSM_Fields {
 						<?php if ( 'text-legacy' === $section_id ) { ?>
 							<p<?php echo $kit ? ' class="qsm-ui-tt-legacy-note"' : ''; ?>><?php esc_html_e( 'All the legacy options are deprecated and will be removed in upcoming version', 'quiz-master-next' ); ?></p>
 						<?php } ?>
-							<table class="form-table<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-table' ) ); ?>"<?php echo $kit ? ' role="presentation"' : ''; ?>>
+							<table class="form-table<?php echo esc_attr( $kit_cls( 'qsm-ui-tt-label-table' ) ); ?>" role="presentation">
 							<?php
 							// Cycles through each field
 							foreach ( $fields as $field ) {
