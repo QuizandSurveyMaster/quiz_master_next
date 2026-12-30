@@ -110,13 +110,15 @@ body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:hover,
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .row-title:focus { color: var(--qsm-blue); }
 body.qsm-ui-wp-list .wrap table.wp-list-table .column-title .post-state { display: inline-flex; align-items: center; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #f0f2f6; color: var(--qsm-muted); font-size: 11px; font-weight: 600; vertical-align: 2px; }
 /* Shown on row hover or keyboard focus like WordPress, but faded instead of moved off-screen, so the row height never jumps. */
-body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; position: static; left: auto; padding: 4px 0 0; opacity: 0; color: var(--qsm-line); font-size: 12px; transition: opacity .12s; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; position: static; left: auto; padding: 4px 0 0; opacity: 0; color: var(--qsm-line); font-size: 12px; transition: opacity .12s; }
 body.qsm-ui-wp-list .wrap table.wp-list-table tr:hover .row-actions,
 body.qsm-ui-wp-list .wrap table.wp-list-table tr:focus-within .row-actions,
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions.visible { opacity: 1; }
-body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions > span { color: transparent; font-size: 0; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions > span { display: inline-flex; align-items: center; color: transparent; font-size: 0; }
+/* WordPress's own " | " text is hidden above (its spaces are uneven); a thin divider goes between the links instead. */
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions > span:not(:last-child)::after { content: ""; display: inline-block; width: 1px; height: 12px; margin: 0 2px; background: var(--qsm-line); }
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a,
-body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { display: inline-block; margin: 0; padding: 2px 6px; border-radius: 6px; color: var(--qsm-blue); font-size: 12px; font-weight: 600; line-height: 1.5; text-decoration: none; }
+body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { display: inline-block; margin: 0; padding: 2px 6px; border-radius: 6px; color: var(--qsm-blue); font-size: 12px; font-weight: 400; line-height: 1.5; text-decoration: none; }
 /* qsm-admin.css sets .qsm-action-link to 14px !important and the delete link to red !important. */
 body.qsm-ui-wp-list .wrap table.wp-list-table .row-actions a.qsm-action-link { font-size: 12px !important; }
 /* Actions are links (blue), so they read as clickable next to the dark title; the title takes the same colour on hover. */

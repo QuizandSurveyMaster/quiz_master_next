@@ -5030,13 +5030,15 @@ input#preferred-date-format-custom {
 	padding-right: 38px;
     position: relative;
 }
-#toplevel_page_qsm_dashboard li:nth-last-child(4) a:after {
-    border-bottom: 1px solid hsla(0, 0%, 100%, .2);
-    display: block;
-    float: left;
-    margin: 13px -15px 8px;
-    content: "";
-    width: calc(100% + 26px);
+/*
+ * Divider between the QSM pages (ending with About) and Extensions / Free Add-ons.
+ * Drawn on the About item itself rather than floated inside a link, so the menu's
+ * hover bar stays the height of the hovered link.
+ */
+#toplevel_page_qsm_dashboard .wp-submenu li:has(> a[href$="page=qsm_quiz_about"]) {
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid hsla(0, 0%, 100%, .2);
 }
 /* Extra shortcodes popup */
 button.button.qsm-extra-shortcode-popup {

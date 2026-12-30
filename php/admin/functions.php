@@ -1758,7 +1758,8 @@ function qsm_has_active_all_access() {
  * @param string $source  utm_source, e.g. 'create_quiz' or 'templates'.
  * @param string $medium  utm_medium, e.g. 'bundles'.
  * @param string $content utm_content, where the button sits.
- * @param array  $args    class (CSS class), text (button label), title (tooltip), icon (QSM_Admin_UI icon or '').
+ * @param array  $args    class (CSS class), text (button label), title (tooltip), icon (QSM_Admin_UI icon or ''),
+ *                        url (a ready pricing link with its own UTM; replaces the one built from the first three arguments).
  * @return string Escaped HTML.
  */
 function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content = '', $args = array() ) {
@@ -1772,11 +1773,13 @@ function qsm_get_bundle_button( $source = 'qsm', $medium = 'bundles', $content =
 			'text'  => __( 'Grab the Bundle & Save 90%', 'quiz-master-next' ),
 			'title' => __( 'The bundle includes every theme and add-on.', 'quiz-master-next' ),
 			'icon'  => 'star',
+			'url'   => '',
 		)
 	);
-	$url  = qsm_get_plugin_link( 'pricing', $source, $medium, $content, 'qsm_plugin_upsell' );
+	$url  = '' !== $args['url'] ? $args['url'] : qsm_get_plugin_link( 'pricing', $source, $medium, $content, 'qsm_plugin_upsell' );
 	$icon = ( '' !== $args['icon'] && class_exists( 'QSM_Admin_UI' ) ) ? QSM_Admin_UI::icon( $args['icon'], 'qsm-ui-icon-sm' ) : '';
-	return '<a class="' . esc_attr( $args['class'] ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener" title="' . esc_attr( $args['title'] ) . '">' . $icon . esc_html( $args['text'] ) . '</a>';
+	$title = '' !== $args['title'] ? ' title="' . esc_attr( $args['title'] ) . '"' : '';
+	return '<a class="' . esc_attr( $args['class'] ) . '" href="' . esc_url( $url ) . '" target="_blank" rel="noopener"' . $title . '>' . $icon . esc_html( $args['text'] ) . '</a>';
 }
 
 /**
@@ -1901,7 +1904,21 @@ function qsm_admin_upgrade_content( $args = array(), $type = 'popup' ) {
 			<?php if ( $owned ) : ?>
 				<a href="<?php echo esc_url( qsm_get_addon_install_url() ); ?>" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_install_addon"><?php esc_html_e( 'Install the add-on', 'quiz-master-next' ); ?></a>
 			<?php else : ?>
-				<a href="<?php echo esc_url( $args['upgrade_link'] ); ?>" target="_blank" rel="noopener" class="qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle"><?php echo esc_html( $bundle_btn ); ?></a>
+				<?php
+				// The shared bundle button, in the upgrade box's primary style.
+				echo qsm_get_bundle_button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_get_bundle_button().
+					'qsm',
+					'upgrade-box',
+					'upgrade',
+					array(
+						'url'   => $args['upgrade_link'],
+						'text'  => $bundle_btn,
+						'class' => 'qsm-upsell-btn qsm-upsell-btn-primary qsm_bundle',
+						'title' => '',
+						'icon'  => '',
+					)
+				);
+				?>
 			<?php endif; ?>
 		</div>
 		<?php if ( ! empty( $args['doc_link'] ) ) : ?>

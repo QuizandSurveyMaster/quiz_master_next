@@ -54,7 +54,7 @@
 /* ---- Recent activity: table-like rows ---- */
 .qsm-ui .qsm-db-activity { container-type: inline-size; }
 .qsm-ui .qsm-db-activity .qsm-ui-card-body { padding: 0; }
-.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(160px, 1.4fr) minmax(120px, 1fr) minmax(80px, .7fr) minmax(110px, .9fr) 120px; align-items: center; gap: 16px; padding: 0 24px; }
+.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { display: grid; grid-template-columns: minmax(180px, 1.5fr) minmax(160px, 1.5fr) minmax(80px, .7fr) minmax(110px, .9fr) 90px; align-items: center; gap: 16px; padding: 0 24px; }
 .qsm-ui .qsm-db-activity-head { padding-block: 10px; border-bottom: 1px solid var(--qsm-line-soft); background: var(--qsm-surface-2); color: var(--qsm-muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .qsm-ui .qsm-db-activity-list { margin: 0; padding: 0; list-style: none; }
 .qsm-ui .qsm-db-activity-item { margin: 0; padding-block: 12px; border-bottom: 1px solid var(--qsm-line-soft); transition: background .15s; }
@@ -67,11 +67,9 @@
 .qsm-ui .qsm-db-activity-item a:not(.qsm-ui-btn) { color: var(--qsm-ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .qsm-ui .qsm-db-activity-item a:not(.qsm-ui-btn):hover { color: var(--qsm-blue); }
 .qsm-ui .qsm-db-activity-quiz { min-width: 0; font-size: 13px; }
-.qsm-ui .qsm-db-activity-time { color: var(--qsm-ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.qsm-ui .qsm-db-activity-time, .qsm-ui .qsm-db-activity-date { color: var(--qsm-ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
 .qsm-ui .qsm-db-activity-actions { display: flex; justify-content: flex-end; gap: 6px; margin: 0; }
 .qsm-ui .qsm-db-activity-actions .qsm-ui-btn { min-height: 30px; padding: 5px 10px; font-size: 12px; }
-.qsm-ui .qsm-db-activity-actions .qsm-ui-btn-icon { width: 30px; padding: 0; color: var(--qsm-muted); }
-.qsm-ui .qsm-db-activity-actions .rtq-delete-result:hover { border-color: var(--qsm-red-line); background: var(--qsm-red-bg); color: var(--qsm-red); }
 
 /* ---- Themes and add-ons: identical marketing tiles, full 16:9 banner (no install/activate here) ---- */
 .qsm-ui .qsm-db-theme-grid, .qsm-ui .qsm-db-addon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -125,13 +123,13 @@
 /* ---- Responsive ---- */
 /* Recent activity follows its card's width, not the viewport's. */
 @container (max-width: 860px) {
-	.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1.3fr) minmax(110px, 1fr) minmax(100px, .9fr) auto; }
-	.qsm-ui .qsm-db-activity-head > :nth-child(4), .qsm-ui .qsm-db-activity-time { display: none; }
+	.qsm-ui .qsm-db-activity-head, .qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1.3fr) minmax(100px, .9fr) auto; }
+	.qsm-ui .qsm-db-activity-head > :nth-child(3), .qsm-ui .qsm-db-activity-time { display: none; }
 }
 @container (max-width: 640px) {
 	.qsm-ui .qsm-db-activity-head { display: none; }
 	.qsm-ui .qsm-db-activity-item { grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: 16px; }
-	.qsm-ui .qsm-db-activity-quiz, .qsm-ui .qsm-db-activity-date { display: none; }
+	.qsm-ui .qsm-db-activity-quiz { display: none; }
 }
 @media (max-width: 782px) {
 	.qsm-db { margin-top: 16px; }

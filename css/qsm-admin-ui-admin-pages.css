@@ -70,17 +70,8 @@
 .qsm-ui .qsm-ui-stats-perf-foot .qsm-ui-icon { color: #6c3fd1; }
 .qsm-ui .qsm-ui-stats-perf-foot a { color: #6c3fd1; font-weight: 600; text-decoration: none; }
 .qsm-ui .qsm-ui-stats-perf-foot a:hover { text-decoration: underline; }
-.qsm-ui .qsm-ui-stats-upsell { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 32px; margin-top: 18px; padding: 22px 24px; border-color: #d9ccf6; background: linear-gradient(135deg, #f8f5ff 0%, #f1f5ff 100%); }
-.qsm-ui .qsm-ui-stats-upsell-main { display: flex; flex: 1 1 420px; align-items: flex-start; gap: 16px; }
-.qsm-ui .qsm-ui-stats-upsell-icon { display: inline-grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #6c3fd1, #315efb); color: #fff; }
-.qsm-ui .qsm-ui-stats-upsell-main .qsm-ui-h3 { margin: 6px 0 4px; }
-.qsm-ui .qsm-ui-stats-upsell-main p { margin: 0; color: var(--qsm-ink-2); }
-.qsm-ui .qsm-ui-stats-upsell-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; }
-.qsm-ui .qsm-ui-stats-upsell-list li { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--qsm-ink-2); font-size: 13px; }
-.qsm-ui .qsm-ui-stats-upsell-list .qsm-ui-icon { flex: none; margin-top: 2px; color: #12805c; }
-.qsm-ui .qsm-ui-stats-upsell-actions { display: flex; flex: 0 1 260px; flex-direction: column; gap: 8px; }
-.qsm-ui .qsm-ui-stats-upsell-actions .qsm-ui-btn { justify-content: center; }
-.qsm-ui .qsm-ui-stats-upsell-note { color: var(--qsm-muted); font-size: 12px; text-align: center; }
+/* Reporting & Analysis offer: the standard upgrade box (qsm_admin_upgrade_content), spaced under the chart. */
+.qsm-ui .qsm-upgrade-page-content.qsm-ui-stats-upsell { margin-top: 18px; }
 
 /* Global Settings: tab bar (sections), pill sub-tabs (Quiz Default Options panels), one card per group, setting rows (L-06). */
 .qsm-ui.qsm-ui-gs-page { padding-bottom: 72px; }

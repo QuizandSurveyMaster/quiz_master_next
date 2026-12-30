@@ -24,6 +24,8 @@
 .qsm-ui .qsm-ui-results-search { width: 300px; max-width: 100%; }
 .qsm-ui .qsm-ui-results-quiz { width: 210px; max-width: 100%; }
 .qsm-ui .qsm-ui-results-order { width: 160px; }
+/* Apply filters, Clear filters and Columns take the height of the search box and selects next to them (WordPress makes those 40px). */
+.qsm-ui .qsm-ui-results-filters .qsm-ui-btn-sm, .qsm-ui .qsm-ui-table-toolbar #qsm-results-columns-button { min-height: 40px; }
 .qsm-ui .qsm-ui-results-pager { gap: 10px; }
 .qsm-ui .qsm-ui-pagination .qsm-ui-pages-jump { display: flex; }
 .qsm-ui .qsm-ui-pages-jump .qsm-ui-pages-goto { width: 72px; }
