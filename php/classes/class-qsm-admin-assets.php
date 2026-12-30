@@ -514,6 +514,11 @@ class QSM_Admin_Assets {
 		$current_screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( $current_screen && method_exists( $current_screen, 'is_block_editor' ) && $current_screen->is_block_editor() ) {
 			wp_enqueue_script( 'qsm_micromodal_block_editor', QSM_PLUGIN_JS_URL . '/micromodal.min.js', array(), QSM_ADMIN_UI_VERSION, true );
+			// The block's "Advanced Question Types" upsell popup (blocks/src/edit.js) is styled by qsm-admin.css.
+			wp_enqueue_style( 'qsm_admin_style' );
+			if ( is_rtl() ) {
+				wp_enqueue_style( 'qsm_admin_style_rtl' );
+			}
 		}
 		if (is_user_logged_in() && current_user_can( 'manage_options' ) && ! get_option( 'qsm_multiple_category_enabled' ) ) {
 			wp_enqueue_script( 'qsm_admin_notices_js' );

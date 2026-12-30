@@ -177,12 +177,21 @@ function qsm_compat_is_shared( $class ) {
 	return ! qsm_compat_is_kit( $class ) && (bool) preg_match( '/^(qsm|qmn|mlw|select2|button|form-table|wp-|ui-|micromodal|sortable|quiz_)/', $class );
 }
 
+// Reviewed selectors that target WordPress or add-on markup on purpose, so cannot carry a qsm-ui-* class.
+// Keyed by file and the exact selector; a changed selector is checked again. Keep each one with its reason.
+$css_exceptions = array(
+	// Hides admin notices printed above the quiz header until WordPress (common.js) moves them into .wrap; limited to the quiz edit page.
+	'css/qsm-admin-ui-quiz-frame.css' => array( 'body.admin_page_mlw_quiz_options #wpbody-content > :is(div.notice, div.error, div.updated):not(.inline):not(.below-h2)' ),
+	// Sizes add-on buttons in the Questions toolbar (e.g. AI Integration's "Generate with AI") to match Search; add-on markup has no kit class.
+	'css/qsm-admin-ui-questions.css'  => array( '.qsm-ui .qsm-ui-q-controls .search-box > .button' ),
+);
+
 // 1. CSS scope: the kit and its page files (quiz edit frame, Questions tab).
 $kit_css_files = array( 'css/qsm-admin-ui.css', 'css/qsm-admin-ui-quiz-frame.css', 'css/qsm-admin-ui-questions.css', 'css/qsm-admin-ui-admin-pages.css', 'css/qsm-admin-ui-results.css', 'css/qsm-admin-ui-question-bank.css', 'css/qsm-admin-ui-emails.css', 'css/qsm-admin-ui-templates.css', 'css/qsm-admin-ui-conditional-pages.css', 'css/qsm-admin-ui-results-pages.css', 'css/qsm-admin-ui-contact.css', 'css/qsm-admin-ui-text.css', 'css/qsm-admin-ui-options.css', 'css/qsm-admin-ui-style.css', 'css/qsm-admin-ui-themes.css', 'css/qsm-admin-ui-result-details.css' );
 foreach ( $kit_css_files as $kit_css ) {
 	foreach ( qsm_compat_selectors( qsm_compat_read( $root, $kit_css ) ) as $item ) {
 		list( $selector, $line ) = $item;
-		if ( '' === $selector ) {
+		if ( '' === $selector || ( isset( $css_exceptions[ $kit_css ] ) && in_array( $selector, $css_exceptions[ $kit_css ], true ) ) ) {
 			continue;
 		}
 		$compounds = qsm_compat_compounds( $selector );
