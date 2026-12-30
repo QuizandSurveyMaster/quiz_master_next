@@ -109,16 +109,23 @@ class QMN_Review_Message {
 			'</strong>',
 			'<strong>' . $count_collected . '</strong>'
 		);
+		if ( class_exists( 'QSM_Admin_Assets' ) && method_exists( 'QSM_Admin_Assets', 'print_notice_styles' ) ) {
+			QSM_Admin_Assets::print_notice_styles();
+		}
 		?>
-		<div class='updated'><br />
-            <p><?php echo wp_kses_post( $message ); ?></p>
-            <p><?php esc_html_e('If QSM has been helpful so far, would you consider leaving a quick review on WordPress?', 'quiz-master-next'); ?></p>
-            <p><?php esc_html_e('Your feedback helps other users discover the plugin and helps us keep improving it.', 'quiz-master-next'); ?></p>
-			<strong><em>~ <?php esc_html_e('QSM Team', 'quiz-master-next'); ?></em></strong><br /><br />
-			&nbsp;<a href="https://wordpress.org/support/plugin/quiz-master-next/reviews/#new-post" class="button-primary" target="_blank"><?php esc_html_e('⭐ Leave a review', 'quiz-master-next'); ?> </a>
-			&nbsp;<a href="<?php echo esc_url( $already_did_url ); ?>" class="button-secondary"><?php esc_html_e("I've already reviewed", 'quiz-master-next'); ?> </a>
-			&nbsp;<a href="<?php echo esc_url( $remove_message_url ); ?>" class="button-secondary"><?php esc_html_e('Skip for now', 'quiz-master-next'); ?> </a>
-			<br /><br/>
+		<div class="notice updated qsm-notice qsm-notice-review">
+			<img class="qsm-notice__logo" src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/icon-128x128.png' ); ?>" alt="">
+			<div class="qsm-notice__body">
+				<p class="qsm-notice__title"><?php echo wp_kses_post( $message ); ?></p>
+				<p><?php esc_html_e('If QSM has been helpful so far, would you consider leaving a quick review on WordPress?', 'quiz-master-next'); ?></p>
+				<p><?php esc_html_e('Your feedback helps other users discover the plugin and helps us keep improving it.', 'quiz-master-next'); ?></p>
+				<p class="qsm-notice__sign">~ <?php esc_html_e('QSM Team', 'quiz-master-next'); ?></p>
+				<div class="qsm-notice__actions">
+					<a href="https://wordpress.org/support/plugin/quiz-master-next/reviews/#new-post" class="qsm-notice__btn is-primary" target="_blank" rel="noopener"><?php esc_html_e('⭐ Leave a review', 'quiz-master-next'); ?></a>
+					<a href="<?php echo esc_url( $already_did_url ); ?>" class="qsm-notice__btn"><?php esc_html_e("I've already reviewed", 'quiz-master-next'); ?></a>
+					<a href="<?php echo esc_url( $remove_message_url ); ?>" class="qsm-notice__btn is-quiet"><?php esc_html_e('Skip for now', 'quiz-master-next'); ?></a>
+				</div>
+			</div>
 		</div>
         <?php
 	}

@@ -1,0 +1,59 @@
+/**
+ * QSM Admin UI kit: the quiz Style tab (sub-tabs L-03, featured image, custom CSS editor F-09). The theme
+ * cards and the Theme Settings popup are in qsm-admin-ui-themes.css (a dependency of this file).
+ *
+ * Loads on the Style tab only, after qsm-admin-ui.css (handle qsm_admin_ui_style_css). Same rules as the
+ * kit: every selector targets a qsm-ui-* class. The theme cards are printed by qsm_get_installed_theme()
+ * and qsm_get_default_wizard_themes(), which the new-quiz wizard shares, so their markup is unchanged and
+ * only restyled here. Add-on panels on this tab (QSM Ultimate's Appearance) keep their own look.
+ */
+
+/* .qsm_tab_content has 10px top padding; pull up so the tab starts 20px under the tab bar, like the Questions tab. */
+.qsm-ui.qsm-ui-style-tab { max-width: 1240px; margin-top: -10px; padding-bottom: 40px; }
+
+/* Sub-tabs (L-03). Add-on tabs printed through qsm_add_style_sub_menu_after get the same pill look. */
+.qsm-ui .qsm-sub-tab-menu.qsm-ui-st-subtabs-bar { display: block; min-height: 0; margin: 0 0 16px; border: 0; }
+.qsm-ui .subsubsub.qsm-ui-st-subtabs { float: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 4px; font-size: 13px; }
+.qsm-ui .qsm-ui-st-subtabs > li { margin: 0; padding: 0; border: 0; }
+.qsm-ui .qsm-ui-st-subtabs > li > a { display: inline-flex; align-items: center; padding: 6px 12px; border: 0; border-radius: var(--qsm-radius); color: var(--qsm-ink-2); font: 600 13px/1.4 var(--qsm-font); text-decoration: none; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:focus { box-shadow: none; }
+.qsm-ui .qsm-ui-st-subtabs > li > a:hover { background: var(--qsm-surface-2); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-st-subtabs > li > a.current { border: 0; background: var(--qsm-blue-soft); color: var(--qsm-blue); }
+.qsm-ui .qsm-ui-st-subtabs > li > a:focus-visible { outline: 2px solid var(--qsm-blue); outline-offset: 1px; }
+
+/* Sub-tab intro, as on the other tabs; the older big title + description under it repeated it. */
+.qsm-ui .qsm-tab-description.qsm-ui-st-intro { margin: 0 0 16px; }
+.qsm-ui .qsm-ui-st-intro .qsm-ui-st-intro-title { margin: 0 0 3px; color: var(--qsm-ink); font-size: 14px; font-weight: 600; }
+.qsm-ui .qsm-ui-st-intro .qsm-ui-st-intro-text { margin: 0; color: var(--qsm-muted); font-size: 13px; }
+.qsm-ui .qsm-theme-featured-image-title.qsm-ui-st-title, .qsm-ui .qsm-theme-featured-image-description.qsm-ui-st-desc { display: none; }
+.qsm-ui .qsm-ui-card.qsm-ui-st-card { margin: 0; }
+
+/* Theme cards (F-13) and the Theme Settings popup (F-21) are in qsm-admin-ui-themes.css, which Global Settings > Theme Defaults shares. */
+
+/* Featured image: the question editor's control. Upload Image until an image is set, then the image (click to change) and Remove Image. */
+.qsm-ui .qsm-ui-st-featured { display: grid; gap: 8px; max-width: 420px; padding: 20px; }
+.qsm-ui .qsm-ui-st-featured-media { display: grid; gap: 8px; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-featured-upl { width: 100%; }
+.qsm-ui .qsm-ui-st-featured-upl .qsm-ui-st-featured-img { display: none; }
+.qsm-ui .qsm-ui-st-featured-add { display: inline-flex; align-items: center; gap: 8px; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-btn.qsm-ui-st-featured-upl { padding: 4px; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-st-featured-upl .qsm-ui-st-featured-img { display: block; max-width: 100%; height: auto; max-height: 240px; border-radius: calc(var(--qsm-radius) - 3px); object-fit: contain; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-st-featured-add { display: none; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-featured-rmv { display: none; }
+.qsm-ui .qsm-ui-st-featured.is-set .qsm-ui-btn.qsm-ui-st-featured-rmv { display: inline-flex; }
+.qsm-ui .qsm-ui-st-featured-foot { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--qsm-line-soft); }
+
+/* Custom CSS (F-09): code editor look. */
+.qsm-ui .qsm-ui-st-css { padding: 0; }
+.qsm-ui .qsm-ui-st-css .qsm-ui-st-css-input { display: block; width: 100%; max-width: none; min-height: 420px; height: 60vh; margin: 0; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; background: #fbfcfe; color: var(--qsm-ink); font: 13px/1.6 var(--qsm-mono); resize: vertical; tab-size: 4; }
+.qsm-ui .qsm-ui-st-css .qsm-ui-st-css-input:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--qsm-blue-ring); }
+.qsm-ui .qsm-ui-st-css-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: var(--qsm-surface-2); border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); }
+.qsm-ui .qsm-ui-st-css-foot .qsm-ui-st-css-hint { color: var(--qsm-muted); font-size: 12px; }
+
+/* Legacy styles. */
+.qsm-ui .qsm-ui-st-legacy-note { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--qsm-amber-line); border-radius: var(--qsm-radius); background: var(--qsm-amber-bg); color: var(--qsm-amber); font-size: 13px; }
+.qsm-ui .qsm-ui-st-legacy-label { margin: 0 0 8px; color: var(--qsm-ink); font-weight: 600; }
+.qsm-ui .qsm-ui-st-legacy-styles { margin-bottom: 16px; }
+.qsm-ui .qsm-ui-btn.qsm-ui-st-save { margin: 0; }
+
+

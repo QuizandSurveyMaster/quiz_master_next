@@ -53,6 +53,8 @@ class QSM_Install {
 			}
 		}
 		$i_tag = '<i class="qsm-font-light">';
+		// Everything registered until set_core_registration( false ) is Core's own setting (admin UI kit opt-in).
+		$mlwQuizMasterNext->quiz_settings->set_core_registration( true );
 		// Registers require_log_in setting
 		$field_array = array(
 			'label'      => __( 'Select Type', 'quiz-master-next' ),
@@ -246,7 +248,7 @@ class QSM_Install {
 				),
 				'question_per_category'   => array(
 					'type'        => 'number',
-					'suffix_text' => '<span class="qsm-opt-tr">' . __( "Limit number of questions per category", "quiz-master-next" ) . '<span class="dashicons dashicons-editor-help qsm-tooltips-icon"><span class="qsm-tooltips">' . __( "Show only limited number of category questions from your quiz. You also need to set Limit Number of questions.", "quiz-master-next" ) . '</span></span><span>',
+					'suffix_text' => '<span class="qsm-opt-tr">' . __( "Limit number of questions per category", "quiz-master-next" ) . '<span class="dashicons dashicons-editor-help qsm-tooltips-icon"><span class="qsm-tooltips qsm-ui-tip-bubble">' . __( "Show only limited number of category questions from your quiz. You also need to set Limit Number of questions.", "quiz-master-next" ) . '</span></span><span>',
 					'default'     => 0,
 				),
 				'limit_category_checkbox' => array(
@@ -1464,6 +1466,8 @@ class QSM_Install {
 			'option_tab' => 'text-legacy',
 		);
 		$mlwQuizMasterNext->pluginHelper->register_quiz_setting( $field_array, 'quiz_text' );
+
+		$mlwQuizMasterNext->quiz_settings->set_core_registration( false );
 	}
 
 	/**

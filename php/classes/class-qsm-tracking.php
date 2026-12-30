@@ -224,12 +224,20 @@ class QSM_Tracking {
 		} else {
 			$optin_url  = wp_nonce_url( add_query_arg( 'qmn_track_check', 'opt_into_tracking' ), 'qsm_tracking_optin', 'qsm_tracking_nonce' );
 			$optout_url = wp_nonce_url( add_query_arg( 'qmn_track_check', 'opt_out_of_tracking' ), 'qsm_tracking_optout', 'qsm_tracking_nonce' );
-			echo '<div class="updated">';
-				echo '<p>' . esc_html__( "Allow Quiz And Survey Master to track this plugin's usage and help us make this plugin better?", 'quiz-master-next' ) . '<p>';
-				echo '<p>' . esc_html__( "No sensitive data is tracked. Only feature usage and data about quizzes, surveys, and questions are collected. No questions or user responses is ever collected.", 'quiz-master-next' ) . '<p>';
-				echo '<p><a href="' . esc_url( qsm_get_plugin_link('what-the-plugin-tracks', 'tracking-notice') ) . '" target="_blank">' . esc_html__( 'Click here to learn more about why we need this data and what we collect', 'quiz-master-next' ) . '</a></p>';
-				echo '&nbsp;<a href="' . esc_url( $optin_url ) . '" class="button-secondary">' . esc_html__( 'Allow', 'quiz-master-next' ) . '</a>';
-				echo '&nbsp;<a href="' . esc_url( $optout_url ) . '" class="button-secondary">' . esc_html__( 'Do not allow', 'quiz-master-next' ) . '</a>';
+			if ( class_exists( 'QSM_Admin_Assets' ) && method_exists( 'QSM_Admin_Assets', 'print_notice_styles' ) ) {
+				QSM_Admin_Assets::print_notice_styles();
+			}
+			echo '<div class="notice updated qsm-notice qsm-notice-tracking">';
+				echo '<img class="qsm-notice__logo" src="' . esc_url( QSM_PLUGIN_URL . 'assets/icon-128x128.png' ) . '" alt="">';
+				echo '<div class="qsm-notice__body">';
+					echo '<p class="qsm-notice__title">' . esc_html__( "Allow Quiz And Survey Master to track this plugin's usage and help us make this plugin better?", 'quiz-master-next' ) . '</p>';
+					echo '<p>' . esc_html__( "No sensitive data is tracked. Only feature usage and data about quizzes, surveys, and questions are collected. No questions or user responses is ever collected.", 'quiz-master-next' ) . '</p>';
+					echo '<div class="qsm-notice__actions">';
+						echo '<a href="' . esc_url( $optin_url ) . '" class="qsm-notice__btn is-primary">' . esc_html__( 'Allow', 'quiz-master-next' ) . '</a>';
+						echo '<a href="' . esc_url( $optout_url ) . '" class="qsm-notice__btn">' . esc_html__( 'Do not allow', 'quiz-master-next' ) . '</a>';
+						echo '<a class="qsm-notice__link" href="' . esc_url( qsm_get_plugin_link('what-the-plugin-tracks', 'tracking-notice') ) . '" target="_blank" rel="noopener">' . esc_html__( 'Click here to learn more about why we need this data and what we collect', 'quiz-master-next' ) . '</a>';
+					echo '</div>';
+				echo '</div>';
 			echo '</div>';
 		}
 	}

@@ -135,8 +135,7 @@ function qmn_polar_review( $id, $question, $answers ) {
 	// Encode square brackets so the stored answer can never become a live shortcode
 	// when the results page runs do_shortcode() (see qsm_neutralize_shortcode_brackets()).
 	$return_array['user_text'] = qsm_neutralize_shortcode_brackets( $mlw_user_answer );
-	// The slider value is the score: only accept a number inside the question's answer range,
-	// so a crafted POST cannot inflate points.
+	// The slider value is the score: only accept a number inside the question's answer range.
 	$return_array['points']    = qmn_polar_clamp_points( $mlw_user_answer, $answers );
 	foreach ( $answers as $answer ) {
 		$decode_correct_text          = $answer[1];

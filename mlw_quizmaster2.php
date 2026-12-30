@@ -31,6 +31,7 @@ define( 'QSM_PLUGIN_CSS_URL', QSM_PLUGIN_URL . 'css' );
 define( 'QSM_PLUGIN_JS_URL', QSM_PLUGIN_URL . 'js' );
 define( 'QSM_PLUGIN_PHP_DIR', QSM_THEME_PATH . 'php' );
 define( 'QSM_PLUGIN_TXTDOMAIN', 'quiz-master-next' );
+define( 'QSM_ADMIN_UI_VERSION', '1.0.0' );
 
 /**
  * This class is the main class of the plugin
@@ -278,6 +279,9 @@ class MLWQuizMasterNext {
 
 		include_once 'php/classes/class-qsm-install.php';
 		include_once 'php/classes/class-qsm-fields.php';
+		include_once 'php/classes/class-qsm-admin-ui.php';
+		include_once 'php/classes/class-qsm-admin-assets.php';
+		include_once 'php/classes/class-qsm-addon-compatibility.php';
 
 		include_once 'php/classes/class-qmn-log-manager.php';
 		$this->log_manager = new QMN_Log_Manager();
@@ -291,6 +295,7 @@ class MLWQuizMasterNext {
 			include_once 'php/admin/stats-page.php';
 			include_once 'php/admin/create-quiz-page.php';
 			include_once 'php/admin/quizzes-page.php';
+			include_once 'php/admin/question-categories-page.php';
 			include_once 'php/admin/admin-dashboard.php';
 			include_once 'php/admin/quiz-options-page.php';
 			include_once 'php/admin/admin-results-page.php';
@@ -377,6 +382,7 @@ class MLWQuizMasterNext {
 		add_filter( 'parent_file', array( &$this, 'parent_file' ), 9999, 1 );
 		add_action( 'plugins_loaded', array( &$this, 'qsm_load_textdomain' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'qsm_admin_scripts_style' ), 10 );
+		QSM_Admin_Assets::init( array( $this, 'qsm_admin_messages_data' ) );
 		add_action( 'admin_init', array( $this, 'qsm_overide_old_setting_options' ) );
 		add_action( 'admin_notices', array( $this, 'qsm_admin_notices' ) );
 		add_filter( 'manage_edit-qsm_category_columns', array( $this, 'modify_qsm_category_columns' ) );
@@ -485,27 +491,55 @@ class MLWQuizMasterNext {
 	 * @since 7.3.5 admin scripts consolidated
 	 */
 	public function qsm_admin_scripts_style( $hook ) {
-		global $mlwQuizMasterNext, $wpdb;
+		// Core's handles exist on every admin page (add-ons depend on them); QSM's admin bundle only loads on QSM screens.
+		QSM_Admin_Assets::register( $this->version );
+		QSM_Admin_Assets::enqueue_global();
+		$screen = QSM_Admin_Assets::screen( $hook );
+		if ( '' === $screen ) {
+			return;
+		}
 
 		// admin styles
-		wp_enqueue_style( 'qsm_admin_style', plugins_url( 'css/qsm-admin.css', __FILE__ ), array(), $this->version );
+		wp_enqueue_style( 'qsm_admin_style' );
 		if ( is_rtl() ) {
-			wp_enqueue_style( 'qsm_admin_style_rtl', plugins_url( 'css/qsm-admin-rtl.css', __FILE__ ), array(), $this->version );
+			wp_enqueue_style( 'qsm_admin_style_rtl' );
 		}
 		// dashboard and quiz list pages
 		if ( 'toplevel_page_qsm_dashboard' === $hook || 'qsm_page_qmn_addons' === $hook || ('edit.php' == $hook && isset( $_REQUEST['post_type'] ) && 'qsm_quiz' == $_REQUEST['post_type']) ) {
 			wp_enqueue_script( 'micromodal_script', plugins_url( 'js/micromodal.min.js', __FILE__ ), array( 'jquery', 'qsm_admin_js' ), $this->version, true );
 			wp_enqueue_media();
-			wp_enqueue_style( 'qsm_admin_dashboard_css', QSM_PLUGIN_CSS_URL . '/admin-dashboard.css', array(), $this->version );
+			wp_enqueue_style( 'qsm_admin_dashboard_css', QSM_PLUGIN_CSS_URL . '/admin-dashboard.css', array(), qsm_create_quiz_asset_version( 'css/admin-dashboard.css' ) );
 			wp_style_add_data( 'qsm_admin_dashboard_css', 'rtl', 'replace' );
 			wp_enqueue_style( 'qsm_ui_css', QSM_PLUGIN_CSS_URL . '/jquery-ui.min.css', array(), '1.13.0' );
+			// Quiz list (New UI): the kit, the shared top bar and the list table styles.
+			if ( 'edit.php' === $hook ) {
+				QSM_Admin_UI::enqueue();
+				wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+				self::add_search_placeholder( 'post-search-input', __( 'Search quizzes and surveys', 'quiz-master-next' ) );
+			}
+		}
+		// Question Categories (New UI): the kit, the shared top bar and the list table and form styles.
+		if ( 'categories' === $screen && class_exists( 'QSM_Admin_UI' ) ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_wp_list_css' );
+			self::add_search_placeholder( 'tag-search-input', __( 'Search categories', 'quiz-master-next' ) );
 		}
 		// dashboard
 		if ( 'toplevel_page_qsm_dashboard' === $hook ) {
+			// Dashboard is built with the admin UI kit; the Create card reuses the Create Quiz choice cards.
+			// The page header uses the quiz edit frame header and help menu, so qsm-create-quiz-style depends on qsm_admin_ui_quiz_frame_css.
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm-create-quiz-style', QSM_PLUGIN_CSS_URL . '/qsm-create-quiz-style.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), qsm_create_quiz_asset_version( 'css/qsm-create-quiz-style.css' ) );
+			wp_enqueue_style( 'qsm-dashboard-style', QSM_PLUGIN_CSS_URL . '/qsm-dashboard.css', array( 'qsm-create-quiz-style' ), qsm_create_quiz_asset_version( 'css/qsm-dashboard.css' ) );
 			wp_enqueue_script( 'dashboard' );
 			if ( wp_is_mobile() ) {
 				wp_enqueue_script( 'jquery-touch-punch' );
 			}
+		}
+		// Create Quiz page: custom form and template browser use the admin UI kit.
+		if ( 'qsm_page_qsm_create_quiz_page' === $hook ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm-create-quiz-style', QSM_PLUGIN_CSS_URL . '/qsm-create-quiz-style.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), qsm_create_quiz_asset_version( 'css/qsm-create-quiz-style.css' ) );
 		}
 		// result details page
 		if ( 'admin_page_qsm_quiz_result_details' === $hook ) {
@@ -516,27 +550,81 @@ class MLWQuizMasterNext {
 			wp_enqueue_style( 'jquery-ui-slider-rtl-css', QSM_PLUGIN_CSS_URL . '/jquery.ui.slider-rtl.css', array(), $this->version );
 			wp_enqueue_script( 'qsm_common', QSM_PLUGIN_JS_URL . '/qsm-common.js', array(), $this->version, true );
 			wp_enqueue_style( 'jquery-redmond-theme', QSM_PLUGIN_CSS_URL . '/jquery-ui.css', array(), $this->version );
+			// New UI: top bar, tab bar and the Results tab cards.
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_result_details_css' );
 		}
-		// results page
-		if ( 'qsm_page_mlw_quiz_results' === $hook ) {
+		// results page (screen key, not the hook: the hook suffix changes with a translated menu title)
+		if ( 'results' === $screen ) {
 			wp_enqueue_script( 'jquery' );
 			wp_enqueue_script( 'jquery-ui-core' );
 			wp_enqueue_script( 'jquery-ui-dialog' );
 			wp_enqueue_script( 'jquery-ui-button' );
 			wp_enqueue_style( 'qmn_jquery_redmond_theme', QSM_PLUGIN_CSS_URL . '/jquery-ui.css', array(), $this->version );
 			wp_enqueue_script( 'micromodal_script', QSM_PLUGIN_JS_URL . '/micromodal.min.js', array( 'jquery' ), $this->version, true );
+			// Results list (New UI): the kit, plus the list's selection, bulk actions and delete confirms.
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_results_css' );
+			wp_enqueue_script( 'qsm_admin_results_js', QSM_PLUGIN_JS_URL . '/qsm-admin-results.js', array( 'jquery', 'qsm_admin_ui_js' ), $this->version, true );
+			wp_localize_script(
+				'qsm_admin_results_js',
+				'qsmResultsList',
+				array(
+					/* translators: %s: number of results */
+					'selectedOne'    => __( '%s result selected', 'quiz-master-next' ),
+					/* translators: %s: number of results */
+					'selectedMany'   => __( '%s results selected', 'quiz-master-next' ),
+					'bulkOne'        => __( 'Delete 1 result?', 'quiz-master-next' ),
+					'bulkTextOne'    => __( 'It is removed from the results list, and any files uploaded with it are deleted.', 'quiz-master-next' ),
+					'bulkTextMany'   => __( 'They are removed from the results list, and any files uploaded with them are deleted.', 'quiz-master-next' ),
+					/* translators: %s: number of results */
+					'bulkMany'       => __( 'Delete %s results?', 'quiz-master-next' ),
+					'permanentOne'   => __( 'Permanently delete 1 result?', 'quiz-master-next' ),
+					/* translators: %s: number of results */
+					'permanentMany'  => __( 'Permanently delete %s results?', 'quiz-master-next' ),
+					/* translators: %s: quiz name */
+					'deleteFor'      => __( 'Result for %s.', 'quiz-master-next' ),
+				)
+			);
+		}
+		// Question Bank page (New UI): the kit, the Questions tab rows and the page's own toolbar, chips and bar.
+		if ( 'question-bank' === $screen ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_question_bank_css' );
 		}
 		// stats page
 		if ( 'qsm_page_qmn_stats' === $hook ) {
 			wp_enqueue_script( 'ChartJS', QSM_PLUGIN_JS_URL . '/chart.min.js', array(), '3.6.0', true );
 		}
+		// Global Settings, Tools, Stats and Failed Submissions use the admin UI kit for their frame; add-on tabs on them keep their own markup.
+		if ( in_array( $screen, array( 'settings', 'tools', 'stats', 'qsm-quiz-failed-submission', 'qsm-database-failed-queries', 'about', 'addons', 'qsm-free-addon' ), true ) ) {
+			QSM_Admin_UI::enqueue();
+			wp_enqueue_style( 'qsm_admin_ui_admin_pages_css' );
+			// Global Settings > Theme Defaults: the theme cards and the Theme Settings popup.
+			if ( 'settings' === $screen && isset( $_GET['tab'] ) && 'qsm-theme-defaults' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				wp_enqueue_style( 'qsm_admin_ui_themes_css' );
+			}
+		}
 		// quiz option pages
 		if ( 'admin_page_mlw_quiz_options' === $hook || 'qsm_page_qmn_global_settings' === $hook ) {
 			wp_enqueue_script( 'wp-tinymce' );
 			wp_enqueue_script( 'micromodal_script', plugins_url( 'js/micromodal.min.js', __FILE__ ), array( 'jquery', 'qsm_admin_js' ), $this->version, true );
+			// The quiz edit frame (header + tab bar) uses the admin UI kit on every tab.
+			if ( 'admin_page_mlw_quiz_options' === $hook ) {
+				QSM_Admin_UI::enqueue();
+				wp_enqueue_style( 'qsm_admin_ui_quiz_frame_css' );
+			}
 			$current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'questions';
 			switch ( $current_tab ) {
 				case 'questions':
+					// Global Settings shares this block with tab 'questions' by default; the kit is only for the quiz Questions tab.
+					// The kit's Questions tab CSS goes before qsm-admin-question.css, as when it was part of qsm-admin-ui.css:
+					// where a legacy rule and a kit rule tie, the legacy one still wins.
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						QSM_Admin_UI::enqueue();
+						wp_enqueue_style( 'qsm_admin_ui_questions_css' );
+						wp_enqueue_script( 'qsm_admin_questions_js' );
+					}
 					wp_enqueue_style( 'qsm_admin_question_css', QSM_PLUGIN_CSS_URL . '/qsm-admin-question.css', array(), $this->version );
 					if ( is_rtl() ) {
 						wp_enqueue_style( 'qsm_admin_question_css_rtl', plugins_url( 'css/qsm-admin-question-rtl.css', __FILE__ ), array(), $this->version );
@@ -556,13 +644,31 @@ class MLWQuizMasterNext {
 						)
 					);
 					break;
+				case 'contact':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_contact_css' );
+					}
+					wp_enqueue_editor();
+					wp_enqueue_media();
+					break;
+				case 'text':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_text_css' );
+					}
+					break;
 				case 'style':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_style_css' );
+					}
 					wp_enqueue_style( 'wp-color-picker' );
 					wp_enqueue_script( 'wp-color-picker');
 					wp_enqueue_script( 'wp-color-picker-alpha', QSM_PLUGIN_JS_URL . '/wp-color-picker-alpha.min.js', array( 'wp-color-picker' ), $this->version, true );
 					wp_enqueue_media();
 					break;
 				case 'options':
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						wp_enqueue_style( 'qsm_admin_ui_options_css' );
+					}
 					wp_enqueue_style( 'qmn_jquery_redmond_theme', QSM_PLUGIN_CSS_URL . '/jquery-ui.css', array(), $this->version );
 					wp_enqueue_style( 'qsm_datetime_style', QSM_PLUGIN_CSS_URL . '/jquery.datetimepicker.css', array(), $this->version );
 					wp_enqueue_script( 'jquery' );
@@ -578,6 +684,14 @@ class MLWQuizMasterNext {
 				case 'results-pages':
 				case 'emails':
 				case 'quiz-default-template':
+					// The quiz Emails and Results Pages tabs use the admin UI kit; Global Settings' default template tab keeps its own look.
+					if ( 'admin_page_mlw_quiz_options' === $hook ) {
+						if ( 'emails' === $current_tab ) {
+							wp_enqueue_style( 'qsm_admin_ui_emails_css' );
+						} elseif ( 'results-pages' === $current_tab ) {
+							wp_enqueue_style( 'qsm_admin_ui_results_pages_css' );
+						}
+					}
 					wp_enqueue_script( 'select2-js',  QSM_PLUGIN_JS_URL.'/jquery.select2.min.js', array( 'jquery' ), $this->version,true);
 					wp_enqueue_style( 'select2-css', QSM_PLUGIN_CSS_URL . '/jquery.select2.min.css', array(), $this->version );
 					wp_enqueue_editor();
@@ -590,18 +704,52 @@ class MLWQuizMasterNext {
 			}
 		}
 		
-		if ( ! wp_script_is( 'select2-js', 'registered' ) ) {
-            wp_register_script( 'select2-js', QSM_PLUGIN_JS_URL . '/jquery.select2.min.js', array( 'jquery' ), $this->version, true );
-        }
-        if ( ! wp_style_is( 'select2-css', 'registered' ) ) {
-            wp_register_style( 'select2-css', QSM_PLUGIN_CSS_URL . '/jquery.select2.min.css', array(), $this->version );
-        }
-		// load admin JS after all dependencies are loaded
-		/**  Fixed wpApiSettings is not defined js error by using 'wp-api-request' core script to allow the use of localized version of wpApiSettings. **/
-		wp_enqueue_script( 'qsm_admin_js', plugins_url( 'js/qsm-admin.js', __FILE__ ), array( 'jquery', 'backbone', 'underscore', 'wp-util', 'jquery-ui-sortable', 'jquery-touch-punch', 'qsm-jquery-multiselect-js', 'wp-api-request', 'select2-js' ), $this->version, true );
-		wp_enqueue_style( 'jquer-multiselect-css', QSM_PLUGIN_CSS_URL . '/jquery.multiselect.min.css', array(), $this->version );
-		wp_enqueue_script( 'qsm-jquery-multiselect-js', QSM_PLUGIN_JS_URL . '/jquery.multiselect.min.js', array( 'jquery' ), $this->version, true );
-		wp_enqueue_script( 'micromodal_script', plugins_url( 'js/micromodal.min.js', __FILE__ ), array( 'jquery', 'qsm_admin_js' ), $this->version, true );
+		// Core admin bundle on every QSM screen (registered in QSM_Admin_Assets::register(), with its dependencies).
+		wp_enqueue_script( 'qsm_admin_js' );
+		wp_enqueue_style( 'jquer-multiselect-css' );
+		wp_enqueue_script( 'qsm-jquery-multiselect-js' );
+		wp_enqueue_script( 'micromodal_script' );
+		/**
+		 * Screen-specific assets for add-ons: fires on QSM screens only, after Core's.
+		 *
+		 * @since 11.3.0
+		 * @param string $screen QSM_Admin_Assets::screen() key, e.g. 'quiz-questions', 'settings', 'addons'.
+		 * @param string $hook   admin_enqueue_scripts hook suffix.
+		 */
+		QSM_Admin_Assets::enqueue_addon_assets( $screen );
+		do_action( 'qsm_admin_enqueue_screen_assets', $screen, $hook );
+		// qsm_admin_messages is attached by QSM_Admin_Assets::maybe_localize_messages() once all scripts are enqueued.
+	}
+
+	/**
+	 * Adds a placeholder to a WordPress list-table search field (WP_List_Table::search_box() prints none).
+	 *
+	 * @since 12.0.0
+	 * @param string $input_id    Search input id, e.g. 'post-search-input'.
+	 * @param string $placeholder Placeholder text.
+	 * @return void
+	 */
+	private static function add_search_placeholder( $input_id, $placeholder ) {
+		wp_add_inline_script(
+			'qsm_admin_ui_js',
+			sprintf(
+				'(function(){var set=function(){var i=document.getElementById(%1$s);if(i&&!i.getAttribute("placeholder")){i.setAttribute("placeholder",%2$s);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",set);}else{set();}})();',
+				wp_json_encode( $input_id ),
+				wp_json_encode( $placeholder )
+			)
+		);
+	}
+
+	/**
+	 * Data for the qsm_admin_messages JS object (attached to qsm_admin_js).
+	 *
+	 * Built only on pages where qsm_admin_js prints (it runs queries).
+	 *
+	 * @since 11.3.0 Moved out of qsm_admin_scripts_style().
+	 * @return array
+	 */
+	public function qsm_admin_messages_data() {
+		global $wpdb;
 		$qsm_variables = function_exists( 'qsm_text_template_variable_list' ) ? qsm_text_template_variable_list() : array();
 		$qsm_variables_name = array();
 		$qsm_quizzes = $wpdb->get_results("SELECT quiz_id, quiz_name FROM {$wpdb->prefix}mlw_quizzes");
@@ -640,6 +788,9 @@ class MLWQuizMasterNext {
 			'confirm_message'            => __('Are you sure?', 'quiz-master-next'),
 			'error_delete_result'        => __('Error to delete the result!', 'quiz-master-next'),
 			'copied'                     => __('Copied!', 'quiz-master-next'),
+			'text_saved'                 => __('Text saved.', 'quiz-master-next'),
+			'text_save_error'            => __('The text could not be saved. Please try again.', 'quiz-master-next'),
+			'inserted'                   => __('inserted', 'quiz-master-next'),
 			'set_feature_img'            => __('Set Featured Image', 'quiz-master-next'),
 			'set_bg_img'                 => __('Set Background Image', 'quiz-master-next'),
 			'insert_img'                 => __('Insert Image', 'quiz-master-next'),
@@ -648,12 +799,22 @@ class MLWQuizMasterNext {
 			'updating_db'                => __('Updating database', 'quiz-master-next'),
 			'update_db_success'          => __('Database updated successfully.', 'quiz-master-next'),
 			'quiz_submissions'           => __('Quiz Submissions', 'quiz-master-next'),
+			'qsm_fs_processed'           => __( 'Processed', 'quiz-master-next' ),
+			'qsm_fs_failed'              => __( 'Failed', 'quiz-master-next' ),
 			'saving_contact_fields'      => __('Saving contact fields...', 'quiz-master-next'),
 			'contact_fields_saved'       => __('Your contact fields have been saved!', 'quiz-master-next'),
 			'contact_fields_save_error'  => __('There was an error encountered when saving your contact fields.', 'quiz-master-next'),
 			'saving_emails'              => __('Saving emails...', 'quiz-master-next'),
 			'emails_saved'               => __('Emails were saved!', 'quiz-master-next'),
 			'emails_save_error'          => __('There was an error when saving the emails.', 'quiz-master-next'),
+			'email_delete_title'         => __('Delete this email?', 'quiz-master-next'),
+			'email_delete_message'       => __('The email and its conditions are removed. The change is saved when you click Save Emails.', 'quiz-master-next'),
+			'email_delete_button'        => __('Delete Email', 'quiz-master-next'),
+			'result_page_delete_title'   => __('Delete this results page?', 'quiz-master-next'),
+			'result_page_delete_message' => __('The results page and its conditions are removed. The change is saved when you click Save Results Pages.', 'quiz-master-next'),
+			'result_page_delete_button'  => __('Delete Results Page', 'quiz-master-next'),
+			'template_delete_title'      => __('Delete this template?', 'quiz-master-next'),
+			'template_delete_button'     => __('Delete Template', 'quiz-master-next'),
 			'saving_emails'              => __('Saving emails...', 'quiz-master-next'),
 			'saving_results_page'        => __('Saving results pages...', 'quiz-master-next'),
 			'results_page_saved'         => __('Results pages were saved!', 'quiz-master-next'),
@@ -794,8 +955,7 @@ class MLWQuizMasterNext {
 				'congrats1_desc2'          => __( 'Now you can customize logic and behavior to unlock its full potential.', 'quiz-master-next'),
 			),
 		);
-		$qsm_admin_messages = apply_filters( 'qsm_admin_messages_after', $qsm_admin_messages );
-		wp_localize_script( 'qsm_admin_js', 'qsm_admin_messages', $qsm_admin_messages );
+		return apply_filters( 'qsm_admin_messages_after', $qsm_admin_messages );
 	}
 
 	/**
@@ -1020,6 +1180,12 @@ class MLWQuizMasterNext {
 		if ( 'edit-tags.php?taxonomy=qsm_category' === $submenu_file ) {
 			$file_name = 'qsm_dashboard';
 		}
+		// On the Create Quiz page (not in the menu), highlight Quizzes & Surveys.
+		global $plugin_page;
+		if ( 'qsm_create_quiz_page' === $plugin_page ) {
+			$file_name    = 'qsm_dashboard';
+			$submenu_file = 'edit.php?post_type=qsm_quiz';
+		}
 		return $file_name;
 	}
 
@@ -1071,6 +1237,7 @@ class MLWQuizMasterNext {
 				'manage_options',
 			);
 
+			// The QSM "Q" (as in the logo) as a single-colour SVG, so WordPress paints it in the admin colour scheme.
 			add_menu_page( 'Quiz And Survey Master', __( 'QSM', 'quiz-master-next' ), $capabilities[1], 'qsm_dashboard', 'qsm_generate_dashboard_page', 'dashicons-feedback', $menu_position );
 			add_submenu_page( 'qsm_dashboard', __( 'Dashboard', 'quiz-master-next' ), __( 'Dashboard', 'quiz-master-next' ), $capabilities[2], 'qsm_dashboard', 'qsm_generate_dashboard_page', 0 );
 			if ( $enabled && 'cancelled' !== $enabled ) {
@@ -1348,41 +1515,69 @@ class MLWQuizMasterNext {
 	 * @return void
 	 */
 	public function qsm_database_failed_queries() {
+		$failed_queries = $this->get_failed_alter_table_queries();
+		$count          = count( $failed_queries );
 		?>
-		<div class="wrap">
-			<div>
-				<h2>
-					<?php esc_html_e( 'Failed DB Queries', 'quiz-master-next' );?>
-				</h2>
-			</div>
+		<div class="wrap qsm-ui qsm-ui-fdq-page">
+			<?php
+				qsm_admin_render_page_topbar(
+					array(
+						'title'    => __( 'Failed Database Queries', 'quiz-master-next' ),
+						'subtitle' => __( 'Database changes that did not run during an update. Once the cause is fixed, check each one to run it again.', 'quiz-master-next' ),
+						'campaign' => 'failed_queries',
+					)
+				);
+			?>
+			<hr class="wp-header-end">
+			<?php // QSMAdmin.displayAlert() writes the result of a check here. ?>
 			<div class="qsm-alerts">
 				<?php $this->alertManager->showAlerts(); ?>
 			</div>
 			<?php qsm_show_adverts(); ?>
-			<table class="widefat" aria-label="<?php esc_attr_e( 'Failed DB Query Table', 'quiz-master-next' );?>">
-				<thead>
-					<tr>
-						<th><?php esc_html_e( 'Query', 'quiz-master-next' );?></th>
-						<th><?php esc_html_e( 'Action', 'quiz-master-next' );?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php
-					$failed_queries = $this->get_failed_alter_table_queries();
-					if ( ! empty( $failed_queries ) && is_array( $failed_queries ) ) {
-						foreach ( $failed_queries as $key => $query ) { ?>
+			<?php
+			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				array(
+					'title'       => __( 'Failed queries', 'quiz-master-next' ),
+					'description' => __( 'Each query stays here until it runs without an error.', 'quiz-master-next' ),
+					'actions'     => '<span class="qsm-ui-fdq-count" aria-label="' . esc_attr__( 'Failed queries', 'quiz-master-next' ) . '">' . QSM_Admin_UI::badge( number_format_i18n( $count ), $count ? 'warning' : 'success', false ) . '</span>',
+					'class'       => 'qsm-ui-fdq-card',
+				)
+			);
+			?>
+			<div class="qsm-ui-fdq-empty"<?php echo $count ? ' hidden' : ''; ?>>
+				<?php
+				echo QSM_Admin_UI::empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					array(
+						'icon'  => 'ok',
+						'title' => __( 'No failed queries', 'quiz-master-next' ),
+						'text'  => __( 'Every database change from QSM updates has run.', 'quiz-master-next' ),
+					)
+				);
+				?>
+			</div>
+			<?php if ( $count ) { ?>
+				<div class="qsm-ui-table-wrap">
+					<table class="qsm-ui-table qsm-ui-fdq-table" aria-label="<?php esc_attr_e( 'Failed DB Query Table', 'quiz-master-next' ); ?>">
+						<thead>
 							<tr>
-								<td>
-									<?php echo esc_attr( $query ); ?>
-								</td>
-								<td>
-									<button data-query="<?php echo esc_attr( $key ); ?>" type="button"  data-nonce="<?php echo esc_attr( wp_create_nonce( 'qmn_check_db' ) ); ?>" class="button button-primary qsm-check-db-fix-btn"><?php esc_html_e( 'Check If Already Fixed', 'quiz-master-next' );?></button>
-								</td>
+								<th scope="col"><?php esc_html_e( 'Query', 'quiz-master-next' ); ?></th>
+								<th scope="col" class="qsm-ui-fdq-action"><?php esc_html_e( 'Action', 'quiz-master-next' ); ?></th>
 							</tr>
-						<?php }
-					} ?>
-				</tbody>
-			</table>
+						</thead>
+						<tbody>
+							<?php foreach ( $failed_queries as $key => $query ) { ?>
+								<tr>
+									<td><code class="qsm-ui-code qsm-ui-fdq-query"><?php echo esc_html( $query ); ?></code></td>
+									<td class="qsm-ui-fdq-action">
+										<button data-query="<?php echo esc_attr( $key ); ?>" type="button" data-nonce="<?php echo esc_attr( wp_create_nonce( 'qmn_check_db' ) ); ?>" class="qsm-ui-btn qsm-ui-btn-sm qsm-check-db-fix-btn"><?php esc_html_e( 'Check If Already Fixed', 'quiz-master-next' ); ?></button>
+									</td>
+								</tr>
+							<?php } ?>
+						</tbody>
+					</table>
+				</div>
+			<?php } ?>
+			<?php echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?>
 		</div>
 		<?php
 		add_action('admin_footer', 'qsm_quiz_options_notice_template');
@@ -1399,6 +1594,8 @@ class MLWQuizMasterNext {
 	public function admin_head() {
 		remove_submenu_page( 'quiz-master-next/mlw_quizmaster2.php', 'mlw_quiz_options' );
 		remove_submenu_page( 'quiz-master-next/mlw_quizmaster2.php', 'qsm_quiz_result_details' );
+		// Create Quiz is registered under QSM (screen id qsm_page_qsm_create_quiz_page) with no menu title; take it out of the menu so it doesn't show as an empty item.
+		remove_submenu_page( 'qsm_dashboard', 'qsm_create_quiz_page' );
 	}
 	/**
 	 * Overide Old Quiz Settings Options
