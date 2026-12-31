@@ -176,6 +176,7 @@ function qsm_dashboard_display_theme_section( $all_themes, $installer_option, $i
 						});
 
 						$matching_theme = ! empty($matching_theme) ? array_shift($matching_theme) : array();
+						$theme_preview  = '';
 						foreach ( $all_addons as $addon ) {
 							if ( $addon['id'] == $theme_value['id'] ) {
 								// Merge the additional keys into the theme array
@@ -185,12 +186,14 @@ function qsm_dashboard_display_theme_section( $all_themes, $installer_option, $i
 									'settings_tab' => $addon['settings_tab'],
 									'option'       => $addon['option'],
 								));
+								// The theme's add-on entry carries the 16:9 store preview (theme pages and quiz screens), newer than the square thumbnail.
+								$theme_preview = ! empty( $addon['img'] ) ? $addon['img'] : '';
 								break; // Stop looping once a match is found
 							}
 						}
 						$theme_id = $theme_value['id']; // download id
 						$database_theme_id = isset($matching_theme['id']) ? $matching_theme['id'] : '';
-						$theme_screenshot = $theme_value['img'];
+						$theme_screenshot = $theme_preview ? $theme_preview : ( isset( $theme_value['img'] ) ? $theme_value['img'] : '' );
 						$theme_link = qsm_get_utm_link($theme_value['link'], 'new_quiz', 'themes', 'quizsurvey_buy_' . sanitize_title($theme_name));
 						$theme_demo = qsm_get_utm_link($theme_value['demo'], 'new_quiz', 'themes', 'quizsurvey_preview_' . sanitize_title($theme_name));
 						$theme_path = isset($theme_value['path']) ? $theme_value['path'] : '';
@@ -202,7 +205,11 @@ function qsm_dashboard_display_theme_section( $all_themes, $installer_option, $i
 						?>
 						<div class="qsm-quiz-steps-card <?php echo esc_attr($card_class); ?>"  data-id="<?php echo esc_attr( $theme_id ); ?>" data-slug="<?php echo esc_attr( $theme_slug ); ?>" data-path="<?php echo esc_attr( $theme_path ); ?>">
 							<div class="qsm-quiz-steps-image">
-								<img src="<?php echo esc_url($theme_screenshot); ?>" alt="<?php echo esc_attr( $theme_name ); ?>">
+								<?php if ( $theme_screenshot ) { ?>
+									<img src="<?php echo esc_url($theme_screenshot); ?>" alt="<?php echo esc_attr( $theme_name ); ?>" loading="lazy">
+								<?php } else { // No image in the catalog: a placeholder instead of a broken image. ?>
+									<span class="qsm-quiz-steps-image-empty" role="img" aria-label="<?php echo esc_attr( $theme_name ); ?>"><?php echo QSM_Admin_UI::icon( 'palette' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+								<?php } ?>
 							</div>
 							<div class="qsm-quiz-steps-content">
 								<div class="qsm-quiz-steps-info">
@@ -251,7 +258,7 @@ function qsm_dashboard_display_theme_section( $all_themes, $installer_option, $i
 		</div>
 	</div><!-- qsm-dashboard-choose-theme-wrap  -->
 	<div class="qsm-dashboard-see-more-types-wrap">
-		<a href="javascript:void(0)" class="button qsm-dashboard-see-more-themes"><?php echo esc_html__('See More Themes', 'quiz-master-next'); ?></a>
+		<button type="button" class="button qsm-dashboard-see-more-themes"><?php esc_html_e( 'View more themes', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
 	</div>
 	<?php
 }
@@ -266,6 +273,28 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 		$addon_lookup = array_column($installer_script, null, 'slug');
 		$selected_bundle = isset($installer_option['bundle']) && "" != $installer_option['bundle'] ? $installer_option['bundle'] : "";
 	}
+	/*
+	 * Add-ons the licensed bundle includes (QSM Installer active, valid license) come first,
+	 * so a Basic, Plus or Pro license holder sees what they already own before the rest.
+	 * The bundle names per add-on come from the installer's script, as in its Upgrade Plan check.
+	 */
+	$in_bundle = static function ( $addon ) use ( $addon_lookup, $selected_bundle, $installer_activated, $invalid_and_expired ) {
+		$slug = isset( $addon['slug'] ) ? $addon['slug'] : '';
+		if ( 1 != $installer_activated || 0 != $invalid_and_expired || '' === $selected_bundle || '' === $slug || empty( $addon_lookup[ $slug ]['bundle'] ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- stored as int or string.
+			return false;
+		}
+		return in_array( $selected_bundle, explode( ',', str_replace( ' ', '', $addon_lookup[ $slug ]['bundle'] ) ), true );
+	};
+	$bundle_addons = array();
+	$other_addons  = array();
+	foreach ( (array) $all_addons_parameter as $addon_value ) {
+		if ( $in_bundle( $addon_value ) ) {
+			$bundle_addons[] = $addon_value;
+		} else {
+			$other_addons[] = $addon_value;
+		}
+	}
+	$all_addons_parameter = array_merge( $bundle_addons, $other_addons );
 	?>
 	<div class="qsm-dashboard-choose-addon-wrap">
 		<div class="qsm-dashboard-choose-addon" >
@@ -286,9 +315,14 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 					$addon_path = isset($addon_value['path']) ? $addon_value['path'] : '';
 					$addon_slug = isset($addon_value['slug']) ? $addon_value['slug'] : '';
 					$addon_icon = isset($addon_value['icon']) && "" != $addon_value['icon'] ? $addon_value['icon'] : QSM_PLUGIN_URL . 'assets/chat-smile.png';
+					// The 16:9 banner the QSM Installer's Extensions page shows; the small icon only when there is none.
+					$addon_banner = ! empty( $addon_value['img'] ) ? $addon_value['img'] : '';
 					$is_installed = array_key_exists($addon_path, $installed_plugins);
 					$is_activated = in_array($addon_path, $activated_plugins, true);
 					$addon_card_class = $is_activated ? "qsm-quiz-addon-activated" : "";
+					if ( $in_bundle( $addon_value ) ) {
+						$addon_card_class .= ' qsm-quiz-addon-in-bundle';
+					}
 					$addon_status = '';
 					if ( true == $is_activated || true == $is_installed ) {
 						$addon_status = esc_html__( 'Version: ', 'quiz-master-next' ). $all_plugins[ $addon_path ]['Version'];
@@ -297,8 +331,8 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 					}
 					?>
 					<div class="qsm-quiz-addon-steps-card <?php echo esc_attr($addon_card_class); ?>" data-path="<?php echo esc_attr($addon_path); ?>" data-id="<?php echo esc_attr($addon_id); ?>" data-slug="<?php echo esc_attr($addon_slug); ?>">
-						<div class="qsm-quiz-addon-steps-images">
-							<img class="qsm-quiz-addon-steps-icon" alt="Addon" src="<?php echo esc_url($addon_icon); ?>">
+						<div class="qsm-quiz-addon-steps-images<?php echo $addon_banner ? ' has-banner' : ''; ?>">
+							<img class="qsm-quiz-addon-steps-icon" alt="<?php echo esc_attr( $addon_name ); ?>" loading="lazy" src="<?php echo esc_url( $addon_banner ? $addon_banner : $addon_icon ); ?>">
 						</div>
 						<div class="qsm-quiz-addon-steps-info">
 							<h3 class="qsm-quiz-addon-steps-title"><?php echo esc_html($addon_name); ?></h3>
@@ -310,7 +344,7 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 								<?php if ( ! $is_activated && ! $is_installed ) { ?>
 									<p class="qsm-dashboard-addon-status"></p>
 									<a href="<?php echo esc_url($addon_link); ?>" class="button button-primary qsm-quiz-addon-steps-upgrade-btn buy" target="_blank">
-										<?php echo esc_html__('Upgrade Plan', 'quiz-master-next'); ?>
+										<?php echo esc_html__('Upgrade', 'quiz-master-next'); ?>
 									</a>
 								<?php } elseif ( $is_activated || $is_installed ) {
 									$is_woocommerce_activated = 'woocommerce-integration' == $addon_slug && ! is_plugin_active( 'woocommerce/woocommerce.php' ) ? 'qsm-create-quiz-no-activated-tooltip' : ''; ?>
@@ -340,7 +374,11 @@ function qsm_dashboard_display_addons_section( $all_addons_parameter, $installer
 		</div>
 	</div><!-- qsm-dashboard-choose-addon-wrap  -->
 	<div class="qsm-dashboard-see-more-types-wrap">
-		<a href="javascript:void(0)" class="button qsm-dashboard-see-more-addons"><?php echo esc_html__('See more Addons', 'quiz-master-next'); ?></a>
+		<button type="button" class="button qsm-dashboard-see-more-addons"><?php esc_html_e( 'View more add-ons', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></button>
+	</div>
+	<?php // The list stops at 12 add-ons; the rest, and the bundles, are on the pricing page. ?>
+	<div class="qsm-dashboard-see-more-types-wrap qsm-dashboard-all-addons-wrap" hidden>
+		<a class="button qsm-dashboard-all-addons-link" href="<?php echo esc_url( qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'addons', 'view_all_addons_and_bundles' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See all add-ons and bundles', 'quiz-master-next' ); ?><?php echo QSM_Admin_UI::icon( 'ext', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
 	</div>
     <?php
 }
@@ -373,11 +411,609 @@ function qsm_dashboard_display_quizform_section() {
 }
 
 
+/**
+ * Renders one "Additional settings" row from qsm_settings_to_create_quiz() with the admin UI kit:
+ * label and help on the left, the control on the right, one setting per row.
+ *
+ * Types the kit has no control for (an add-on may add them through the
+ * qsm_quiz_wizard_settings_option filter) fall back to QSM_Fields.
+ *
+ * @since 12.0.0
+ * @param array $setting Field array (id, label, type, value, default, options, help).
+ * @return void
+ */
+function qsm_create_quiz_render_setting_field( $setting ) {
+	$id    = 'qsm-cq-' . $setting['id'];
+	$value = isset( $setting['value'] ) && '' !== $setting['value'] ? $setting['value'] : ( isset( $setting['default'] ) ? $setting['default'] : '' );
+	$help  = isset( $setting['help'] ) ? $setting['help'] : '';
+	$type  = isset( $setting['type'] ) ? $setting['type'] : '';
+	$label = '<label class="qsm-cq-setting-label" for="' . esc_attr( $id ) . '">' . esc_html( $setting['label'] ) . '</label>';
+	switch ( $type ) {
+		case 'toggle':
+			$on      = isset( $setting['options'][0]['value'] ) ? $setting['options'][0]['value'] : 1;
+			$control = QSM_Admin_UI::toggle(
+				array(
+					'name'    => $setting['id'],
+					'id'      => $id,
+					'value'   => (string) $on,
+					'checked' => (string) $on === (string) $value,
+				)
+			);
+			break;
+		case 'number':
+			$control = QSM_Admin_UI::input(
+				array(
+					'type'  => 'number',
+					'name'  => $setting['id'],
+					'id'    => $id,
+					'value' => $value,
+					'width' => 'sm',
+					'attrs' => array( 'min' => '0' ),
+				)
+			);
+			break;
+		case 'select':
+			$options = array();
+			foreach ( (array) $setting['options'] as $option ) {
+				$options[ $option['value'] ] = $option['label'];
+			}
+			$control = QSM_Admin_UI::select(
+				array(
+					'name'     => $setting['id'],
+					'id'       => $id,
+					'options'  => $options,
+					'selected' => $value,
+					'width'    => 'md',
+				)
+			);
+			break;
+		case 'radio':
+			// Segmented buttons (e.g. Grading System: Correct/Incorrect | Points | Both).
+			$label   = '<span class="qsm-cq-setting-label" id="' . esc_attr( $id ) . '-label">' . esc_html( $setting['label'] ) . '</span>';
+			$control = '<div class="qsm-cq-segmented" role="radiogroup" aria-labelledby="' . esc_attr( $id ) . '-label">';
+			foreach ( (array) $setting['options'] as $n => $option ) {
+				$control .= '<label><input type="radio" name="' . esc_attr( $setting['id'] ) . '" id="' . esc_attr( $id . '-' . $n ) . '" value="' . esc_attr( $option['value'] ) . '"' . checked( (string) $option['value'], (string) $value, false ) . '><span>' . esc_html( $option['label'] ) . '</span></label>';
+			}
+			$control .= '</div>';
+			break;
+		default:
+			echo '<div class="qsm-cq-setting qsm-cq-setting-legacy input-group" id="qsm-quiz-options-' . esc_attr( $setting['id'] ) . '">';
+			QSM_Fields::generate_field( $setting, $value );
+			echo '</div>';
+			return;
+	}
+	echo '<div class="qsm-cq-setting qsm-cq-setting-' . esc_attr( $setting['id'] ) . '">';
+	echo '<div class="qsm-cq-setting-text">' . $label . ( $help ? '<p class="qsm-cq-setting-help">' . wp_kses_post( $help ) . '</p>' : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	echo '<div class="qsm-cq-setting-control">' . $control . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI / above.
+	echo '</div>';
+}
+
+/**
+ * The two ways to create a quiz, as clickable cards. Shown on the QSM dashboard;
+ * each card opens the Create Quiz page on that view.
+ *
+ * @since 12.0.0
+ * @return void
+ */
+function qsm_create_quiz_render_choice_cards() {
+	$page_url = admin_url( 'admin.php?page=qsm_create_quiz_page' );
+	$choices  = array(
+		'custom'   => array(
+			'label' => __( 'Start from scratch', 'quiz-master-next' ),
+			'text'  => __( 'Start from a blank quiz and set it up yourself.', 'quiz-master-next' ),
+			'items' => array(
+				__( 'Name your quiz', 'quiz-master-next' ),
+				__( 'Pick the quiz type and grading system', 'quiz-master-next' ),
+				__( 'Choose a theme', 'quiz-master-next' ),
+			),
+			'cta'   => __( 'Start from scratch', 'quiz-master-next' ),
+			'badge' => __( 'Blank quiz', 'quiz-master-next' ),
+		),
+		'template' => array(
+			'label' => __( 'Use a template', 'quiz-master-next' ),
+			'text'  => __( 'Start from a ready-made quiz or survey and import it in one click.', 'quiz-master-next' ),
+			'items' => array(
+				__( 'Browse demos by category', 'quiz-master-next' ),
+				__( 'Preview a demo before you import it', 'quiz-master-next' ),
+				__( 'See which add-ons a template uses and turn them on before you import', 'quiz-master-next' ),
+			),
+			'cta'   => __( 'Browse templates', 'quiz-master-next' ),
+			'badge' => __( 'One-click import', 'quiz-master-next' ),
+		),
+	);
+	?>
+	<div class="qsm-cq-choices">
+		<?php foreach ( $choices as $view => $choice ) { ?>
+			<a class="qsm-cq-choice" data-qsm-cq-choice="<?php echo esc_attr( $view ); ?>" href="<?php echo esc_url( add_query_arg( 'view', $view, $page_url ) ); ?>" aria-label="<?php echo esc_attr( $choice['label'] ); ?>">
+				<span class="qsm-cq-choice-body">
+					<span class="qsm-cq-choice-top"><?php echo QSM_Admin_UI::badge( $choice['badge'], 'template' === $view ? 'info' : '', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+					<span class="qsm-cq-choice-text"><?php echo esc_html( $choice['text'] ); ?></span>
+					<span class="qsm-cq-choice-list">
+						<?php foreach ( $choice['items'] as $item ) { ?>
+							<span><?php echo QSM_Admin_UI::icon( 'check', 'qsm-ui-icon-sm' ) . esc_html( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+						<?php } ?>
+					</span>
+					<span class="qsm-cq-choice-actions">
+						<span class="qsm-ui-btn <?php echo 'template' === $view ? 'qsm-ui-btn-primary' : ''; ?> qsm-cq-choice-cta"><?php echo esc_html( $choice['cta'] ); ?> &rarr;</span>
+					</span>
+				</span>
+			</a>
+		<?php } ?>
+	</div>
+	<?php
+}
+
+/**
+ * Start-from-scratch view: quiz name, quiz type, grading system, theme, then the optional settings.
+ *
+ * @since 12.0.0
+ * @param array $quizoptions_boxes Quiz types from data/dashboard.json.
+ * @param array  $theme_args        Arguments for qsm_dashboard_display_theme_section(), or empty when the theme list is unavailable.
+ * @param string $view              Current view, so the other one starts hidden.
+ * @param string $back_url          Where Cancel goes.
+ * @param array  $addon_args        Arguments for qsm_dashboard_display_addons_section(), or empty when the add-on list is unavailable.
+ * @return void
+ */
+function qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $view = 'custom', $back_url = '', $addon_args = array() ) {
+	// The quiz type is picked up front (it sets form_type), so leave it out of the additional settings. Grading
+	// stays there (quizzes only). The results-page featured image is left to the global default.
+	$settings = qsm_settings_to_create_quiz( true );
+	foreach ( (array) $settings as $index => $setting ) {
+		if ( in_array( $setting['id'], array( 'form_type', 'show_question_featured_image_in_result' ), true ) ) {
+			unset( $settings[ $index ] );
+		}
+	}
+	/*
+	 * Quiz type: one row of data/dashboard.json "quizoptions". Each one's "type" sets form_type
+	 * (survey = 1, form = 2, otherwise 0) and its themes/addons are marked Recommended.
+	 */
+	$type_options = array();
+	foreach ( (array) $quizoptions_boxes as $box ) {
+		$type_options[ $box['id'] ] = array(
+			'label'       => $box['title'],
+			'description' => $box['description'],
+			'type'        => isset( $box['type'] ) ? $box['type'] : '',
+		);
+	}
+	reset( $type_options );
+	?>
+	<div class="qsm-cq-view" data-qsm-cq-view="custom"<?php echo 'template' === $view ? ' hidden' : ''; ?>>
+		<?php
+		wp_nonce_field( 'qsm_new_quiz', 'qsm_new_quiz_nonce' );
+		// First card: the quiz name is the card header (no separate title), the quiz type sits right under it.
+		?>
+		<div class="qsm-ui-card qsm-cq-details-card">
+			<div class="qsm-ui-card-head qsm-cq-name-head">
+				<?php
+				echo QSM_Admin_UI::field( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					array(
+						'label'    => __( 'Quiz name', 'quiz-master-next' ),
+						'for'      => 'qsm-cq-quiz-name',
+						'required' => true,
+						'control'  => QSM_Admin_UI::input(
+							array(
+								'name'        => 'quiz_name',
+								'id'          => 'qsm-cq-quiz-name',
+								'class'       => 'quiz_name',
+								'placeholder' => __( 'e.g. Product knowledge check', 'quiz-master-next' ),
+								'attrs'       => array( 'aria-describedby' => 'qsm-cq-quiz-name-msg' ),
+							)
+						),
+						'class'    => 'qsm-cq-name-field',
+					)
+				);
+				echo '<p class="qsm-ui-caption qsm-cq-name-error" id="qsm-cq-quiz-name-msg" hidden>' . esc_html__( 'Enter a name for your quiz.', 'quiz-master-next' ) . '</p>';
+				?>
+			</div>
+			<div class="qsm-ui-card-body">
+				<fieldset class="qsm-cq-types">
+					<legend class="screen-reader-text"><?php esc_html_e( 'Quiz type', 'quiz-master-next' ); ?></legend>
+					<?php echo qsm_create_quiz_type_cards( 'qsm_quiz_type', $type_options, key( $type_options ), 'qsm-cq-type' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qsm_create_quiz_type_cards(). ?>
+				</fieldset>
+				<input type="hidden" name="form_type" value="0">
+			</div>
+		</div>
+		<?php
+
+		// The bundle offer sits in the Add-ons and Theme card headers so it is seen before each list.
+		// "Recommended" in the card descriptions looks like the badge on the cards it refers to.
+		$recommended_badge = '<span class="qsm-cq-rec-badge">' . esc_html__( 'Recommended', 'quiz-master-next' ) . '</span>';
+		$bundle_action = qsm_get_bundle_button( 'create_quiz', 'bundles', 'new-quiz-steps', array( 'class' => 'qsm-cq-bundle-link' ) );
+
+		if ( ! empty( $addon_args ) ) {
+			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				array(
+					'title'       => __( 'Add-ons', 'quiz-master-next' ),
+					/* translators: %s: the green "Recommended" badge. */
+					'description' => sprintf( esc_html__( 'Optional. Turn on add-ons to add features to your quiz. Add-ons that suit the quiz type are marked %s', 'quiz-master-next' ), $recommended_badge ),
+					'class'       => 'qsm-cq-addon-card',
+					'actions'     => $bundle_action,
+				)
+			);
+			call_user_func_array( 'qsm_dashboard_display_addons_section', $addon_args );
+			echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+		}
+
+		if ( ! empty( $theme_args ) ) {
+			echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				array(
+					'title'       => __( 'Theme', 'quiz-master-next' ),
+					/* translators: %s: the green "Recommended" badge. */
+					'description' => sprintf( esc_html__( 'Pick a free or premium theme. Themes that suit the quiz type are marked %s', 'quiz-master-next' ), $recommended_badge ),
+					'class'       => 'qsm-cq-theme-card',
+					'actions'     => $bundle_action,
+				)
+			);
+			call_user_func_array( 'qsm_dashboard_display_theme_section', $theme_args );
+			echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+		}
+
+		echo QSM_Admin_UI::card_open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			array(
+				'title'       => __( 'Additional settings', 'quiz-master-next' ),
+				'description' => __( 'Optional. Grading, timer, pagination, login and contact form.', 'quiz-master-next' ),
+				'actions'     => QSM_Admin_UI::toggle(
+					array(
+						'id'         => 'qsm-cq-more-toggle',
+						'aria_label' => __( 'Show additional settings', 'quiz-master-next' ),
+						'attrs'      => array( 'aria-controls' => 'qsm-cq-more' ),
+					)
+				),
+				'body_id'     => 'qsm-cq-more',
+				'class'       => 'qsm-cq-more-card',
+			)
+		);
+		echo '<div class="qsm-cq-settings-list">';
+		foreach ( $settings as $setting ) {
+			qsm_create_quiz_render_setting_field( $setting );
+		}
+		echo '</div>';
+		echo QSM_Admin_UI::card_close(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+		?>
+		<div class="qsm-cq-actionbar">
+			<?php
+			echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				__( 'Cancel', 'quiz-master-next' ),
+				array( 'href' => $back_url ? $back_url : admin_url( 'admin.php?page=qsm_dashboard' ) )
+			);
+			// id and class are what qsm-admin.js binds the submit to.
+			echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+				__( 'Create quiz & add questions', 'quiz-master-next' ),
+				array(
+					'variant' => 'primary',
+					'class'   => 'qsm-dashboard-journy-create-quiz',
+					'attrs'   => array( 'id' => 'create-quiz-button' ),
+				)
+			);
+			?>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * The first cards of the template grid: Create quiz from scratch and Create quiz with AI.
+ *
+ * Printed as a wp.template (tmpl-qsm-tpl-lead-cards); the QSM Installer's template browser puts it
+ * in front of the templates on the unfiltered "All templates" list. Same card markup as a template.
+ *
+ * @since 12.0.0
+ * @return void
+ */
+function qsm_create_quiz_render_template_lead_cards() {
+	// Start from scratch has its own button in the page header, so the grid leads with the AI card only.
+	$upgrade_url = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'templates', 'create_with_ai' );
+	?>
+	<script type="text/html" id="tmpl-qsm-tpl-lead-cards">
+		<div class="qsm-tpl-card qsm-tpl-lead-card is-ai" role="listitem">
+			<div class="qsm-tpl-card-frame">
+				<a class="qsm-tpl-card-media qsm-tpl-lead-media" href="<?php echo esc_url( $upgrade_url ); ?>" target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Create quiz with AI', 'quiz-master-next' ); ?>">
+					<span class="qsm-tpl-lead-icon"><?php echo QSM_Admin_UI::icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+				</a>
+			</div>
+			<div class="qsm-tpl-card-body">
+				<div class="qsm-tpl-card-top"><span class="qsm-ui-badge is-pro no-dot"><?php esc_html_e( 'AI', 'quiz-master-next' ); ?></span></div>
+				<h3 class="qsm-tpl-card-title"><?php esc_html_e( 'Create quiz with AI', 'quiz-master-next' ); ?></h3>
+				<p class="qsm-tpl-card-meta"><?php esc_html_e( 'Describe a topic and get a quiz ready to edit.', 'quiz-master-next' ); ?></p>
+				<div class="qsm-tpl-card-actions">
+					<?php
+					echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+						__( 'Upgrade', 'quiz-master-next' ),
+						array(
+							'size'    => 'sm',
+							'variant' => 'primary',
+							'icon'    => 'bolt',
+							'href'    => $upgrade_url,
+							'attrs'   => array(
+								'target' => '_blank',
+								'rel'    => 'noopener',
+							),
+						)
+					);
+					?>
+				</div>
+			</div>
+		</div>
+	</script>
+	<?php
+}
+
+/**
+ * Use a template view. The QSM Installer add-on prints the demo browser on the
+ * qsm_create_quiz_templates action; without it the view says how to get it.
+ *
+ * @since 12.0.0
+ * @param string $view Current view, so this one starts hidden on the custom view.
+ * @return void
+ */
+function qsm_create_quiz_render_template_view( $view = 'custom' ) {
+	?>
+	<div class="qsm-cq-view" data-qsm-cq-view="template"<?php echo 'template' === $view ? '' : ' hidden'; ?>>
+		<?php
+		if ( has_action( 'qsm_create_quiz_templates' ) ) {
+			/**
+			 * Prints the quiz template (demo) browser inside the Create Quiz page.
+			 *
+			 * @since 12.0.0
+			 */
+			do_action( 'qsm_create_quiz_templates' );
+			qsm_create_quiz_render_template_lead_cards();
+		} else {
+			// Same card as the start screen and the template grid.
+			?>
+			<div class="qsm-cq-choices qsm-cq-fallback">
+				<div class="qsm-cq-choice" data-qsm-cq-fallback>
+					<span class="qsm-cq-choice-frame">
+						<span class="qsm-cq-choice-media">
+							<span class="qsm-cq-choice-icon"><?php echo QSM_Admin_UI::icon( 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+						</span>
+					</span>
+					<span class="qsm-cq-choice-body">
+						<span class="qsm-cq-choice-top"><?php echo QSM_Admin_UI::badge( __( 'Add-on required', 'quiz-master-next' ), 'warning', false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></span>
+						<span class="qsm-ui-h2 qsm-cq-choice-title"><?php esc_html_e( 'Templates need the QSM Installer add-on', 'quiz-master-next' ); ?></span>
+						<span class="qsm-cq-choice-text"><?php esc_html_e( 'Install and activate the QSM Installer add-on (version 2.2.0 or newer) to browse and import ready-made quizzes and surveys.', 'quiz-master-next' ); ?></span>
+						<span class="qsm-cq-choice-actions">
+							<?php
+							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+								__( 'Start from scratch', 'quiz-master-next' ),
+								array( 'attrs' => array( 'data-qsm-cq-go' => 'custom' ) )
+							);
+							echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+								__( 'Get QSM Installer', 'quiz-master-next' ),
+								array(
+									'variant' => 'primary',
+									'href'    => qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'templates', 'installer-required' ),
+									'attrs'   => array( 'target' => '_blank' ),
+								)
+							);
+							?>
+						</span>
+					</span>
+				</div>
+			</div>
+			<?php
+		}
+		?>
+	</div>
+	</div>
+	<?php
+}
+
+/**
+ * Asset version for the Create Quiz page: plugin version plus the file's modified time,
+ * so a changed script or stylesheet is never served from the browser cache.
+ *
+ * @since 12.0.0
+ * @param string $file Path relative to the plugin folder, e.g. 'js/qsm-create-quiz-script.js'.
+ * @return string
+ */
+function qsm_create_quiz_asset_version( $file ) {
+	global $mlwQuizMasterNext;
+	$mtime = file_exists( QSM_PLUGIN_PATH . $file ) ? filemtime( QSM_PLUGIN_PATH . $file ) : 0;
+	return $mlwQuizMasterNext->version . ( $mtime ? '.' . $mtime : '' );
+}
+
+/**
+ * The plugin version for the Help menu's heading (it used to sit next to the page title).
+ *
+ * @since 12.0.0
+ * @return string Badge HTML, escaped by QSM_Admin_UI.
+ */
+function qsm_admin_help_menu_version() {
+	global $mlwQuizMasterNext;
+	if ( empty( $mlwQuizMasterNext->version ) || ! class_exists( 'QSM_Admin_UI' ) ) {
+		return '';
+	}
+	/* translators: %s: QSM plugin version. */
+	return '<span class="qsm-ui-help-version" title="' . esc_attr( sprintf( __( 'Quiz and Survey Master version %s', 'quiz-master-next' ), $mlwQuizMasterNext->version ) ) . '">' . QSM_Admin_UI::badge( 'v' . $mlwQuizMasterNext->version, 'success', false ) . '</span>';
+}
+
+/**
+ * Help menu for the page headers (Create Quiz, Dashboard): the "i" button and the
+ * Useful Resources list, same links and icons as the quiz edit page.
+ *
+ * @since 12.0.0
+ * @param string $campaign UTM source for the links, e.g. create_quiz or dashboard.
+ * @return void
+ */
+function qsm_admin_render_help_menu( $campaign = 'create_quiz' ) {
+	$doc_icon   = QSM_Admin_UI::icon( 'file', 'qsm-ui-help-icon' );
+	$help_links = array(
+		array( __( 'Get support', 'quiz-master-next' ), qsm_get_plugin_link( 'contact-support', $campaign, 'help_box', $campaign . '_support' ), QSM_Admin_UI::icon( 'mail', 'qsm-ui-help-icon' ) ),
+		array( __( 'Getting Started', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/about-quiz-survey-master/quick-start', $campaign, 'help_box', 'getting_started' ), $doc_icon ),
+		array( __( 'Creating Quizzes', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/creating-quizzes-and-surveys', $campaign, 'help_box', $campaign . '_docs' ), $doc_icon ),
+		array( __( 'QSM Themes', 'quiz-master-next' ), qsm_get_plugin_link( 'docs/qsm-themes', $campaign, 'help_box', $campaign . '_themes' ), $doc_icon ),
+		array( __( 'All Docs', 'quiz-master-next' ), qsm_get_plugin_link( 'docs', $campaign, 'help_box', $campaign . '_all_doc' ), $doc_icon ),
+	);
+	?>
+	<div class="qsm-ui-help-menu">
+		<?php
+		echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+			__( 'Help', 'quiz-master-next' ),
+			array(
+				'icon'      => 'help',
+				'icon_only' => true,
+				'class'     => 'qsm-help-tab-handle qsm-ui-help-toggle',
+				'attrs'     => array(
+					'title'         => __( 'Help', 'quiz-master-next' ),
+					'aria-haspopup' => 'true',
+				),
+			)
+		);
+		?>
+		<div class="qsm-help-tab-dropdown-list qsm-ui-help-list">
+			<h3 class="qsm-ui-help-title"><span><?php esc_html_e( 'Useful Resources', 'quiz-master-next' ); ?></span><?php echo qsm_admin_help_menu_version(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></h3>
+			<?php foreach ( $help_links as $link ) { ?>
+				<a href="<?php echo esc_url( $link[1] ); ?>" rel="noopener" target="_blank" class="qsm-help-tab-item qsm-ui-help-item"><?php echo $link[2]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup, URL escaped above. ?> <?php echo esc_html( $link[0] ); ?><?php echo QSM_Admin_UI::icon( 'chev', 'qsm-ui-icon-sm qsm-ui-help-arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></a>
+			<?php } ?>
+		</div>
+	</div>
+	<?php
+}
+
+/**
+ * One-line radio rows for the type picker: radio, label, and an "i" that shows the description on hover/focus.
+ *
+ * @since 12.0.0
+ * @param string $name     Input name.
+ * @param array  $options  value => array( label, description ).
+ * @param string $selected Checked value ('' for none).
+ * @param string $class    Class on each input.
+ * @return string
+ */
+function qsm_create_quiz_radio_rows( $name, $options, $selected, $class = '' ) {
+	$html = '';
+	foreach ( (array) $options as $value => $option ) {
+		$label = isset( $option['label'] ) ? $option['label'] : '';
+		$desc  = isset( $option['description'] ) ? $option['description'] : '';
+		$html .= '<label class="qsm-ui-radio-card qsm-cq-row">';
+		$html .= '<input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . checked( (string) $value, (string) $selected, false ) . '>';
+		$html .= '<strong>' . esc_html( $label ) . '</strong>';
+		if ( '' !== $desc ) {
+			$html .= '<span class="qsm-cq-tip" tabindex="0" role="img" aria-label="' . esc_attr( $desc ) . '" data-tip="' . esc_attr( $desc ) . '">i</span>';
+		}
+		$html .= '</label>';
+	}
+	return '<div class="qsm-ui-radio-cards qsm-cq-rows">' . $html . '</div>';
+}
+
+/**
+ * Quiz type cards: an icon tile, the title and the description, with a check on the selected one.
+ * The radio stays in the markup (visually hidden) so the arrow keys and the existing change handler work.
+ * Icons and tones follow the dashboard.json ids; an unknown id falls back to its quiz/survey/form type.
+ *
+ * @since 12.0.0
+ * @param string $name     Radio name.
+ * @param array  $options  id => array( label, description, type ).
+ * @param string $selected Selected id.
+ * @param string $class    Class for each radio.
+ * @return string
+ */
+function qsm_create_quiz_type_cards( $name, $options, $selected, $class = '' ) {
+	$by_id   = array(
+		1 => array( 'quiz', 'blue' ),
+		2 => array( 'survey', 'green' ),
+		3 => array( 'file', 'amber' ),
+		4 => array( 'users', 'purple' ),
+		5 => array( 'chart', 'teal' ),
+		6 => array( 'bolt', 'pink' ),
+	);
+	$by_type = array(
+		'survey' => array( 'survey', 'green' ),
+		'form'   => array( 'form', 'teal' ),
+	);
+	$html    = '';
+	foreach ( (array) $options as $value => $option ) {
+		$label = isset( $option['label'] ) ? $option['label'] : '';
+		$desc  = isset( $option['description'] ) ? $option['description'] : '';
+		$type  = isset( $option['type'] ) ? $option['type'] : '';
+		$look  = isset( $by_id[ (int) $value ] ) ? $by_id[ (int) $value ] : ( isset( $by_type[ $type ] ) ? $by_type[ $type ] : array( 'quiz', 'blue' ) );
+		$html .= '<label class="qsm-cq-type-card is-' . esc_attr( $look[1] ) . '">';
+		$html .= '<input type="radio" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . checked( (string) $value, (string) $selected, false ) . '>';
+		$html .= '<span class="qsm-cq-type-icon">' . QSM_Admin_UI::icon( $look[0] ) . '</span>';
+		$html .= '<span class="qsm-cq-type-text"><strong>' . esc_html( $label ) . '</strong>';
+		if ( '' !== $desc ) {
+			$html .= '<span class="qsm-cq-type-desc">' . esc_html( $desc ) . '</span>';
+		}
+		$html .= '</span>';
+		$html .= '<span class="qsm-cq-type-check">' . QSM_Admin_UI::icon( 'check' ) . '</span>';
+		$html .= '</label>';
+	}
+	return '<div class="qsm-cq-type-grid">' . $html . '</div>';
+}
+
+/**
+ * Page header, the same top bar as the other QSM admin pages (qsm_admin_render_page_topbar()):
+ * QSM logo | title of the current view, version badge; a "switch" action and the Help menu on the right;
+ * the view's one-line description under the bar. Titles and descriptions carry data-qsm-cq-title, so
+ * switching views without a reload swaps both.
+ *
+ * @since 12.0.0
+ * @param string $view      Current view: custom or template.
+ * @param array  $titles    view => title.
+ * @param array  $subtitles view => one-line description.
+ * @return void
+ */
+function qsm_create_quiz_render_header( $view, $titles, $subtitles = array() ) {
+	global $mlwQuizMasterNext;
+	?>
+	<div class="qsm-ui qsm-ui-quiz-frame-header qsm-ui-topbar qsm-cq-header">
+		<div class="qsm-ui-page-header qsm-ui-text">
+			<div class="qsm-ui-quiz-frame-heading qsm-ui-topbar-heading">
+				<img class="qsm-ui-topbar-logo" src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/logo-blue.svg' ); ?>" alt="<?php esc_attr_e( 'Quiz and Survey Master', 'quiz-master-next' ); ?>">
+				<span class="qsm-ui-topbar-sep" aria-hidden="true"></span>
+				<?php foreach ( $titles as $key => $title ) { ?>
+					<h1 class="qsm-ui-h2 qsm-ui-topbar-title qsm-cq-title" data-qsm-cq-title="<?php echo esc_attr( $key ); ?>"<?php echo $key === $view ? '' : ' hidden'; ?>><?php echo esc_html( $title ); ?></h1>
+				<?php } ?>
+			</div>
+			<div class="qsm-ui-page-actions">
+				<?php
+				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					__( 'Use a template instead', 'quiz-master-next' ),
+					array(
+						'size'  => 'sm',
+						'icon'  => 'download',
+						'class' => 'qsm-cq-switch',
+						'attrs' => array(
+							'data-qsm-cq-go'   => 'template',
+							'data-qsm-cq-only' => 'custom',
+							'hidden'           => 'custom' !== $view,
+						),
+					)
+				);
+				echo QSM_Admin_UI::button( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI.
+					__( 'Start from scratch instead', 'quiz-master-next' ),
+					array(
+						'size'  => 'sm',
+						'icon'  => 'edit',
+						'class' => 'qsm-cq-switch',
+						'attrs' => array(
+							'data-qsm-cq-go'   => 'custom',
+							'data-qsm-cq-only' => 'template',
+							'hidden'           => 'template' !== $view,
+						),
+					)
+				);
+				?>
+				<div class="qsm-ui-quiz-frame-tools">
+						<?php qsm_admin_render_help_menu( 'create_quiz' ); ?>
+				</div>
+			</div>
+		</div>
+	</div>
+	<?php foreach ( $subtitles as $key => $subtitle ) { ?>
+		<p class="qsm-ui qsm-ui-topbar-intro qsm-cq-intro" data-qsm-cq-title="<?php echo esc_attr( $key ); ?>"<?php echo $key === $view ? '' : ' hidden'; ?>><?php echo esc_html( $subtitle ); ?></p>
+	<?php } ?>
+	<?php // WordPress moves admin notices to just after this line; without it they land in the first heading it finds (a template preview dialog). ?>
+	<hr class="wp-header-end">
+	<?php
+}
+
 function qsm_create_quiz_page_callback() {
 	global $mlwQuizMasterNext;
 
-	wp_enqueue_script( 'qsm-create-quiz-script',  QSM_PLUGIN_JS_URL.'/qsm-create-quiz-script.js', array( 'jquery' ), $mlwQuizMasterNext->version,true);
-	wp_enqueue_style( 'qsm-create-quiz-style', QSM_PLUGIN_CSS_URL . '/qsm-create-quiz-style.css', array(), $mlwQuizMasterNext->version );
+	wp_enqueue_script( 'qsm-create-quiz-script', QSM_PLUGIN_JS_URL . '/qsm-create-quiz-script.js', array( 'jquery', 'qsm_admin_ui_js' ), qsm_create_quiz_asset_version( 'js/qsm-create-quiz-script.js' ), true );
+	wp_enqueue_style( 'qsm-create-quiz-style', QSM_PLUGIN_CSS_URL . '/qsm-create-quiz-style.css', array( 'qsm_admin_ui_css', 'qsm_admin_ui_quiz_frame_css' ), qsm_create_quiz_asset_version( 'css/qsm-create-quiz-style.css' ) );
 	do_action( 'qsm_create_quiz_script_style' );
 	$qsm_admin_dd = qsm_get_parsing_script_data();
 	$qsm_admin_dashboard = qsm_get_parsing_script_data('dashboard.json');
@@ -402,6 +1038,11 @@ function qsm_create_quiz_page_callback() {
 			}
 		}
 	}
+	// The page opens on the template browser when the QSM Installer provides one (its first cards are
+	// Create from scratch and Create with AI), otherwise on the custom form. ?view= picks a view explicitly.
+	$default_view = has_action( 'qsm_create_quiz_templates' ) ? 'template' : 'custom';
+	$view         = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : $default_view; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view switch.
+	$view         = in_array( $view, array( 'template', 'custom' ), true ) ? $view : $default_view;
 	wp_localize_script( 'qsm-create-quiz-script', 'qsm_admin_new_quiz', array(
 		'quizoptions'         => $quizoptions_boxes,
 		'installed'           => $installed_plugins,
@@ -411,6 +1052,8 @@ function qsm_create_quiz_page_callback() {
 		'installer_option'    => $installer_option,
 		'installer_activated' => $installer_activated,
 		'invalid_and_expired' => $invalid_and_expired,
+		'view'                => $view,
+		'default_view'        => $default_view,
 		'process'             => __('Processing...', 'quiz-master-next'),
 		'installing'          => __('Installing...', 'quiz-master-next'),
 		'activating'          => __('Activating...', 'quiz-master-next'),
@@ -418,79 +1061,50 @@ function qsm_create_quiz_page_callback() {
 		'select'              => __('Select', 'quiz-master-next'),
 		'selected'            => __('Selected', 'quiz-master-next'),
 		'retry'               => __('Retry', 'quiz-master-next'),
-		'more_settings'       => __('Additional Form Settings', 'quiz-master-next'),
-		'less_settings'       => __('Hide Additional Settings', 'quiz-master-next'),
 	) );
 
-	qsm_display_header_section_links();
+	$titles    = array(
+		'custom'   => __( 'Create a new quiz', 'quiz-master-next' ),
+		'template' => __( 'Start from a template', 'quiz-master-next' ),
+	);
+	$subtitles = array(
+		'template' => __( 'Pick a ready-made quiz or survey, preview it, and import it in one click.', 'quiz-master-next' ),
+	);
+	$theme_args = array();
+	$addon_args = array();
+	if ( $qsm_admin_dd ) {
+		// Themes are sold as add-ons too, so the catalog lists them in both places; the Add-ons list leaves them out.
+		$theme_ids  = array_map( 'intval', array_column( (array) $qsm_admin_dd['themes'], 'id' ) );
+		$addon_list = array_values(
+			array_filter(
+				(array) $qsm_admin_dd['all_addons'],
+				function ( $addon ) use ( $theme_ids ) {
+					return ! in_array( intval( $addon['id'] ), $theme_ids, true );
+				}
+			)
+		);
+		$theme_args = array( $qsm_admin_dd['themes'], $installer_option, $invalid_and_expired, $qsm_admin_dd['all_addons'], $installer_activated, $installer_script );
+		$addon_args = array( $addon_list, $installer_option, $invalid_and_expired, $installer_activated, $installer_script );
+	}
+	$last_visited_page = ! empty( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+	if ( '' === $last_visited_page || false !== strpos( $last_visited_page, 'page=qsm_create_quiz_page' ) ) {
+		$last_visited_page = admin_url( 'admin.php?page=qsm_dashboard' );
+	}
+
 	?>
-	<div class="wrap">
-		<div class="qsm-new-quiz-wrapper">
-			<div class="qsm-dashboard-header-pagination">
-			<?php $last_visited_page = ! empty($_SERVER['HTTP_REFERER']) ? esc_url(sanitize_text_field(wp_unslash($_SERVER['HTTP_REFERER']))) : esc_url(admin_url('admin.php?page=qsm_dashboard')); ?>
-				<a href="<?php echo esc_url($last_visited_page); ?>" class="qsm-dashboard-journy-previous-dashboard" >← <?php echo esc_html__('Back', 'quiz-master-next'); ?></a>
-				<a href="javascript:void(0)" class="qsm-dashboard-journy-previous-step" style="display:none;">← <?php echo esc_html__('Back', 'quiz-master-next'); ?></a>
-				<a href="javascript:void(0)" class="qsm-dashboard-journy-next-step" style="display:none;"><?php echo esc_html__('Skip this', 'quiz-master-next'); ?></a>
-				<a href="javascript:void(0)" class="qsm-dashboard-journy-next-step-proceed button-primary"><?php echo esc_html__('Proceed', 'quiz-master-next'); ?> →</a>
-				<a style="display: none;" id="create-quiz-button" href="javascript:void(0)" class="qsm-dashboard-journy-create-quiz button-primary"><?php echo esc_html__('Start Adding Questions', 'quiz-master-next'); ?> →</a>
-			</div>
-			<div class="qsm-new-quiz-container">
-				<form action="" method="post" id="new-quiz-form">
-					<div class="qsm-form-inside-container" id="qsm-add-installer">
-						<?php wp_nonce_field( 'qsm_new_quiz', 'qsm_new_quiz_nonce' );
-						if ( $qsm_admin_dd ) {
-							$all_addons = $qsm_admin_dd['all_addons'];
-							$all_themes = $qsm_admin_dd['themes'];
-
-							$dashboard_pages = array(
-								array(
-									'page_no'  => 1,
-									'callback' => 'qsm_dashboard_display_quizoptions_section',
-									'params'   => array( $quizoptions_boxes ),
-								),
-								array(
-									'page_no'  => 2,
-									'callback' => 'qsm_dashboard_display_theme_section',
-									'params'   => array( $all_themes, $installer_option, $invalid_and_expired, $all_addons, $installer_activated, $installer_script ),
-								),
-								array(
-									'page_no'  => 3,
-									'callback' => 'qsm_dashboard_display_addons_section',
-									'params'   => array( $all_addons, $installer_option, $invalid_and_expired, $installer_activated, $installer_script ),
-								),
-								array(
-									'page_no'  => 4,
-									'callback' => 'qsm_dashboard_display_quizform_section',
-									'params'   => array(),
-								),
-							);
-
-							foreach ( $dashboard_pages as $page ) {
-								echo '<div class="qsm-dashboard-container-pages" data-page-no="' . esc_attr($page['page_no']) . '" style="display: none;">';
-
-								if ( function_exists($page['callback']) ) {
-									call_user_func_array($page['callback'], $page['params']);
-								}
-
-								echo '</div>';
-							}
-						} else {
-							qsm_dashboard_display_quizform_section();
-							qsm_display_fullscreen_error();
-						}
-						?>
-					</div>
-					<div class="qsm-create-quiz-bottom-right-button" style="display: none;">
-						<?php $bundle_link = qsm_get_utm_link( 'https://quizandsurveymaster.com/pricing/', 'create_quiz', 'bundles', 'new-quiz-steps' ); ?>
-						<a href="<?php echo esc_url( $bundle_link ); ?>" target="_blank" class="qsm-create-quiz-bundle-button">
-							<img src="<?php echo esc_url( QSM_PLUGIN_URL . 'assets/cube.png' ); ?>" alt="cube.png">
-							<span> <?php echo esc_html__('Grab the Bundle & Save 90%', 'quiz-master-next'); ?></span>
-						</a>
-						<small><?php echo esc_html__('*This bundle includes all themes and add-ons', 'quiz-master-next'); ?></small>
-					</div>
-				</form>
-			</div><!-- qsm-new-quiz-container -->
-		</div><!-- qsm-new-quiz-wrapper -->
+	<div class="wrap qsm-cq-wrap">
+		<?php qsm_create_quiz_render_header( $view, $titles, $subtitles ); ?>
+	<div class="qsm-ui qsm-ui-text qsm-cq" data-qsm-cq-current="<?php echo esc_attr( $view ); ?>">
+		<form action="" method="post" id="new-quiz-form">
+			<?php qsm_create_quiz_render_custom_view( $quizoptions_boxes, $theme_args, $view, $last_visited_page, $addon_args ); ?>
+		</form>
+		<?php
+		qsm_create_quiz_render_template_view( $view );
+		if ( ! $qsm_admin_dd ) {
+			qsm_display_fullscreen_error();
+		}
+		?>
+	</div>
 	</div>
 	<?php
 }

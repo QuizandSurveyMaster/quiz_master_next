@@ -103,15 +103,14 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 
 			$this->posts = empty( $this->posts ) ? array() : $this->posts;
 			$per_page    = 20;
+			$total_items = 0;
 			if ( ! empty( $this->posts ) ) {
 				$current_page       = intval( $this->get_pagenum() ) - 1;
 				$post_start_postion = $per_page * $current_page;
 
-				foreach ( $this->posts as $index => $postID ) {
-
-					if ( $post_start_postion > $index || $index >= ( $post_start_postion + $per_page ) ) {
-						continue;
-					}
+				// Skipped rows (other tab, unreadable) must not count towards the
+				// total or the pagination, so filter first and paginate the rest.
+				foreach ( $this->posts as $postID ) {
 
 					$data = get_post_meta( $postID, $this->meta_key, true );
 					if ( empty( $data ) ) {
@@ -127,6 +126,11 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 						continue;
 					}
 
+					$index = $total_items++;
+					if ( $post_start_postion > $index || $index >= ( $post_start_postion + $per_page ) ) {
+						continue;
+					}
+
 					$data['qmn_array_for_variables']['post_id'] = $postID;
 					$this->table_data[]                         = $data['qmn_array_for_variables'];
 				}
@@ -135,7 +139,7 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 			// pagination.
 			$this->set_pagination_args(
 				array(
-					'total_items' => count( $this->posts ),
+					'total_items' => $total_items,
 					'per_page'    => $per_page,
 				)
 			);
@@ -240,9 +244,15 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 		 * @return html input checkbox
 		 */
 		public function column_cb( $submission ) {
-			return sprintf(
-				'<input type="checkbox" name="post_id[]" value="%d" /> ',
+			$label = sprintf(
+				/* translators: %d: failed submission ID */
+				__( 'Select submission %d', 'quiz-master-next' ),
 				$submission['post_id']
+			);
+			return sprintf(
+				'<label class="screen-reader-text" for="qsm-fs-cb-%1$d">%2$s</label><input type="checkbox" id="qsm-fs-cb-%1$d" name="post_id[]" value="%1$d" /> ',
+				absint( $submission['post_id'] ),
+				esc_html( $label )
 			);
 		}
 
@@ -277,9 +287,9 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 				case 'submission_action':
 					$column_value = '<span id="action-link-' . esc_attr( $submission['post_id'] ) . '">';
 					if ( 'processed' === $this->current_tab ) {
-						$column_value .= '<span class="dashicons dashicons-yes-alt"></span>';
+						$column_value .= QSM_Admin_UI::badge( __( 'Processed', 'quiz-master-next' ), 'success' );
 					} else {
-						$column_value .= '<a href="#"  post-id="' . esc_attr( $submission['post_id'] ) . '" class="qmn-retrieve-failed-submission-link" >' . __( 'Resubmit', 'quiz-master-next' ) . '</a>';
+						$column_value .= '<a href="#"  post-id="' . esc_attr( $submission['post_id'] ) . '" class="qmn-retrieve-failed-submission-link qsm-ui-btn qsm-ui-btn-sm" >' . esc_html__( 'Resubmit', 'quiz-master-next' ) . '</a>';
 					}
 					$column_value .= '</span>';
 					break;
@@ -288,6 +298,32 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 			}
 
 			return $column_value;
+		}
+
+		/**
+		 * Table classes: the admin UI kit data table (D-01) on top of WP_List_Table's own.
+		 *
+		 * @since 12.0.0
+		 *
+		 * @return array
+		 */
+		protected function get_table_classes() {
+			return array( 'widefat', 'qsm-ui-table', 'qsm-ui-fs-table', $this->_args['plural'] );
+		}
+
+		/**
+		 * Message when the current view has no submissions.
+		 *
+		 * @since 12.0.0
+		 *
+		 * @return void
+		 */
+		public function no_items() {
+			if ( 'processed' === $this->current_tab ) {
+				esc_html_e( 'No processed submissions yet.', 'quiz-master-next' );
+			} else {
+				esc_html_e( 'No failed submissions. Every quiz submission was saved.', 'quiz-master-next' );
+			}
 		}
 
 		/**
@@ -315,28 +351,70 @@ if ( ! class_exists( 'QmnFailedSubmissions' ) && class_exists( 'WP_List_Table' )
 
 			$this->prepare_items();
 			?>
-			<!-- header. -->
-			<div class="qmn-failed-submission wrap" id="qmn-failed-submission-conatiner" >
-				<!-- heading. -->
-				<h2 id="result_details" > <?php esc_html_e( 'Failed Submissions', 'quiz-master-next' ); ?> </h2>
-				<!-- body -->
-				<div class="qmn-body">
-				<!-- Action response notice -->
-				<div id="qmn-failed-submission-table-message" class="notice display-none-notice" >
-				<button type="button" class="notice-dismiss"><span class="screen-reader-text"> <?php esc_html_e( 'Dismiss this notice.', 'quiz-master-next' ); ?> </span></button>
-				<p class="notice-message" ></p>
-				</div>
-				<form method='post' id='failed-submission-action-form' action=''>
-					<div class="submission-filter-wrapper" >
+			<div class="qmn-failed-submission wrap qsm-ui qsm-ui-fs-page" id="qmn-failed-submission-conatiner" >
+				<?php
+					qsm_admin_render_page_topbar(
+						array(
+							'title'    => __( 'Failed Submissions', 'quiz-master-next' ),
+							'title_id' => 'result_details',
+							'subtitle' => __( 'Quiz submissions that could not be saved. Resubmit them to save them to the results.', 'quiz-master-next' ),
+							'campaign' => 'failed_submissions',
+						)
+					);
+				?>
+				<hr class="wp-header-end">
+				<nav class="qsm-ui-page-tabs-nav" aria-label="<?php esc_attr_e( 'Failed submissions', 'quiz-master-next' ); ?>">
+					<div class="qsm-ui-tabs qsm-ui-page-tabs">
 						<?php
-							$this->views(); // render bulk action and pagination
+						$views = array(
+							'retrieve'  => __( 'Resubmit', 'quiz-master-next' ),
+							'processed' => __( 'Processed', 'quiz-master-next' ),
+						);
+						foreach ( $views as $view_id => $label ) {
+							echo '<a href="' . esc_url( admin_url( 'admin.php?page=qsm-quiz-failed-submission&tab=' . $view_id ) ) . '" class="qsm-ui-tab"' . ( $view_id === $this->current_tab ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+						}
 						?>
 					</div>
-					<input type="hidden" name="qmnnonce" value="<?php echo esc_attr( wp_create_nonce( 'qmn_failed_submission' ) ); ?>" />
-					<?php
-						$this->display(); // render table
-					?>
-				</form>
+				</nav>
+				<div class="qmn-body">
+					<?php // qsm-admin.js writes the result of an action here and switches notice-success / notice-error. ?>
+					<div class="qsm-ui-fs-live" aria-live="polite">
+						<div id="qmn-failed-submission-table-message" class="notice inline display-none-notice qsm-ui-fs-notice" >
+							<button type="button" class="notice-dismiss"><span class="screen-reader-text"> <?php esc_html_e( 'Dismiss this notice.', 'quiz-master-next' ); ?> </span></button>
+							<p class="notice-message" ></p>
+						</div>
+					</div>
+					<div class="qsm-ui-card qsm-ui-fs-card">
+						<div class="qsm-ui-card-body">
+							<form method='post' id='failed-submission-action-form' class="qsm-ui-fs-form" action=''>
+								<input type="hidden" name="qmnnonce" value="<?php echo esc_attr( wp_create_nonce( 'qmn_failed_submission' ) ); ?>" />
+								<?php
+									$this->display(); // render table
+								?>
+							</form>
+						</div>
+					</div>
+				</div>
+				<div class="qsm-popup qsm-popup-slide qsm-standard-popup qsm-ui-popup" id="qsm-failed-submission-delete-popup" aria-hidden="true">
+					<div class="qsm-popup__overlay" tabindex="-1" data-micromodal-close>
+						<dialog open class="qsm-popup__container qsm-ui" aria-modal="true" aria-labelledby="qsm-failed-submission-delete-title">
+							<header class="qsm-popup__header qsm-ui-text">
+								<div class="qsm-ui-confirm-head">
+									<div class="qsm-ui-modal-icon"><?php echo QSM_Admin_UI::icon( 'trash' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?></div>
+									<h2 class="qsm-popup__title" id="qsm-failed-submission-delete-title"><?php esc_html_e( 'Delete the selected submissions?', 'quiz-master-next' ); ?></h2>
+								</div>
+								<a class="qsm-popup__close" href="javascript:void(0)" aria-label="<?php esc_attr_e( 'Close', 'quiz-master-next' ); ?>" data-micromodal-close></a>
+							</header>
+							<main class="qsm-popup__content qsm-ui-text">
+								<p><?php esc_html_e( 'The failed submissions will be removed and can no longer be resubmitted.', 'quiz-master-next' ); ?></p>
+								<p class="qsm-ui-small"><?php esc_html_e( 'This cannot be undone.', 'quiz-master-next' ); ?></p>
+							</main>
+							<footer class="qsm-popup__footer">
+								<button type="button" class="qsm-ui-btn qsm-ui-foot-left" data-micromodal-close><?php esc_html_e( 'Cancel', 'quiz-master-next' ); ?></button>
+								<button type="button" class="qsm-ui-btn qsm-ui-btn-danger qsm-failed-submission-delete-confirm"><?php echo QSM_Admin_UI::icon( 'trash', 'qsm-ui-icon-sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by QSM_Admin_UI. ?><?php esc_html_e( 'Delete', 'quiz-master-next' ); ?></button>
+							</footer>
+						</dialog>
+					</div>
 				</div>
 			</div>
 			<?php

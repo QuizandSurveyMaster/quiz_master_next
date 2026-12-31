@@ -1,0 +1,22 @@
+/**
+ * QSM Admin UI kit: the quiz Emails tab, on top of the shared layout in qsm-admin-ui-conditional-pages.css
+ * (cards, conditions, editor, variables popup, confirm, save bar).
+ *
+ * Loads on the Emails tab only (handle qsm_admin_ui_emails_css). Same rules as the kit: every selector
+ * targets a qsm-ui-* class. qsm-admin.css styles the email cards through the #qsm_emails id, so the card
+ * overrides start with it too; the rest are the email-only fields (Send to, Reply-To, Subject).
+ */
+
+/* Email card (L-05): qsm-admin.css sets margin, shadow, padding and borders by id. */
+#qsm_emails .qsm-email.qsm-ui-cp-card { width: auto; margin: 0; overflow: visible; box-shadow: var(--qsm-shadow); }
+#qsm_emails .qsm-email-header.qsm-ui-cp-head { position: relative; gap: 16px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--qsm-line-soft); border-radius: var(--qsm-radius-lg) var(--qsm-radius-lg) 0 0; background: var(--qsm-surface); }
+#qsm_emails .qsm-email .qsm-email-content.qsm-ui-cp-body { border-radius: 0 0 var(--qsm-radius-lg) var(--qsm-radius-lg); }
+.qsm-ui .qsm-ui-em-to { overflow: hidden; color: var(--qsm-muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+
+/* "Then": Send to, Reply-To and Subject. */
+.qsm-ui-email-tab .qsm-ui-em-fields input.qsm-to-email.qsm-ui-input, .qsm-ui-email-tab .qsm-ui-em-fields input[type="text"].qsm-email-subject.qsm-ui-input { max-width: 640px; margin: 0; border-color: var(--qsm-input); border-radius: var(--qsm-radius); }
+.qsm-ui .email-show .qsm-email-reply-to.qsm-ui-em-reply { display: flex; width: auto; margin: 12px 0 18px; color: var(--qsm-ink-2); font-size: 13px; }
+
+@media (max-width: 782px) {
+	.qsm-ui .qsm-ui-em-to { display: none; }
+}

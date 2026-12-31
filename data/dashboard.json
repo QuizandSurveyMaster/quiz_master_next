@@ -2,27 +2,11 @@
   "quizoptions": [
     {
       "id": 1,
-      "title": "Quiz",
+      "title": "Standard Quiz",
       "description": "Create an engaging and interactive quiz for your audience.",
       "type": "quiz",
       "themes": [551027, 547794],
       "addons": [609434, 591230]
-    },
-    {
-      "id": 2,
-      "title": "Survey",
-      "description": "Gather valuable insights from your audience through surveys.",
-      "type": "survey",
-      "themes": [300513, 557086],
-      "addons": [609434, 109654]
-    },
-    {
-      "id": 3,
-      "title": "Exams",
-      "description": "Create professional exams or assessments with ease.",
-      "type": "quiz",
-      "themes": [302297, 551027],
-      "addons": [609434, 563494]
     },
     {
       "id": 4,
@@ -33,12 +17,36 @@
       "addons": [609434, 3437]
     },
     {
+      "id": 3,
+      "title": "Exams",
+      "description": "Create professional exams or assessments with ease.",
+      "type": "quiz",
+      "themes": [302297, 551027],
+      "addons": [609434, 563494]
+    },
+    {
+      "id": 2,
+      "title": "Feedback Survey",
+      "description": "Gather valuable insights from your audience through surveys.",
+      "type": "survey",
+      "themes": [300513, 557086],
+      "addons": [609434, 109654]
+    },
+    {
       "id": 5,
       "title": "Poll",
       "description": "Run quick opinion polls and view real-time results.",
       "type": "quiz",
       "themes": [302297, 300513],
       "addons": [609434, 1898]
+    },
+    {
+      "id": 6,
+      "title": "Trivia",
+      "description": "Fun general-knowledge questions with scores to share.",
+      "type": "quiz",
+      "themes": [551029, 300658],
+      "addons": [609434, 27164]
     }
   ]
 }
