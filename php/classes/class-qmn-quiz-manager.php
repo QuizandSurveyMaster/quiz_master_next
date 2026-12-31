@@ -3140,6 +3140,9 @@ class QMNQuizManager {
 						);
 
 						$result_display .= '<div class="qsm-result-page-warning">' . __( 'Sorry, your submission was not successful. Please contact the website administrator.', 'quiz-master-next' ) . '</div>';
+						// Nothing was saved: don't pass the posted (someone else's) result ID on to
+						// the results page, emails and add-ons.
+						$results_id = 0;
 					} else {
 						$quiz_results_value = maybe_serialize( $results_array );
 						if ( 1 == get_option( 'qsm_migration_results_processed' ) ) {
@@ -3163,6 +3166,12 @@ class QMNQuizManager {
 							$error_details = $wpdb->last_error;
 							$mlwQuizMasterNext->log_manager->add( 'Error 0001', $error_details . ' - ' . $wpdb->last_query, 0, 'error' );
 						} else {
+							// The update keeps the row's unique_id; use it rather than this request's
+							// new key, so %FB_RESULT_ID%, result_unique_id and the returned id match the row.
+							$row_unique_id = $wpdb->get_var( $wpdb->prepare( "SELECT unique_id FROM {$table_name} WHERE result_id = %d", intval( $results_id ) ) );
+							if ( ! empty( $row_unique_id ) ) {
+								$unique_id = $row_unique_id;
+							}
 							if ( 1 == get_option( 'qsm_migration_results_processed' ) && ! empty( $results_array ) && is_array( $results_array ) ) {
 								$results_id_int = intval( $results_id );
 								if ( $results_id_int ) {
@@ -3224,7 +3233,12 @@ class QMNQuizManager {
 					}
 				}
 			}
-			$qmn_array_for_variables['response_saved']   = isset( $results_insert ) ? $results_insert : false;
+			if ( isset( $results_insert ) ) {
+				$qmn_array_for_variables['response_saved'] = $results_insert;
+			} else {
+				// Updating an existing result: $wpdb->update() returns the row count (0 when unchanged) or false.
+				$qmn_array_for_variables['response_saved'] = isset( $results_update ) && false !== $results_update;
+			}
 			$qmn_array_for_variables['result_id']        = $results_id;
 			$qmn_array_for_variables['result_unique_id'] = $unique_id;
 			setcookie( 'question_ids_' . $qmn_array_for_variables['quiz_id'], '', time() - 36000, '/', '', is_ssl(), false );
