@@ -2178,10 +2178,16 @@ function qmn_polar_display_on_resultspage( $id, $question, $answers, $answer ) {
  * @since  7.3.3
  */
 function qmn_sanitize_input_data( $data, $strip = false ) {
-	if ( $strip && is_string( $data ) ) {
+	// Never run stripslashes() on a serialized string: it removes the backslashes
+	// that the declared string lengths count, shifting the parse so that attacker
+	// text is read as serialized structure (PHP Object Injection via quiz_text).
+	// Only unslash a plain, non-serialized string. See CU-14ypaj150uz.
+	if ( $strip && is_string( $data ) && ! is_serialized( $data ) ) {
 		$data = stripslashes( $data );
 	}
-	return maybe_unserialize( $data );
+	// Unserialize with objects blocked (allowed_classes => false) so a crafted
+	// payload can never instantiate an arbitrary class and run its magic methods.
+	return qsm_unserialize_no_objects( $data );
 }
 
 /**
