@@ -19,6 +19,7 @@ if ( ! is_array( $question_settings ) ) {
 $required = isset( $question_settings['required'] ) ? $question_settings['required'] : '';
 $mlw_require_class = 0 == $required ? 'mlwRequiredCaptcha' : '';
 $new_question_title = isset( $question_settings['question_title'] ) ? $question_settings['question_title'] : '';
+QSM_Captcha::enqueue_script();
 ?>
 <span class="mlw_qmn_question">
 <?php qsm_question_title_func( $question['question_name'], '', $new_question_title, $id ); ?>

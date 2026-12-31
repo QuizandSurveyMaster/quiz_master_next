@@ -511,6 +511,9 @@ class QSMQuizApi {
 				$api_question_list               = QMNQuizManager::qsm_parse_question_id_list( sanitize_text_field( wp_unslash( $_POST['qmn_question_list'] ) ), 'Q' );
 				$_POST['qsm_question_list_sig'] = QMNQuizManager::qsm_served_questions_signature( $options->quiz_id, $api_question_list );
 			}
+			// An API-key caller is a server, which cannot solve an image Captcha. It was never
+			// checked before (it sent no mlw_code_captcha), so keep it exempt.
+			add_filter( 'qsm_captcha_required', '__return_false' );
 			return rest_ensure_response($qmnQuizManager->submit_results( $options, $data ));
 		} else {
 

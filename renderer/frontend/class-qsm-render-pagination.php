@@ -798,6 +798,7 @@ class QSM_New_Pagination_Renderer {
 			if ( ! wp_script_is( 'qsm-quiz-navigation', 'enqueued' ) ) {
 				wp_enqueue_script( 'qsm-quiz-navigation' );
 			}
+			QSM_Captcha::maybe_enqueue_for_quiz( $this->options->quiz_id );
 
 			wp_localize_script(
 				'qsm-quiz-navigation',
